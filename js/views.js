@@ -4677,6 +4677,14 @@
     const grp = global.Store.getGroup(groupCode);
     if (!grp) return;
     const studentsBase = global.Store.data.students.filter((s) => s.groupCode === groupCode && s.status === 'active');
+    const isMissingInfo = (s) => {
+      const hasParent = !!(s.fatherPhone || s.motherPhone || s.phone1 || s.phone2);
+      const hasStuPhone = !!s.studentPhone;
+      const hasAddr = !!String(s.address || '').trim();
+      const hasClass = !!String(s.schoolClass || '').trim();
+      return !hasParent || !hasStuPhone || !hasAddr || !hasClass;
+    };
+    const missingCount = studentsBase.filter(isMissingInfo).length;
 
     openModal({
       title: `In nhanh danh sách — ${grp.name} (${studentsBase.length} HS)`,
@@ -4685,24 +4693,53 @@
         <form id="pr-form" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề bảng in</label>
-            <input name="docTitle" value="DANH SÁCH HỌC SINH ${esc(grp.name.toUpperCase())} — NĂM HỌC ${esc(global.Store.data.termName)}"
+            <input id="pr-title" name="docTitle" value="DANH SÁCH HỌC SINH ${esc(grp.name.toUpperCase())} — NĂM HỌC ${esc(global.Store.data.termName)}"
               class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Mẫu bảng in A4</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label class="p-2.5 rounded-xl border border-slate-200 flex items-start gap-2 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="preset" value="sign" checked class="mt-0.5" />
-                <div class="text-xs"><div class="font-bold">Phát tài liệu / Ký nhận</div><div class="text-[11px] text-slate-400">Ký nhận + Ghi chú</div></div>
+                <input type="radio" name="preset" value="sign" checked class="mt-0.5 accent-indigo-600" />
+                <div class="text-xs"><div class="font-bold">Phát tài liệu / Ký nhận</div><div class="text-[11px] text-slate-400">A4 dọc · Ký nhận + Ghi chú</div></div>
               </label>
               <label class="p-2.5 rounded-xl border border-slate-200 flex items-start gap-2 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="preset" value="cash" class="mt-0.5" />
-                <div class="text-xs"><div class="font-bold">Thu tiền mặt</div><div class="text-[11px] text-slate-400">Số tiền + Ngày + Ký</div></div>
+                <input type="radio" name="preset" value="cash" class="mt-0.5 accent-indigo-600" />
+                <div class="text-xs"><div class="font-bold">Thu tiền mặt</div><div class="text-[11px] text-slate-400">A4 dọc · Số tiền + Ngày + Ký</div></div>
               </label>
               <label class="p-2.5 rounded-xl border border-slate-200 flex items-start gap-2 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="preset" value="attendance" class="mt-0.5" />
-                <div class="text-xs"><div class="font-bold">Điểm danh giấy</div><div class="text-[11px] text-slate-400">5 cột buổi trống</div></div>
+                <input type="radio" name="preset" value="attendance" class="mt-0.5 accent-indigo-600" />
+                <div class="text-xs"><div class="font-bold">Điểm danh giấy</div><div class="text-[11px] text-slate-400">A4 dọc · 5 cột buổi trống</div></div>
+              </label>
+              <label class="p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 flex items-start gap-2 cursor-pointer hover:bg-indigo-50">
+                <input type="radio" name="preset" value="info" class="mt-0.5 accent-indigo-600" />
+                <div class="text-xs"><div class="font-extrabold text-indigo-900">Thu thập / Bổ sung thông tin HS</div><div class="text-[11px] text-indigo-600/80">A4 ngang · SĐT HS/Bố/Mẹ, Lớp, Trường, Địa chỉ</div></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tùy chọn riêng cho mẫu Thu thập / Bổ sung thông tin HS -->
+          <div id="pr-info-opts" class="hidden p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2.5 text-xs">
+            <div class="font-extrabold text-indigo-950">Tùy chọn bảng lấy thông tin học sinh:</div>
+            <div class="space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+                <input type="radio" name="infoFillMode" value="prefill" checked class="accent-indigo-600" />
+                <span>Điền sẵn thông tin đã có — <b>chỉ để trống chỗ thiếu</b> (HS đối chiếu &amp; điền bổ sung)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+                <input type="radio" name="infoFillMode" value="blank" class="accent-indigo-600" />
+                <span>Để trống toàn bộ cột thông tin (chỉ in STT + Họ tên để HS khai mới)</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/70">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-indigo-900">
+                <input type="checkbox" name="onlyMissing" class="accent-indigo-600" />
+                <span>Chỉ in HS còn thiếu thông tin (${missingCount}/${studentsBase.length} HS)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                <span>Thêm dòng trống cuối bảng:</span>
+                <input type="number" name="blankRows" min="0" max="15" value="3" class="w-14 px-2 py-1 rounded-lg border border-indigo-200 bg-white text-center font-bold" />
               </label>
             </div>
           </div>
@@ -4711,7 +4748,7 @@
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
               <input type="checkbox" name="showCode" checked /> In Mã HS
             </label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+            <label id="pr-phone-wrap" class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
               <input type="checkbox" name="showPhone" checked /> In SĐT liên hệ
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
@@ -4729,16 +4766,47 @@
         <button type="button" id="pr-go" class="btn-primary inline-flex items-center gap-1.5">In khổ A4</button>
       `,
       onMount: (root, close) => {
+        const defaultTitle = `DANH SÁCH HỌC SINH ${grp.name.toUpperCase()} — NĂM HỌC ${global.Store.data.termName}`;
+        const infoTitle = `PHIẾU BỔ SUNG THÔNG TIN HỌC SINH — ${grp.name.toUpperCase()} (${global.Store.data.termName})`;
+        const updateUi = () => {
+          const fd = new FormData(root.querySelector('#pr-form'));
+          const preset = fd.get('preset') || 'sign';
+          const isInfo = preset === 'info';
+          root.querySelector('#pr-info-opts')?.classList.toggle('hidden', !isInfo);
+          root.querySelector('#pr-phone-wrap')?.classList.toggle('hidden', isInfo);
+          const titleInp = root.querySelector('#pr-title');
+          if (titleInp) {
+            if (isInfo && titleInp.value.trim() === defaultTitle) titleInp.value = infoTitle;
+            else if (!isInfo && titleInp.value.trim() === infoTitle) titleInp.value = defaultTitle;
+          }
+          const onlyMissing = isInfo && fd.get('onlyMissing') === 'on';
+          const cnt = onlyMissing ? missingCount : studentsBase.length;
+          const blankRows = isInfo ? Math.max(0, Math.min(15, Number(fd.get('blankRows')) || 0)) : 0;
+          const sumEl = root.querySelector('#pr-summary');
+          if (sumEl) {
+            sumEl.innerHTML = isInfo
+              ? `Sẵn sàng in <b>${cnt} học sinh</b>${blankRows > 0 ? ` (+ ${blankRows} dòng trống)` : ''} của nhóm <b>${esc(grp.code)}</b> trên khổ giấy <b>A4 ngang</b> để HS điền/bổ sung thông tin.`
+              : `Sẵn sàng in <b>${studentsBase.length} học sinh đang học</b> của nhóm <b>${esc(grp.code)}</b> trên khổ giấy A4 dọc.`;
+          }
+        };
+        root.querySelector('#pr-form')?.addEventListener('change', updateUi);
+        root.querySelector('#pr-form')?.addEventListener('input', updateUi);
+        updateUi();
+
         root.querySelector('#pr-cancel')?.addEventListener('click', close);
         root.querySelector('#pr-go')?.addEventListener('click', () => {
           const fd = new FormData(root.querySelector('#pr-form'));
           const docTitle = String(fd.get('docTitle') || `DANH SÁCH ${grp.name}`).trim();
           const preset = fd.get('preset') || 'sign';
+          const isInfo = preset === 'info';
+          const infoFillMode = fd.get('infoFillMode') || 'prefill';
+          const onlyMissing = isInfo && fd.get('onlyMissing') === 'on';
+          const blankRows = isInfo ? Math.max(0, Math.min(15, Number(fd.get('blankRows')) || 0)) : 0;
           const showCode = fd.get('showCode') === 'on';
           const showPhone = fd.get('showPhone') === 'on';
           const sortAlpha = fd.get('sortAlpha') === 'on';
 
-          const list = studentsBase.slice();
+          let list = onlyMissing ? studentsBase.filter(isMissingInfo) : studentsBase.slice();
           if (sortAlpha) {
             list.sort((a, b) => {
               const na = a.fullName.trim().split(/\s+/).pop() || a.fullName;
@@ -4747,32 +4815,84 @@
             });
           }
 
-          let extraHeaders = '';
-          let extraCells = '';
-          if (preset === 'cash') {
-            extraHeaders = '<th style="width:110px">Số tiền</th><th style="width:85px">Ngày nộp</th><th style="width:95px">Ký nhận</th>';
-            extraCells = '<td></td><td></td><td></td>';
-          } else if (preset === 'attendance') {
-            extraHeaders = '<th style="width:44px">B1</th><th style="width:44px">B2</th><th style="width:44px">B3</th><th style="width:44px">B4</th><th style="width:44px">B5</th><th style="width:90px">Ghi chú</th>';
-            extraCells = '<td></td><td></td><td></td><td></td><td></td><td></td>';
-          } else {
-            extraHeaders = '<th style="width:115px">Ký nhận</th><th style="width:130px">Ghi chú</th>';
-            extraCells = '<td></td><td></td>';
-          }
+          let tableHeadHtml = '';
+          let rowsHtml = '';
+          let pageOrientation = 'portrait';
 
-          const rowsHtml = list.map((s, i) => {
-            const phone = s.fatherPhone || s.motherPhone || s.studentPhone || s.phone1 || s.phone2 || '';
-            return `
+          if (isInfo) {
+            pageOrientation = 'landscape';
+            const prefill = infoFillMode === 'prefill';
+            tableHeadHtml = `
+              <tr>
+                <th style="width:34px">STT</th>
+                ${showCode ? '<th style="width:66px">Mã HS</th>' : ''}
+                <th style="width:155px">Họ và tên</th>
+                <th style="width:62px">Lớp</th>
+                <th style="width:110px">Trường</th>
+                <th style="width:105px">SĐT / Zalo HS</th>
+                <th style="width:105px">SĐT / Zalo Bố</th>
+                <th style="width:105px">SĐT / Zalo Mẹ</th>
+                <th>Địa chỉ</th>
+              </tr>
+            `;
+            const stuRows = list.map((s, i) => `
               <tr>
                 <td class="tc">${i + 1}</td>
                 ${showCode ? `<td class="tc mono">${esc(s.studentCode || '')}</td>` : ''}
                 <td class="bold">${esc(s.fullName)}</td>
-                <td class="tc">${esc(s.schoolClass || '')}</td>
-                ${showPhone ? `<td class="tc">${esc(phone)}</td>` : ''}
-                ${extraCells}
+                <td class="tc">${prefill ? esc(s.schoolClass || '') : ''}</td>
+                <td>${prefill ? esc(s.school || '') : ''}</td>
+                <td class="tc">${prefill ? esc(s.studentPhone || '') : ''}</td>
+                <td class="tc">${prefill ? esc(s.fatherPhone || s.phone1 || '') : ''}</td>
+                <td class="tc">${prefill ? esc(s.motherPhone || s.phone2 || '') : ''}</td>
+                <td>${prefill ? esc(s.address || '') : ''}</td>
+              </tr>
+            `).join('');
+            const extraBlankHtml = Array.from({ length: blankRows }, (_, idx) => `
+              <tr>
+                <td class="tc">${list.length + idx + 1}</td>
+                ${showCode ? '<td></td>' : ''}
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+              </tr>
+            `).join('');
+            rowsHtml = stuRows + extraBlankHtml;
+          } else {
+            let extraHeaders = '';
+            let extraCells = '';
+            if (preset === 'cash') {
+              extraHeaders = '<th style="width:110px">Số tiền</th><th style="width:85px">Ngày nộp</th><th style="width:95px">Ký nhận</th>';
+              extraCells = '<td></td><td></td><td></td>';
+            } else if (preset === 'attendance') {
+              extraHeaders = '<th style="width:44px">B1</th><th style="width:44px">B2</th><th style="width:44px">B3</th><th style="width:44px">B4</th><th style="width:44px">B5</th><th style="width:90px">Ghi chú</th>';
+              extraCells = '<td></td><td></td><td></td><td></td><td></td><td></td>';
+            } else {
+              extraHeaders = '<th style="width:115px">Ký nhận</th><th style="width:130px">Ghi chú</th>';
+              extraCells = '<td></td><td></td>';
+            }
+            tableHeadHtml = `
+              <tr>
+                <th style="width:36px">STT</th>
+                ${showCode ? '<th style="width:72px">Mã HS</th>' : ''}
+                <th>Họ và tên</th>
+                <th style="width:65px">Lớp</th>
+                ${showPhone ? '<th style="width:98px">SĐT liên hệ</th>' : ''}
+                ${extraHeaders}
               </tr>
             `;
-          }).join('');
+            rowsHtml = list.map((s, i) => {
+              const phone = s.fatherPhone || s.motherPhone || s.studentPhone || s.phone1 || s.phone2 || '';
+              return `
+                <tr>
+                  <td class="tc">${i + 1}</td>
+                  ${showCode ? `<td class="tc mono">${esc(s.studentCode || '')}</td>` : ''}
+                  <td class="bold">${esc(s.fullName)}</td>
+                  <td class="tc">${esc(s.schoolClass || '')}</td>
+                  ${showPhone ? `<td class="tc">${esc(phone)}</td>` : ''}
+                  ${extraCells}
+                </tr>
+              `;
+            }).join('');
+          }
 
           const todayVN = isoToVN(isoToday(0));
           const html = `<!doctype html>
@@ -4781,16 +4901,17 @@
 <meta charset="utf-8" />
 <title>${esc(docTitle)}</title>
 <style>
-  @page { size: A4 portrait; margin: 12mm; }
+  @page { size: A4 ${pageOrientation}; margin: ${isInfo ? '10mm' : '12mm'}; }
   * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #111; margin: 0; font-size: 12px; }
-  .head { text-align: center; margin-bottom: 12px; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111; margin: 0; font-size: ${isInfo ? '11.5px' : '12px'}; }
+  .head { text-align: center; margin-bottom: 10px; }
   .head h1 { font-size: 16px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.3px; }
   .meta { font-size: 11px; color: #444; }
+  .note-sub { font-size: 11px; color: #333; font-style: italic; margin-top: 3px; }
   table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { border: 1px solid #333; padding: 6px 7px; vertical-align: middle; }
+  th, td { border: 1px solid #333; padding: ${isInfo ? '6px 6px' : '6px 7px'}; vertical-align: middle; }
   th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
-  td { height: 26px; }
+  td { height: ${isInfo ? '32px' : '26px'}; }
   .tc { text-align: center; }
   .bold { font-weight: 600; }
   .mono { font-family: Consolas, monospace; font-size: 11px; }
@@ -4804,36 +4925,28 @@
 </head>
 <body>
   <div class="toolbar no-print">
-    <span>Xem trước bản in A4 — ${esc(grp.name)} (${list.length} học sinh)</span>
+    <span>Xem trước bản in A4 ${isInfo ? 'ngang' : 'dọc'} — ${esc(grp.name)} (${list.length} học sinh)</span>
     <button onclick="window.print()">In ngay (Ctrl + P)</button>
   </div>
   <div class="head">
     <h1>${esc(docTitle)}</h1>
     <div class="meta">Lịch học: ${esc(grp.scheduleLabel || '—')} · Sĩ số: ${list.length} học sinh · Ngày in: ${esc(todayVN)}</div>
+    ${isInfo ? `<div class="note-sub">Các em kiểm tra thông tin đã in (nếu thiếu hoặc chưa chính xác, vui lòng ghi bổ sung / sửa rõ ràng vào ô tương ứng).</div>` : ''}
   </div>
   <table>
-    <thead>
-      <tr>
-        <th style="width:36px">STT</th>
-        ${showCode ? '<th style="width:72px">Mã HS</th>' : ''}
-        <th>Họ và tên</th>
-        <th style="width:65px">Lớp</th>
-        ${showPhone ? '<th style="width:98px">SĐT liên hệ</th>' : ''}
-        ${extraHeaders}
-      </tr>
-    </thead>
+    <thead>${tableHeadHtml}</thead>
     <tbody>
-      ${rowsHtml || '<tr><td colspan="10" class="tc">Chưa có học sinh đang học</td></tr>'}
+      ${rowsHtml || '<tr><td colspan="10" class="tc">Không có học sinh nào</td></tr>'}
     </tbody>
   </table>
   <div class="foot">
-    <div>Tổng số: <b>${list.length}</b> học sinh</div>
+    <div>Tổng số: <b>${list.length}</b> học sinh${isInfo && blankRows > 0 ? ` (+ ${blankRows} dòng bổ sung)` : ''}</div>
     <div>Người lập danh sách: ________________________</div>
   </div>
 </body>
 </html>`;
 
-          const win = window.open('', '_blank', 'width=900,height=700');
+          const win = window.open('', '_blank', isInfo ? 'width=1100,height=720' : 'width=900,height=700');
           if (!win) {
             showToast('Trình duyệt đang chặn cửa sổ in. Hãy cho phép bật popup để in A4.', 'warning');
             return;
