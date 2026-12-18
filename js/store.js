@@ -15,16 +15,24 @@
     { id: 'bank-3', label: 'Tài khoản HKD', bankId: 'BIDV', accountNo: '', accountName: '' }
   ];
   const DEFAULT_TIME_SLOTS = [
-    '7h30 - 9h30',
-    '14h00 - 16h00',
-    '17h30 - 19h30',
-    '19h45 - 21h45'
+    '07:00 - 09:00',
+    '09:15 - 11:15',
+    '14:15 - 16:15',
+    '17:00 - 19:00',
+    '19:15 - 21:15'
   ];
   const LEGACY_SHIFT_MAP = {
-    S: '7h30 - 9h30',
-    C: '14h00 - 16h00',
-    T: '17h30 - 19h30',
-    'Đ': '19h45 - 21h45'
+    S: '07:00 - 09:00',
+    C: '14:15 - 16:15',
+    T: '17:00 - 19:00',
+    'Đ': '19:15 - 21:15'
+  };
+  const OLD_H_SLOT_TO_STD = {
+    '7h30 - 9h30': '07:00 - 09:00',
+    '07h30 - 09h30': '07:00 - 09:00',
+    '14h00 - 16h00': '14:15 - 16:15',
+    '17h30 - 19h30': '17:00 - 19:00',
+    '19h45 - 21h45': '19:15 - 21:15'
   };
   const OLD_DEFAULT_TUITION_TPL = 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em ({SoBuoi} buổi học từ ngày {NgayVaoHoc}): {SoTien}.{ChiTietDot}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!';
   const OLD_DEFAULT_ABSENT_TPL = 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em {HoTen} đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!';
@@ -179,6 +187,38 @@
     }
     if (!Array.isArray(data.timeSlots) || data.timeSlots.length === 0) {
       data.timeSlots = deepClone(DEFAULT_TIME_SLOTS);
+    }
+    // Chuẩn hóa 1 lần các khung giờ kiểu chữ 'h' cũ (VD: 19h45 - 21h45) sang chuẩn HH:MM - HH:MM
+    const normalizeLegacySlot = (sl) => {
+      const s = String(sl || '').trim();
+      if (!s) return s;
+      if (OLD_H_SLOT_TO_STD[s]) return OLD_H_SLOT_TO_STD[s];
+      if (LEGACY_SHIFT_MAP[s]) return LEGACY_SHIFT_MAP[s];
+      const m = /^(\d{1,2})\s*[hH]\s*(\d{0,2})\s*[-–]\s*(\d{1,2})\s*[hH]\s*(\d{0,2})$/.exec(s);
+      if (m) {
+        const p2 = (n) => String(Number(n || 0)).padStart(2, '0');
+        return `${p2(m[1])}:${p2(m[2])} - ${p2(m[3])}:${p2(m[4])}`;
+      }
+      return s;
+    };
+    if (!data.timeSlotsNormalizedV1) {
+      data.timeSlots = [...new Set(data.timeSlots.map(normalizeLegacySlot).filter(Boolean))];
+      (data.sessions || []).forEach((b) => {
+        if (b.timeSlot) b.timeSlot = normalizeLegacySlot(b.timeSlot);
+        if (b.shift) b.shift = normalizeLegacySlot(b.shift);
+      });
+      (data.groups || []).forEach((g) => {
+        if (g.defaultSlot) g.defaultSlot = normalizeLegacySlot(g.defaultSlot);
+        if (Array.isArray(g.defaultSlots)) {
+          g.defaultSlots = [...new Set(g.defaultSlots.map(normalizeLegacySlot).filter(Boolean))];
+        }
+        if (Array.isArray(g.weeklySchedule)) {
+          g.weeklySchedule.forEach((ws) => { ws.slot = normalizeLegacySlot(ws.slot); });
+          const fmt = formatWeeklyScheduleLabel(g.weeklySchedule);
+          if (fmt) g.scheduleLabel = fmt;
+        }
+      });
+      data.timeSlotsNormalizedV1 = true;
     }
     data.timeSlots = sortTimeSlotsList(data.timeSlots);
     if (!Array.isArray(data.paymentLogs)) {
@@ -599,7 +639,33 @@
         expectedTotal = billableSessions * unitPrice;
       } else {
         unitPrice = groupPrice;
-        expectedTotal = billableSessions * groupPrice;
+        // Tính HP theo buổi theo đúng đơn giá riêng của từng đợt (VD: Đợt 1 giá 50k, Đợt 2 giá 100k)
+        const buckets = this.getGroupPeriodSessionBuckets(student.groupCode);
+        if (buckets.length > 0) {
+          let sumByPeriodRates = 0;
+          buckets.forEach((bk) => {
+            const rate = bk.unitPrice > 0 ? bk.unitPrice : groupPrice;
+            let bkInRange = 0;
+            let bkAbs = 0;
+            let bkExc = 0;
+            (bk.sessions || []).forEach((b) => {
+              const bDt = parseVNDate(b.dateStr);
+              if (bDt && startDt && bDt < startDt) return;
+              if (bDt && dropDt && bDt > dropDt) return;
+              bkInRange++;
+              const stAtt = b.attendance && b.attendance[student.id];
+              if (stAtt === 'absent') bkAbs++;
+              else if (stAtt === 'excused') bkExc++;
+            });
+            const bkBillable = deductAbsent
+              ? Math.max(0, bkInRange - bkAbs - bkExc)
+              : Math.max(0, bkInRange - bkExc);
+            sumByPeriodRates += bkBillable * rate;
+          });
+          expectedTotal = sumByPeriodRates;
+        } else {
+          expectedTotal = billableSessions * groupPrice;
+        }
       }
 
       const br = this.getStudentPaidBreakdown(student);
@@ -693,8 +759,9 @@
       p.expectedPerStudent = p.pricePerSession > 0
         ? (p.plannedSessions * p.pricePerSession + p.extraFeePerStudent)
         : 0;
-      if (!opts.keepOverrides) {
-        p.customConfigured = true;
+      p.customConfigured = true;
+      // Luôn giữ nguyên cài đặt riêng (số buổi, tên đợt, bật/tắt) đã thiết lập cho từng nhóm
+      if (!p.groupOverrides || typeof p.groupOverrides !== 'object') {
         p.groupOverrides = {};
       }
       this.save();
@@ -1110,7 +1177,14 @@
           : null;
 
         const expectedGroupRev = this.canViewRevenue()
-          ? groupStudents.filter((s) => s.status === 'active').reduce((sum, s) => sum + (this.getStudentPeriodConfig(s, p).expectedPerStudent || 0), 0)
+          ? groupStudents.reduce((sum, s) => {
+              const paid = Number(this.getStudentPayment(s, p.id).amount) || 0;
+              if (s.status === 'active') {
+                const exp = this.getStudentPeriodConfig(s, p).expectedPerStudent || 0;
+                return sum + Math.max(exp, paid);
+              }
+              return sum + paid;
+            }, 0)
           : null;
 
         return {

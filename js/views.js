@@ -4217,8 +4217,6 @@
         root.querySelector('#g-cancel')?.addEventListener('click', close);
         root.querySelector('#g-save')?.addEventListener('click', () => {
           const fd = new FormData(root.querySelector('#grp-form'));
-          const p = Object.fromEntries(fd.entries());
-          p.deductAbsent = fd.get('deductAbsent') === 'on';
           const weeklySchedule = [];
           weekDays.forEach((wd) => {
             if (fd.get(`ws_day_${wd.day}`) === 'on') {
@@ -4226,12 +4224,21 @@
               weeklySchedule.push({ day: wd.day, slot: sl });
             }
           });
-          p.weeklySchedule = weeklySchedule;
-          p.weeklyScheduleManual = true;
-          p.scheduleLabel = global.Store.formatWeeklyScheduleLabel(weeklySchedule);
           const uniqSlots = [...new Set(weeklySchedule.map((x) => x.slot).filter(Boolean))];
-          p.defaultSlots = uniqSlots.length ? uniqSlots : [slots[0] || '17:00 - 19:00'];
-          p.defaultSlot = p.defaultSlots[0];
+          const p = {
+            code: String(fd.get('code') || '').trim(),
+            grade: Number(fd.get('grade')) || g.grade || 10,
+            name: String(fd.get('name') || '').trim(),
+            color: String(fd.get('color') || g.color || '#2563eb'),
+            pricePerSession: Number(fd.get('pricePerSession')) || 0,
+            deductAbsent: fd.get('deductAbsent') === 'on',
+            weeklySchedule,
+            weeklyScheduleManual: true,
+            scheduleLabel: global.Store.formatWeeklyScheduleLabel(weeklySchedule),
+            defaultSlots: uniqSlots.length ? uniqSlots : [slots[0] || '17:00 - 19:00'],
+            defaultSlot: uniqSlots.length ? uniqSlots[0] : (slots[0] || '17:00 - 19:00'),
+            periodSlots: g.periodSlots || {}
+          };
           const overrides = {};
           periods.forEach((per) => {
             overrides[per.id] = {
@@ -4244,8 +4251,7 @@
               otherFeeNote: String(fd.get('gp_othnote_' + per.id) || '').trim()
             };
           });
-          p.periodSlots = g.periodSlots || {};
-          if (!p.code.trim()) return showToast('Nhập mã nhóm.', 'error');
+          if (!p.code) return showToast('Nhập mã nhóm.', 'error');
           confirmModal({
             title: existing ? `Lưu cài đặt nhóm ${existing.code}?` : `Tạo nhóm lớp mới "${p.code.trim()}"?`,
             message: existing
