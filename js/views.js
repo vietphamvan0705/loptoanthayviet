@@ -1807,19 +1807,19 @@
         let idx = 1;
         if (absentNo.length > 0) {
           detailLines.push(`${idx++}. Vắng không phép (${absentNo.length} em):`);
-          absentNo.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          absentNo.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (excused.length > 0) {
           detailLines.push(`${idx++}. Xin nghỉ có phép (${excused.length} em):`);
-          excused.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          excused.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (late.length > 0) {
           detailLines.push(`${idx++}. Đi học muộn (${late.length} em):`);
-          late.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}`));
+          late.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
         if (noHw.length > 0) {
           detailLines.push(`${idx++}. Thiếu bài tập về nhà (${noHw.length} em):`);
-          noHw.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}`));
+          noHw.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
       }
 
@@ -2086,7 +2086,7 @@
           </div>
 
           <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50/70 border border-rose-200"></div>
-          <div class="sticky top-0 z-10 -mx-1 px-1 py-1.5 bg-white/95 backdrop-blur-xs border-b border-slate-100 space-y-1.5">
+          <div class="sticky -top-5 z-20 -mx-5 px-5 pt-2.5 pb-2 bg-white border-b border-slate-200 shadow-xs space-y-1.5">
             <div id="att-sticky-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
           </div>
@@ -6948,7 +6948,7 @@
           SiSo: '23/25',
           BaiHoc: '\n- Nội dung bài học: Tích phân từng phần.',
           TaiLieu: '',
-          DanhSachLuuY: '1. Vắng không phép (1 em):\n   1. Nguyễn Minh Anh (Lớp 12A1)\n2. Đi học muộn (1 em):\n   1. Trần Bảo Nam'
+          DanhSachLuuY: '1. Vắng không phép (1 em):\n   - Nguyễn Minh Anh (Lớp 12A1)\n2. Đi học muộn (1 em):\n   - Trần Bảo Nam'
         }
       },
       {
