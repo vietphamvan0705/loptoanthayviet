@@ -1,6 +1,6 @@
 {
-  "name": "Quản Lý Lớp Học Thêm",
-  "short_name": "Lớp Học Thêm",
+  "name": "Toán Thầy Việt — Quản Lý Lớp Học Thêm",
+  "short_name": "Toán Thầy Việt",
   "description": "Ứng dụng quản lý học sinh, lịch dạy, điểm danh, học phí và bảng điểm cho lớp học thêm (PC & Mobile).",
   "start_url": "./index.html",
   "display": "standalone",
@@ -10,10 +10,28 @@
   "lang": "vi",
   "icons": [
     {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

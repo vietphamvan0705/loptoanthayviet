@@ -1,8 +1,11 @@
-const CACHE_NAME = 'ql-lop-hoc-them-v13';
+const CACHE_NAME = 'ql-lop-hoc-them-v18';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
   './icon.svg',
   './css/styles.css',
   './js/seed-data.js',

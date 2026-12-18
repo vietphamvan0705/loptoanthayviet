@@ -37,10 +37,18 @@
   const OLD_DEFAULT_TUITION_TPL = 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em ({SoBuoi} buổi học từ ngày {NgayVaoHoc}): {SoTien}.{ChiTietDot}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!';
   const OLD_DEFAULT_ABSENT_TPL = 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em {HoTen} đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!';
   const DEFAULT_MESSAGE_TEMPLATES = {
-    absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
+    session_notice: 'THÔNG BÁO TÌNH HÌNH ĐIỂM DANH — NHÓM {Nhom}\nKính gửi Quý phụ huynh,\n\nThầy xin trân trọng thông báo tình hình học tập buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}) của Nhóm {Nhom}:\n- Sĩ số có mặt: {SiSo} học sinh.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
     cancel_group: 'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học Toán {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nBuổi nghỉ này không tính vào số buổi học và học phí của các em. Lịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!',
+    absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
     tuition_remind: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!',
     makeup: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng thông báo em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nMong Quý phụ huynh sắp xếp thời gian và phản hồi lại để thầy bố trí lịch học bù giúp em theo kịp tiến độ bài học.\n\nTrân trọng cảm ơn Quý phụ huynh!'
+  };
+  const STUDENT_MESSAGE_TEMPLATES = {
+    session_notice: 'THÔNG BÁO ĐIỂM DANH — NHÓM {Nhom}\nChào các em Nhóm {Nhom},\n\nThầy cập nhật tình hình buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}):\n- Sĩ số có mặt: {SiSo} bạn.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
+    cancel_group: 'THÔNG BÁO LỊCH NGHỈ — {TenNhomHoa}\nChào các em {TenNhom},\n\nBuổi học Toán ngày {Ngay}{KhungGioText} lớp mình tạm nghỉ{LyDoText} nhé.\nBuổi nghỉ này không tính vào số buổi và học phí. Lịch học bù (nếu có) thầy sẽ báo lại trên nhóm sau nhé!',
+    absent: 'Chào em {HoTen},\n\nBuổi học Toán Nhóm {Nhom} ngày {Ngay} ({KhungGio}) hôm nay em {TrangThai}.{ChiTietBai}\n\nEm nhớ chép bài và làm bài tập đầy đủ, cần học bù thì báo thầy sắp lịch nhé!',
+    tuition_remind: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nThầy gửi thông tin học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nEm gửi lại cho bố/mẹ hoặc chuyển khoản giúp thầy nhé. Cảm ơn em!',
+    makeup: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nHiện em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nEm xem lịch rồi nhắn lại cho thầy buổi nào đi học bù được để kịp bài nhé!'
   };
 
   function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -451,6 +459,10 @@
       return deepClone(DEFAULT_MESSAGE_TEMPLATES);
     },
 
+    getMessageTemplatePreset(style = 'parent') {
+      return deepClone(style === 'student' ? STUDENT_MESSAGE_TEMPLATES : DEFAULT_MESSAGE_TEMPLATES);
+    },
+
     getMessageTemplate(key) {
       return (this.data && this.data.messageTemplates && this.data.messageTemplates[key]) || DEFAULT_MESSAGE_TEMPLATES[key] || '';
     },
@@ -535,6 +547,7 @@
         defaultSlots: Array.isArray(grp.defaultSlots) && grp.defaultSlots.length ? grp.defaultSlots : [grp.defaultSlot || (this.data.timeSlots && this.data.timeSlots[2]) || '17h30 - 19h30'],
         weeklySchedule: Array.isArray(grp.weeklySchedule) ? grp.weeklySchedule : [],
         periodSlots: grp.periodSlots || {},
+        zaloGroupUrl: String(grp.zaloGroupUrl || '').trim(),
         color: grp.color || '#2563eb'
       };
       this.data.groups.push(newGrp);
@@ -567,7 +580,8 @@
         extraFee: nextExtraFee,
         extraFeeNote: nextExtraFeeNote,
         fee1Default: patch.fee1Default !== undefined ? (Number(patch.fee1Default) || 0) : cur.fee1Default,
-        fee2Default: patch.fee2Default !== undefined ? (Number(patch.fee2Default) || 0) : cur.fee2Default
+        fee2Default: patch.fee2Default !== undefined ? (Number(patch.fee2Default) || 0) : cur.fee2Default,
+        zaloGroupUrl: patch.zaloGroupUrl !== undefined ? String(patch.zaloGroupUrl || '').trim() : (cur.zaloGroupUrl || '')
       };
       this.data.groups[idx] = next;
 
@@ -1413,6 +1427,7 @@
         groups: this.data.groups,
         students: this.data.students,
         sessions: this.data.sessions,
+        cancelledSessions: this.data.cancelledSessions || [],
         scores: this.data.scores,
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
@@ -1423,12 +1438,21 @@
       const today = formatVNDate(new Date());
       this.data.termName = name;
       this.data.sessions = [];
+      this.data.cancelledSessions = [];
       this.data.scores = [];
       this.data.schoolScores = [];
       this.data.paymentLogs = [];
       this.data.periods = [
-        { id: 'p1', name: 'Đợt 1', plannedSessions: 24, expectedPerStudent: 0, expectedRevenue: 0 },
-        { id: 'p2', name: 'Đợt 2', plannedSessions: 24, expectedPerStudent: 0, expectedRevenue: 0 }
+        {
+          id: 'p1', name: 'Đợt 1', plannedSessions: 24,
+          pricePerSession: 0, materialFeePerStudent: 0, otherFeePerStudent: 0, otherFeeNote: '',
+          extraFeePerStudent: 0, expectedPerStudent: 0, expectedRevenue: 0, groupOverrides: {}
+        },
+        {
+          id: 'p2', name: 'Đợt 2', plannedSessions: 24,
+          pricePerSession: 0, materialFeePerStudent: 0, otherFeePerStudent: 0, otherFeeNote: '',
+          extraFeePerStudent: 0, expectedPerStudent: 0, expectedRevenue: 0, groupOverrides: {}
+        }
       ];
       if (copyActiveStudents) {
         this.data.students = this.data.students
@@ -1444,6 +1468,7 @@
               p1: { amount: 0, method: '', exempt: false, paidDate: '', note: '' },
               p2: { amount: 0, method: '', exempt: false, paidDate: '', note: '' }
             },
+            customPeriodFees: {},
             lastRemindedAt: ''
           }));
       } else {
@@ -1463,6 +1488,7 @@
         groups: this.data.groups,
         students: this.data.students,
         sessions: this.data.sessions,
+        cancelledSessions: this.data.cancelledSessions || [],
         scores: this.data.scores,
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
@@ -1475,6 +1501,7 @@
       this.data.groups = target.groups || [];
       this.data.students = target.students || [];
       this.data.sessions = target.sessions || [];
+      this.data.cancelledSessions = target.cancelledSessions || [];
       this.data.scores = target.scores || [];
       this.data.schoolScores = target.schoolScores || [];
       this.data.periods = target.periods || deepClone(DEFAULT_PERIODS);
@@ -2117,9 +2144,10 @@
       const list = [];
       const fPhone = student.fatherPhone || student.phone1;
       const mPhone = student.motherPhone || student.phone2;
+      // Ưu tiên SĐT Học sinh lên đầu (phù hợp thói quen nhắn trực tiếp cho HS), vẫn giữ Bố/Mẹ ngay bên dưới
+      if (student.studentPhone) list.push({ key: 'student', roleLabel: 'Học sinh', name: student.fullName, phone: student.studentPhone });
       if (fPhone) list.push({ key: 'father', roleLabel: 'Bố', name: student.fatherName || 'Bố', phone: fPhone });
       if (mPhone) list.push({ key: 'mother', roleLabel: 'Mẹ', name: student.motherName || 'Mẹ', phone: mPhone });
-      if (student.studentPhone) list.push({ key: 'student', roleLabel: 'Học sinh', name: student.fullName, phone: student.studentPhone });
       if (student.guardianPhone) list.push({ key: 'guardian', roleLabel: 'Người bảo hộ', name: student.guardianName || 'Người bảo hộ', phone: student.guardianPhone });
       return list;
     },

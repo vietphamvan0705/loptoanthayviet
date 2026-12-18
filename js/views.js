@@ -759,6 +759,7 @@
             <button data-action="open-weekly-schedule" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Thời khóa biểu</button>
             ${isAdmin ? `<button data-action="open-payment-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Sổ thu tiền</button>` : ''}
             ${isAdmin ? `<button data-action="manage-slots" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Khung giờ</button>` : ''}
+            ${isAdmin ? `<button data-action="open-message-templates" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 border-indigo-200 bg-indigo-50/60 text-indigo-800 hover:bg-indigo-100/70" title="Chỉnh sửa 5 mẫu tin nhắn Zalo gửi nhóm & gửi cá nhân HS"><i data-lucide="message-square-text" class="w-3.5 h-3.5 text-indigo-600"></i> Mẫu tin nhắn</button>` : ''}
             ${isAdmin ? `<button data-action="add-group" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Nhóm mới</button>` : ''}
             <label for="inp-import-excel" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Nhập thêm hoặc cập nhật thông tin HS từ file Excel (.xlsx)">
               <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập Excel
@@ -1755,47 +1756,51 @@
       const absentNo = students.filter((st) => att[st.id] === 'absent');
       const excused = students.filter((st) => att[st.id] === 'excused');
       const late = students.filter((st) => att[st.id] === 'present' && flags[st.id]?.late);
-      const noHw = students.filter((st) => flags[st.id]?.noHw);
+      const noHw = students.filter((st) => att[st.id] === 'present' && flags[st.id]?.noHw);
       const presentCnt = students.length - absentNo.length - excused.length;
 
-      const blocks = [
-        `THÔNG BÁO TÌNH HÌNH ĐIỂM DANH — NHÓM ${sess.groupCode}`,
-        `Kính gửi Quý phụ huynh,`,
-        ``,
-        `Thầy xin trân trọng thông báo tình hình học tập buổi ${sess.sessionNumber} (ngày ${currentDateStr}, khung giờ ${slotText}) của Nhóm ${sess.groupCode}:`,
-        `- Sĩ số có mặt: ${presentCnt}/${students.length} học sinh.`
-      ];
-      if (lessonTopic) blocks.push(`- Nội dung bài học: ${lessonTopic}.`);
-      if (materialLink) blocks.push(`- Tài liệu / Đề bài buổi học: ${materialLink}`);
+      const baiHoc = lessonTopic ? `\n- Nội dung bài học: ${lessonTopic}.` : '';
+      const taiLieu = materialLink ? `\n- Tài liệu / Đề bài buổi học: ${materialLink}` : '';
 
+      const detailLines = [];
       if (absentNo.length === 0 && excused.length === 0 && late.length === 0 && noHw.length === 0) {
-        blocks.push('', 'Toàn thể học sinh của nhóm đã tham gia học đầy đủ và có ý thức học tập nghiêm túc.');
-        blocks.push('', 'Trân trọng cảm ơn sự phối hợp của Quý phụ huynh!');
+        detailLines.push('Cả nhóm đã tham gia học đầy đủ và có ý thức học tập nghiêm túc.');
       } else {
+        let idx = 1;
         if (absentNo.length > 0) {
-          blocks.push('', `1. Học sinh vắng mặt không phép (${absentNo.length} em):`);
-          absentNo.forEach((st, i) => blocks.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          detailLines.push(`${idx++}. Vắng không phép (${absentNo.length} em):`);
+          absentNo.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (excused.length > 0) {
-          blocks.push('', `2. Học sinh xin nghỉ có phép (${excused.length} em):`);
-          excused.forEach((st, i) => blocks.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          detailLines.push(`${idx++}. Xin nghỉ có phép (${excused.length} em):`);
+          excused.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (late.length > 0) {
-          blocks.push('', `3. Học sinh đi học muộn (${late.length} em):`);
-          late.forEach((st, i) => blocks.push(`   ${i + 1}. ${st.fullName}`));
+          detailLines.push(`${idx++}. Đi học muộn (${late.length} em):`);
+          late.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}`));
         }
         if (noHw.length > 0) {
-          blocks.push('', `4. Học sinh chưa hoàn thành bài tập về nhà (${noHw.length} em):`);
-          noHw.forEach((st, i) => blocks.push(`   ${i + 1}. ${st.fullName}`));
+          detailLines.push(`${idx++}. Thiếu bài tập về nhà (${noHw.length} em):`);
+          noHw.forEach((st, i) => detailLines.push(`   ${i + 1}. ${st.fullName}`));
         }
-        blocks.push('', 'Kính mong Quý phụ huynh nắm thông tin, nhắc nhở các em ghi chép bài và hoàn thành nội dung học bù đầy đủ.');
-        blocks.push('Trân trọng cảm ơn Quý phụ huynh!');
       }
-      return blocks.join('\n');
+
+      return global.Store.renderMessageTemplate('session_notice', {
+        Nhom: sess.groupCode,
+        BuoiSo: String(sess.sessionNumber),
+        Ngay: currentDateStr,
+        KhungGio: slotText,
+        SiSo: `${presentCnt}/${students.length}`,
+        BaiHoc: baiHoc,
+        TaiLieu: taiLieu,
+        DanhSachLuuY: detailLines.join('\n')
+      });
     }
 
     function openNoticePreviewModal() {
       const msgText = buildSessionNoticeMessage();
+      const grpObj = global.Store.getGroup(sess.groupCode) || {};
+      const zaloGrpUrl = String(grpObj.zaloGroupUrl || '').trim();
       const overlay = document.createElement('div');
       overlay.className = 'modal-backdrop';
       overlay.dataset.topOverlay = 'true';
@@ -1809,18 +1814,31 @@
             <button type="button" id="np-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
           </div>
           <div class="modal-body space-y-3">
-            <p class="text-xs text-slate-500">Bạn có thể sửa nhanh nội dung bên dưới rồi bấm <b>Copy tin nhắn</b> để dán thẳng vào nhóm Zalo lớp / phụ huynh.</p>
+            <p class="text-xs text-slate-500">Bạn có thể sửa nhanh nội dung bên dưới rồi bấm <b>Copy tin nhắn</b>${zaloGrpUrl ? ' hoặc <b>Copy & Mở nhóm Zalo</b>' : ' (có thể gắn Link nhóm Zalo trong Cài đặt nhóm để mở 1 chạm)'}.</p>
             <textarea id="np-text" rows="12" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed font-medium text-slate-800">${esc(msgText)}</textarea>
           </div>
           <div class="modal-footer">
+            ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin nhóm</button>` : ''}
             <button type="button" id="np-close" class="btn-secondary">Đóng</button>
-            <button type="button" id="np-copy" class="btn-primary">Copy tin nhắn thông báo</button>
+            <button type="button" id="np-copy" class="${zaloGrpUrl ? 'btn-soft' : 'btn-primary'}">Copy tin nhắn</button>
+            ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary">Copy & Mở nhóm Zalo</button>` : ''}
           </div>
         </div>
       `;
       document.body.appendChild(overlay);
       overlay.querySelector('#np-x')?.addEventListener('click', closeOv);
       overlay.querySelector('#np-close')?.addEventListener('click', closeOv);
+      overlay.querySelector('#np-edit-tpl')?.addEventListener('click', () => {
+        closeOv();
+        openMessageTemplatesModal('session_notice');
+      });
+      overlay.querySelector('#np-copy-zalo')?.addEventListener('click', () => {
+        const val = overlay.querySelector('#np-text').value;
+        copyText(val).then(() => {
+          showToast(`Đã copy tin nhắn & mở nhóm Zalo ${sess.groupCode}!`);
+          window.open(zaloGrpUrl, '_blank', 'noopener');
+        });
+      });
       overlay.querySelector('#np-copy')?.addEventListener('click', () => {
         const val = overlay.querySelector('#np-text').value;
         copyText(val).then(() => {
@@ -1861,6 +1879,28 @@
     }
 
     function renderAbsentPanel(root) {
+      const stickyBar = root.querySelector('#att-sticky-bar');
+      if (stickyBar) {
+        let cntPresent = 0, cntAbsent = 0, cntExcused = 0, cntLate = 0, cntNoHw = 0;
+        students.forEach((st) => {
+          const a = att[st.id];
+          const fl = flags[st.id] || {};
+          if (a === 'absent') cntAbsent++;
+          else if (a === 'excused') cntExcused++;
+          else {
+            cntPresent++;
+            if (fl.late) cntLate++;
+            if (fl.noHw) cntNoHw++;
+          }
+        });
+        stickyBar.innerHTML = `
+          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold">Có mặt: ${cntPresent}/${students.length}</span>
+          <span class="px-2 py-0.5 rounded-md ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 font-extrabold' : 'bg-slate-100 text-slate-500 font-semibold'}">Vắng: ${cntAbsent}</span>
+          <span class="px-2 py-0.5 rounded-md ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 font-extrabold' : 'bg-slate-100 text-slate-500 font-semibold'}">Phép: ${cntExcused}</span>
+          <span class="px-2 py-0.5 rounded-md ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'}">Muộn: ${cntLate}</span>
+          ${cntNoHw > 0 ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 font-bold">Thiếu BTVN: ${cntNoHw}</span>` : ''}
+        `;
+      }
       const box = root.querySelector('#absent-zalo-panel');
       if (!box) return;
       const notifyList = students.filter((st) => {
@@ -1871,19 +1911,24 @@
       if (notifyList.length === 0) {
         box.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số & ý thức tốt (${students.length}/${students.length} HS). Tích Vắng / Có phép bên dưới để báo phụ huynh.</div>
-            <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold shrink-0">Xuất tin nhắn lớp</button>
+            <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số & ý thức tốt (${students.length}/${students.length} HS). Tích Vắng / Có phép bên dưới để báo Zalo.</div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">⚙ Sửa mẫu tin</button>` : ''}
+              <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold">Xuất tin nhắn lớp</button>
+            </div>
           </div>
         `;
         box.querySelector('#btn-export-abs-msg')?.addEventListener('click', openNoticePreviewModal);
+        box.querySelector('#btn-edit-att-tpl')?.addEventListener('click', () => openMessageTemplatesModal('session_notice'));
         return;
       }
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) — Gửi Zalo phụ huynh:</div>
+          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) — Gửi Zalo:</div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
-            <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Xuất tin nhắn thông báo</button>
+            ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">⚙ Sửa mẫu tin</button>` : ''}
+            <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Xuất tin nhắn lớp</button>
             <button type="button" id="btn-copy-abs-list" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold">Copy nhanh</button>
           </div>
         </div>
@@ -1917,6 +1962,7 @@
       `;
 
       box.querySelector('#btn-export-abs-msg')?.addEventListener('click', openNoticePreviewModal);
+      box.querySelector('#btn-edit-att-tpl')?.addEventListener('click', () => openMessageTemplatesModal('absent'));
       box.querySelector('#btn-copy-abs-list')?.addEventListener('click', () => {
         copyText(buildSessionNoticeMessage()).then(() => showToast('Đã copy tin nhắn thông báo HS vắng!'));
       });
@@ -2002,7 +2048,10 @@
           </div>
 
           <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50/70 border border-rose-200"></div>
-          <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs" />
+          <div class="sticky top-0 z-10 -mx-1 px-1 py-1.5 bg-white/95 backdrop-blur-xs border-b border-slate-100 space-y-1.5">
+            <div id="att-sticky-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+            <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
           <div id="att-list" class="space-y-1.5">
             ${students.map((st, i) => {
               const cur = att[st.id];
@@ -2037,6 +2086,23 @@
         });
         root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; });
         root.querySelector('#att-link')?.addEventListener('input', (e) => { materialLink = e.target.value; });
+        const syncRowUI = (row, sid) => {
+          const val = att[sid];
+          const fl = flags[sid] || {};
+          row.querySelectorAll('.ab').forEach((b) => {
+            const v = b.dataset.v;
+            b.className = 'ab px-2.5 py-1 rounded-lg text-xs font-bold border ' + (
+              v === val ? (v === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-500 border-slate-200'
+            );
+          });
+          row.querySelectorAll('.fb').forEach((fb) => {
+            const fk = fb.dataset.flag;
+            const on = !!fl[fk];
+            fb.className = 'fb px-2 py-1 rounded-lg text-[11px] font-bold border ' + (
+              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-400 border-slate-200'
+            );
+          });
+        };
         root.querySelector('#att-list')?.addEventListener('click', (e) => {
           const fBtn = e.target.closest('.fb');
           if (fBtn) {
@@ -2045,24 +2111,30 @@
             const fk = fBtn.dataset.flag;
             if (!flags[sid]) flags[sid] = {};
             flags[sid][fk] = !flags[sid][fk];
-            const on = !!flags[sid][fk];
-            fBtn.className = 'fb px-2 py-1 rounded-lg text-[11px] font-bold border ' + (
-              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-400 border-slate-200'
-            );
+            // Đang tích Vắng / Có phép mà bấm Đi muộn hoặc Thiếu BTVN => tự chuyển sang Có mặt
+            if (flags[sid][fk] && att[sid] !== 'present') {
+              att[sid] = 'present';
+            }
+            syncRowUI(row, sid);
             renderAbsentPanel(root);
             return;
           }
           const btn = e.target.closest('.ab');
           if (!btn) return;
           const row = btn.closest('[data-sid]');
-          const val = btn.dataset.v;
-          att[row.dataset.sid] = val;
-          row.querySelectorAll('.ab').forEach((b) => {
-            const v = b.dataset.v;
-            b.className = 'ab px-2.5 py-1 rounded-lg text-xs font-bold border ' + (
-              v === val ? (v === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-500 border-slate-200'
-            );
-          });
+          const sid = row.dataset.sid;
+          const clickedVal = btn.dataset.v;
+          // Bấm lại vào nút Vắng / Có phép đang chọn => tự tích bỏ nghỉ (quay về Có mặt)
+          if ((clickedVal === 'absent' || clickedVal === 'excused') && att[sid] === clickedVal) {
+            att[sid] = 'present';
+          } else {
+            att[sid] = clickedVal;
+          }
+          // Chuyển sang Vắng / Có phép => tự tắt cờ Đi muộn & Thiếu BTVN
+          if (att[sid] !== 'present' && flags[sid]) {
+            flags[sid] = {};
+          }
+          syncRowUI(row, sid);
           renderAbsentPanel(root);
         });
         root.querySelector('#att-del')?.addEventListener('click', () => {
@@ -2679,9 +2751,41 @@
   function openPaymentLogModal() {
     if (!global.Store.isAdmin()) return;
     let roleFilter = 'all';
+    let monthFilter = 'all';
+    let groupFilter = 'all';
+
+    const getLogMonthKey = (l) => {
+      if (l.timestamp) {
+        const d = new Date(l.timestamp);
+        if (!Number.isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+      }
+      const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(l.dateStr || ''));
+      if (m) return `${m[3]}-${String(Number(m[2])).padStart(2, '0')}`;
+      return '';
+    };
+
+    const formatMonthLabel = (mk) => {
+      const [y, m] = mk.split('-');
+      return `Tháng ${Number(m)}/${y}`;
+    };
 
     function renderLogBody() {
-      const logs = (global.Store.data.paymentLogs || []).filter((l) => roleFilter === 'all' || l.collectorRole === roleFilter);
+      const allLogs = global.Store.data.paymentLogs || [];
+      const monthSet = new Set();
+      const now = new Date();
+      monthSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+      allLogs.forEach((l) => { const mk = getLogMonthKey(l); if (mk) monthSet.add(mk); });
+      const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      const groups = global.Store.data.groups || [];
+
+      const logs = allLogs.filter((l) => {
+        if (roleFilter !== 'all' && l.collectorRole !== roleFilter) return false;
+        if (monthFilter !== 'all' && getLogMonthKey(l) !== monthFilter) return false;
+        if (groupFilter !== 'all' && l.groupCode !== groupFilter) return false;
+        return true;
+      });
       const total = logs.reduce((a, l) => a + (Number(l.amount) || 0), 0);
       const cash = logs.filter((l) => /tiền mặt|tm/i.test(l.method)).reduce((a, l) => a + (Number(l.amount) || 0), 0);
       const transfer = total - cash;
@@ -2694,13 +2798,30 @@
               <button type="button" data-pl-f="assistant" class="px-3 py-1 rounded-lg ${roleFilter === 'assistant' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-500'}">Trợ giảng thu</button>
               <button type="button" data-pl-f="admin" class="px-3 py-1 rounded-lg ${roleFilter === 'admin' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500'}">Giáo viên thu</button>
             </div>
-            <div class="text-xs text-slate-600">
-              Tổng: <b class="text-emerald-700">${global.Store.formatMoney(total)}</b> · Tiền mặt: <b>${global.Store.formatMoney(cash)}</b> · CK: <b>${global.Store.formatMoney(transfer)}</b>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <select id="pl-month" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                <option value="all" ${monthFilter === 'all' ? 'selected' : ''}>Tất cả các tháng</option>
+                ${months.map((mk) => `<option value="${esc(mk)}" ${monthFilter === mk ? 'selected' : ''}>${esc(formatMonthLabel(mk))}</option>`).join('')}
+              </select>
+              <select id="pl-group" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">
+                <option value="all" ${groupFilter === 'all' ? 'selected' : ''}>Tất cả các nhóm</option>
+                ${groups.map((g) => `<option value="${esc(g.code)}" ${groupFilter === g.code ? 'selected' : ''}>${esc(g.name || ('Nhóm ' + g.code))}</option>`).join('')}
+              </select>
             </div>
           </div>
-          ${logs.length === 0 ? '<p class="text-sm text-slate-400 py-6 text-center">Chưa có giao dịch thu tiền nào được ghi nhận từ phiên bản này.</p>' : `
+
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-700">Có <b>${logs.length}</b> giao dịch${monthFilter !== 'all' ? ` trong <b>${esc(formatMonthLabel(monthFilter))}</b>` : ''}${groupFilter !== 'all' ? ` · Nhóm <b>${esc(groupFilter)}</b>` : ''}</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <span>Tổng: <b class="text-emerald-700 text-sm">${global.Store.formatMoney(total)}</b></span>
+              <span>Tiền mặt: <b class="text-slate-800">${global.Store.formatMoney(cash)}</b></span>
+              <span>CK: <b class="text-blue-700">${global.Store.formatMoney(transfer)}</b></span>
+            </div>
+          </div>
+
+          ${logs.length === 0 ? '<p class="text-sm text-slate-400 py-6 text-center">Không có giao dịch thu tiền nào khớp bộ lọc.</p>' : `
             <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-              ${logs.slice(0, 100).map((l) => `
+              ${logs.slice(0, 150).map((l) => `
                 <div class="p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-white">
                   <div>
                     <span class="font-bold text-slate-900">${esc(l.studentName)}</span>
@@ -2724,12 +2845,23 @@
       size: 'lg',
       bodyHtml: `<div id="pl-root">${renderLogBody()}</div>`,
       onMount: (root) => {
+        const rerender = () => {
+          root.querySelector('#pl-root').innerHTML = renderLogBody();
+          bind();
+        };
         const bind = () => {
           root.querySelectorAll('[data-pl-f]').forEach((b) => b.addEventListener('click', () => {
             roleFilter = b.dataset.plF;
-            root.querySelector('#pl-root').innerHTML = renderLogBody();
-            bind();
+            rerender();
           }));
+          root.querySelector('#pl-month')?.addEventListener('change', (e) => {
+            monthFilter = e.target.value;
+            rerender();
+          });
+          root.querySelector('#pl-group')?.addEventListener('change', (e) => {
+            groupFilter = e.target.value;
+            rerender();
+          });
         };
         bind();
       }
@@ -3893,9 +4025,13 @@
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
         </div>
       `,
-      footerHtml: `<button type="button" id="qr-close" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="qr-zalo" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy tin & Mở Zalo</button>`,
+      footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="qr-zalo" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy tin & Mở Zalo</button>`,
       onMount: (root, close) => {
         root.querySelector('#qr-close')?.addEventListener('click', close);
+        root.querySelector('#qr-edit-tpl')?.addEventListener('click', () => {
+          close();
+          openMessageTemplatesModal('tuition_remind');
+        });
         const syncModeStyles = () => {
           root.querySelectorAll('.qr-mode-btn').forEach((btn) => {
             const on = btn.dataset.qrMode === selectedMode;
@@ -3997,6 +4133,10 @@
                 <input type="checkbox" name="deductAbsent" ${g.deductAbsent !== false ? 'checked' : ''} /> Trừ tiền buổi vắng (chỉ tính buổi thực học)
               </label>
             </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Link nhóm Zalo lớp <span class="font-normal text-slate-400">(tùy chọn — dán link https://zalo.me/g/... để bấm mở nhóm 1 chạm khi gửi thông báo)</span></label>
+            <input name="zaloGroupUrl" type="url" value="${esc(g.zaloGroupUrl || '')}" placeholder="https://zalo.me/g/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-blue-700" />
           </div>
 
           <!-- THỜI KHÓA BIỂU CỐ ĐỊNH CỦA NHÓM (CHỌN THỨ & KHUNG GIỜ RIÊNG TỪNG THỨ) -->
@@ -4240,6 +4380,7 @@
             scheduleLabel: global.Store.formatWeeklyScheduleLabel(weeklySchedule),
             defaultSlots: uniqSlots.length ? uniqSlots : [slots[0] || '17:00 - 19:00'],
             defaultSlot: uniqSlots.length ? uniqSlots[0] : (slots[0] || '17:00 - 19:00'),
+            zaloGroupUrl: String(fd.get('zaloGroupUrl') || '').trim(),
             periodSlots: g.periodSlots || {}
           };
           const overrides = {};
@@ -5608,7 +5749,10 @@
         </form>
       `,
       footerHtml: `
-        <button type="button" id="off-copy" class="mr-auto btn-soft">Copy tin nhắn báo nghỉ</button>
+        <div class="mr-auto flex flex-wrap gap-1.5">
+          <button type="button" id="off-copy" class="btn-soft">Copy tin báo nghỉ</button>
+          ${grp.zaloGroupUrl ? `<button type="button" id="off-copy-zalo" class="px-3 h-9 rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Copy & Mở nhóm Zalo</button>` : ''}
+        </div>
         <button type="button" id="off-cancel" class="btn-secondary">Đóng</button>
         <button type="button" id="off-save" class="px-4 h-9 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận nghỉ buổi</button>
       `,
@@ -5626,6 +5770,12 @@
 
         root.querySelector('#off-copy')?.addEventListener('click', () => {
           copyText(root.querySelector('#off-msg').value).then(() => showToast('Đã copy tin nhắn báo nghỉ! Dán gửi ngay vào nhóm Zalo.'));
+        });
+        root.querySelector('#off-copy-zalo')?.addEventListener('click', () => {
+          copyText(root.querySelector('#off-msg').value).then(() => {
+            showToast(`Đã copy tin nhắn & mở nhóm Zalo ${grp.name}!`);
+            window.open(grp.zaloGroupUrl, '_blank', 'noopener');
+          });
         });
         root.querySelector('#off-cancel')?.addEventListener('click', close);
         root.querySelector('#off-save')?.addEventListener('click', () => {
@@ -5676,7 +5826,10 @@
         </div>
       `,
       footerHtml: `
-        <button type="button" id="offd-copy" class="mr-auto btn-soft">Copy tin báo nghỉ</button>
+        <div class="mr-auto flex flex-wrap gap-1.5">
+          <button type="button" id="offd-copy" class="btn-soft">Copy tin báo nghỉ</button>
+          ${grp.zaloGroupUrl ? `<button type="button" id="offd-copy-zalo" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Mở nhóm Zalo</button>` : ''}
+        </div>
         <button type="button" id="offd-undo" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Hủy nghỉ & Mở dạy</button>
         <button type="button" id="offd-close" class="btn-secondary">Đóng</button>
       `,
@@ -5684,6 +5837,12 @@
         root.querySelector('#offd-close')?.addEventListener('click', close);
         root.querySelector('#offd-copy')?.addEventListener('click', () => {
           copyText(noticeText).then(() => showToast('Đã copy tin nhắn báo nghỉ!'));
+        });
+        root.querySelector('#offd-copy-zalo')?.addEventListener('click', () => {
+          copyText(noticeText).then(() => {
+            showToast(`Đã copy tin nhắn & mở nhóm Zalo ${grp.name}!`);
+            window.open(grp.zaloGroupUrl, '_blank', 'noopener');
+          });
         });
         root.querySelector('#offd-undo')?.addEventListener('click', () => {
           confirmModal({
@@ -6533,45 +6692,48 @@
     });
   }
 
-  // ===== POPUP CHỈNH SỬA 4 MẪU TIN NHẮN ZALO (CHÈN BIẾN 1 CHẠM + XEM TRƯỚC) =====
-  function openMessageTemplatesModal() {
+  // ===== POPUP CHỈNH SỬA 5 MẪU TIN NHẮN ZALO (GỬI NHÓM & CÁ NHÂN HS — CHÈN BIẾN 1 CHẠM + ĐỔI VĂN PHONG) =====
+  function openMessageTemplatesModal(initialKey = 'session_notice') {
     if (!global.Store.isAdmin()) return showToast('Chỉ Giáo viên mới được chỉnh sửa mẫu tin nhắn.', 'error');
     const defaults = global.Store.getDefaultMessageTemplates();
     const draft = {
-      absent: global.Store.getMessageTemplate('absent'),
+      session_notice: global.Store.getMessageTemplate('session_notice'),
       cancel_group: global.Store.getMessageTemplate('cancel_group'),
+      absent: global.Store.getMessageTemplate('absent'),
       tuition_remind: global.Store.getMessageTemplate('tuition_remind'),
       makeup: global.Store.getMessageTemplate('makeup')
     };
 
     const meta = [
       {
-        key: 'absent',
-        title: 'HS vắng buổi',
-        desc: 'Dùng khi gửi Zalo thông báo học sinh vắng / đi muộn / thiếu BTVN trong buổi điểm danh.',
+        key: 'session_notice',
+        title: 'Điểm danh (nhóm)',
+        desc: 'Dùng khi bấm "Xuất tin nhắn lớp" hoặc "Copy nhanh" trong buổi điểm danh để gửi vào nhóm Zalo lớp.',
         vars: [
-          ['{HoTen}', 'Họ tên HS'],
           ['{Nhom}', 'Mã nhóm'],
+          ['{BuoiSo}', 'Số thứ tự buổi'],
           ['{Ngay}', 'Ngày học'],
           ['{KhungGio}', 'Khung giờ'],
-          ['{BuoiSo}', 'Số thứ tự buổi'],
-          ['{TrangThai}', 'Trạng thái (nghỉ KP / có phép...)'],
-          ['{ChiTietBai}', 'Nội dung bài & tài liệu']
+          ['{SiSo}', 'Sĩ số có mặt'],
+          ['{BaiHoc}', 'Nội dung bài học'],
+          ['{TaiLieu}', 'Link tài liệu'],
+          ['{DanhSachLuuY}', 'DS vắng / muộn / thiếu BTVN']
         ],
         sample: {
-          HoTen: 'Nguyễn Minh Anh',
           Nhom: '12.1',
+          BuoiSo: '57',
           Ngay: '18/12/2026',
           KhungGio: '19:15 - 21:15',
-          BuoiSo: '57',
-          TrangThai: 'nghỉ học không phép',
-          ChiTietBai: '\n- Nội dung bài học hôm nay: Tích phân từng phần.'
+          SiSo: '23/25',
+          BaiHoc: '\n- Nội dung bài học: Tích phân từng phần.',
+          TaiLieu: '',
+          DanhSachLuuY: '1. Vắng không phép (1 em):\n   1. Nguyễn Minh Anh (Lớp 12A1)\n2. Đi học muộn (1 em):\n   1. Trần Bảo Nam'
         }
       },
       {
         key: 'cancel_group',
-        title: 'Nghỉ nhóm',
-        desc: 'Dùng khi bấm "Báo nghỉ nhóm" để thông báo cả lớp tạm nghỉ (không tính tiền).',
+        title: 'Báo nghỉ (nhóm)',
+        desc: 'Dùng khi bấm "Nghỉ / Báo nghỉ nhóm" để thông báo cả nhóm tạm nghỉ (không tính buổi & học phí).',
         vars: [
           ['{TenNhom}', 'Tên nhóm'],
           ['{TenNhomHoa}', 'Tên nhóm IN HOA'],
@@ -6590,8 +6752,31 @@
         }
       },
       {
+        key: 'absent',
+        title: 'Vắng / Muộn (cá nhân)',
+        desc: 'Dùng khi gửi Zalo riêng cho cá nhân HS / PH trong buổi điểm danh.',
+        vars: [
+          ['{HoTen}', 'Họ tên HS'],
+          ['{Nhom}', 'Mã nhóm'],
+          ['{Ngay}', 'Ngày học'],
+          ['{KhungGio}', 'Khung giờ'],
+          ['{BuoiSo}', 'Số thứ tự buổi'],
+          ['{TrangThai}', 'Trạng thái (nghỉ KP / có phép / đi muộn...)'],
+          ['{ChiTietBai}', 'Nội dung bài & tài liệu']
+        ],
+        sample: {
+          HoTen: 'Nguyễn Minh Anh',
+          Nhom: '12.1',
+          Ngay: '18/12/2026',
+          KhungGio: '19:15 - 21:15',
+          BuoiSo: '57',
+          TrangThai: 'nghỉ học không phép',
+          ChiTietBai: '\n- Nội dung bài học hôm nay: Tích phân từng phần.'
+        }
+      },
+      {
         key: 'tuition_remind',
-        title: 'Nhắc học phí / QR',
+        title: 'Nhắc học phí (cá nhân)',
         desc: 'Dùng trong popup VietQR và Nhắc học phí hàng loạt (tự tách rõ số buổi của riêng từng đợt).',
         vars: [
           ['{HoTen}', 'Họ tên HS'],
@@ -6612,7 +6797,7 @@
       },
       {
         key: 'makeup',
-        title: 'Hẹn học bù',
+        title: 'Hẹn học bù (cá nhân)',
         desc: 'Dùng trong mục Theo dõi & Ghép lịch Học bù.',
         vars: [
           ['{HoTen}', 'Họ tên HS'],
@@ -6626,18 +6811,26 @@
           Nhom: '12.1',
           SoBuoiVang: '2',
           CacBuoiVang: 'Buổi 52 (04/12/2026), Buổi 55 (14/12/2026)',
-          GoiYNhomBu: '\n\nQuý phụ huynh có thể cho em tham gia học bù ghép cùng các nhóm cùng Khối 12:\n- Toán 12.2: T3 (17:00 - 19:00) · T6 (19:15 - 21:15)'
+          GoiYNhomBu: '\n\nGợi ý các nhóm cùng Khối 12 có thể học bù ghép:\n- Toán 12.2: T3 (17:00 - 19:00) · T6 (19:15 - 21:15)'
         }
       }
     ];
 
-    let activeKey = 'absent';
+    let activeKey = meta.some((m) => m.key === initialKey) ? initialKey : 'session_notice';
 
     openModal({
-      title: 'Chỉnh sửa Mẫu tin nhắn Zalo',
+      title: 'Chỉnh sửa Mẫu tin nhắn Zalo (Nhóm & Cá nhân)',
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="font-bold text-slate-700">Đổi nhanh văn phong cả 5 mẫu:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" id="mt-preset-student" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Gửi HS & Nhóm lớp</button>
+              <button type="button" id="mt-preset-parent" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">Gửi Phụ huynh</button>
+            </div>
+          </div>
+
           <div class="flex flex-wrap gap-1.5" id="mt-tabs">
             ${meta.map((m) => `
               <button type="button" data-mt-key="${m.key}" class="px-3 py-1.5 rounded-xl font-bold transition ${m.key === activeKey ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(m.title)}</button>
@@ -6715,6 +6908,23 @@
           editor.value = draft[activeKey] || defaults[activeKey] || '';
           updatePreview();
         };
+
+        const applyPreset = (style, label) => {
+          confirmModal({
+            title: `Áp dụng bộ mẫu "${label}"?`,
+            message: `Toàn bộ 5 mẫu tin nhắn đang soạn sẽ chuyển sang văn phong "${label}". Bạn vẫn có thể sửa thêm rồi bấm "Lưu tất cả mẫu tin".`,
+            confirmText: 'Áp dụng',
+            onConfirm: () => {
+              const preset = global.Store.getMessageTemplatePreset(style);
+              Object.keys(preset).forEach((k) => { draft[k] = preset[k]; });
+              renderTab();
+              showToast(`Đã áp dụng bộ mẫu "${label}". Hãy bấm Lưu để áp dụng chính thức.`, 'info');
+            }
+          });
+        };
+
+        root.querySelector('#mt-preset-student')?.addEventListener('click', () => applyPreset('student', 'Gửi HS & Nhóm lớp'));
+        root.querySelector('#mt-preset-parent')?.addEventListener('click', () => applyPreset('parent', 'Gửi Phụ huynh'));
 
         root.querySelectorAll('[data-mt-key]').forEach((b) => {
           b.addEventListener('click', () => {
