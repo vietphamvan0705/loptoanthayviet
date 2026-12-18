@@ -1,0 +1,19 @@
+{
+  "name": "Quản Lý Lớp Học Thêm",
+  "short_name": "Lớp Học Thêm",
+  "description": "Ứng dụng quản lý học sinh, lịch dạy, điểm danh, học phí và bảng điểm cho lớp học thêm (PC & Mobile).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

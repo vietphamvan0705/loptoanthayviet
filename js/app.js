@@ -1,0 +1,700 @@
+// Bộ điều khiển chính — Quản lý theo từng Nhóm, Ca Đêm (Đ), Điểm danh + Báo vắng Zalo, VietQR & Nhiều đợt thu
+(function (global) {
+  const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
+
+  const uiState = {
+    mode: 'overview', // 'overview' | 'group'
+    activeGroup: '12.1',
+    groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
+    groupPayFilter: 'all',
+    groupSort: localStorage.getItem('ql_group_sort_v2') || 'name',
+    groupSearch: '',
+    showDropped: false,
+    openMenuId: null,
+    quickShift: 'T',
+    quickDateIso: global.Views.isoToday(0),
+    schoolScoreFilter: { search: '', schoolClass: 'all', issueOnly: false },
+    theme: localStorage.getItem('ql_theme_v1') || 'indigo', // 'indigo' | 'warm' | 'dark'
+    loginRole: 'admin'
+  };
+
+  function applyTheme(theme) {
+    uiState.theme = theme || 'indigo';
+    localStorage.setItem('ql_theme_v1', uiState.theme);
+    if (uiState.theme === 'indigo') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', uiState.theme);
+  }
+
+  function renderLogin() {
+    const role = uiState.loginRole;
+    return `
+      <div class="min-h-dvh flex items-center justify-center p-4 login-bg">
+        <div class="w-full max-w-[400px] bg-white rounded-2xl border border-zinc-200/80 shadow-xl shadow-zinc-900/5 p-7 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold text-zinc-950 tracking-tight">Quản Lý Lớp Học Thêm</h1>
+              <p class="text-xs text-zinc-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
+            </div>
+          </div>
+
+          <form id="login-form" class="space-y-4">
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-100">
+              <button type="button" data-action="choose-role" data-role="admin"
+                class="py-2 px-3 rounded-lg text-xs font-bold transition ${role === 'admin' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'}">
+                Giáo viên
+              </button>
+              <button type="button" data-action="choose-role" data-role="assistant"
+                class="py-2 px-3 rounded-lg text-xs font-bold transition ${role === 'assistant' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'}">
+                Trợ giảng / Thu phí
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1.5">Mã PIN</label>
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="${role === 'admin' ? '••••' : '••••'}"
+                class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.35em] focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 outline-none transition" />
+            </div>
+
+            <button type="submit" class="w-full py-2.5 btn-primary text-sm">
+              Tiếp tục
+            </button>
+
+            <div class="text-center text-[11px] text-zinc-400">
+              Mặc định · Giáo viên: <span class="font-semibold text-zinc-600">1234</span> · Trợ giảng: <span class="font-semibold text-zinc-600">0000</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderShell() {
+    const isAdmin = global.Store.isAdmin();
+    const groups = global.Store.data.groups;
+    const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
+    const themeLabel = uiState.theme === 'dark' ? 'Giao diện tối' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Giao diện sáng';
+    const themeIcon = uiState.theme === 'dark' ? 'moon' : uiState.theme === 'warm' ? 'sun' : 'palette';
+    const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
+    const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
+      : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
+      : csState.status === 'offline' ? 'bg-amber-500'
+      : csState.status === 'error' ? 'bg-rose-500' : 'bg-slate-300';
+    const cloudLabel = csState.status === 'synced' ? 'Cloud: Đã đồng bộ'
+      : (csState.status === 'syncing' || csState.status === 'connecting') ? 'Đang đồng bộ...'
+      : csState.status === 'offline' ? 'Cloud: Ngoại tuyến'
+      : csState.status === 'error' ? 'Cloud: Lỗi kết nối' : 'Đồng bộ iPhone';
+
+    return `
+      <div class="min-h-dvh flex flex-col lg:flex-row">
+        <!-- SIDEBAR DESKTOP CHUẨN SAAS -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
+          <div class="px-4 h-16 flex items-center gap-3 border-b border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-slate-900 tracking-tight truncate">Lớp Học Thêm</div>
+              <div class="text-[11px] font-semibold text-indigo-600">Năm học ${esc(global.Store.data.termName)}</div>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+            <div class="space-y-1">
+              <button data-action="open-global-search" class="nav-item bg-slate-50 border border-slate-200/80 mb-2">
+                <span class="inline-flex items-center gap-2 text-slate-500"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm HS nhanh...</span>
+                <span class="text-[10px] font-mono text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">Ctrl K</span>
+              </button>
+              <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
+              </button>
+              <button data-action="manage-slots" class="nav-item">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="clock" class="w-4 h-4"></i> Khung giờ dạy</span>
+              </button>
+            </div>
+
+            ${grades.map((gr) => {
+              const list = groups.filter((g) => g.grade === gr);
+              return `
+                <div>
+                  <div class="px-2.5 mb-1.5 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Khối ${gr}</span>
+                  </div>
+                  <div class="space-y-0.5">
+                    ${list.map((g) => {
+                      const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
+                      const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
+                      return `
+                        <button data-action="select-group" data-group="${esc(g.code)}" class="nav-item ${isAct ? 'active' : ''}">
+                          <span class="inline-flex items-center gap-2.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${g.color}"></span>
+                            <span class="truncate">${esc(g.name)}</span>
+                          </span>
+                          <span class="tabular-nums text-[11px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-indigo-600/15 text-indigo-700' : 'bg-slate-100 text-slate-500'}">${cnt}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            ${isAdmin ? `
+              <button data-action="add-group" class="w-full py-2 px-3 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 hover:text-indigo-600 text-xs font-semibold text-slate-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tạo nhóm lớp mới
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="p-3 border-t border-slate-200/70 space-y-2">
+            <button data-action="open-cloud-sync" class="nav-item !py-2">
+              <span class="inline-flex items-center gap-2 text-xs">
+                <span class="w-2 h-2 rounded-full ${cloudDot}"></span>
+                <span>${cloudLabel}</span>
+              </span>
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <button data-action="cycle-theme" class="nav-item !py-2">
+              <span class="inline-flex items-center gap-2 text-xs"><i data-lucide="${themeIcon}" class="w-3.5 h-3.5"></i> ${themeLabel}</span>
+            </button>
+            <div class="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</div>
+                <div class="text-[10px] text-slate-400">${isAdmin ? 'Toàn quyền' : 'Ẩn doanh thu'}</div>
+              </div>
+              <button data-action="logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Đăng xuất">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- HEADER GỌN CHO ĐIỆN THOẠI / TABLET (TỐI ƯU iOS) -->
+        <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
+          <div class="px-3.5 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              </div>
+              <span class="font-extrabold text-sm text-slate-900 truncate">Lớp Học Thêm · ${esc(global.Store.data.termName)}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button data-action="open-cloud-sync" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 relative" title="${cloudLabel}">
+                <i data-lucide="cloud" class="w-4 h-4"></i>
+                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1.5 right-1.5"></span>
+              </button>
+              <button data-action="open-global-search" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Tìm nhanh học sinh toàn trường"><i data-lucide="search" class="w-4 h-4"></i></button>
+              <button data-action="cycle-theme" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="${themeIcon}" class="w-4 h-4"></i></button>
+              <button data-action="manage-slots" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Khung giờ"><i data-lucide="clock" class="w-4 h-4"></i></button>
+              <button data-action="open-overview" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${uiState.mode === 'overview' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tổng hợp</button>
+              <button data-action="logout" class="p-2 rounded-lg text-slate-400 hover:text-rose-600" title="Đăng xuất"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${groups.map((g) => {
+              const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
+              const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
+              return `
+                <button data-action="select-group" data-group="${esc(g.code)}"
+                  class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${isAct ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'}">
+                  <span class="w-1.5 h-1.5 rounded-full ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
+                  <span>${esc(g.code)}</span>
+                  <span class="text-[10px] ${isAct ? 'text-indigo-100' : 'text-slate-400'}">${cnt}</span>
+                </button>
+              `;
+            }).join('')}
+            ${isAdmin ? `
+              <button data-action="add-group" class="shrink-0 px-2.5 py-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-slate-500">
+                + Nhóm
+              </button>
+            ` : ''}
+          </div>
+        </header>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-5 pb-24 lg:pb-12 max-w-6xl w-full mx-auto">
+          ${uiState.mode === 'overview' ? global.Views.renderOverview() : global.Views.renderGroupWorkspace(uiState)}
+        </main>
+
+        <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI -->
+        ${uiState.mode === 'group' ? `
+          <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);">
+            <button data-action="open-new-session"
+              class="h-12 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 text-xs font-extrabold inline-flex items-center gap-2 transition">
+              <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+              <span>Điểm danh ${esc(uiState.activeGroup)}</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const activeId = document.activeElement?.id;
+    const selStart = document.activeElement?.selectionStart;
+    const y = window.scrollY;
+
+    app.innerHTML = global.Store.user ? renderShell() : renderLogin();
+    if (global.lucide) global.lucide.createIcons();
+    bindForms();
+
+    if (activeId) {
+      const el = document.getElementById(activeId);
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+        el.focus();
+        if (typeof selStart === 'number') try { el.setSelectionRange(selStart, selStart); } catch {}
+      }
+    }
+    window.scrollTo(0, y);
+  }
+
+  function bindForms() {
+    document.getElementById('login-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('login-pin')?.value || '';
+      const res = global.Store.loginLocal(uiState.loginRole, pin);
+      if (!res.ok) showToast(res.message, 'error');
+      else showToast(`Xin chào ${global.Store.user.name}!`);
+    });
+
+    document.getElementById('quick-session-date')?.addEventListener('change', (e) => {
+      uiState.quickDateIso = e.target.value;
+    });
+
+    document.getElementById('group-rate-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const pricePerSession = Number(fd.get('pricePerSession')) || 0;
+      const deductAbsent = fd.get('deductAbsent') === 'on';
+      confirmModal({
+        title: `Cập nhật đơn giá nhóm ${uiState.activeGroup}?`,
+        message: `Đơn giá mới: ${global.Store.formatMoney(pricePerSession)}/buổi${deductAbsent ? ' (có trừ buổi nghỉ)' : ' (không trừ buổi nghỉ)'}.`,
+        confirmText: 'Lưu thay đổi',
+        onConfirm: () => {
+          global.Store.updateGroup(uiState.activeGroup, { pricePerSession, deductAbsent });
+          showToast(`Đã cập nhật đơn giá nhóm ${uiState.activeGroup}: ${global.Store.formatMoney(pricePerSession)}/buổi!`);
+        }
+      });
+    });
+
+    document.getElementById('quick-add-student-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fullName = String(fd.get('fullName') || '').trim();
+      if (!fullName) return showToast('Vui lòng nhập họ tên học sinh.', 'error');
+      const startIso = fd.get('startDateIso');
+      const startDate = startIso ? global.Views.isoToVN(startIso) : global.Views.isoToVN(global.Views.isoToday(0));
+      const schoolClass = String(fd.get('schoolClass') || '').trim();
+      const phone1 = String(fd.get('phone1') || '').trim();
+      confirmModal({
+        title: 'Xác nhận thêm học sinh mới?',
+        message: `Thêm "${fullName}" vào nhóm ${uiState.activeGroup} (học từ ngày ${startDate}).`,
+        confirmText: 'Thêm học sinh',
+        onConfirm: () => {
+          global.Store.addStudent({
+            fullName,
+            groupCode: uiState.activeGroup,
+            schoolClass,
+            phone1,
+            startDate
+          });
+          showToast(`Đã thêm "${fullName}" vào nhóm ${uiState.activeGroup} (từ ${startDate})!`);
+        }
+      });
+    });
+
+    document.getElementById('grp-search')?.addEventListener('input', (e) => {
+      uiState.groupSearch = e.target.value;
+      render();
+    });
+
+    document.getElementById('grp-filter-select')?.addEventListener('change', (e) => {
+      uiState.groupPayFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById('grp-sort-select')?.addEventListener('change', (e) => {
+      uiState.groupSort = e.target.value;
+      localStorage.setItem('ql_group_sort_v2', uiState.groupSort);
+      render();
+    });
+
+    document.getElementById('inp-import-excel')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      confirmModal({
+        title: 'Xác nhận nhập danh sách từ Excel?',
+        message: `Hệ thống sẽ đọc file "${file.name}", cập nhật học sinh trùng Mã HS và thêm mới các học sinh chưa có.`,
+        confirmText: 'Nhập dữ liệu',
+        onConfirm: () => global.ExcelIO.importStudentsFromFile(file)
+      });
+    });
+
+    document.getElementById('inp-restore-json')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const content = ev.target.result;
+        confirmModal({
+          title: 'Khôi phục dữ liệu từ file sao lưu?',
+          message: `Toàn bộ dữ liệu hiện tại sẽ được thay thế bằng nội dung từ file "${file.name}".`,
+          confirmText: 'Khôi phục ngay',
+          danger: true,
+          onConfirm: () => {
+            try {
+              global.Store.importBackupJson(content);
+              showToast('Đã khôi phục dữ liệu từ file sao lưu!');
+            } catch (err) {
+              showToast(err.message || 'File sao lưu lỗi.', 'error');
+            }
+          }
+        });
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('ov-term-select')?.addEventListener('change', (e) => {
+      const nextTerm = e.target.value;
+      const prevTerm = global.Store.data.termName;
+      if (nextTerm === prevTerm) return;
+      confirmModal({
+        title: `Chuyển sang năm học "${nextTerm}"?`,
+        message: `Dữ liệu năm học "${prevTerm}" sẽ được lưu tự động trước khi chuyển sang năm học "${nextTerm}".`,
+        confirmText: 'Chuyển năm học',
+        onConfirm: () => {
+          if (global.Store.switchTerm(nextTerm)) {
+            if (global.Store.data.groups[0]) uiState.activeGroup = global.Store.data.groups[0].code;
+            showToast(`Đã chuyển sang năm học "${nextTerm}"!`);
+          }
+        },
+        onCancel: () => {
+          e.target.value = prevTerm;
+        }
+      });
+    });
+
+    document.getElementById('ssc-search')?.addEventListener('input', (e) => {
+      uiState.schoolScoreFilter.search = e.target.value;
+      render();
+    });
+    document.getElementById('ssc-class')?.addEventListener('change', (e) => {
+      uiState.schoolScoreFilter.schoolClass = e.target.value;
+      render();
+    });
+    document.getElementById('ssc-issue')?.addEventListener('change', (e) => {
+      uiState.schoolScoreFilter.issueOnly = e.target.checked;
+      render();
+    });
+
+    document.getElementById('banks-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const updated = (global.Store.data.bankAccounts || []).map((b, i) => ({
+        id: b.id,
+        label: String(fd.get('label_' + i) || b.label).trim(),
+        bankId: fd.get('bankId_' + i) || b.bankId,
+        accountNo: String(fd.get('accountNo_' + i) || '').trim(),
+        accountName: String(fd.get('accountName_' + i) || '').trim().toUpperCase()
+      }));
+      confirmModal({
+        title: 'Lưu danh sách tài khoản VietQR?',
+        message: 'Thông tin ngân hàng và số tài khoản nhận học phí sẽ được cập nhật cho toàn bộ mã QR.',
+        confirmText: 'Lưu tài khoản',
+        onConfirm: () => {
+          global.Store.saveBankAccounts(updated);
+          showToast('Đã lưu danh sách tài khoản VietQR!');
+        }
+      });
+    });
+
+    document.getElementById('pins-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const adminPin = fd.get('adminPin');
+      const assistantPin = fd.get('assistantPin');
+      confirmModal({
+        title: 'Xác nhận đổi mã PIN đăng nhập?',
+        message: 'Bạn hãy ghi nhớ mã PIN mới của Giáo viên và Trợ giảng trước khi lưu.',
+        confirmText: 'Lưu mã PIN',
+        onConfirm: () => {
+          global.Store.updatePins(adminPin, assistantPin);
+          showToast('Đã lưu mã PIN mới.');
+        }
+      });
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) {
+      if (uiState.openMenuId) { uiState.openMenuId = null; render(); }
+      return;
+    }
+    const act = btn.dataset.action;
+    if (act !== 'toggle-row-menu' && uiState.openMenuId) {
+      uiState.openMenuId = null;
+    }
+
+    if (act === 'toggle-row-menu') {
+      uiState.openMenuId = uiState.openMenuId === btn.dataset.id ? null : btn.dataset.id;
+      render();
+      return;
+    } else if (act === 'open-report-card') {
+      global.Views.openReportCardModal(btn.dataset.id);
+      return;
+    } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
+    else if (act === 'cycle-theme') {
+      const order = ['indigo', 'warm', 'dark'];
+      const next = order[(order.indexOf(uiState.theme) + 1) % order.length];
+      applyTheme(next);
+      render();
+    } else if (act === 'logout') { global.Store.logout(); showToast('Đã đăng xuất.', 'info'); }
+    else if (act === 'select-group') {
+      uiState.mode = 'group';
+      uiState.activeGroup = btn.dataset.group;
+      uiState.groupSubMode = 'students';
+      uiState.groupSearch = '';
+      uiState.groupPayFilter = 'all';
+      uiState.showDropped = false;
+      window.scrollTo(0, 0);
+      render();
+    } else if (act === 'open-overview') {
+      uiState.mode = 'overview';
+      window.scrollTo(0, 0);
+      render();
+    } else if (act === 'group-sub') {
+      uiState.groupSubMode = btn.dataset.sub;
+      render();
+    } else if (act === 'group-pay-filter') {
+      uiState.groupPayFilter = btn.dataset.val;
+      render();
+    } else if (act === 'toggle-dropped') {
+      uiState.showDropped = !uiState.showDropped;
+      render();
+    } else if (act === 'pick-shift') {
+      uiState.quickShift = btn.dataset.shift;
+      render();
+    } else if (act === 'set-quick-date') {
+      uiState.quickDateIso = global.Views.isoToday(Number(btn.dataset.offset) || 0);
+      render();
+    } else if (act === 'start-session-attendance') {
+      const dateVN = global.Views.isoToVN(uiState.quickDateIso || global.Views.isoToday(0));
+      confirmModal({
+        title: `Tạo buổi dạy mới nhóm ${uiState.activeGroup}?`,
+        message: `Ngày dạy: ${dateVN} · Ca/Khung giờ: ${global.UI.shiftLabel(uiState.quickShift)}.`,
+        confirmText: 'Tạo & điểm danh',
+        onConfirm: () => {
+          const sess = global.Store.addSession(uiState.activeGroup, uiState.quickShift, dateVN);
+          showToast(`Đã tạo Buổi ${sess.sessionNumber} (${sess.rawCode}) — tích học sinh vắng bên dưới!`);
+          global.Views.openAttendanceModal(sess.id);
+        }
+      });
+    } else if (act === 'open-new-session') {
+      global.Views.openNewSessionModal(uiState.activeGroup);
+    } else if (act === 'open-add-student') {
+      global.Views.openAddStudentModal(uiState.activeGroup);
+    } else if (act === 'manage-slots') {
+      global.Views.openManageTimeSlotsModal();
+    } else if (act === 'open-excel-modal') {
+      global.Views.openExcelModal(btn.dataset.group);
+    } else if (act === 'print-group-list') {
+      global.Views.openPrintGroupListModal(btn.dataset.group);
+    } else if (act === 'open-period-stats') {
+      global.Views.openPeriodStatsModal(btn.dataset.group);
+    } else if (act === 'open-batch-collect') {
+      global.Views.openBatchCollectModal(btn.dataset.group);
+    } else if (act === 'open-global-search') {
+      global.Views.openGlobalSearchModal((groupCode, studentName) => {
+        uiState.mode = 'group';
+        uiState.activeGroup = groupCode;
+        uiState.groupSubMode = 'students';
+        uiState.groupSearch = studentName || '';
+        uiState.groupPayFilter = 'all';
+        render();
+      });
+    } else if (act === 'quick-attend-today') {
+      global.Views.openNewSessionModal(btn.dataset.group);
+    } else if (act === 'cancel-session-today') {
+      global.Views.openCancelSessionModal(btn.dataset.group, global.Views.isoToday(0), btn.dataset.slot || '');
+    } else if (act === 'view-cancelled-session') {
+      global.Views.openCancelledSessionDetailModal(btn.dataset.offId);
+    } else if (act === 'open-cloud-sync') {
+      global.Views.openCloudSyncModal();
+    } else if (act === 'batch-remind') {
+      global.Views.openBatchRemindModal(btn.dataset.group);
+    } else if (act === 'open-payment-logs') {
+      global.Views.openPaymentLogModal();
+    } else if (act === 'open-weekly-schedule') {
+      global.Views.openWeeklyScheduleModal(0);
+    } else if (act === 'edit-all-weekly-schedules') {
+      global.Views.openEditAllWeeklySchedulesModal();
+    } else if (act === 'open-all-debt-modal') {
+      global.Views.openAllDebtModal();
+    } else if (act === 'open-makeup-tracker') {
+      global.Views.openMakeupTrackerModal();
+    } else if (act === 'advance-group-period') {
+      global.Views.openAdvancePeriodModal(btn.dataset.group);
+    } else if (act === 'open-batch-custom-fee') {
+      global.Views.openBatchCustomFeeModal(btn.dataset.group);
+    } else if (act === 'open-message-templates') {
+      global.Views.openMessageTemplatesModal();
+    } else if (act === 'add-period') {
+      const nextNum = (global.Store.data.periods || []).length + 1;
+      promptModal({
+        title: 'Thêm đợt nộp tiền mới',
+        label: 'Tên đợt nộp (VD: Đợt 3, Đợt 4, Tháng 11...)',
+        defaultValue: `Đợt ${nextNum}`,
+        required: true,
+        confirmText: 'Thêm đợt',
+        onConfirm: (name) => {
+          const clean = name.trim();
+          if (!clean) return;
+          confirmModal({
+            title: `Xác nhận thêm đợt "${clean}"?`,
+            message: 'Một cột nộp tiền mới sẽ được thêm vào tất cả các nhóm.',
+            confirmText: 'Thêm ngay',
+            onConfirm: () => {
+              global.Store.addPaymentPeriod(clean);
+              showToast(`Đã thêm cột nộp tiền "${clean}"!`);
+            }
+          });
+        }
+      });
+    } else if (act === 'manage-periods') {
+      global.Views.openManagePeriodsModal();
+    } else if (act === 'add-group') {
+      global.Views.openGroupModal(null, (newCode) => {
+        if (newCode) { uiState.mode = 'group'; uiState.activeGroup = newCode; render(); }
+      });
+    } else if (act === 'edit-group') {
+      global.Views.openGroupModal(btn.dataset.group, (newCode) => {
+        if (newCode) { uiState.activeGroup = newCode; render(); }
+      });
+    } else if (act === 'quick-money') {
+      global.Views.openQuickMoneyModal(btn.dataset.id, btn.dataset.period);
+    } else if (act === 'open-qr') {
+      global.Views.openVietQrModal(btn.dataset.id);
+    } else if (act === 'view-absences') {
+      global.Views.openAbsenceHistoryModal(btn.dataset.id);
+    } else if (act === 'config-student-fee') {
+      global.Views.openStudentFeeConfigModal(btn.dataset.id);
+    } else if (act === 'quick-drop') {
+      global.Views.openDropStudentModal(btn.dataset.id);
+    } else if (act === 'restore-student') {
+      const st = global.Store.data.students.find((s) => s.id === btn.dataset.id);
+      if (!st) return;
+      confirmModal({
+        title: `Cho "${st.fullName}" học lại?`,
+        message: `Học sinh sẽ quay lại danh sách đang học của nhóm ${st.groupCode}.`,
+        confirmText: 'Cho học lại',
+        onConfirm: () => {
+          global.Store.restoreActive(st.id);
+          showToast(`Đã cho "${st.fullName}" quay lại danh sách đang học.`);
+        }
+      });
+    } else if (act === 'quick-transfer') {
+      global.Views.openTransferModal(btn.dataset.id);
+    } else if (act === 'view-student') {
+      global.Views.openStudentDetailModal(btn.dataset.id, 'summary');
+    } else if (act === 'zalo-student') {
+      const st = global.Store.data.students.find((s) => s.id === btn.dataset.id);
+      if (st) openZaloRecipientPicker(st, `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}),\n\nTrân trọng cảm ơn Quý phụ huynh!`, `Gửi Zalo — ${st.fullName}`);
+    } else if (act === 'edit-student') {
+      global.Views.openStudentModal(btn.dataset.id);
+    } else if (act === 'open-attendance') {
+      global.Views.openAttendanceModal(btn.dataset.id);
+    } else if (act === 'open-all-sessions') {
+      global.Views.openAllSessionsModal(btn.dataset.group);
+    } else if (act === 'add-score') {
+      global.Views.openScoreModal(null, Number(btn.dataset.grade), btn.dataset.group);
+    } else if (act === 'edit-score') {
+      global.Views.openScoreModal(btn.dataset.id);
+    } else if (act === 'zalo-score') {
+      const msg = `Kính chào Quý phụ huynh em ${btn.dataset.name} (Nhóm ${btn.dataset.group}),\n\nThầy xin trân trọng thông báo kết quả bài kiểm tra của em:\n- Điểm lần 1: ${btn.dataset.s1 || '—'}${btn.dataset.s2 ? '\n- Điểm lần 2: ' + btn.dataset.s2 : ''}\n\nKính mong Quý phụ huynh nắm thông tin và đồng hành, động viên em trong học tập.\nTrân trọng cảm ơn Quý phụ huynh!`;
+      const st = global.Store.data.students.find((s) => s.fullName.trim().toLowerCase() === String(btn.dataset.name || '').trim().toLowerCase());
+      if (st) openZaloRecipientPicker(st, msg, `Báo điểm Zalo — ${st.fullName}`);
+      else openZaloWithMessage(btn.dataset.phone, msg);
+    } else if (act === 'export-excel') {
+      global.ExcelIO.exportWorkbook();
+    } else if (act === 'download-template') {
+      global.ExcelIO.downloadTemplate();
+    } else if (act === 'backup-json') {
+      global.Store.exportBackupJson();
+      showToast('Đã tải file sao lưu (.json)!');
+    } else if (act === 'rename-term') {
+      const cur = global.Store.data.termName || '2026–2027';
+      promptModal({
+        title: 'Đổi tên năm học hiện tại',
+        label: 'Tên năm học (VD: 2026–2027, 2027–2028...)',
+        defaultValue: cur,
+        required: true,
+        confirmText: 'Lưu tên mới',
+        onConfirm: (val) => {
+          const clean = val.trim();
+          if (!clean || clean === cur) return;
+          confirmModal({
+            title: `Đổi tên năm học thành "${clean}"?`,
+            message: 'Tên mới sẽ được cập nhật đồng bộ trên toàn ứng dụng, phiếu báo, bảng thống kê và bản in A4.',
+            confirmText: 'Xác nhận đổi',
+            onConfirm: () => {
+              if (global.Store.renameCurrentTerm(clean)) {
+                showToast(`Đã đổi thành Năm học ${clean}!`);
+              } else {
+                showToast('Tên năm học bị trùng với năm học đã lưu trữ.', 'warning');
+              }
+            }
+          });
+        }
+      });
+    } else if (act === 'create-new-term') {
+      global.Views.openNewTermModal();
+    } else if (act === 'reset-seed') {
+      confirmModal({
+        title: 'Khôi phục dữ liệu gốc ban đầu?',
+        message: 'Toàn bộ thay đổi hiện tại sẽ được đưa về đúng dữ liệu ban đầu nạp từ bảng tính.',
+        confirmText: 'Khôi phục gốc',
+        danger: true,
+        onConfirm: () => {
+          global.Store.resetToSeed();
+          showToast('Đã khôi phục dữ liệu gốc.', 'info');
+        }
+      });
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
+      if (!global.Store.user) return;
+      e.preventDefault();
+      global.Views.openGlobalSearchModal((groupCode, studentName) => {
+        uiState.mode = 'group';
+        uiState.activeGroup = groupCode;
+        uiState.groupSubMode = 'students';
+        uiState.groupSearch = studentName || '';
+        uiState.groupPayFilter = 'all';
+        render();
+      });
+    }
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  applyTheme(uiState.theme);
+  global.Store.init();
+  global.Store.subscribe(render);
+  if (global.CloudSync) {
+    global.CloudSync.subscribe(render);
+    global.CloudSync.init();
+  }
+  render();
+})(window);
