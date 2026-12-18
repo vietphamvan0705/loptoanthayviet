@@ -757,11 +757,9 @@
             <button data-action="open-global-search" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="search" class="w-3.5 h-3.5 text-indigo-600"></i> Tìm HS nhanh</button>
             <button data-action="open-weekly-schedule" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Thời khóa biểu</button>
             ${isAdmin ? `<button data-action="open-payment-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Sổ thu tiền</button>` : ''}
-            ${isAdmin ? `<button data-action="manage-slots" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Khung giờ</button>` : ''}
-            ${isAdmin ? `<button data-action="open-message-templates" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 border-indigo-200 bg-indigo-50/60 text-indigo-800 hover:bg-indigo-100/70" title="Chỉnh sửa 5 mẫu tin nhắn Zalo gửi nhóm & gửi cá nhân HS"><i data-lucide="message-square-text" class="w-3.5 h-3.5 text-indigo-600"></i> Mẫu tin nhắn</button>` : ''}
-            ${isAdmin ? `<button data-action="add-group" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Nhóm mới</button>` : ''}
-            <label for="inp-import-excel" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Nhập thêm hoặc cập nhật thông tin HS từ file Excel (.xlsx)">
+            <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Nhập thêm hoặc cập nhật thông tin HS từ file Excel (.xlsx)">
               <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập Excel
+              <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
             </label>
             <button data-action="export-excel" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Excel</button>
           </div>
@@ -1131,116 +1129,189 @@
             })()}
           </div>
         ` : ''}
+      </div>
+    `;
+  }
 
-        <!-- KHỐI CÀI ĐẶT HỆ THỐNG, EXCEL, VIETQR & NĂM HỌC (THU GỌN MẶC ĐỊNH CHO GỌN TRANG) -->
-        <details class="card-pro overflow-hidden group">
-          <summary class="p-4 flex items-center justify-between gap-3 cursor-pointer select-none list-none hover:bg-slate-50/70 transition">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+  // ===== TAB CÀI ĐẶT HỆ THỐNG (RIÊNG BIỆT NGAY SAU TAB TỔNG HỢP) =====
+  function renderSettings() {
+    const isAdmin = global.Store.isAdmin();
+    const banks = global.Store.data.bankAccounts || [];
+    const pins = global.Store.getPins();
+    const driveLinks = global.Store.data.driveLinks || [];
+    const terms = global.Store.getTermList();
+    const cloudSynced = global.CloudSync && global.CloudSync.state.status === 'synced';
+
+    return `
+      <div class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="page-heading">Cài đặt hệ thống</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Quản lý khung giờ, mẫu tin nhắn Zalo, năm học, sao lưu dữ liệu, VietQR và bảo mật</p>
+          </div>
+          <button data-action="open-overview" class="btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Về Tổng hợp
+          </button>
+        </div>
+
+        <!-- 1. CẤU HÌNH LỚP HỌC & MẪU TIN NHẮN ZALO -->
+        <div class="card-pro p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 inline-flex items-center justify-center shrink-0">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-extrabold text-indigo-950">Cấu hình lớp học &amp; Nhắn tin Zalo</h2>
+              <p class="text-xs text-slate-500">Chỉnh sửa khung giờ dạy, đợt học phí chung, TKB cố định và 5 mẫu tin nhắn gửi nhóm / cá nhân HS</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${isAdmin ? `
+              <button type="button" data-action="open-message-templates" class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-left transition space-y-1">
+                <div class="flex items-center gap-2 font-extrabold text-sm text-indigo-900"><i data-lucide="message-square-text" class="w-4 h-4 text-indigo-600"></i> Mẫu tin nhắn Zalo</div>
+                <div class="text-[11px] text-indigo-700/80">Sửa 5 mẫu gửi nhóm &amp; cá nhân, đổi văn phong 1 chạm</div>
+              </button>
+              <button type="button" data-action="manage-slots" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
+                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> Khung giờ dạy</div>
+                <div class="text-[11px] text-slate-500">Thêm / sửa khung giờ chuẩn HH:MM - HH:MM</div>
+              </button>
+              <button type="button" data-action="manage-periods" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
+                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i> Các đợt học phí</div>
+                <div class="text-[11px] text-slate-500">Quản lý Đợt 1, Đợt 2, Đợt 3... áp dụng toàn trung tâm</div>
+              </button>
+              <button type="button" data-action="edit-all-weekly-schedules" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
+                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="calendar-days" class="w-4 h-4 text-amber-600"></i> TKB tất cả nhóm</div>
+                <div class="text-[11px] text-slate-500">Chỉnh nhanh lịch cố định của cả 7 nhóm trên 1 màn hình</div>
+              </button>
+            ` : `
+              <button type="button" data-action="manage-slots" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
+                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> Khung giờ dạy</div>
+                <div class="text-[11px] text-slate-500">Xem và quản lý khung giờ điểm danh</div>
+              </button>
+            `}
+          </div>
+        </div>
+
+        <!-- 2. DỮ LIỆU, EXCEL, CLOUD & NĂM HỌC -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card-pro p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="database" class="w-4 h-4"></i>
               </span>
               <div>
-                <div class="text-sm font-extrabold text-slate-900">Cài đặt hệ thống, Nhập/Xuất Excel, VietQR & Năm học</div>
-                <div class="text-[11px] text-slate-500">Bấm để mở rộng: Sao lưu .json, chuyển Năm học, tài khoản ngân hàng VietQR, Mã PIN & Google Drive</div>
+                <h2 class="text-base font-extrabold text-emerald-950">Dữ liệu, Excel &amp; Đồng bộ Cloud</h2>
+                <p class="text-xs text-slate-500">Nhập/xuất Excel, sao lưu file .json và đồng bộ PC ↔ iPhone</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold shrink-0 group-open:hidden">Mở rộng ↓</span>
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0 hidden group-open:inline">Thu gọn ↑</span>
-          </summary>
-          <div class="p-4 pt-1 border-t border-slate-100 space-y-4 bg-slate-50/40">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-              <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                <div class="text-sm font-extrabold text-zinc-900">Nhập / Xuất file & Sao lưu dữ liệu</div>
-                <div class="flex flex-wrap gap-2">
-                  <button data-action="download-template" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
-                    <i data-lucide="file-down" class="w-3.5 h-3.5 text-blue-600"></i> Tải file Excel mẫu
-                  </button>
-                  <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập HS từ Excel (.xlsx)
-                    <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
-                  </label>
-                  <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center gap-1.5">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Excel
-                  </button>
-                </div>
-                <div class="pt-2 border-t border-zinc-100 flex flex-wrap gap-2">
-                  <button data-action="backup-json" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-700">Sao lưu toàn bộ (.json)</button>
-                  ${isAdmin ? `
-                    <label class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-700 cursor-pointer">
-                      Khôi phục từ file (.json)
-                      <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
-                    </label>
-                  ` : ''}
-                </div>
-              </div>
-
-              <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                <div class="text-sm font-extrabold text-zinc-900">Năm học (lưu trọn lịch sử)</div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <select id="ov-term-select" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-800">
-                    ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
-                  </select>
-                  ${isAdmin ? `<button data-action="rename-term" class="btn-secondary px-3 py-2 text-xs">Đổi tên</button>` : ''}
-                  ${isAdmin ? `<button data-action="create-new-term" class="btn-primary px-3.5 py-2 text-xs">+ Tạo năm học mới</button>` : ''}
-                </div>
-                <p class="text-[11px] text-zinc-500">Khi tạo năm học mới (VD: <b>2027–2028</b>), dữ liệu <b>Năm học ${esc(global.Store.data.termName)}</b> được lưu lại nguyên vẹn để xem lại bất cứ lúc nào.</p>
-              </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 ${cloudSynced ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : ''}">
+                <i data-lucide="cloud" class="w-3.5 h-3.5 ${cloudSynced ? 'text-emerald-600' : 'text-indigo-600'}"></i>
+                ${cloudSynced ? 'Cloud: Đã đồng bộ' : 'Cài đặt đồng bộ Cloud'}
+              </button>
+              <button data-action="download-template" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 text-blue-600"></i> Tải file Excel mẫu
+              </button>
+              <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/60 text-emerald-800">
+                <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập HS từ Excel (.xlsx)
+                <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
+              </label>
+              <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Excel
+              </button>
             </div>
-
-            ${isAdmin ? `
-              <div class="bg-white rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="text-sm font-extrabold text-slate-800">Mẫu tin nhắn Zalo gửi phụ huynh</div>
-                  <div class="text-xs text-slate-500 mt-0.5">Tùy chỉnh cố định 4 mẫu tin: Báo vắng buổi học, Nghỉ nhóm, Nhắc học phí &amp; VietQR, Hẹn lịch học bù.</div>
-                </div>
-                <button type="button" data-action="open-message-templates" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
-                  <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Chỉnh sửa mẫu tin nhắn
-                </button>
-              </div>
-
-              <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-                <div class="text-sm font-extrabold text-slate-800">Tài khoản ngân hàng VietQR</div>
-                <form id="banks-form" class="space-y-2">
-                  ${banks.map((b, i) => `
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                      <input name="label_${i}" value="${esc(b.label)}" placeholder="Tên gợi nhớ" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-                      <select name="bankId_${i}" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                        ${BANKS.map((bk) => `<option value="${bk.id}" ${b.bankId === bk.id ? 'selected' : ''}>${bk.name}</option>`).join('')}
-                      </select>
-                      <input name="accountNo_${i}" value="${esc(b.accountNo)}" placeholder="Số tài khoản" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
-                      <input name="accountName_${i}" value="${esc(b.accountName)}" placeholder="TÊN CHỦ TK" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs uppercase" />
-                    </div>
-                  `).join('')}
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Lưu tài khoản VietQR</button>
-                </form>
-              </div>
-
-              <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                <div class="text-sm font-extrabold text-slate-800 mb-2.5">Mã PIN & Dữ liệu gốc</div>
-                <form id="pins-form" class="flex flex-wrap items-end gap-3">
-                  <div><label class="block text-xs text-slate-500 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                  <div><label class="block text-xs text-slate-500 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Lưu PIN</button>
-                  <button type="button" data-action="reset-seed" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Khôi phục dữ liệu gốc</button>
-                </form>
-              </div>
-            ` : ''}
-
-            ${driveLinks.length > 0 ? `
-              <div class="bg-white rounded-2xl p-4 border border-slate-200">
-                <div class="text-sm font-extrabold text-slate-800 mb-2">Thư mục Google Drive</div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  ${driveLinks.map((l) => `
-                    <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
-                      <span class="truncate">${esc(l.label)}</span>
-                      <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
-                    </a>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
+            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap gap-2">
+              <button data-action="backup-json" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Sao lưu toàn bộ (.json)</button>
+              ${isAdmin ? `
+                <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                  Khôi phục từ file (.json)
+                  <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
+                </label>
+              ` : ''}
+            </div>
           </div>
-        </details>
+
+          <div class="card-pro p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-range" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h2 class="text-base font-extrabold text-amber-950">Năm học (Lưu trọn lịch sử)</h2>
+                <p class="text-xs text-slate-500">Chuyển xem lại khóa cũ hoặc mở năm học mới</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="ov-term-select" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
+                ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
+              </select>
+              ${isAdmin ? `<button data-action="rename-term" class="btn-secondary px-3 py-2 text-xs">Đổi tên</button>` : ''}
+              ${isAdmin ? `<button data-action="create-new-term" class="btn-primary px-3.5 py-2 text-xs">+ Tạo năm học mới</button>` : ''}
+            </div>
+            <p class="text-xs text-slate-500">Khi tạo năm học mới (VD: <b>2027–2028</b>), toàn bộ dữ liệu <b>Năm học ${esc(global.Store.data.termName)}</b> được lưu riêng để xem lại bất cứ lúc nào.</p>
+          </div>
+        </div>
+
+        ${isAdmin ? `
+          <!-- 3. TÀI KHOẢN NGÂN HÀNG VIETQR -->
+          <div class="card-pro p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="qr-code" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h2 class="text-base font-extrabold text-blue-950">Tài khoản ngân hàng VietQR</h2>
+                <p class="text-xs text-slate-500">Dùng để tự động tạo mã QR chuyển khoản học phí và chèn vào tin nhắn nhắc học phí</p>
+              </div>
+            </div>
+            <form id="banks-form" class="space-y-2.5">
+              ${banks.map((b, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input name="label_${i}" value="${esc(b.label)}" placeholder="Tên gợi nhớ" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+                  <select name="bankId_${i}" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+                    ${BANKS.map((bk) => `<option value="${bk.id}" ${b.bankId === bk.id ? 'selected' : ''}>${bk.name}</option>`).join('')}
+                  </select>
+                  <input name="accountNo_${i}" value="${esc(b.accountNo)}" placeholder="Số tài khoản" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
+                  <input name="accountName_${i}" value="${esc(b.accountName)}" placeholder="TÊN CHỦ TK" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs uppercase" />
+                </div>
+              `).join('')}
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu tài khoản VietQR</button>
+            </form>
+          </div>
+
+          <!-- 4. MÃ PIN & DỮ LIỆU GỐC -->
+          <div class="card-pro p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+              <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h2 class="text-base font-extrabold text-rose-950">Mã PIN đăng nhập &amp; Dữ liệu gốc</h2>
+                <p class="text-xs text-slate-500">Đổi mã PIN truy cập cho Giáo viên / Trợ giảng (tự đồng bộ lên Cloud)</p>
+              </div>
+            </div>
+            <form id="pins-form" class="flex flex-wrap items-end gap-3">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Lưu PIN</button>
+              <button type="button" data-action="reset-seed" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Khôi phục dữ liệu gốc</button>
+            </form>
+          </div>
+        ` : ''}
+
+        ${driveLinks.length > 0 ? `
+          <div class="card-pro p-4 sm:p-5 space-y-3">
+            <h2 class="text-base font-extrabold text-slate-900">Thư mục Google Drive</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${driveLinks.map((l) => `
+                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
+                  <span class="truncate">${esc(l.label)}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -7197,6 +7268,7 @@
     vnToIso,
     renderGroupWorkspace,
     renderOverview,
+    renderSettings,
     openAllDebtModal,
     openMakeupTrackerModal,
     openAdvancePeriodModal,

@@ -110,8 +110,8 @@
               <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
               </button>
-              <button data-action="manage-slots" class="nav-item">
-                <span class="inline-flex items-center gap-2.5"><i data-lucide="clock" class="w-4 h-4"></i> Khung giờ dạy</span>
+              <button data-action="open-settings" class="nav-item ${uiState.mode === 'settings' ? 'active' : ''}">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Cài đặt hệ thống</span>
               </button>
             </div>
 
@@ -187,8 +187,8 @@
               </button>
               <button data-action="open-global-search" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Tìm nhanh học sinh toàn trường"><i data-lucide="search" class="w-4 h-4"></i></button>
               <button data-action="cycle-theme" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="${themeIcon}" class="w-4 h-4"></i></button>
-              <button data-action="manage-slots" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Khung giờ"><i data-lucide="clock" class="w-4 h-4"></i></button>
               <button data-action="open-overview" class="ml-0.5 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 ${uiState.mode === 'overview' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tổng hợp</button>
+              <button data-action="open-settings" class="p-1.5 rounded-lg ${uiState.mode === 'settings' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-100'}" title="Cài đặt hệ thống"><i data-lucide="settings" class="w-4 h-4"></i></button>
               <button data-action="logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Đăng xuất"><i data-lucide="log-out" class="w-4 h-4"></i></button>
             </div>
           </div>
@@ -215,7 +215,7 @@
 
         <!-- NỘI DUNG CHÍNH -->
         <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-5 pb-24 lg:pb-12 max-w-6xl w-full mx-auto">
-          ${uiState.mode === 'overview' ? global.Views.renderOverview() : global.Views.renderGroupWorkspace(uiState)}
+          ${uiState.mode === 'overview' ? global.Views.renderOverview() : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI -->
@@ -468,6 +468,10 @@
       render();
     } else if (act === 'open-overview') {
       uiState.mode = 'overview';
+      window.scrollTo(0, 0);
+      render();
+    } else if (act === 'open-settings') {
+      uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
     } else if (act === 'group-sub') {
