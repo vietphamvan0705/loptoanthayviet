@@ -528,6 +528,10 @@
       global.Views.quickAttendToday(btn.dataset.group, btn.dataset.slot || '');
     } else if (act === 'cancel-session-today') {
       global.Views.openCancelSessionModal(btn.dataset.group, global.Views.isoToday(0), btn.dataset.slot || '');
+    } else if (act === 'cancel-session-date') {
+      global.Views.openCancelSessionModal(btn.dataset.group, btn.dataset.date || global.Views.isoToday(0), btn.dataset.slot || '');
+    } else if (act === 'cancel-next-group-session') {
+      global.Views.openEarlyCancelForGroup(btn.dataset.group);
     } else if (act === 'view-cancelled-session') {
       global.Views.openCancelledSessionDetailModal(btn.dataset.offId);
     } else if (act === 'open-cloud-sync') {

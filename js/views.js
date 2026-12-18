@@ -598,6 +598,7 @@
           <div class="text-sm font-extrabold text-slate-800">Danh sách buổi dạy nhóm ${esc(grp.code)} (${list.length} buổi)</div>
           <div class="flex flex-wrap gap-2">
             <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Xuất thống kê đợt (PHHS)</button>
+            <button data-action="cancel-next-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100">Báo nghỉ sớm</button>
             <button data-action="manage-slots" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">⚙ Quản lý khung giờ</button>
             <button data-action="open-new-session" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">+ Tạo buổi & Điểm danh</button>
           </div>
@@ -875,19 +876,69 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <button data-action="select-group" data-group="${esc(it.group.code)}"
-                      class="px-3 py-2 rounded-xl bg-white/95 hover:bg-white text-slate-900 shadow-sm border border-white/80 transition inline-flex items-center gap-2 text-xs">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                      <span class="font-extrabold text-slate-900">${esc(it.group.name)}</span>
-                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${shiftTag.cls}">${shiftTag.lbl}</span>
-                      <span class="font-bold text-indigo-700 tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
-                      <span class="text-slate-500 font-semibold">(${it.activeCount} HS)</span>
-                    </button>
+                    <div class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 hover:bg-white border-white/80'} text-slate-900 shadow-sm border transition inline-flex items-center gap-2 text-xs">
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="inline-flex items-center gap-1.5 text-left">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                        <span class="font-extrabold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${shiftTag.cls}">${shiftTag.lbl}</span>
+                        <span class="font-bold text-indigo-700 tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
+                        <span class="text-slate-500 font-semibold">(${it.activeCount} HS)</span>
+                      </button>
+                      ${it.offRecord
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">Đã báo nghỉ</button>`
+                        : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] shrink-0" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>`}
+                    </div>
                   `;
                 }).join('')}
               </div>
             ` : ''}
           </div>
+
+          <!-- Khối Lịch sắp tới (ngày kia -> 7 ngày tới, thu gọn gọn gàng để báo nghỉ sớm 1 chạm) -->
+          ${(() => {
+            const upcomingDays = [];
+            let totalUpcoming = 0;
+            for (let off = 2; off <= 7; off++) {
+              const sc = global.Store.getScheduledGroupsForOffset(off);
+              const items = (sc.items || []).slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
+              if (items.length > 0) {
+                upcomingDays.push({ offset: off, iso: isoToday(off), dayLabel: sc.dayLabel, dateVN: sc.dateVN, items });
+                totalUpcoming += items.length;
+              }
+            }
+            if (totalUpcoming === 0) return '';
+            return `
+              <details class="mt-2 rounded-xl bg-white/10 border border-white/15 overflow-hidden group">
+                <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-indigo-100 hover:bg-white/5 transition">
+                  <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Các buổi sắp tới (7 ngày tới · ${totalUpcoming} ca) — Xem &amp; Báo nghỉ sớm</span>
+                  </span>
+                  <span class="text-[11px] text-amber-200 font-extrabold group-open:hidden">Mở ↓</span>
+                  <span class="text-[11px] text-amber-200 font-extrabold hidden group-open:inline">Thu gọn ↑</span>
+                </summary>
+                <div class="px-3 pb-3 pt-1.5 border-t border-white/10 space-y-2">
+                  ${upcomingDays.map((ud) => `
+                    <div class="space-y-1.5">
+                      <div class="text-[11px] font-extrabold text-amber-200">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${ud.items.map((it) => `
+                          <div class="px-2.5 py-1.5 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 border-white/80'} text-slate-900 border inline-flex items-center gap-1.5 text-[11px]">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-extrabold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
+                            <span class="text-indigo-700 font-bold tabular-nums">${esc(it.defaultSlot || '')}</span>
+                            ${it.offRecord
+                              ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[10px]">Đã nghỉ</button>`
+                              : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[10px]">Nghỉ</button>`}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            `;
+          })()}
         </div>`;
         })()}
 
@@ -3132,17 +3183,19 @@
                         `;
                       }
                       return `
-                        <button type="button" data-wk-new-grp="${esc(item.groupCode)}" data-wk-date="${esc(d.dateIso)}" data-wk-slot="${esc(item.slotTxt)}"
-                          class="w-full text-left p-2 rounded-lg border border-dashed transition text-xs ${th.cardCls}">
-                          <div class="flex items-center justify-between gap-1">
-                            <span class="font-extrabold ${th.titleCls}">${esc(item.group.name)}</span>
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                        <div class="p-2 rounded-lg border border-dashed transition text-xs ${th.cardCls}">
+                          <button type="button" data-wk-new-grp="${esc(item.groupCode)}" data-wk-date="${esc(d.dateIso)}" data-wk-slot="${esc(item.slotTxt)}" class="w-full text-left">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="font-extrabold ${th.titleCls}">${esc(item.group.name)}</span>
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600 font-medium mt-0.5">${esc(item.slotTxt)}</div>
+                          </button>
+                          <div class="flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-slate-200/60">
+                            <button type="button" data-wk-new-grp="${esc(item.groupCode)}" data-wk-date="${esc(d.dateIso)}" data-wk-slot="${esc(item.slotTxt)}" class="text-[10px] font-extrabold text-indigo-700 hover:underline">+ Điểm danh</button>
+                            <button type="button" data-wk-cancel-grp="${esc(item.groupCode)}" data-wk-date="${esc(d.dateIso)}" data-wk-slot="${esc(item.slotTxt)}" class="px-1.5 py-0.5 rounded bg-white/80 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">Báo nghỉ</button>
                           </div>
-                          <div class="flex items-center justify-between gap-1 mt-0.5">
-                            <span class="text-[11px] text-slate-600 font-medium">${esc(item.slotTxt)}</span>
-                            <span class="text-[10px] font-extrabold text-indigo-700">+ Điểm danh</span>
-                          </div>
-                        </button>
+                        </div>
                       `;
                     }).join('')}
                   </div>
@@ -3180,6 +3233,9 @@
         root.querySelectorAll('[data-wk-off]').forEach((b) => b.addEventListener('click', () => openCancelledSessionDetailModal(b.dataset.wkOff)));
         root.querySelectorAll('[data-wk-new-grp]').forEach((b) => b.addEventListener('click', () => {
           openNewSessionModal(b.dataset.wkNewGrp, b.dataset.wkDate, b.dataset.wkSlot);
+        }));
+        root.querySelectorAll('[data-wk-cancel-grp]').forEach((b) => b.addEventListener('click', () => {
+          openCancelSessionModal(b.dataset.wkCancelGrp, b.dataset.wkDate, b.dataset.wkSlot);
         }));
       }
     });
@@ -5997,6 +6053,24 @@
     });
   }
 
+  // Tìm buổi học kế tiếp theo TKB của nhóm (trong 14 ngày tới) để mở sẵn popup Báo nghỉ sớm
+  function openEarlyCancelForGroup(groupCode) {
+    const grp = global.Store.getGroup(groupCode);
+    if (!grp) return;
+    let pickIso = isoToday(0);
+    let pickSlot = grp.defaultSlot || '';
+    for (let off = 0; off <= 14; off++) {
+      const sc = global.Store.getScheduledGroupsForOffset(off);
+      const found = (sc.items || []).find((it) => it.group.code === groupCode && !it.todaySession && !it.offRecord);
+      if (found) {
+        pickIso = isoToday(off);
+        pickSlot = found.defaultSlot || pickSlot;
+        break;
+      }
+    }
+    openCancelSessionModal(groupCode, pickIso, pickSlot);
+  }
+
   // ===== POPUP BÁO NGHỈ CẢ NHÓM (KHÔNG TÍNH BUỔI / KHÔNG TÍNH TIỀN + TIN NHẮN ZALO TRANG TRỌNG) =====
   function openCancelSessionModal(groupCode, presetDateIso = '', presetSlot = '') {
     const grp = global.Store.getGroup(groupCode);
@@ -7280,6 +7354,7 @@
     openBatchCollectModal,
     openGlobalSearchModal,
     openCancelSessionModal,
+    openEarlyCancelForGroup,
     openCancelledSessionDetailModal,
     openCloudSyncModal,
     openDropStudentModal,
