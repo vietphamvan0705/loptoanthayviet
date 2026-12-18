@@ -159,6 +159,45 @@
     global.UI.showToast('Đã tải file Excel mẫu!');
   }
 
+  function exportStudentInfoSheet(groupCodeFilter) {
+    if (!global.XLSX) {
+      global.UI.showToast('Chưa tải được thư viện Excel.', 'error');
+      return;
+    }
+    const XLSX = global.XLSX;
+    const wb = XLSX.utils.book_new();
+    const list = (global.Store.data.students || [])
+      .filter((s) => s.status === 'active' && (!groupCodeFilter || s.groupCode === groupCodeFilter))
+      .slice()
+      .sort((a, b) => {
+        const na = a.fullName.trim().split(/\s+/).pop() || a.fullName;
+        const nb = b.fullName.trim().split(/\s+/).pop() || b.fullName;
+        return a.groupCode.localeCompare(b.groupCode, 'vi') || na.localeCompare(nb, 'vi') || a.fullName.localeCompare(b.fullName, 'vi');
+      });
+    const rows = list.map((s) => ({
+      'Mã HS': s.studentCode || '',
+      'Họ tên': s.fullName || '',
+      'Nhóm': s.groupCode || '',
+      'Lớp trường': s.schoolClass || '',
+      'Trường': s.school || '',
+      'Địa chỉ': s.address || '',
+      'Zalo HS': s.studentPhone || '',
+      'Họ tên Bố': s.fatherName || '',
+      'Zalo Bố': s.fatherPhone || s.phone1 || '',
+      'Họ tên Mẹ': s.motherName || '',
+      'Zalo Mẹ': s.motherPhone || s.phone2 || '',
+      'Người bảo hộ': s.guardianName || '',
+      'Zalo Người bảo hộ': s.guardianPhone || '',
+      'Ghi chú': s.note || ''
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Bo_Sung_Thong_Tin_HS');
+    const d = new Date();
+    const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const scope = groupCodeFilter ? `Nhom_${groupCodeFilter}_` : 'TatCa_';
+    XLSX.writeFile(wb, `BoSungThongTinHS_${scope}${tag}.xlsx`);
+    global.UI.showToast(groupCodeFilter ? `Đã xuất file bổ sung thông tin HS nhóm ${groupCodeFilter}!` : 'Đã xuất file bổ sung thông tin toàn bộ HS!');
+  }
+
   function importStudentsFromFile(file, defaultGroupCode) {
     if (!global.XLSX) {
       global.UI.showToast('Chưa tải được thư viện Excel.', 'error');
@@ -225,5 +264,5 @@
     reader.readAsArrayBuffer(file);
   }
 
-  global.ExcelIO = { exportWorkbook, downloadTemplate, importStudentsFromFile };
+  global.ExcelIO = { exportWorkbook, downloadTemplate, exportStudentInfoSheet, importStudentsFromFile };
 })(window);

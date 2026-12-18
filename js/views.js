@@ -760,6 +760,9 @@
             ${isAdmin ? `<button data-action="open-payment-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Sổ thu tiền</button>` : ''}
             ${isAdmin ? `<button data-action="manage-slots" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Khung giờ</button>` : ''}
             ${isAdmin ? `<button data-action="add-group" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Nhóm mới</button>` : ''}
+            <label for="inp-import-excel" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Nhập thêm hoặc cập nhật thông tin HS từ file Excel (.xlsx)">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập Excel
+            </label>
             <button data-action="export-excel" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Excel</button>
           </div>
         </div>
@@ -4511,8 +4514,12 @@
 
           <div class="pt-2 border-t border-slate-100 text-xs font-bold text-slate-500 uppercase">Đầu ra (Xuất Excel)</div>
           <div class="grid grid-cols-1 gap-2">
+            <button type="button" id="ex-out-info" class="w-full p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold text-left flex items-center justify-between">
+              <span>Xuất Excel gọn để bổ sung thông tin HS (${esc(groupCode)})</span>
+              <span class="shrink-0">Tải về ↓</span>
+            </button>
             <button type="button" id="ex-out-grp" class="w-full p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-              Xuất Excel riêng nhóm ${esc(groupCode)}
+              Xuất Excel đầy đủ (kèm học phí) nhóm ${esc(groupCode)}
             </button>
             <button type="button" id="ex-out-all" class="w-full p-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold">
               Xuất Excel toàn bộ các nhóm
@@ -4535,6 +4542,10 @@
               close();
             }
           });
+        });
+        root.querySelector('#ex-out-info')?.addEventListener('click', () => {
+          global.ExcelIO.exportStudentInfoSheet(groupCode);
+          close();
         });
         root.querySelector('#ex-out-grp')?.addEventListener('click', () => {
           global.ExcelIO.exportWorkbook(groupCode);
