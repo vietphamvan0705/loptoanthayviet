@@ -641,9 +641,12 @@
     };
     return `
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-sm font-extrabold text-slate-800">Bảng điểm nhóm ${esc(grp.code)} (${scores.length} HS)</div>
-          <button data-action="add-score" data-grade="${grp.grade}" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Nhập điểm</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-action="batch-add-score" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⚡ Nhập điểm cả lớp</button>
+            <button data-action="add-score" data-grade="${grp.grade}" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">+ Thêm 1 HS</button>
+          </div>
         </div>
         ${scores.length === 0 ? '<p class="text-sm text-slate-400 py-6 text-center">Nhóm này chưa có dữ liệu điểm.</p>' : `
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -752,10 +755,6 @@
               <span>${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
             </button>
             <button data-action="open-global-search" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="search" class="w-3.5 h-3.5 text-indigo-600"></i> Tìm HS nhanh</button>
-            <button data-action="open-makeup-tracker" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5" title="Theo dõi & ghép lịch học bù cho học sinh vắng">
-              <i data-lucide="repeat" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>Học bù${stats.unmadeAbsenceStudentsCount > 0 ? ` (${stats.unmadeAbsenceStudentsCount})` : ''}</span>
-            </button>
             <button data-action="open-weekly-schedule" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Thời khóa biểu</button>
             ${isAdmin ? `<button data-action="open-payment-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> Sổ thu tiền</button>` : ''}
             ${isAdmin ? `<button data-action="manage-slots" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Khung giờ</button>` : ''}
@@ -846,7 +845,7 @@
                           ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Chi tiết nghỉ</button>`
                           : `
                             <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold" title="Báo nghỉ nhóm buổi này (không tính tiền)">Nghỉ</button>
-                            <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs">Điểm danh</button>
+                            <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs">Điểm danh</button>
                           `}
                     </div>
                   </div>
@@ -975,8 +974,7 @@
               ${alerts.highAbsenceStudents.length > 0 ? `
                 <div class="p-3 rounded-xl bg-white border border-rose-200/80 space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-slate-800">HS vắng ≥ 2 buổi chưa học bù (${alerts.highAbsenceStudents.length}):</span>
-                    <button data-action="open-makeup-tracker" class="text-[11px] font-extrabold text-indigo-600 hover:underline shrink-0">Xem tất cả & Ghép bù →</button>
+                    <span class="font-bold text-slate-800">HS vắng nhiều (≥ 2 buổi · ${alerts.highAbsenceStudents.length} em):</span>
                   </div>
                   ${alerts.highAbsenceStudents.slice(0, 6).map((x) => `
                     <div class="flex items-center justify-between">
@@ -1248,6 +1246,46 @@
   }
 
   // ===== POPUP TẠO BUỔI DẠY (TỰ ĐƯA CÁC KHUNG GIỜ MẶC ĐỊNH CỦA NHÓM LÊN ĐẦU) =====
+  // Điểm danh nhanh 1 chạm từ thẻ Hôm nay: có buổi hôm nay thì mở thẳng, chưa có thì tạo ngay theo TKB và mở bảng điểm danh luôn
+  function quickAttendToday(groupCode, presetSlot = '') {
+    const dateVN = isoToVN(isoToday(0));
+    const existing = (global.Store.data.sessions || []).find(
+      (s) => s.groupCode === groupCode && s.dateStr === dateVN
+    );
+    if (existing) {
+      openAttendanceModal(existing.id);
+      return existing;
+    }
+    const g = global.Store.getGroup(groupCode);
+    const slot = String(presetSlot || (g && g.defaultSlot) || (global.Store.data.timeSlots && global.Store.data.timeSlots[0]) || '17:00 - 19:00').trim();
+    const prevOv = global.Store.getGroupOverflowStatus(groupCode);
+    const prevProgress = global.Store.getGroupPeriodProgress(groupCode);
+    const sess = global.Store.addSession(groupCode, slot, dateVN, { isMakeup: false, makeupNote: '' });
+    showToast(`Đã mở Buổi ${sess.sessionNumber} (${slot} · hôm nay)!`);
+    const nextOv = global.Store.getGroupOverflowStatus(groupCode);
+    if (global.Store.isAdmin() && nextOv.hasOverflow && nextOv.overflowSessions > prevOv.overflowSessions) {
+      openAttendanceModal(sess.id);
+      confirmModal({
+        title: `Nhóm ${groupCode} đã vượt kế hoạch ${nextOv.lastPeriodName}!`,
+        message: `Nhóm đã dạy ${nextOv.totalTaught}/${nextOv.totalPlanned} buổi (vượt +${nextOv.overflowSessions} buổi).\nBạn có muốn chuyển riêng nhóm ${groupCode} sang "${nextOv.suggestedName}" ngay không? (Đợt cũ sẽ được chốt riêng, không ảnh hưởng các nhóm khác.)`,
+        confirmText: nextOv.nextExistingPeriod ? `Bật ${nextOv.suggestedName}` : `Chuyển sang ${nextOv.suggestedName}`,
+        cancelText: 'Để sau (Điểm danh trước)',
+        onConfirm: () => openAdvancePeriodModal(groupCode)
+      });
+      return sess;
+    }
+    let cum = 0;
+    for (let i = 0; i < prevProgress.length - 1; i++) {
+      cum += (Number(prevProgress[i].plannedSessions) || 0);
+      if (cum > 0 && nextOv.totalTaught === cum + 1) {
+        showToast(`Nhóm ${groupCode} đã hoàn thành ${prevProgress[i].name} và tự chuyển sang ${prevProgress[i + 1].name}!`, 'info');
+        break;
+      }
+    }
+    openAttendanceModal(sess.id);
+    return sess;
+  }
+
   function openNewSessionModal(groupCode, presetDateIso = '', presetSlot = '') {
     const slots = global.Store.data.timeSlots || [];
     const curCount = global.Store.data.sessions.filter((b) => b.groupCode === groupCode).length;
@@ -2056,9 +2094,15 @@
             ${students.map((st, i) => {
               const cur = att[st.id];
               const fl = flags[st.id] || {};
+              const canRev = global.Store.canViewRevenue();
+              const sum = canRev ? global.Store.getStudentTuitionSummary(st) : null;
+              const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
               return `
                 <div class="att-row flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl border border-slate-200" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
-                  <div class="font-bold text-sm text-slate-800 truncate">${i + 1}. ${esc(st.fullName)}</div>
+                  <div class="min-w-0 flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-slate-800 truncate">${i + 1}. ${esc(st.fullName)}</span>
+                    ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
+                  </div>
                   <div class="flex flex-wrap items-center gap-1 shrink-0">
                     <button type="button" data-v="present" class="ab px-2.5 py-1 rounded-lg text-xs font-bold border ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200'}">Có mặt</button>
                     <button type="button" data-v="absent" class="ab px-2.5 py-1 rounded-lg text-xs font-bold border ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-500 border-slate-200'}">Vắng</button>
@@ -4532,6 +4576,183 @@
     });
   }
 
+  // ===== NHẬP ĐIỂM NHANH CẢ LỚP (1 MÀN HÌNH + COPY BẢNG ĐIỂM GỬI NHÓM ZALO) =====
+  function openBatchScoreModal(groupCode) {
+    const grp = global.Store.getGroup(groupCode);
+    if (!grp) return;
+    const students = (global.Store.data.students || [])
+      .filter((s) => s.groupCode === groupCode && s.status === 'active')
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi'));
+    const scoreMap = new Map();
+    (global.Store.data.scores || []).filter((r) => r.groupCode === groupCode).forEach((r) => {
+      scoreMap.set(String(r.studentName || '').trim().toLowerCase(), r);
+    });
+    const showL2 = grp.grade === 10 || Array.from(scoreMap.values()).some((r) => r.score2 !== null && r.score2 !== undefined && r.score2 !== '');
+
+    openModal({
+      title: `Nhập điểm cả lớp — ${grp.name} (${students.length} HS)`,
+      size: 'lg',
+      bodyHtml: `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div id="bs-summary" class="font-bold text-indigo-950">Đang tính...</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="bs-title" placeholder="Tên bài KT (VD: KT Chương 2)..." class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs w-44" />
+              <button type="button" id="bs-copy-zalo" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 font-bold">Copy bảng điểm</button>
+              ${grp.zaloGroupUrl ? `<button type="button" id="bs-copy-open-zalo" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Copy & Mở nhóm Zalo</button>` : ''}
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500">Mẹo: Gõ điểm rồi nhấn phím <b>Enter</b> để tự nhảy xuống học sinh tiếp theo cực nhanh.</p>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500">
+                <tr>
+                  <th class="py-2 px-2.5 w-8">#</th>
+                  <th class="py-2 px-2">Họ tên HS</th>
+                  <th class="py-2 px-2 w-24 text-center">Điểm L1</th>
+                  ${showL2 ? '<th class="py-2 px-2 w-24 text-center">Điểm L2</th>' : ''}
+                  <th class="py-2 px-2">Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100" id="bs-tbody">
+                ${students.map((st, i) => {
+                  const rec = scoreMap.get(st.fullName.trim().toLowerCase()) || {};
+                  return `
+                    <tr class="hover:bg-slate-50/70" data-bs-name="${esc(st.fullName)}" data-bs-class="${esc(st.schoolClass || '')}">
+                      <td class="py-1.5 px-2.5 text-slate-400 font-semibold">${i + 1}</td>
+                      <td class="py-1.5 px-2 font-bold text-slate-800">${esc(st.fullName)} ${st.schoolClass ? `<span class="text-[10px] font-normal text-slate-400">(${esc(st.schoolClass)})</span>` : ''}</td>
+                      <td class="py-1.5 px-2">
+                        <input type="number" step="0.1" min="0" max="10" data-bs-col="s1" value="${rec.score1 ?? ''}" placeholder="—"
+                          class="bs-inp w-full px-2 py-1 rounded-lg border border-slate-300 text-center font-extrabold text-slate-800 focus:border-indigo-500 outline-none" />
+                      </td>
+                      ${showL2 ? `
+                        <td class="py-1.5 px-2">
+                          <input type="number" step="0.1" min="0" max="10" data-bs-col="s2" value="${rec.score2 ?? ''}" placeholder="—"
+                            class="bs-inp w-full px-2 py-1 rounded-lg border border-slate-300 text-center font-extrabold text-slate-800 focus:border-indigo-500 outline-none" />
+                        </td>
+                      ` : ''}
+                      <td class="py-1.5 px-2">
+                        <input type="text" data-bs-col="note" value="${esc(rec.note || '')}" placeholder="Nhận xét..."
+                          class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs focus:border-indigo-500 outline-none" />
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" id="bs-cancel" class="btn-secondary">Đóng</button>
+        <button type="button" id="bs-save" class="btn-primary">Lưu bảng điểm cả lớp</button>
+      `,
+      onMount: (root, close) => {
+        const collectEntries = () => {
+          const rows = Array.from(root.querySelectorAll('#bs-tbody tr'));
+          return rows.map((tr) => ({
+            studentName: tr.dataset.bsName,
+            schoolClass: tr.dataset.bsClass,
+            score1: tr.querySelector('[data-bs-col="s1"]')?.value ?? '',
+            score2: tr.querySelector('[data-bs-col="s2"]')?.value ?? '',
+            note: tr.querySelector('[data-bs-col="note"]')?.value ?? ''
+          }));
+        };
+
+        const updateSummary = () => {
+          const entries = collectEntries();
+          const s1Vals = entries.map((e) => e.score1).filter((v) => v !== '').map(Number).filter((n) => !Number.isNaN(n));
+          const avg1 = s1Vals.length ? (s1Vals.reduce((a, b) => a + b, 0) / s1Vals.length).toFixed(2) : '—';
+          const max1 = s1Vals.length ? Math.max(...s1Vals) : '—';
+          const sumEl = root.querySelector('#bs-summary');
+          if (sumEl) {
+            sumEl.innerHTML = `Đã nhập L1: <b class="text-indigo-700">${s1Vals.length}/${entries.length} HS</b> · Điểm TB: <b class="text-emerald-700">${avg1}</b> · Cao nhất: <b class="text-amber-700">${max1}</b>`;
+          }
+        };
+
+        const buildZaloScoreMsg = () => {
+          const title = (root.querySelector('#bs-title')?.value || '').trim();
+          const entries = collectEntries();
+          const scored = entries
+            .map((e) => ({
+              name: e.studentName,
+              s1: e.score1 !== '' && !Number.isNaN(Number(e.score1)) ? Number(e.score1) : null,
+              s2: e.score2 !== '' && !Number.isNaN(Number(e.score2)) ? Number(e.score2) : null
+            }))
+            .filter((x) => x.s1 !== null || x.s2 !== null);
+
+          if (scored.length === 0) return '';
+          const s1List = scored.filter((x) => x.s1 !== null).sort((a, b) => b.s1 - a.s1);
+          const avg1 = s1List.length ? (s1List.reduce((a, x) => a + x.s1, 0) / s1List.length).toFixed(2) : '—';
+          const top3 = s1List.slice(0, 3);
+
+          const lines = [
+            `BẢNG ĐIỂM KIỂM TRA — ${grp.name.toUpperCase()}${title ? ` (${title})` : ''}`,
+            `- Số HS có điểm: ${scored.length}/${entries.length} · Điểm trung bình: ${avg1}`
+          ];
+          if (top3.length > 0) {
+            lines.push(`- Tuyên dương điểm cao: ${top3.map((x) => `${x.name} (${x.s1})`).join(', ')}`);
+          }
+          lines.push('', 'Chi tiết điểm:');
+          scored.forEach((x, idx) => {
+            const p = [];
+            if (x.s1 !== null) p.push(`L1: ${x.s1}`);
+            if (x.s2 !== null) p.push(`L2: ${x.s2}`);
+            lines.push(`${idx + 1}. ${x.name}: ${p.join(' · ')}`);
+          });
+          return lines.join('\n');
+        };
+
+        // Nhấn Enter tự nhảy xuống ô cùng cột ở dòng kế tiếp
+        root.querySelectorAll('.bs-inp').forEach((inp) => {
+          inp.addEventListener('input', updateSummary);
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const col = inp.dataset.bsCol;
+              const nextTr = inp.closest('tr')?.nextElementSibling;
+              const nextInp = nextTr?.querySelector(`[data-bs-col="${col}"]`);
+              if (nextInp) { nextInp.focus(); nextInp.select(); }
+            }
+          });
+        });
+
+        root.querySelector('#bs-copy-zalo')?.addEventListener('click', () => {
+          const msg = buildZaloScoreMsg();
+          if (!msg) return showToast('Chưa có điểm nào để xuất tin nhắn!', 'error');
+          copyText(msg).then(() => showToast('Đã copy bảng điểm! Dán gửi vào nhóm Zalo lớp.'));
+        });
+        root.querySelector('#bs-copy-open-zalo')?.addEventListener('click', () => {
+          const msg = buildZaloScoreMsg();
+          if (!msg) return showToast('Chưa có điểm nào để xuất tin nhắn!', 'error');
+          copyText(msg).then(() => {
+            showToast(`Đã copy bảng điểm & mở nhóm Zalo ${grp.name}!`);
+            window.open(grp.zaloGroupUrl, '_blank', 'noopener');
+          });
+        });
+
+        root.querySelector('#bs-cancel')?.addEventListener('click', close);
+        root.querySelector('#bs-save')?.addEventListener('click', () => {
+          const entries = collectEntries();
+          confirmModal({
+            title: `Lưu bảng điểm nhóm ${grp.name}?`,
+            message: `Cập nhật điểm kiểm tra cho ${entries.length} học sinh của nhóm ${grp.code} và đồng bộ lên Cloud.`,
+            confirmText: 'Lưu bảng điểm',
+            onConfirm: () => {
+              const cnt = global.Store.batchUpsertScores(groupCode, entries);
+              close();
+              showToast(`Đã lưu bảng điểm (${cnt} học sinh)!`);
+            }
+          });
+        });
+
+        updateSummary();
+      }
+    });
+  }
+
   function openScoreModal(scoreId, defaultGrade, defaultGroup) {
     const existing = scoreId ? global.Store.data.scores.find((s) => s.id === scoreId) : null;
     const rec = existing || { grade: defaultGrade || 10, studentName: '', groupCode: defaultGroup || '10.1', schoolClass: '', score1: '', score2: '' };
@@ -6992,6 +7213,7 @@
     openDropStudentModal,
     openNewTermModal,
     openNewSessionModal,
+    quickAttendToday,
     openManageTimeSlotsModal,
     openStudentDetailModal,
     openAddStudentModal,
@@ -7010,7 +7232,8 @@
     openGroupModal,
     openTransferModal,
     openStudentModal,
-    openScoreModal
+    openScoreModal,
+    openBatchScoreModal
   };
 })(window);
 

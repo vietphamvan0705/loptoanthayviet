@@ -521,7 +521,7 @@
         render();
       });
     } else if (act === 'quick-attend-today') {
-      global.Views.openNewSessionModal(btn.dataset.group);
+      global.Views.quickAttendToday(btn.dataset.group, btn.dataset.slot || '');
     } else if (act === 'cancel-session-today') {
       global.Views.openCancelSessionModal(btn.dataset.group, global.Views.isoToday(0), btn.dataset.slot || '');
     } else if (act === 'view-cancelled-session') {
@@ -613,6 +613,8 @@
       global.Views.openAttendanceModal(btn.dataset.id);
     } else if (act === 'open-all-sessions') {
       global.Views.openAllSessionsModal(btn.dataset.group);
+    } else if (act === 'batch-add-score') {
+      global.Views.openBatchScoreModal(btn.dataset.group);
     } else if (act === 'add-score') {
       global.Views.openScoreModal(null, Number(btn.dataset.grade), btn.dataset.group);
     } else if (act === 'edit-score') {
@@ -685,8 +687,44 @@
     }
   });
 
+  function showPwaUpdateBanner() {
+    if (document.getElementById('pwa-update-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'pwa-update-banner';
+    bar.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-900 text-white shadow-xl border border-indigo-400/40 text-xs max-w-[92vw]';
+    bar.innerHTML = `
+      <span class="font-semibold">✨ Đã có phiên bản web mới!</span>
+      <button type="button" id="pwa-reload-now" class="px-3 py-1 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold shrink-0">Cập nhật ngay</button>
+      <button type="button" id="pwa-dismiss" class="text-slate-400 hover:text-white font-bold px-1">✕</button>
+    `;
+    document.body.appendChild(bar);
+    bar.querySelector('#pwa-reload-now')?.addEventListener('click', () => window.location.reload());
+    bar.querySelector('#pwa-dismiss')?.addEventListener('click', () => bar.remove());
+  }
+
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'installed' && hadController) {
+            showPwaUpdateBanner();
+          }
+        });
+      });
+      // Tự kiểm tra bản cập nhật mỗi khi mở lại app trên iPhone/PC
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+        }
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showPwaUpdateBanner();
+      hadController = true;
+    });
   }
 
   applyTheme(uiState.theme);

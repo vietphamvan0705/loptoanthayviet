@@ -2138,6 +2138,46 @@
       return true;
     },
 
+    batchUpsertScores(groupCode, entries = []) {
+      const grp = this.getGroup(groupCode);
+      const grade = grp ? Number(grp.grade) || 10 : (Number(String(groupCode).split('.')[0]) || 10);
+      if (!Array.isArray(this.data.scores)) this.data.scores = [];
+      let touched = 0;
+      const nowTag = Date.now().toString(36);
+      entries.forEach((e, idx) => {
+        const name = String(e.studentName || '').trim();
+        if (!name) return;
+        const s1 = e.score1 === '' || e.score1 === null || e.score1 === undefined ? null : Number(e.score1);
+        const s2 = e.score2 === '' || e.score2 === null || e.score2 === undefined ? null : Number(e.score2);
+        const note = String(e.note || '').trim();
+        const key = name.toLowerCase();
+        const existing = this.data.scores.find(
+          (x) => x.groupCode === groupCode && String(x.studentName || '').trim().toLowerCase() === key
+        );
+        if (existing) {
+          existing.score1 = Number.isNaN(s1) ? null : s1;
+          existing.score2 = Number.isNaN(s2) ? null : s2;
+          existing.note = note;
+          if (e.schoolClass) existing.schoolClass = e.schoolClass;
+          touched++;
+        } else if (s1 !== null || s2 !== null || note) {
+          this.data.scores.push({
+            id: `SC-${nowTag}-${idx}`,
+            grade,
+            studentName: name,
+            groupCode,
+            schoolClass: e.schoolClass || '',
+            score1: Number.isNaN(s1) ? null : s1,
+            score2: Number.isNaN(s2) ? null : s2,
+            note
+          });
+          touched++;
+        }
+      });
+      if (touched > 0) this.save();
+      return touched;
+    },
+
     // ===== HELPERS =====
     getStudentZaloContacts(student) {
       if (!student) return [];
