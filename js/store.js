@@ -26,10 +26,12 @@
     T: '17h30 - 19h30',
     'Đ': '19h45 - 21h45'
   };
+  const OLD_DEFAULT_TUITION_TPL = 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em ({SoBuoi} buổi học từ ngày {NgayVaoHoc}): {SoTien}.{ChiTietDot}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!';
+  const OLD_DEFAULT_ABSENT_TPL = 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em {HoTen} đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!';
   const DEFAULT_MESSAGE_TEMPLATES = {
-    absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em {HoTen} đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
+    absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
     cancel_group: 'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học Toán {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nBuổi nghỉ này không tính vào số buổi học và học phí của các em. Lịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!',
-    tuition_remind: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em ({SoBuoi} buổi học từ ngày {NgayVaoHoc}): {SoTien}.{ChiTietDot}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!',
+    tuition_remind: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!',
     makeup: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng thông báo em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nMong Quý phụ huynh sắp xếp thời gian và phản hồi lại để thầy bố trí lịch học bù giúp em theo kịp tiến độ bài học.\n\nTrân trọng cảm ơn Quý phụ huynh!'
   };
 
@@ -191,6 +193,12 @@
     if (!data.messageTemplates || typeof data.messageTemplates !== 'object') {
       data.messageTemplates = deepClone(DEFAULT_MESSAGE_TEMPLATES);
     } else {
+      if (data.messageTemplates.tuition_remind === OLD_DEFAULT_TUITION_TPL) {
+        data.messageTemplates.tuition_remind = DEFAULT_MESSAGE_TEMPLATES.tuition_remind;
+      }
+      if (data.messageTemplates.absent === OLD_DEFAULT_ABSENT_TPL) {
+        data.messageTemplates.absent = DEFAULT_MESSAGE_TEMPLATES.absent;
+      }
       Object.keys(DEFAULT_MESSAGE_TEMPLATES).forEach((k) => {
         if (!data.messageTemplates[k]) data.messageTemplates[k] = DEFAULT_MESSAGE_TEMPLATES[k];
       });

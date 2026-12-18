@@ -2144,114 +2144,165 @@
     });
   }
 
+  function buildTuitionRemindMessage(st, sum, mode, amt, bank, info, qrUrl, unpaidPeriods) {
+    const ckBlock = bank
+      ? `\n\nThông tin chuyển khoản:\n- Số tài khoản: ${bank.accountNo} (${bank.bankId}${bank.accountName ? ' - ' + bank.accountName : ''})\n- Nội dung chuyển khoản: ${info}\n- Mã QR thanh toán: ${qrUrl}`
+      : '';
+    let detailBlock = '';
+    let tenDot = '';
+    if (mode === 'periods' && Array.isArray(unpaidPeriods) && unpaidPeriods.length > 0) {
+      tenDot = unpaidPeriods.map((up) => up.name).join(' + ');
+      detailBlock = unpaidPeriods.map((up) => {
+        const extraParts = [];
+        if (up.materialFeePerStudent > 0) extraParts.push(`Photo ${global.Store.formatMoney(up.materialFeePerStudent)}`);
+        if (up.otherFeePerStudent > 0) extraParts.push(`${up.otherFeeNote || 'Phí khác'} ${global.Store.formatMoney(up.otherFeePerStudent)}`);
+        const extraTxt = extraParts.length > 0 ? ` (gồm ${extraParts.join(', ')})` : '';
+        const statusTxt = up.paidInPeriod > 0 ? 'còn thiếu ' : '';
+        return `- ${up.name} (${up.plannedSessions} buổi)${extraTxt}: ${statusTxt}${global.Store.formatMoney(up.remainingInPeriod)}`;
+      }).join('\n');
+    } else {
+      tenDot = 'Theo buổi thực học';
+      detailBlock = `- Học phí theo số buổi thực học (${sum.attendedSessions} buổi từ ngày ${sum.startDate || '—'}): ${global.Store.formatMoney(amt)}`;
+    }
+    return global.Store.renderMessageTemplate('tuition_remind', {
+      HoTen: st.fullName,
+      Nhom: st.groupCode,
+      TenDot: tenDot,
+      ChiTietHocPhi: detailBlock,
+      SoBuoi: sum.attendedSessions,
+      NgayVaoHoc: sum.startDate || '',
+      SoTien: global.Store.formatMoney(amt),
+      ChiTietDot: detailBlock ? `\n${detailBlock}` : '',
+      ThongTinCK: ckBlock
+    });
+  }
+
   // ===== 1. NHẮC HỌC PHÍ HÀNG LOẠT TRONG NHÓM =====
-  function openBatchRemindModal(groupCode) {
+  function openBatchRemindModal(groupCode, initialMode = 'periods') {
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const defaultBank = banks[0] || null;
-    const owing = global.Store.data.students
+    let remindMode = initialMode; // 'periods' | 'sessions'
+
+    const getOwingList = () => global.Store.data.students
       .filter((s) => s.groupCode === groupCode && s.status === 'active')
-      .map((s) => ({ st: s, sum: global.Store.getStudentTuitionSummary(s) }))
-      .filter((x) => x.sum.remaining > 0);
+      .map((s) => {
+        const sum = global.Store.getStudentTuitionSummary(s);
+        const unpaidPeriods = global.Store.getStudentPeriodBreakdown(s).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
+        const unpaidPeriodsTotal = unpaidPeriods.reduce((a, x) => a + x.remainingInPeriod, 0);
+        const amt = remindMode === 'periods' ? unpaidPeriodsTotal : Math.max(0, Number(sum.remaining) || 0);
+        return { st: s, sum, unpaidPeriods, amt };
+      })
+      .filter((x) => x.amt > 0);
 
     openModal({
-      title: `Nhắc học phí nhóm ${groupCode} (${owing.length} HS còn thiếu)`,
+      title: `Nhắc học phí nhóm ${groupCode}`,
       size: 'lg',
-      bodyHtml: owing.length === 0
-        ? '<p class="text-sm text-emerald-700 font-semibold py-4 text-center">Tuyệt vời! Tất cả học sinh đang học trong nhóm đã đóng đủ học phí.</p>'
-        : `
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              <span>Bấm <b>Gửi Zalo</b> từng em để gửi thông báo học phí còn thiếu${defaultBank ? ' & link VietQR' : ''}.</span>
-              <div class="flex items-center gap-1.5">
-                ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">⚡ Gửi hàng loạt qua Zalo PC</button>` : ''}
-                <button type="button" id="br-copy-all" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-bold text-amber-800 hover:bg-amber-100">Copy DS chưa đóng</button>
-              </div>
+      bodyHtml: `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-600">Tính theo:</span>
+              <button type="button" data-br-mode="periods" class="px-3 py-1.5 rounded-lg font-extrabold transition"></button>
+              <button type="button" data-br-mode="sessions" class="px-3 py-1.5 rounded-lg font-extrabold transition"></button>
             </div>
-            <div class="space-y-2">
-              ${owing.map(({ st, sum }, i) => {
-                const phone = st.phone1 || st.phone2;
-                return `
-                  <div class="p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div>
-                      <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)} ${st.schoolClass ? `<span class="text-slate-400 font-normal">(${esc(st.schoolClass)})</span>` : ''}</div>
-                      <div class="text-slate-500 mt-0.5">Học ${sum.attendedSessions}b · Thiếu: <b class="text-rose-600">${global.Store.formatMoney(sum.remaining)}</b> ${st.lastRemindedAt ? `· <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
-                    </div>
-                    <button type="button" data-br-send="${esc(st.id)}" class="px-3 py-1.5 rounded-lg font-bold ${st.lastRemindedAt ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
-                      ${st.lastRemindedAt ? '✓ Nhắc lại Zalo' : 'Gửi Zalo'}
-                    </button>
-                  </div>
-                `;
-              }).join('')}
+            <div class="flex items-center gap-1.5">
+              ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">⚡ Gửi hàng loạt Zalo PC</button>` : ''}
+              <button type="button" id="br-copy-all" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">Copy DS chưa đóng</button>
             </div>
-            <div id="gp-total-row" class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-extrabold text-indigo-900 tabular-nums"></div>
           </div>
-        `,
+          <div id="br-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+      `,
       onMount: (root) => {
-        root.querySelector('#br-copy-all')?.addEventListener('click', () => {
-          const lines = owing.map(({ st, sum }, i) => `${i + 1}. ${st.fullName}: còn thiếu ${global.Store.formatMoney(sum.remaining)}`);
-          copyText(`Danh sách học phí còn thiếu — Nhóm ${groupCode}:\n${lines.join('\n')}`).then(() => showToast('Đã copy danh sách!'));
-        });
-        root.querySelectorAll('[data-br-send]').forEach((b) => {
-          b.addEventListener('click', () => {
-            const item = owing.find((x) => x.st.id === b.dataset.brSend);
-            if (!item) return;
-            const { st, sum } = item;
-            const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
-            const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, sum.remaining, info) : '';
-            const ckBlock = defaultBank
-              ? `\n\nThông tin chuyển khoản:\n- Số tài khoản: ${defaultBank.accountNo} (${defaultBank.bankId}${defaultBank.accountName ? ' - ' + defaultBank.accountName : ''})\n- Nội dung chuyển khoản: ${info}\n- Mã QR thanh toán: ${qrUrl}`
-              : '';
-            const msg = global.Store.renderMessageTemplate('tuition_remind', {
-              HoTen: st.fullName,
-              Nhom: st.groupCode,
-              SoBuoi: sum.attendedSessions,
-              NgayVaoHoc: sum.startDate || '',
-              SoTien: global.Store.formatMoney(sum.remaining),
-              ChiTietDot: '',
-              ThongTinCK: ckBlock
-            });
-            openZaloRecipientPicker(st, msg, `Nhắc học phí Zalo — ${st.fullName}`, () => {
-              global.Store.markStudentReminded(st.id);
-              openBatchRemindModal(groupCode);
+        let bridgeReady = null;
+        const renderBatch = () => {
+          const owing = getOwingList();
+          root.querySelectorAll('[data-br-mode]').forEach((b) => {
+            const on = b.dataset.brMode === remindMode;
+            const lbl = b.dataset.brMode === 'periods' ? 'Theo từng đợt' : 'Theo buổi thực học';
+            b.textContent = (on ? '✓ ' : '') + lbl;
+            b.className = on
+              ? 'px-3 py-1.5 rounded-lg font-extrabold transition bg-indigo-600 text-white shadow-xs'
+              : 'px-3 py-1.5 rounded-lg font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+          });
+          const listEl = root.querySelector('#br-list');
+          if (owing.length === 0) {
+            listEl.innerHTML = '<p class="text-sm text-emerald-700 font-semibold py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-200">Tuyệt vời! Tất cả học sinh đang học trong nhóm đã đóng đủ học phí.</p>';
+          } else {
+            listEl.innerHTML = owing.map(({ st, sum, unpaidPeriods, amt }, i) => {
+              const subDesc = remindMode === 'periods'
+                ? unpaidPeriods.map((up) => `${up.name} (${up.plannedSessions}b)`).join(' + ')
+                : `Thực học ${sum.attendedSessions}b từ ${sum.startDate || '—'}`;
+              return `
+                <div class="p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)} ${st.schoolClass ? `<span class="text-slate-400 font-normal">(${esc(st.schoolClass)})</span>` : ''}</div>
+                    <div class="text-slate-500 mt-0.5">${esc(subDesc)} · Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b> ${st.lastRemindedAt ? `· <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
+                  </div>
+                  <button type="button" data-br-send="${esc(st.id)}" class="px-3 py-1.5 rounded-lg font-bold ${st.lastRemindedAt ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                    ${st.lastRemindedAt ? '✓ Nhắc lại Zalo' : 'Gửi Zalo'}
+                  </button>
+                </div>
+              `;
+            }).join('');
+          }
+
+          listEl.querySelectorAll('[data-br-send]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const item = owing.find((x) => x.st.id === b.dataset.brSend);
+              if (!item) return;
+              const { st, sum, unpaidPeriods, amt } = item;
+              const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
+              const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
+              const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
+              openZaloRecipientPicker(st, msg, `Nhắc học phí Zalo — ${st.fullName}`, () => {
+                global.Store.markStudentReminded(st.id);
+                openBatchRemindModal(groupCode, remindMode);
+              });
             });
           });
+        };
+
+        root.querySelectorAll('[data-br-mode]').forEach((b) => {
+          b.addEventListener('click', () => {
+            remindMode = b.dataset.brMode;
+            renderBatch();
+          });
         });
-        if (!isMobileDevice() && owing.length > 0) {
+
+        root.querySelector('#br-copy-all')?.addEventListener('click', () => {
+          const owing = getOwingList();
+          const lines = owing.map(({ st, amt }, i) => `${i + 1}. ${st.fullName}: còn thiếu ${global.Store.formatMoney(amt)}`);
+          copyText(`Danh sách học phí còn thiếu — Nhóm ${groupCode}:\n${lines.join('\n')}`).then(() => showToast('Đã copy danh sách!'));
+        });
+
+        if (!isMobileDevice()) {
           zaloBridge.ping().then((stBr) => {
+            bridgeReady = stBr;
             const pcBtn = root.querySelector('#br-pc-send-all');
             if (!pcBtn || !stBr.connected) return;
             pcBtn.classList.remove('hidden');
             pcBtn.addEventListener('click', () => {
-              const items = owing.map(({ st, sum }) => {
+              const owing = getOwingList();
+              const items = owing.map(({ st, sum, unpaidPeriods, amt }) => {
                 const c = global.Store.getStudentZaloContacts(st)[0];
                 if (!c || !normalizeZaloPhone(c.phone)) return null;
                 const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
-                const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, sum.remaining, info) : '';
-                const ckBlock = defaultBank
-                  ? `\n\nThông tin chuyển khoản:\n- Số tài khoản: ${defaultBank.accountNo} (${defaultBank.bankId}${defaultBank.accountName ? ' - ' + defaultBank.accountName : ''})\n- Nội dung chuyển khoản: ${info}\n- Mã QR thanh toán: ${qrUrl}`
-                  : '';
-                const msg = global.Store.renderMessageTemplate('tuition_remind', {
-                  HoTen: st.fullName,
-                  Nhom: st.groupCode,
-                  SoBuoi: sum.attendedSessions,
-                  NgayVaoHoc: sum.startDate || '',
-                  SoTien: global.Store.formatMoney(sum.remaining),
-                  ChiTietDot: '',
-                  ThongTinCK: ckBlock
-                });
+                const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
+                const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
                 return { sid: st.id, name: st.fullName, phone: normalizeZaloPhone(c.phone), message: msg };
               }).filter(Boolean);
               if (items.length === 0) return showToast('Không có học sinh nào có SĐT Zalo hợp lệ.', 'warning');
               confirmModal({
                 title: `Nhắc học phí hàng loạt qua Zalo PC (${items.length} HS)?`,
-                message: `Chuyển ${items.length} phụ huynh sang ZaloBridge (mở thẳng zalo://conversation?phone=).\n${stBr.safeMode ? 'Đang bật Chế độ An toàn: máy sẽ dán sẵn để bạn kiểm tra trước khi Enter.' : 'Đang bật Tự gửi: máy sẽ tự giãn cách an toàn 4.5–7 giây giữa mỗi phụ huynh.'}`,
+                message: `Chế độ: ${remindMode === 'periods' ? 'Theo từng đợt (tách rõ số buổi từng đợt)' : 'Theo buổi thực học'}.\nChuyển ${items.length} phụ huynh sang ZaloBridge.\n${bridgeReady.safeMode ? 'Đang bật Chế độ An toàn: máy sẽ dán sẵn để bạn kiểm tra trước khi Enter.' : 'Đang bật Tự gửi: máy sẽ tự giãn cách an toàn 4.5–7 giây giữa mỗi phụ huynh.'}`,
                 confirmText: 'Bắt đầu gửi',
                 onConfirm: async () => {
-                  const res = await zaloBridge.send(items, !stBr.safeMode);
+                  const res = await zaloBridge.send(items, !bridgeReady.safeMode);
                   if (res && res.ok) {
                     items.forEach((it) => global.Store.markStudentReminded(it.sid));
                     showToast(`Đã chuyển ${items.length} tin nhắc học phí sang ZaloBridge!`);
-                    openBatchRemindModal(groupCode);
+                    openBatchRemindModal(groupCode, remindMode);
                   } else {
                     showToast((res && res.message) || 'Không gửi được qua ZaloBridge.', 'error');
                   }
@@ -2260,6 +2311,8 @@
             });
           });
         }
+
+        renderBatch();
       }
     });
   }
@@ -2276,58 +2329,117 @@
     const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
     const qrAmt = sum.remaining > 0 ? sum.remaining : 0;
 
+    const OPT_KEY = 'ql_report_card_opts_v1';
+    const defaultOpts = { showAttendance: true, showAbsenceDetails: true, showScores: true, showTuition: true, showQr: true };
+    let opts = { ...defaultOpts };
+    try {
+      const saved = JSON.parse(localStorage.getItem(OPT_KEY) || 'null');
+      if (saved && typeof saved === 'object') opts = { ...defaultOpts, ...saved };
+    } catch {}
+    let teacherNote = '';
+    let loadedQrImg = null;
+
+    const saveOpts = () => {
+      try { localStorage.setItem(OPT_KEY, JSON.stringify(opts)); } catch {}
+    };
+
+    const buildHeaderTitle = () => {
+      const hasStudy = opts.showAttendance || (opts.showScores && scores.length > 0);
+      if (hasStudy && opts.showTuition) return 'PHIẾU BÁO HỌC TẬP & HỌC PHÍ';
+      if (opts.showTuition && !hasStudy) return 'THÔNG BÁO HỌC PHÍ';
+      return 'PHIẾU BÁO TÌNH HÌNH HỌC TẬP';
+    };
+
     const buildStudentSummaryText = () => {
       const lines = [
-        `THÔNG BÁO TÌNH HÌNH HỌC TẬP & CHUYÊN CẦN`,
-        `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}${st.schoolClass ? ' · Lớp ' + st.schoolClass : ''}),`,
-        ``,
-        `Thầy xin trân trọng gửi thống kê số buổi học từng đợt của em (từ ngày ${sum.startDate || '—'}):`
+        buildHeaderTitle(),
+        `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}${st.schoolClass ? ' · Lớp ' + st.schoolClass : ''}),`
       ];
-      periodStats.forEach((ps, i) => {
-        const absParts = [];
-        if (ps.absentDates.length) absParts.push(`vắng KP: ${ps.absentDates.join(', ')}`);
-        if (ps.excusedDates.length) absParts.push(`có phép: ${ps.excusedDates.join(', ')}`);
-        if (ps.makeupDates.length) absParts.push(`đã học bù: ${ps.makeupDates.join(', ')}`);
-        lines.push(`${i + 1}. ${ps.name}: Đã học ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi${absParts.length ? ` (${absParts.join('; ')})` : ' (đi học đầy đủ)'}.`);
-      });
-      lines.push(`- Tổng cộng: Đã học ${sum.attendedSessions} buổi · Vắng ${sum.absentCount + sum.excusedCount} buổi.`);
-      if (scores.length > 0) {
-        const sc = scores[0];
-        lines.push(`- Kết quả kiểm tra: Lần 1: ${sc.score1 ?? '—'}${sc.score2 !== null && sc.score2 !== undefined ? ' · Lần 2: ' + sc.score2 : ''}.`);
+
+      if (opts.showAttendance) {
+        lines.push(``, `Thầy xin trân trọng gửi thống kê số buổi học từng đợt của em (từ ngày ${sum.startDate || '—'}):`);
+        periodStats.forEach((ps, i) => {
+          let detail = '';
+          if (opts.showAbsenceDetails) {
+            const absParts = [];
+            if (ps.absentDates.length) absParts.push(`vắng KP: ${ps.absentDates.join(', ')}`);
+            if (ps.excusedDates.length) absParts.push(`có phép: ${ps.excusedDates.join(', ')}`);
+            if (ps.makeupDates.length) absParts.push(`đã học bù: ${ps.makeupDates.join(', ')}`);
+            detail = absParts.length ? ` (${absParts.join('; ')})` : ' (đi học đầy đủ)';
+          }
+          lines.push(`${i + 1}. ${ps.name}: Đã học ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi${detail}.`);
+        });
+        lines.push(`- Tổng cộng: Đã học ${sum.attendedSessions} buổi · Vắng ${sum.absentCount + sum.excusedCount} buổi.`);
       }
-      lines.push(
-        ``,
-        `Tình hình học phí:`,
-        `- Tổng học phí (theo buổi): ${global.Store.formatMoney(sum.expectedTotal)}`,
-        `- Học phí đã nộp: ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? ` (+ ${global.Store.formatMoney(sum.extraPaid)} photo/phí khác)` : ''}`,
-        sum.remaining > 0 ? `- Còn thiếu: ${global.Store.formatMoney(sum.remaining)}` : `- Trạng thái: Đã đóng đủ.`
-      );
-      if (bank && qrAmt > 0) {
+
+      if (opts.showScores && scores.length > 0) {
+        const sc = scores[0];
+        lines.push(``, `Kết quả kiểm tra: Lần 1: ${sc.score1 ?? '—'}${sc.score2 !== null && sc.score2 !== undefined ? ' · Lần 2: ' + sc.score2 : ''}.`);
+      }
+
+      if (teacherNote.trim()) {
+        lines.push(``, `Nhận xét của thầy: ${teacherNote.trim()}`);
+      }
+
+      if (opts.showTuition) {
         lines.push(
           ``,
-          `Thông tin chuyển khoản:`,
-          `- Số tài khoản: ${bank.accountNo} (${bank.bankId}${bank.accountName ? ' - ' + bank.accountName : ''})`,
-          `- Nội dung chuyển khoản: ${info}`
+          `Tình hình học phí:`,
+          `- Tổng học phí (theo buổi): ${global.Store.formatMoney(sum.expectedTotal)}`,
+          `- Học phí đã nộp: ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? ` (+ ${global.Store.formatMoney(sum.extraPaid)} photo/phí khác)` : ''}`,
+          sum.remaining > 0 ? `- Còn thiếu: ${global.Store.formatMoney(sum.remaining)}` : `- Trạng thái: Đã đóng đủ.`
         );
+        if (opts.showQr && bank && qrAmt > 0) {
+          lines.push(
+            ``,
+            `Thông tin chuyển khoản:`,
+            `- Số tài khoản: ${bank.accountNo} (${bank.bankId}${bank.accountName ? ' - ' + bank.accountName : ''})`,
+            `- Nội dung chuyển khoản: ${info}`
+          );
+        }
       }
+
       lines.push(``, `Trân trọng cảm ơn sự phối hợp của Quý phụ huynh!`);
       return lines.join('\n');
     };
 
-    const canvasHeight = 860 + Math.max(0, periodStats.length) * 44;
-
     openModal({
-      title: `Phiếu báo & Thống kê đợt — ${st.fullName}`,
+      title: `Phiếu báo & Thống kê — ${st.fullName}`,
       size: 'md',
       bodyHtml: `
-        <div class="space-y-3 text-center">
-          <canvas id="rc-canvas" width="760" height="${canvasHeight}" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm"></canvas>
-          <p class="text-xs text-slate-500">Bấm <b>Copy ảnh</b> để dán ảnh vào Zalo, hoặc bấm <b>Copy tin nhắn đợt</b> để gửi thống kê chi tiết từng đợt bằng văn bản.</p>
+        <div class="space-y-3">
+          <!-- Tích chọn nội dung muốn hiển thị trên phiếu (tự ghi nhớ) -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-800">Chọn nội dung hiển thị trên Phiếu &amp; Tin nhắn:</div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="rc-opt-att" class="accent-indigo-600" ${opts.showAttendance ? 'checked' : ''} /> Chuyên cần &amp; số buổi đợt
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="rc-opt-abs" class="accent-indigo-600" ${opts.showAbsenceDetails ? 'checked' : ''} /> Chi tiết ngày vắng
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="rc-opt-score" class="accent-indigo-600" ${opts.showScores ? 'checked' : ''} /> Điểm kiểm tra
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="rc-opt-fee" class="accent-indigo-600" ${opts.showTuition ? 'checked' : ''} /> Học phí &amp; công nợ
+              </label>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="rc-opt-qr" class="accent-indigo-600" ${opts.showQr ? 'checked' : ''} /> Mã VietQR
+              </label>
+            </div>
+            <input id="rc-note" placeholder="Nhận xét riêng của thầy (tùy chọn — để trống sẽ tự ẩn)..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+
+          <div class="text-center space-y-2">
+            <canvas id="rc-canvas" width="760" height="600" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm"></canvas>
+            <p class="text-[11px] text-slate-500">Bấm <b>Copy ảnh</b> để dán ảnh vào Zalo, hoặc <b>Copy tin nhắn</b> để gửi đúng các mục đã chọn bằng văn bản.</p>
+          </div>
         </div>
       `,
       footerHtml: `
         <button type="button" id="rc-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
-        <button type="button" id="rc-copy-text" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">Copy tin nhắn đợt</button>
+        <button type="button" id="rc-copy-text" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">Copy tin nhắn</button>
         <button type="button" id="rc-download" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Tải ảnh</button>
         ${!isMobileDevice() ? `<button type="button" id="rc-pc-zalo" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⚡ Gửi Zalo PC</button>` : ''}
         <button type="button" id="rc-copy" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Copy ảnh</button>
@@ -2336,8 +2448,40 @@
         const canvas = root.querySelector('#rc-canvas');
         const ctx = canvas.getContext('2d');
 
-        function drawCard(qrImg) {
+        function wrapCanvasLines(text, maxWidth) {
+          const words = String(text || '').split(/\s+/);
+          const out = [];
+          let line = '';
+          words.forEach((w) => {
+            const test = line ? `${line} ${w}` : w;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              out.push(line);
+              line = w;
+            } else {
+              line = test;
+            }
+          });
+          if (line) out.push(line);
+          return out;
+        }
+
+        function drawCard() {
           const W = canvas.width;
+          const hasScoresBox = opts.showScores && scores.length > 0;
+          const noteClean = teacherNote.trim();
+          ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+          const noteLines = noteClean ? wrapCanvasLines(noteClean, W - 120) : [];
+          const showQrBlock = opts.showTuition && opts.showQr && bank && qrAmt > 0;
+
+          // Tính chiều cao vừa khít nội dung đã tích chọn
+          let totalH = 248;
+          if (opts.showAttendance) totalH += (92 + periodStats.length * 40) + 18;
+          if (hasScoresBox) totalH += 82 + 18;
+          if (noteLines.length > 0) totalH += (52 + noteLines.length * 26) + 18;
+          if (opts.showTuition) totalH += 145 + 20;
+          totalH += showQrBlock ? 215 : 64;
+          canvas.height = Math.max(360, totalH);
+
           const H = canvas.height;
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, W, H);
@@ -2350,13 +2494,13 @@
           ctx.fillRect(0, 0, W, 145);
 
           ctx.fillStyle = '#ffffff';
-          ctx.font = '800 30px "Be Vietnam Pro", sans-serif';
-          ctx.fillText('PHIẾU BÁO HỌC TẬP & HỌC PHÍ', 40, 62);
+          ctx.font = '800 29px "Be Vietnam Pro", sans-serif';
+          ctx.fillText(buildHeaderTitle(), 40, 62);
           ctx.fillStyle = '#dbeafe';
           ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
           ctx.fillText(`Năm học ${global.Store.data.termName}  ·  Ngày lập: ${isoToVN(isoToday(0))}`, 40, 102);
 
-          // Student info box
+          // Student info
           let y = 185;
           ctx.fillStyle = '#0f172a';
           ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
@@ -2365,38 +2509,45 @@
           ctx.fillStyle = '#475569';
           ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
           ctx.fillText(`Nhóm: ${st.groupCode}${st.schoolClass ? '  ·  Lớp: ' + st.schoolClass : ''}${st.school ? '  ·  ' + st.school : ''}`, 40, y);
-
-          // Attendance + Per-period breakdown box
           y += 26;
-          const attBoxH = 92 + periodStats.length * 40;
-          ctx.fillStyle = '#f8fafc';
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.lineWidth = 2;
-          ctx.fillRect(40, y, W - 80, attBoxH);
-          ctx.strokeRect(40, y, W - 80, attBoxH);
-          ctx.fillStyle = '#1e3a8a';
-          ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-          ctx.fillText('CHUYÊN CẦN & THỐNG KÊ TỪNG ĐỢT', 60, y + 32);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '700 19px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(`Bắt đầu: ${sum.startDate || '—'}   ·   Tổng đã học: ${sum.attendedSessions} buổi   ·   Vắng: ${sum.absentCount + sum.excusedCount} buổi`, 60, y + 66);
 
-          let py = y + 102;
-          periodStats.forEach((ps) => {
-            const absAll = [...ps.absentDates.map((d) => `${d} (KP)`), ...ps.excusedDates.map((d) => `${d} (P)`)];
-            const absNote = absAll.length > 0 ? `Vắng: ${absAll.slice(0, 3).join(', ')}${absAll.length > 3 ? '...' : ''}` : 'Đi học đầy đủ';
-            ctx.fillStyle = '#334155';
-            ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`• ${ps.name}: ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi  —  ${absNote}`, 64, py);
-            py += 38;
-          });
+          // 1. Attendance + Per-period breakdown
+          if (opts.showAttendance) {
+            const attBoxH = 92 + periodStats.length * 40;
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.fillRect(40, y, W - 80, attBoxH);
+            ctx.strokeRect(40, y, W - 80, attBoxH);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
+            ctx.fillText('CHUYÊN CẦN & THỐNG KÊ TỪNG ĐỢT', 60, y + 32);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 19px "Be Vietnam Pro", sans-serif';
+            ctx.fillText(`Bắt đầu: ${sum.startDate || '—'}   ·   Tổng đã học: ${sum.attendedSessions} buổi   ·   Vắng: ${sum.absentCount + sum.excusedCount} buổi`, 60, y + 66);
 
-          // Scores if any
-          y += attBoxH + 18;
-          if (scores.length > 0) {
+            let py = y + 102;
+            periodStats.forEach((ps) => {
+              let suffix = '';
+              if (opts.showAbsenceDetails) {
+                const absAll = [...ps.absentDates.map((d) => `${d} (KP)`), ...ps.excusedDates.map((d) => `${d} (P)`)];
+                const absNote = absAll.length > 0 ? `Vắng: ${absAll.slice(0, 3).join(', ')}${absAll.length > 3 ? '...' : ''}` : 'Đi học đầy đủ';
+                suffix = `  —  ${absNote}`;
+              }
+              ctx.fillStyle = '#334155';
+              ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
+              ctx.fillText(`• ${ps.name}: ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi${suffix}`, 64, py);
+              py += 38;
+            });
+            y += attBoxH + 18;
+          }
+
+          // 2. Scores
+          if (hasScoresBox) {
             const sc = scores[0];
             ctx.fillStyle = '#f0fdf4';
             ctx.strokeStyle = '#bbf7d0';
+            ctx.lineWidth = 2;
             ctx.fillRect(40, y, W - 80, 82);
             ctx.strokeRect(40, y, W - 80, 82);
             ctx.fillStyle = '#166534';
@@ -2408,49 +2559,89 @@
             y += 100;
           }
 
-          // Tuition box
-          ctx.fillStyle = '#eff6ff';
-          ctx.strokeStyle = '#bfdbfe';
-          ctx.fillRect(40, y, W - 80, 145);
-          ctx.strokeRect(40, y, W - 80, 145);
-          ctx.fillStyle = '#1e3a8a';
-          ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-          ctx.fillText('TÌNH HÌNH HỌC PHÍ', 60, y + 32);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '600 21px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 60, y + 68);
-          ctx.fillStyle = '#047857';
-          ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 60, y + 100);
-          ctx.fillStyle = sum.remaining > 0 ? '#be123c' : '#047857';
-          ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 60, y + 132);
+          // 3. Optional teacher comment
+          if (noteLines.length > 0) {
+            const noteH = 52 + noteLines.length * 26;
+            ctx.fillStyle = '#fffbeb';
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 2;
+            ctx.fillRect(40, y, W - 80, noteH);
+            ctx.strokeRect(40, y, W - 80, noteH);
+            ctx.fillStyle = '#92400e';
+            ctx.font = '700 17px "Be Vietnam Pro", sans-serif';
+            ctx.fillText('NHẬN XÉT CỦA THẦY', 60, y + 30);
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+            noteLines.forEach((ln, idx) => {
+              ctx.fillText(ln, 60, y + 58 + idx * 26);
+            });
+            y += noteH + 18;
+          }
 
-          y += 168;
-          if (bank && qrAmt > 0) {
+          // 4. Tuition box
+          if (opts.showTuition) {
+            ctx.fillStyle = '#eff6ff';
+            ctx.strokeStyle = '#bfdbfe';
+            ctx.lineWidth = 2;
+            ctx.fillRect(40, y, W - 80, 145);
+            ctx.strokeRect(40, y, W - 80, 145);
+            ctx.fillStyle = '#1e3a8a';
+            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
+            ctx.fillText('TÌNH HÌNH HỌC PHÍ', 60, y + 32);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '600 21px "Be Vietnam Pro", sans-serif';
+            ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 60, y + 68);
+            ctx.fillStyle = '#047857';
+            ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 60, y + 100);
+            ctx.fillStyle = sum.remaining > 0 ? '#be123c' : '#047857';
+            ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
+            ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 60, y + 132);
+            y += 165;
+          }
+
+          // 5. VietQR or Footer
+          if (showQrBlock) {
             ctx.fillStyle = '#334155';
             ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
             ctx.fillText(`Chuyển khoản: ${bank.bankId} - ${bank.accountNo}`, 40, y + 26);
             if (bank.accountName) ctx.fillText(`Chủ TK: ${bank.accountName}`, 40, y + 54);
             ctx.fillText(`Nội dung CK: ${info}`, 40, y + 82);
-            if (qrImg) ctx.drawImage(qrImg, W - 245, y - 10, 200, 200);
+            if (loadedQrImg) ctx.drawImage(loadedQrImg, W - 245, y - 10, 200, 200);
           } else {
             ctx.fillStyle = '#64748b';
             ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!', 40, y + 30);
+            ctx.fillText('Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!', 40, y + 28);
           }
         }
 
-        drawCard(null);
+        const bindOpt = (id, key) => {
+          root.querySelector(id)?.addEventListener('change', (e) => {
+            opts[key] = e.target.checked;
+            saveOpts();
+            drawCard();
+          });
+        };
+        bindOpt('#rc-opt-att', 'showAttendance');
+        bindOpt('#rc-opt-abs', 'showAbsenceDetails');
+        bindOpt('#rc-opt-score', 'showScores');
+        bindOpt('#rc-opt-fee', 'showTuition');
+        bindOpt('#rc-opt-qr', 'showQr');
+        root.querySelector('#rc-note')?.addEventListener('input', (e) => {
+          teacherNote = e.target.value;
+          drawCard();
+        });
+
+        drawCard();
         if (bank && qrAmt > 0) {
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          img.onload = () => drawCard(img);
+          img.onload = () => { loadedQrImg = img; drawCard(); };
           img.src = buildVietQrUrl(bank, qrAmt, info);
         }
 
         root.querySelector('#rc-close')?.addEventListener('click', close);
         root.querySelector('#rc-copy-text')?.addEventListener('click', () => {
-          copyText(buildStudentSummaryText()).then(() => showToast('Đã copy tin nhắn thống kê các buổi từng đợt!'));
+          copyText(buildStudentSummaryText()).then(() => showToast('Đã copy tin nhắn theo đúng các mục đã chọn!'));
         });
         root.querySelector('#rc-download')?.addEventListener('click', () => {
           const a = document.createElement('a');
@@ -2461,7 +2652,7 @@
         });
         root.querySelector('#rc-pc-zalo')?.addEventListener('click', () => {
           const imgData = canvas.toDataURL('image/png');
-          openZaloRecipientPicker(st, buildStudentSummaryText(), `Gửi Phiếu báo & Thống kê đợt — ${st.fullName}`, null, { imageBase64: imgData });
+          openZaloRecipientPicker(st, buildStudentSummaryText(), `Gửi Phiếu báo — ${st.fullName}`, null, { imageBase64: imgData });
         });
         root.querySelector('#rc-copy')?.addEventListener('click', () => {
           canvas.toBlob(async (blob) => {
@@ -3652,26 +3843,38 @@
     const sum = global.Store.getStudentTuitionSummary(st);
     const unpaidPeriods = global.Store.getStudentPeriodBreakdown(st).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
     const unpaidPeriodsTotal = unpaidPeriods.reduce((a, x) => a + x.remainingInPeriod, 0);
-    const defaultAmt = unpaidPeriods.length >= 2
-      ? unpaidPeriodsTotal
-      : (sum.remaining > 0 ? sum.remaining : (unpaidPeriodsTotal || sum.expectedTotal || 0));
-    const phone = st.phone1 || st.phone2;
+    const sessionAmt = sum.remaining > 0 ? sum.remaining : (sum.expectedTotal || 0);
+    let selectedMode = unpaidPeriods.length > 0 ? 'periods' : 'sessions'; // 'periods' | 'sessions' | 'custom'
+    const defaultAmt = selectedMode === 'periods' ? unpaidPeriodsTotal : sessionAmt;
 
     openModal({
       title: `VietQR & Nhắc học phí — ${st.fullName}`,
       size: 'sm',
       bodyHtml: `
         <div class="space-y-3">
-          ${unpaidPeriods.length > 0 ? `
-            <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-[11px] text-indigo-950 space-y-1">
-              <div class="font-extrabold">Chi tiết các đợt còn thiếu (tách riêng):</div>
-              ${unpaidPeriods.map((up) => `<div class="flex justify-between gap-2"><span>• ${esc(up.name)} (${up.plannedSessions}b):</span><b>${global.Store.formatMoney(up.remainingInPeriod)}</b></div>`).join('')}
-              <div class="pt-1 border-t border-indigo-200/80 flex flex-wrap gap-1.5">
-                <button type="button" data-qr-preset="${unpaidPeriodsTotal}" class="qr-preset px-2 py-0.5 rounded-md bg-indigo-600 text-white font-bold">Gộp ${unpaidPeriods.length} đợt: ${global.Store.formatMoney(unpaidPeriodsTotal)}</button>
-                ${sum.remaining > 0 && sum.remaining !== unpaidPeriodsTotal ? `<button type="button" data-qr-preset="${sum.remaining}" class="qr-preset px-2 py-0.5 rounded-md bg-white text-indigo-700 border border-indigo-200 font-bold">Theo buổi: ${global.Store.formatMoney(sum.remaining)}</button>` : ''}
-              </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800">Chọn cách tính tiền gửi phụ huynh:</span>
+              <span id="qr-mode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold"></span>
             </div>
-          ` : ''}
+            <div class="grid grid-cols-2 gap-2">
+              ${unpaidPeriods.length > 0 ? `
+                <button type="button" data-qr-mode="periods" data-qr-amt="${unpaidPeriodsTotal}" class="qr-mode-btn p-2 rounded-xl border text-left transition">
+                  <div class="text-[11px] font-extrabold flex items-center gap-1"><span class="qr-chk"></span> Theo đợt (${unpaidPeriods.length})</div>
+                  <div class="text-sm font-extrabold tabular-nums mt-0.5">${global.Store.formatMoney(unpaidPeriodsTotal)}</div>
+                </button>
+              ` : ''}
+              <button type="button" data-qr-mode="sessions" data-qr-amt="${sessionAmt}" class="qr-mode-btn p-2 rounded-xl border text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}">
+                <div class="text-[11px] font-extrabold flex items-center gap-1"><span class="qr-chk"></span> Theo buổi (${sum.attendedSessions}b)</div>
+                <div class="text-sm font-extrabold tabular-nums mt-0.5">${global.Store.formatMoney(sessionAmt)}</div>
+              </button>
+            </div>
+            ${unpaidPeriods.length > 0 ? `
+              <div class="pt-1.5 border-t border-slate-200/80 space-y-0.5 text-[11px] text-slate-600">
+                ${unpaidPeriods.map((up) => `<div class="flex justify-between gap-2"><span>• ${esc(up.name)} (${up.plannedSessions} buổi):</span><b class="text-slate-800">${global.Store.formatMoney(up.remainingInPeriod)}</b></div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
           ${banks.length === 0 ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Tổng hợp → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tài khoản nhận</label>
@@ -3690,16 +3893,47 @@
       footerHtml: `<button type="button" id="qr-close" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="qr-zalo" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Copy tin & Mở Zalo</button>`,
       onMount: (root, close) => {
         root.querySelector('#qr-close')?.addEventListener('click', close);
+        const syncModeStyles = () => {
+          root.querySelectorAll('.qr-mode-btn').forEach((btn) => {
+            const on = btn.dataset.qrMode === selectedMode;
+            const chk = btn.querySelector('.qr-chk');
+            if (chk) chk.textContent = on ? '✓' : '○';
+            btn.className = on
+              ? `qr-mode-btn p-2 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}`
+              : `qr-mode-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}`;
+          });
+          const badge = root.querySelector('#qr-mode-badge');
+          if (badge) {
+            if (selectedMode === 'periods') {
+              badge.textContent = 'Đang chọn: Theo đợt';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800';
+            } else if (selectedMode === 'sessions') {
+              badge.textContent = 'Đang chọn: Theo buổi';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+            } else {
+              badge.textContent = 'Số tiền tự nhập';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800';
+            }
+          }
+        };
         const upd = () => {
+          syncModeStyles();
           if (!banks.length) return;
           const b = banks[Number(root.querySelector('#qr-bank').value) || 0];
           root.querySelector('#qr-img').src = buildVietQrUrl(b, Number(root.querySelector('#qr-amt').value) || 0, root.querySelector('#qr-info').value);
         };
         root.querySelector('#qr-bank')?.addEventListener('change', upd);
-        root.querySelector('#qr-amt')?.addEventListener('input', upd);
+        root.querySelector('#qr-amt')?.addEventListener('input', () => {
+          const val = Number(root.querySelector('#qr-amt').value) || 0;
+          if (unpaidPeriods.length > 0 && val === unpaidPeriodsTotal) selectedMode = 'periods';
+          else if (val === sessionAmt) selectedMode = 'sessions';
+          else selectedMode = 'custom';
+          upd();
+        });
         root.querySelector('#qr-info')?.addEventListener('input', upd);
-        root.querySelectorAll('.qr-preset').forEach((b) => b.addEventListener('click', () => {
-          root.querySelector('#qr-amt').value = b.dataset.qrPreset;
+        root.querySelectorAll('.qr-mode-btn').forEach((b) => b.addEventListener('click', () => {
+          selectedMode = b.dataset.qrMode;
+          root.querySelector('#qr-amt').value = b.dataset.qrAmt;
           upd();
         }));
         upd();
@@ -3708,21 +3942,8 @@
           const amt = Number(root.querySelector('#qr-amt').value) || 0;
           const info = root.querySelector('#qr-info').value;
           const qrUrl = b ? buildVietQrUrl(b, amt, info) : '';
-          const periodDetailLines = unpaidPeriods.length >= 2 && amt === unpaidPeriodsTotal
-            ? `\nChi tiết tách riêng từng đợt:\n` + unpaidPeriods.map((up) => `- ${up.name} (${up.plannedSessions} buổi): ${global.Store.formatMoney(up.remainingInPeriod)}`).join('\n')
-            : '';
-          const ckBlock = b
-            ? `\n\nThông tin chuyển khoản:\n- Số tài khoản: ${b.accountNo} (${b.bankId}${b.accountName ? ' - ' + b.accountName : ''})\n- Nội dung chuyển khoản: ${info}\n- Mã QR thanh toán: ${qrUrl}`
-            : '';
-          const msg = global.Store.renderMessageTemplate('tuition_remind', {
-            HoTen: st.fullName,
-            Nhom: st.groupCode,
-            SoBuoi: sum.attendedSessions,
-            NgayVaoHoc: sum.startDate || '',
-            SoTien: global.Store.formatMoney(amt),
-            ChiTietDot: periodDetailLines,
-            ThongTinCK: ckBlock
-          });
+          const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
+          const msg = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, qrUrl, unpaidPeriods);
           openZaloRecipientPicker(st, msg, `Gửi VietQR Zalo — ${st.fullName}`);
         });
       }
@@ -6241,23 +6462,21 @@
       {
         key: 'tuition_remind',
         title: 'Nhắc học phí / QR',
-        desc: 'Dùng trong popup VietQR và Nhắc học phí hàng loạt.',
+        desc: 'Dùng trong popup VietQR và Nhắc học phí hàng loạt (tự tách rõ số buổi của riêng từng đợt).',
         vars: [
           ['{HoTen}', 'Họ tên HS'],
           ['{Nhom}', 'Mã nhóm'],
-          ['{SoBuoi}', 'Số buổi đã học'],
-          ['{NgayVaoHoc}', 'Ngày bắt đầu học'],
-          ['{SoTien}', 'Số tiền cần nộp'],
-          ['{ChiTietDot}', 'Chi tiết gộp các đợt (nếu có)'],
+          ['{ChiTietHocPhi}', 'Chi tiết từng đợt & số buổi riêng'],
+          ['{TenDot}', 'Tên đợt đang nhắc'],
+          ['{SoTien}', 'Tổng số tiền cần nộp'],
           ['{ThongTinCK}', 'STK, Nội dung & Link VietQR']
         ],
         sample: {
           HoTen: 'Nguyễn Minh Anh',
           Nhom: '12.1',
-          SoBuoi: '27',
-          NgayVaoHoc: '1/9/2026',
-          SoTien: '1.600.000 đ',
-          ChiTietDot: '',
+          TenDot: 'Đợt 2',
+          ChiTietHocPhi: '- Đợt 2 (40 buổi): 2.000.000 đ',
+          SoTien: '2.000.000 đ',
           ThongTinCK: '\n\nThông tin chuyển khoản:\n- Số tài khoản: 0123456789 (MB)\n- Nội dung chuyển khoản: 12.1 Nguyen Minh Anh'
         }
       },
