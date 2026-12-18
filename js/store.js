@@ -694,46 +694,52 @@
     },
 
     saveAllTimeSlots(renamePairs) {
-      // renamePairs: [{ oldLabel, newLabel }]
+      // renamePairs: [{ oldLabel, newLabel }] — ánh xạ 1 lần (atomic Map) để không bao giờ bị ghi đè chéo khi đổi nhiều khung giờ cùng lúc
       const cleanList = [];
       const seen = new Set();
+      const renameMap = new Map();
       renamePairs.forEach(({ oldLabel, newLabel }) => {
         const clean = String(newLabel || '').trim();
         if (!clean || seen.has(clean.toLowerCase())) return;
         seen.add(clean.toLowerCase());
         cleanList.push({ oldLabel, newLabel: clean });
+        if (oldLabel && oldLabel !== clean) {
+          renameMap.set(oldLabel, clean);
+        }
       });
       if (cleanList.length === 0) return false;
 
-      // Áp dụng đổi tên đồng bộ cho nhóm & buổi học
-      cleanList.forEach(({ oldLabel, newLabel }) => {
-        if (oldLabel === newLabel) return;
+      if (renameMap.size > 0) {
+        const mapSlot = (sl) => (renameMap.has(sl) ? renameMap.get(sl) : sl);
         (this.data.groups || []).forEach((g) => {
-          if (g.defaultSlot === oldLabel) g.defaultSlot = newLabel;
+          if (g.defaultSlot) g.defaultSlot = mapSlot(g.defaultSlot);
           if (Array.isArray(g.defaultSlots)) {
-            g.defaultSlots = g.defaultSlots.map((sl) => (sl === oldLabel ? newLabel : sl));
+            g.defaultSlots = [...new Set(g.defaultSlots.map(mapSlot))];
           }
           if (g.periodSlots) {
             Object.keys(g.periodSlots).forEach((k) => {
-              if (g.periodSlots[k] === oldLabel) g.periodSlots[k] = newLabel;
+              g.periodSlots[k] = mapSlot(g.periodSlots[k]);
             });
           }
           if (Array.isArray(g.weeklySchedule)) {
             g.weeklySchedule.forEach((ws) => {
-              if (ws.slot === oldLabel) ws.slot = newLabel;
+              ws.slot = mapSlot(ws.slot);
             });
             const formatted = formatWeeklyScheduleLabel(g.weeklySchedule);
             if (formatted) g.scheduleLabel = formatted;
           }
         });
         (this.data.sessions || []).forEach((b) => {
-          if (b.timeSlot === oldLabel || b.shift === oldLabel) {
-            b.timeSlot = newLabel;
-            b.shift = newLabel;
-            b.rawCode = `${newLabel} · ${b.dateStr}`;
+          const mapped = renameMap.has(b.timeSlot)
+            ? renameMap.get(b.timeSlot)
+            : (renameMap.has(b.shift) ? renameMap.get(b.shift) : null);
+          if (mapped) {
+            b.timeSlot = mapped;
+            b.shift = mapped;
+            b.rawCode = `${mapped} · ${b.dateStr}`;
           }
         });
-      });
+      }
 
       this.data.timeSlots = sortTimeSlotsList(cleanList.map((x) => x.newLabel));
       this.save();

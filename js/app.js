@@ -173,40 +173,40 @@
 
         <!-- HEADER GỌN CHO ĐIỆN THOẠI / TABLET (TỐI ƯU iOS) -->
         <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
-          <div class="px-3.5 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
+          <div class="px-3 py-2 flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
               <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
                 <i data-lucide="graduation-cap" class="w-4 h-4"></i>
               </div>
-              <span class="font-extrabold text-sm text-slate-900 truncate">Lớp Học Thêm · ${esc(global.Store.data.termName)}</span>
+              <span class="font-extrabold text-[13px] text-slate-900 truncate">Lớp Học Thêm</span>
             </div>
-            <div class="flex items-center gap-1">
-              <button data-action="open-cloud-sync" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 relative" title="${cloudLabel}">
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button data-action="open-cloud-sync" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 relative" title="${cloudLabel}">
                 <i data-lucide="cloud" class="w-4 h-4"></i>
-                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1.5 right-1.5"></span>
+                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1"></span>
               </button>
-              <button data-action="open-global-search" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Tìm nhanh học sinh toàn trường"><i data-lucide="search" class="w-4 h-4"></i></button>
-              <button data-action="cycle-theme" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="${themeIcon}" class="w-4 h-4"></i></button>
-              <button data-action="manage-slots" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Khung giờ"><i data-lucide="clock" class="w-4 h-4"></i></button>
-              <button data-action="open-overview" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${uiState.mode === 'overview' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tổng hợp</button>
-              <button data-action="logout" class="p-2 rounded-lg text-slate-400 hover:text-rose-600" title="Đăng xuất"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+              <button data-action="open-global-search" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Tìm nhanh học sinh toàn trường"><i data-lucide="search" class="w-4 h-4"></i></button>
+              <button data-action="cycle-theme" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="${themeIcon}" class="w-4 h-4"></i></button>
+              <button data-action="manage-slots" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Khung giờ"><i data-lucide="clock" class="w-4 h-4"></i></button>
+              <button data-action="open-overview" class="ml-0.5 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 ${uiState.mode === 'overview' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tổng hợp</button>
+              <button data-action="logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Đăng xuất"><i data-lucide="log-out" class="w-4 h-4"></i></button>
             </div>
           </div>
-          <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="px-3 pb-2.5 grid grid-cols-4 gap-1.5">
             ${groups.map((g) => {
               const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
               const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
               return `
                 <button data-action="select-group" data-group="${esc(g.code)}"
-                  class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${isAct ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'}">
-                  <span class="w-1.5 h-1.5 rounded-full ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
-                  <span>${esc(g.code)}</span>
-                  <span class="text-[10px] ${isAct ? 'text-indigo-100' : 'text-slate-400'}">${cnt}</span>
+                  class="px-2 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 min-w-0 ${isAct ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 active:bg-slate-200'}">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
+                  <span class="truncate">${esc(g.code)}</span>
+                  <span class="text-[10px] tabular-nums ${isAct ? 'text-indigo-100' : 'text-slate-400'}">${cnt}</span>
                 </button>
               `;
             }).join('')}
             ${isAdmin ? `
-              <button data-action="add-group" class="shrink-0 px-2.5 py-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-bold text-slate-500">
+              <button data-action="add-group" class="px-2 py-1.5 rounded-xl border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 flex items-center justify-center whitespace-nowrap">
                 + Nhóm
               </button>
             ` : ''}

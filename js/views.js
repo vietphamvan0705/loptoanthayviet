@@ -999,7 +999,8 @@
               </button>
             ` : ''}
           </div>
-          <div class="overflow-x-auto">
+          <!-- Máy tính: Bảng chi tiết -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs tabular-nums">
               <thead>
                 <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
@@ -1045,6 +1046,41 @@
                 `).join('')}
               </tbody>
             </table>
+          </div>
+
+          <!-- Điện thoại (iPhone): Thẻ dọc gọn gàng, chạm cả thẻ để mở nhóm -->
+          <div class="md:hidden space-y-2 tabular-nums">
+            ${(stats.byGroup || []).map((row) => `
+              <button data-action="select-group" data-group="${esc(row.group.code)}"
+                class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50/50 active:bg-indigo-50/60 transition space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                    <span class="font-extrabold text-sm text-slate-900 truncate">${esc(row.group.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-600 shrink-0">${row.activeCount} HS</span>
+                  </div>
+                  <span class="text-xs font-extrabold text-indigo-600 shrink-0">Mở →</span>
+                </div>
+                <div class="text-[11px] text-slate-500 font-medium leading-snug">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
+                <div class="grid grid-cols-12 gap-2.5 items-center pt-1.5 border-t border-slate-200/70">
+                  <div class="col-span-7">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                      <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
+                      ${row.periodPlanned > 0 ? `<span class="font-bold ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ'}</span>` : ''}
+                    </div>
+                    <div class="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
+                      <div class="h-full rounded-full ${row.periodPct >= 90 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width:${row.periodPct}%"></div>
+                    </div>
+                  </div>
+                  <div class="col-span-5 text-right">
+                    ${row.unpaidCount > 0 ? `
+                      <div class="text-xs font-extrabold text-rose-600">Thiếu ${row.unpaidCount} HS</div>
+                      ${canRevenue ? `<div class="text-[11px] text-slate-500 font-semibold">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}
+                    ` : `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[11px]">✓ Đủ HP</span>`}
+                  </div>
+                </div>
+              </button>
+            `).join('')}
           </div>
         </div>
 

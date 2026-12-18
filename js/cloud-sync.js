@@ -11,6 +11,8 @@ create table if not exists public.app_workspaces (
   updated_at timestamptz not null default now(),
   updated_by text default ''
 );
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on table public.app_workspaces to anon, authenticated;
 alter table public.app_workspaces enable row level security;
 drop policy if exists "Allow workspace sync read" on public.app_workspaces;
 create policy "Allow workspace sync read" on public.app_workspaces for select using (true);
