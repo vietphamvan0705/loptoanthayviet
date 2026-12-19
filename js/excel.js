@@ -178,6 +178,8 @@
       'Mã HS': s.studentCode || '',
       'Họ tên': s.fullName || '',
       'Nhóm': s.groupCode || '',
+      'Ngày nhập học': s.startDate || '',
+      'Ngày sinh': s.birthday || s.dob || '',
       'Lớp trường': s.schoolClass || '',
       'Trường': s.school || '',
       'Địa chỉ': s.address || '',
@@ -230,7 +232,8 @@
             motherPhone: String(r['Zalo Mẹ'] || r['SĐT Mẹ'] || r['SĐT 2'] || '').trim(),
             guardianName: String(r['Người bảo hộ'] || '').trim(),
             guardianPhone: String(r['Zalo Người bảo hộ'] || '').trim(),
-            startDate: String(r['Ngày bắt đầu học'] || '').trim() || undefined,
+            startDate: String(r['Ngày nhập học'] || r['Ngày bắt đầu học'] || '').trim() || undefined,
+            birthday: String(r['Ngày sinh'] || r['Sinh nhật'] || '').trim() || undefined,
             note: String(r['Ghi chú'] || '').trim()
           };
           // Ưu tiên khớp chính xác theo Mã HS trước để tránh nhầm học sinh trùng tên

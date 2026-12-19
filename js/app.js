@@ -91,15 +91,15 @@
       <div class="min-h-dvh flex flex-col lg:flex-row">
         <!-- SIDEBAR DESKTOP CHUẨN SAAS -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
-          <div class="px-4 h-16 flex items-center gap-3 border-b border-slate-200/70">
+          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 border-b border-slate-200/70 text-left hover:bg-slate-50/80 transition cursor-pointer" title="Bấm để về tab Tổng hợp">
             <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
               <i data-lucide="graduation-cap" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 tracking-tight truncate">Lớp Học Thêm</div>
+              <div class="font-extrabold text-sm text-slate-900 tracking-tight truncate">Toán Thầy Việt</div>
               <div class="text-[11px] font-semibold text-indigo-600">Năm học ${esc(global.Store.data.termName)}</div>
             </div>
-          </div>
+          </button>
 
           <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             <div class="space-y-1">
@@ -174,12 +174,12 @@
         <!-- HEADER GỌN CHO ĐIỆN THOẠI / TABLET (TỐI ƯU iOS) -->
         <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
           <div class="px-3 py-2 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
+            <button type="button" data-action="open-overview" class="flex items-center gap-1.5 min-w-0 text-left active:opacity-75 transition" title="Về tab Tổng hợp">
               <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
                 <i data-lucide="graduation-cap" class="w-4 h-4"></i>
               </div>
-              <span class="font-extrabold text-[13px] text-slate-900 truncate">Lớp Học Thêm</span>
-            </div>
+              <span class="font-extrabold text-[13px] text-slate-900 truncate">Toán Thầy Việt</span>
+            </button>
             <div class="flex items-center gap-0.5 shrink-0">
               <button data-action="open-cloud-sync" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 relative" title="${cloudLabel}">
                 <i data-lucide="cloud" class="w-4 h-4"></i>

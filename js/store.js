@@ -1594,7 +1594,8 @@
         scores: this.data.scores,
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
-        paymentLogs: this.data.paymentLogs
+        paymentLogs: this.data.paymentLogs,
+        expenses: this.data.expenses || []
       });
       this.data.termArchives[curName] = snapshot;
 
@@ -1605,6 +1606,7 @@
       this.data.scores = [];
       this.data.schoolScores = [];
       this.data.paymentLogs = [];
+      this.data.expenses = [];
       this.data.periods = [
         {
           id: 'p1', name: 'Đợt 1', plannedSessions: 24,
@@ -1655,7 +1657,8 @@
         scores: this.data.scores,
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
-        paymentLogs: this.data.paymentLogs
+        paymentLogs: this.data.paymentLogs,
+        expenses: this.data.expenses || []
       });
 
       const target = deepClone(this.data.termArchives[targetTerm]);
@@ -1669,6 +1672,7 @@
       this.data.schoolScores = target.schoolScores || [];
       this.data.periods = target.periods || deepClone(DEFAULT_PERIODS);
       this.data.paymentLogs = target.paymentLogs || [];
+      this.data.expenses = target.expenses || [];
       ensureSchema(this.data);
       this.save();
       return true;
