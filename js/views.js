@@ -498,7 +498,6 @@
                             <button data-action="view-student" data-id="${esc(s.id)}" class="font-semibold text-zinc-900 hover:text-blue-600 text-left truncate" title="Xem hồ sơ học sinh">${esc(s.fullName)}</button>
                             ${renderCustomFeeBadge(s)}
                             <span class="text-[11px] font-mono text-zinc-400">${esc(s.studentCode)}</span>
-                            ${s.schoolClass ? `<span class="text-xs text-zinc-400">${esc(s.schoolClass)}</span>` : ''}
                             ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md hover:bg-rose-100">Vắng ${absences.length}b</button>` : ''}
                           </div>
                           <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">
@@ -568,7 +567,7 @@
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <button data-action="view-student" data-id="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:text-blue-700 text-left leading-snug">
-                        ${idx + 1}. ${esc(s.fullName)} ${s.schoolClass ? `<span class="text-xs font-normal text-slate-400">(${esc(s.schoolClass)})</span>` : ''}
+                        ${idx + 1}. ${esc(s.fullName)}
                       </button>
                       ${renderCustomFeeBadge(s)}
                     </div>
@@ -743,7 +742,7 @@
                 <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="font-bold text-sm text-slate-900 truncate">${i + 1}. ${esc(r.studentName)}</div>
-                    <div class="text-xs text-slate-400">${esc(r.schoolClass || grp.code)}</div>
+                    <div class="text-xs text-slate-400">Nhóm ${esc(grp.code)}</div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0 text-xs">
                     <div class="text-right">
@@ -2054,11 +2053,11 @@
         let idx = 1;
         if (absentNo.length > 0) {
           detailLines.push(`${idx++}. ${sn.grpAbsentTitle} (${absentNo.length} em):`);
-          absentNo.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          absentNo.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
         if (excused.length > 0) {
           detailLines.push(`${idx++}. ${sn.grpExcusedTitle} (${excused.length} em):`);
-          excused.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
+          excused.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
         if (late.length > 0) {
           detailLines.push(`${idx++}. ${sn.grpLateTitle} (${late.length} em):`);
@@ -2613,7 +2612,7 @@
               return `
                 <div class="p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)} ${st.schoolClass ? `<span class="text-slate-400 font-normal">(${esc(st.schoolClass)})</span>` : ''}</div>
+                    <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)}</div>
                     <div class="text-slate-500 mt-0.5">${esc(subDesc)} · Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b> ${st.lastRemindedAt ? `· <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
                   </div>
                   <button type="button" data-br-send="${esc(st.id)}" class="px-3 py-1.5 rounded-lg font-bold ${st.lastRemindedAt ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
@@ -2730,7 +2729,7 @@
     const buildStudentSummaryText = () => {
       const lines = [
         buildHeaderTitle(),
-        `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}${st.schoolClass ? ' · Lớp ' + st.schoolClass : ''}),`
+        `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}),`
       ];
 
       if (opts.showAttendance) {
@@ -2885,7 +2884,7 @@
           y += 34;
           ctx.fillStyle = '#475569';
           ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(`Nhóm: ${st.groupCode}${st.schoolClass ? '  ·  Lớp: ' + st.schoolClass : ''}${st.school ? '  ·  ' + st.school : ''}`, 40, y);
+          ctx.fillText(`Nhóm: ${st.groupCode}${st.school ? '  ·  ' + st.school : ''}`, 40, y);
           y += 26;
 
           // 1. Attendance + Per-period breakdown
@@ -3879,7 +3878,7 @@
         y += 32;
         ctx.fillStyle = '#64748b';
         ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(`Mã HS: ${st.studentCode}   ·   Nhóm ${st.groupCode}${st.schoolClass ? ' (' + st.schoolClass + ')' : ''}`, 36, y);
+        ctx.fillText(`Mã HS: ${st.studentCode}   ·   Nhóm ${st.groupCode}`, 36, y);
 
         y += 28;
         ctx.fillStyle = '#ecfdf5';
@@ -4908,7 +4907,7 @@
                   return `
                     <tr class="hover:bg-slate-50/70" data-bs-name="${esc(st.fullName)}" data-bs-class="${esc(st.schoolClass || '')}">
                       <td class="py-1.5 px-2.5 text-slate-400 font-semibold">${i + 1}</td>
-                      <td class="py-1.5 px-2 font-bold text-slate-800">${esc(st.fullName)} ${st.schoolClass ? `<span class="text-[10px] font-normal text-slate-400">(${esc(st.schoolClass)})</span>` : ''}</td>
+                      <td class="py-1.5 px-2 font-bold text-slate-800">${esc(st.fullName)}</td>
                       <td class="py-1.5 px-2">
                         <input type="number" step="0.1" min="0" max="10" data-bs-col="s1" value="${rec.score1 ?? ''}" placeholder="—"
                           class="bs-inp w-full px-2 py-1 rounded-lg border border-slate-300 text-center font-extrabold text-slate-800 focus:border-indigo-500 outline-none" />
@@ -7252,7 +7251,7 @@
           SiSo: '23/25',
           BaiHoc: '\n- Nội dung bài học: Tích phân từng phần.',
           TaiLieu: '',
-          DanhSachLuuY: '1. Vắng không phép (1 em):\n   - Nguyễn Minh Anh (Lớp 12A1)\n2. Đi học muộn (1 em):\n   - Trần Bảo Nam'
+          DanhSachLuuY: '1. Vắng không phép (1 em):\n   - Nguyễn Minh Anh\n2. Đi học muộn (1 em):\n   - Trần Bảo Nam'
         }
       },
       {
@@ -7350,7 +7349,7 @@
       const base = { ...m.sample };
       if (mKey === 'session_notice') {
         base.BaiHoc = `\n${snippetDraft.lessonPrefix} Tích phân từng phần.`;
-        base.DanhSachLuuY = `1. ${snippetDraft.grpAbsentTitle} (1 em):\n   - Nguyễn Minh Anh (Lớp 12A1)\n2. ${snippetDraft.grpLateTitle} (1 em):\n   - Trần Bảo Nam`;
+        base.DanhSachLuuY = `1. ${snippetDraft.grpAbsentTitle} (1 em):\n   - Nguyễn Minh Anh\n2. ${snippetDraft.grpLateTitle} (1 em):\n   - Trần Bảo Nam`;
       } else if (mKey === 'absent') {
         base.TrangThai = snippetDraft.stAbsent;
         base.ChiTietBai = `\n${snippetDraft.lessonPrefix} Tích phân từng phần.`;
