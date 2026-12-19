@@ -70,44 +70,128 @@
     const lastSess = sessions[sessions.length - 1];
     const groupTotalRev = canRevenue ? allInGroup.reduce((sum, s) => sum + global.Store.getStudentTotalPaid(s), 0) : null;
     const periodProgress = global.Store.getGroupPeriodProgress(grp.code);
+    const fullTkbLabel = (global.Store.formatWeeklyScheduleLabel && grp.weeklySchedule && grp.weeklySchedule.length > 0)
+      ? global.Store.formatWeeklyScheduleLabel(grp.weeklySchedule)
+      : (grp.scheduleLabel || '');
+
+    // Lịch dạy Hôm nay & Buổi sắp tới kế tiếp của riêng nhóm này
+    const todaySchedAll = global.Store.getScheduledGroupsForOffset(0);
+    const todayItem = (todaySchedAll.items || []).find((it) => it.group.code === grp.code) || null;
+    const todayDateVN = todaySchedAll.dateVN;
+    const todayExistingSess = sessions.find((s) => s.dateStr === todayDateVN) || (todayItem && todayItem.todaySession) || null;
+    const todayOffRec = (todayItem && todayItem.offRecord)
+      || (global.Store.data.cancelledSessions || []).find((c) => c.groupCode === grp.code && c.dateStr === todayDateVN)
+      || null;
+    const todaySlotTxt = (todayItem && todayItem.defaultSlot) || (todayExistingSess && shiftLabel(todayExistingSess.timeSlot || todayExistingSess.shift)) || grp.defaultSlot || '';
+
+    let nextUpcoming = null;
+    for (let off = 1; off <= 14; off++) {
+      const sc = global.Store.getScheduledGroupsForOffset(off);
+      const found = (sc.items || []).find((it) => it.group.code === grp.code);
+      if (found) {
+        nextUpcoming = {
+          offset: off,
+          iso: isoToday(off),
+          dayLabel: sc.dayLabel,
+          dateVN: sc.dateVN,
+          slot: found.defaultSlot || grp.defaultSlot || '',
+          offRecord: found.offRecord || null
+        };
+        break;
+      }
+    }
 
     return `
       <div class="space-y-5">
         <!-- HEADER NHÓM CHUẨN SAAS HIỆN ĐẠI -->
         <div class="card-pro overflow-hidden">
-          <div class="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${grp.color}"></span>
                 <h1 class="text-xl font-extrabold text-zinc-950 tracking-tight">${esc(grp.name)}</h1>
-                <span class="text-xs font-medium text-zinc-500">${esc(grp.scheduleLabel)}</span>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-700 tabular-nums">
                   ${global.Store.formatMoney(grp.pricePerSession)}/buổi
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 mt-1.5 tabular-nums">
+              ${fullTkbLabel ? `
+                <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold">
+                    <i data-lucide="calendar-clock" class="w-3 h-3"></i> TKB: ${esc(fullTkbLabel)}
+                  </span>
+                </div>
+              ` : ''}
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 mt-1.5 tabular-nums">
                 <span><b class="text-zinc-900">${activeAll.length}</b> học sinh</span>
                 <span class="text-zinc-300">·</span>
                 <span><b class="text-zinc-900">${sessions.length}</b> buổi đã dạy</span>
-                ${lastSess ? `<span class="text-zinc-300">·</span><button data-action="open-attendance" data-id="${esc(lastSess.id)}" class="text-zinc-700 hover:text-blue-600 font-medium hover:underline">Buổi gần nhất: ${esc(shiftLabel(lastSess.timeSlot || lastSess.shift))} (${esc(lastSess.dateStr)})</button>` : ''}
-        ${canRevenue ? `<span class="text-zinc-300">·</span><span>Tổng thu: <b class="text-emerald-700">${global.Store.formatMoney(groupTotalRev)}</b></span>` : ''}
+                ${lastSess ? `<span class="text-zinc-300">·</span><button data-action="open-attendance" data-id="${esc(lastSess.id)}" class="text-zinc-700 hover:text-blue-600 font-medium hover:underline">Gần nhất: ${esc(shiftLabel(lastSess.timeSlot || lastSess.shift))} (${esc(lastSess.dateStr)})</button>` : ''}
+                ${canRevenue ? `<span class="text-zinc-300">·</span><span>Tổng thu: <b class="text-emerald-700">${global.Store.formatMoney(groupTotalRev)}</b></span>` : ''}
               </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${grp.zaloGroupUrl ? `
+                <a href="${esc(grp.zaloGroupUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1.5" title="Mở nhóm Zalo lớp ${esc(grp.code)}">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Nhóm Zalo
+                </a>
+              ` : ''}
               ${isAdmin ? `
                 <button data-action="edit-group" data-group="${esc(grp.code)}" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5" title="Chỉnh tên nhóm, lịch học, khung giờ mặc định và đơn giá/buổi">
                   <i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Cài đặt nhóm
                 </button>
               ` : ''}
-              <button data-action="open-add-student" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
-                <i data-lucide="user-plus" class="w-4 h-4"></i> Thêm HS
+              <button data-action="open-add-student" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Thêm HS
               </button>
-              <button data-action="open-new-session" class="btn-primary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i> Buổi dạy mới
+              <button data-action="open-new-session" class="btn-primary px-3 py-2 text-xs inline-flex items-center gap-1.5" title="Tạo buổi dạy mới (chọn ngày khác hoặc buổi dạy bù)">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Buổi dạy mới
               </button>
             </div>
           </div>
+
+          <!-- LỊCH HÔM NAY & BUỔI SẮP TỚI CỦA RIÊNG NHÓM -->
+          ${(todayItem || todayExistingSess || todayOffRec || nextUpcoming) ? `
+            <div class="px-4 sm:px-5 pb-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${(todayItem || todayExistingSess || todayOffRec) ? `
+                <div class="p-2.5 rounded-xl border ${todayOffRec ? 'border-rose-200 bg-rose-50/70' : todayExistingSess ? 'border-emerald-200 bg-emerald-50/60' : 'border-indigo-200 bg-indigo-50/70'} flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold shrink-0">Hôm nay</span>
+                      <span class="font-extrabold text-slate-900 truncate">${esc(todaySchedAll.dayLabel)} (${esc(todayDateVN)})</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-indigo-700 mt-0.5 tabular-nums">${esc(todaySlotTxt)}${todayOffRec && todayOffRec.reason ? ` · <span class="text-rose-600">${esc(todayOffRec.reason)}</span>` : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${todayExistingSess
+                      ? `<button data-action="open-attendance" data-id="${esc(todayExistingSess.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✓ Điểm danh B${todayExistingSess.sessionNumber}</button>`
+                      : todayOffRec
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(todayOffRec.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold">Đã báo nghỉ</button>`
+                        : `
+                          <button data-action="cancel-session-today" data-group="${esc(grp.code)}" data-slot="${esc(todaySlotTxt)}" class="px-2 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs font-bold">Nghỉ</button>
+                          <button data-action="quick-attend-today" data-group="${esc(grp.code)}" data-slot="${esc(todaySlotTxt)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Điểm danh</button>
+                        `}
+                  </div>
+                </div>
+              ` : ''}
+              ${nextUpcoming ? `
+                <div class="p-2.5 rounded-xl border ${nextUpcoming.offRecord ? 'border-rose-200 bg-rose-50/70' : 'border-amber-200 bg-amber-50/60'} flex items-center justify-between gap-2 text-xs ${!(todayItem || todayExistingSess || todayOffRec) ? 'md:col-span-2' : ''}">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold shrink-0">${nextUpcoming.offset === 1 ? 'Ngày mai' : 'Buổi sắp tới'}</span>
+                      <span class="font-extrabold ${nextUpcoming.offRecord ? 'text-rose-800 line-through' : 'text-slate-900'} truncate">${esc(nextUpcoming.dayLabel)} (${esc(nextUpcoming.dateVN)})</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-amber-800 mt-0.5 tabular-nums">${esc(nextUpcoming.slot)}${nextUpcoming.offRecord && nextUpcoming.offRecord.reason ? ` · <span class="text-rose-600">${esc(nextUpcoming.offRecord.reason)}</span>` : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${nextUpcoming.offRecord
+                      ? `<button data-action="view-cancelled-session" data-off-id="${esc(nextUpcoming.offRecord.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold">Đã báo nghỉ</button>`
+                      : `<button data-action="cancel-session-date" data-group="${esc(grp.code)}" data-date="${esc(nextUpcoming.iso)}" data-slot="${esc(nextUpcoming.slot)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Báo nghỉ sớm</button>`}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
 
           <!-- CẢNH BÁO VƯỢT BUỔI ĐỢT CUỐI -> GỢI Ý CHUYỂN SANG ĐỢT MỚI -->
           ${(() => {
@@ -138,30 +222,30 @@
             const totalCollected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.actualCollected) || 0), 0) : null;
             const totalExpected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.expectedGroupRev) || 0), 0) : null;
             return `
-          <div class="px-5 pb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="px-4 sm:px-5 pb-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2">
             ${periodProgress.map((pp) => {
               const pct = pp.plannedSessions > 0 ? Math.min(100, Math.round((pp.taughtSessions / pp.plannedSessions) * 100)) : 0;
               const done = pp.plannedSessions > 0 && pp.remainingSessions === 0;
               return `
-                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 hover:bg-white hover:border-zinc-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
-                  <div class="flex items-center justify-between gap-2 text-xs">
+                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-2.5 sm:p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 hover:bg-white hover:border-zinc-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
+                  <div class="flex items-center justify-between gap-1 text-xs">
                     <span class="font-bold text-zinc-800 truncate">${esc(pp.name)}</span>
-                    <span class="tabular-nums font-semibold ${done ? 'text-emerald-700' : 'text-zinc-600'}">${pp.taughtSessions}/${pp.plannedSessions || '?'} buổi</span>
+                    <span class="tabular-nums font-semibold shrink-0 ${done ? 'text-emerald-700' : 'text-zinc-600'}">${pp.taughtSessions}/${pp.plannedSessions || '?'}b</span>
                   </div>
                   <div class="mini-progress">
                     <div class="mini-progress-bar ${done ? 'bg-emerald-500' : 'bg-zinc-900'}" style="width:${pct}%"></div>
                   </div>
-                  <div class="flex items-center justify-between text-[11px] text-zinc-500 tabular-nums">
-                    <span>${done ? 'Hoàn thành' : `Còn ${pp.remainingSessions} buổi`}</span>
-                    ${canRevenue ? `<span><b class="text-zinc-800">${global.Store.formatMoney(pp.actualCollected)}</b>${pp.expectedGroupRev > 0 ? ` / ${global.Store.formatMoney(pp.expectedGroupRev)}` : ''}</span>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-zinc-500 tabular-nums">
+                    <span>${done ? 'Hoàn thành' : `Còn ${pp.remainingSessions}b`}</span>
+                    ${canRevenue ? `<span class="truncate"><b class="text-zinc-800">${global.Store.formatMoney(pp.actualCollected)}</b>${pp.expectedGroupRev > 0 ? ` / ${global.Store.formatMoney(pp.expectedGroupRev)}` : ''}</span>` : ''}
                   </div>
                 </button>
               `;
             }).join('')}
-            <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-3 rounded-xl border border-indigo-200/90 bg-indigo-50/60 hover:bg-indigo-50 text-left transition space-y-1.5" title="Tổng chung số buổi tất cả các đợt của nhóm ${esc(grp.code)}">
+            <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="col-span-2 lg:col-span-1 p-2.5 sm:p-3 rounded-xl border border-indigo-200/90 bg-indigo-50/60 hover:bg-indigo-50 text-left transition space-y-1.5" title="Tổng chung số buổi tất cả các đợt của nhóm ${esc(grp.code)}">
               <div class="flex items-center justify-between gap-2 text-xs">
                 <span class="font-extrabold text-indigo-900 truncate">Tổng chung (${periodProgress.length} đợt)</span>
-                <span class="tabular-nums font-extrabold ${totalDone ? 'text-emerald-700' : 'text-indigo-700'}">${totalTaught}/${totalPlanned || '?'} buổi</span>
+                <span class="tabular-nums font-extrabold shrink-0 ${totalDone ? 'text-emerald-700' : 'text-indigo-700'}">${totalTaught}/${totalPlanned || '?'} buổi</span>
               </div>
               <div class="mini-progress">
                 <div class="mini-progress-bar ${totalDone ? 'bg-emerald-500' : 'bg-indigo-600'}" style="width:${totalPct}%"></div>
@@ -600,7 +684,6 @@
             <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Xuất thống kê đợt (PHHS)</button>
             <button data-action="cancel-next-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100">Báo nghỉ sớm</button>
             <button data-action="manage-slots" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50">⚙ Quản lý khung giờ</button>
-            <button data-action="open-new-session" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">+ Tạo buổi & Điểm danh</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1379,7 +1462,8 @@
       return existing;
     }
     const g = global.Store.getGroup(groupCode);
-    const slot = String(presetSlot || (g && g.defaultSlot) || (global.Store.data.timeSlots && global.Store.data.timeSlots[0]) || '17:00 - 19:00').trim();
+    const todayDowSlots = (global.Store.getGroupSlotsForDow && global.Store.getGroupSlotsForDow(groupCode, new Date().getDay())) || [];
+    const slot = String(presetSlot || todayDowSlots[0] || (g && g.defaultSlot) || (global.Store.data.timeSlots && global.Store.data.timeSlots[0]) || '17:00 - 19:00').trim();
     const prevOv = global.Store.getGroupOverflowStatus(groupCode);
     const prevProgress = global.Store.getGroupPeriodProgress(groupCode);
     const sess = global.Store.addSession(groupCode, slot, dateVN, { isMakeup: false, makeupNote: '' });

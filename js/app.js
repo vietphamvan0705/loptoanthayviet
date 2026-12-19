@@ -221,7 +221,7 @@
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI -->
         ${uiState.mode === 'group' ? `
           <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);">
-            <button data-action="open-new-session"
+            <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
               class="h-12 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 text-xs font-extrabold inline-flex items-center gap-2 transition">
               <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
               <span>Điểm danh ${esc(uiState.activeGroup)}</span>
