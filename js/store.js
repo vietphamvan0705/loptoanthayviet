@@ -39,6 +39,7 @@
   const DEFAULT_MESSAGE_TEMPLATES = {
     session_notice: 'THÔNG BÁO TÌNH HÌNH ĐIỂM DANH — NHÓM {Nhom}\nKính gửi Quý phụ huynh,\n\nThầy xin trân trọng thông báo tình hình học tập buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}) của Nhóm {Nhom}:\n- Sĩ số có mặt: {SiSo} học sinh.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
     cancel_group: 'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học Toán {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nBuổi nghỉ này không tính vào số buổi học và học phí của các em. Lịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!',
+    reschedule_group: 'THÔNG BÁO ĐỔI LỊCH / DẠY BÙ — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin thông báo điều chỉnh lịch học nhóm {TenNhom}{LyDoText}:\n- Lịch cũ: {NgayCu}{KhungGioCuText}\n- Lịch mới: {NgayMoi}{KhungGioMoiText}\n\nKính mong Quý phụ huynh và các em sắp xếp thời gian tham gia đầy đủ. Trân trọng cảm ơn!',
     absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
     tuition_remind: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!',
     makeup: 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng thông báo em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nMong Quý phụ huynh sắp xếp thời gian và phản hồi lại để thầy bố trí lịch học bù giúp em theo kịp tiến độ bài học.\n\nTrân trọng cảm ơn Quý phụ huynh!'
@@ -46,6 +47,7 @@
   const STUDENT_MESSAGE_TEMPLATES = {
     session_notice: 'THÔNG BÁO ĐIỂM DANH — NHÓM {Nhom}\nChào các em Nhóm {Nhom},\n\nThầy cập nhật tình hình buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}):\n- Sĩ số có mặt: {SiSo} bạn.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
     cancel_group: 'THÔNG BÁO LỊCH NGHỈ — {TenNhomHoa}\nChào các em {TenNhom},\n\nBuổi học Toán ngày {Ngay}{KhungGioText} lớp mình tạm nghỉ{LyDoText} nhé.\nBuổi nghỉ này không tính vào số buổi và học phí. Lịch học bù (nếu có) thầy sẽ báo lại trên nhóm sau nhé!',
+    reschedule_group: 'THÔNG BÁO ĐỔI LỊCH / DẠY BÙ — {TenNhomHoa}\nChào các em {TenNhom},\n\nThầy báo lịch học điều chỉnh của nhóm mình{LyDoText}:\n- Lịch cũ: {NgayCu}{KhungGioCuText}\n- Lịch mới: {NgayMoi}{KhungGioMoiText}\n\nCác em chú ý sắp xếp đi học đúng giờ nhé!',
     absent: 'Chào em {HoTen},\n\nBuổi học Toán Nhóm {Nhom} ngày {Ngay} ({KhungGio}) hôm nay em {TrangThai}.{ChiTietBai}\n\nEm nhớ chép bài và làm bài tập đầy đủ, cần học bù thì báo thầy sắp lịch nhé!',
     tuition_remind: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nThầy gửi thông tin học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nEm gửi lại cho bố/mẹ hoặc chuyển khoản giúp thầy nhé. Cảm ơn em!',
     makeup: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nHiện em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nEm xem lịch rồi nhắn lại cho thầy buổi nào đi học bù được để kịp bài nhé!'
@@ -248,6 +250,12 @@
     }
     if (!Array.isArray(data.cancelledSessions)) {
       data.cancelledSessions = [];
+    }
+    if (!Array.isArray(data.trialStudents)) {
+      data.trialStudents = [];
+    }
+    if (!Array.isArray(data.expenses)) {
+      data.expenses = [];
     }
     if (!data.termArchives || typeof data.termArchives !== 'object') {
       data.termArchives = {};
@@ -745,6 +753,18 @@
         }
       }
 
+      const discountPercent = feeMode === 'exempt' ? 0 : Math.min(100, Math.max(0, Number(student.discountPercent) || 0));
+      const discountAmount = feeMode === 'exempt' ? 0 : Math.max(0, Number(student.discountAmount) || 0);
+      const discountReason = String(student.discountReason || '').trim();
+      const applyDiscount = (raw) => {
+        if (raw <= 0 || feeMode === 'exempt') return 0;
+        const pctCut = discountPercent > 0 ? Math.round((raw * discountPercent) / 100) : 0;
+        return Math.max(0, raw - pctCut - discountAmount);
+      };
+      const rawExpectedTotal = expectedTotal;
+      expectedTotal = applyDiscount(rawExpectedTotal);
+      const discountSaved = Math.max(0, rawExpectedTotal - expectedTotal);
+
       const br = this.getStudentPaidBreakdown(student);
       const paidTotal = br.totalPaid;
       const tuitionPaid = br.tuitionPaid;
@@ -758,12 +778,13 @@
       if (feeMode === 'exempt') {
         expectedByPeriods = 0;
       } else if (feeMode === 'fixed') {
-        expectedByPeriods = Number(student.fixedFee) || 0;
+        expectedByPeriods = applyDiscount(Number(student.fixedFee) || 0);
       } else {
         this.getStudentPeriodBreakdown(student).forEach((pb) => {
           expectedByPeriods += pb.expectedPerStudent;
           extraExpectedByPeriods += pb.extraFeePerStudent;
         });
+        expectedByPeriods = applyDiscount(expectedByPeriods);
       }
       const comparedPaidForPeriods = extraExpectedByPeriods > 0 ? paidTotal : tuitionPaid;
       const remainingByPeriods = expectedByPeriods - comparedPaidForPeriods;
@@ -778,6 +799,10 @@
         billableSessions,
         feeMode,
         unitPrice,
+        discountPercent,
+        discountAmount,
+        discountReason,
+        discountSaved,
         expectedTotal,
         expectedByPeriods,
         extraExpectedByPeriods,
@@ -2165,6 +2190,171 @@
       if (flagsMap) sess.flags = { ...flagsMap };
       this.save();
       return sess;
+    },
+
+    markSessionGroupNotified(sessionId) {
+      const sess = (this.data.sessions || []).find((s) => s.id === sessionId);
+      if (!sess) return false;
+      sess.groupNotified = true;
+      sess.groupNotifiedAt = formatVNDate(new Date());
+      this.save();
+      return true;
+    },
+
+    // ===== SINH NHẬT SẮP TỚI TRONG N NGÀY =====
+    getUpcomingBirthdays(daysAhead = 7) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const res = [];
+      (this.data.students || []).forEach((s) => {
+        if (s.status !== 'active') return;
+        const raw = String(s.birthday || s.dob || '').trim();
+        if (!raw) return;
+        const m = /^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/.exec(raw);
+        if (!m) return;
+        const d = Number(m[1]);
+        const mo = Number(m[2]);
+        if (d < 1 || d > 31 || mo < 1 || mo > 12) return;
+        let nextBday = new Date(today.getFullYear(), mo - 1, d);
+        if (nextBday < today) nextBday = new Date(today.getFullYear() + 1, mo - 1, d);
+        const diffDays = Math.round((nextBday - today) / 86400000);
+        if (diffDays >= 0 && diffDays <= daysAhead) {
+          res.push({ student: s, diffDays, dateLabel: `${d}/${mo}` });
+        }
+      });
+      res.sort((a, b) => a.diffDays - b.diffDays || a.student.fullName.localeCompare(b.student.fullName, 'vi'));
+      return res;
+    },
+
+    // ===== DANH SÁCH HỌC SINH HỌC THỬ / CHỜ XẾP LỚP =====
+    addTrialStudent(item) {
+      const fullName = String(item.fullName || '').trim();
+      if (!fullName) return null;
+      if (!Array.isArray(this.data.trialStudents)) this.data.trialStudents = [];
+      const rec = {
+        id: 'TR-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+        fullName,
+        phone: String(item.phone || '').trim(),
+        grade: Number(item.grade) || 10,
+        targetGroup: String(item.targetGroup || '').trim(),
+        trialDate: String(item.trialDate || formatVNDate(new Date())).trim(),
+        note: String(item.note || '').trim(),
+        createdAt: new Date().toISOString()
+      };
+      this.data.trialStudents.unshift(rec);
+      this.save();
+      return rec;
+    },
+
+    deleteTrialStudent(id) {
+      if (!Array.isArray(this.data.trialStudents)) return false;
+      const before = this.data.trialStudents.length;
+      this.data.trialStudents = this.data.trialStudents.filter((t) => t.id !== id);
+      if (this.data.trialStudents.length === before) return false;
+      this.save();
+      return true;
+    },
+
+    convertTrialToStudent(trialId, groupCode) {
+      const tr = (this.data.trialStudents || []).find((t) => t.id === trialId);
+      if (!tr || !groupCode) return null;
+      const st = this.addStudent({
+        fullName: tr.fullName,
+        groupCode,
+        studentPhone: tr.phone,
+        phone1: tr.phone,
+        startDate: tr.trialDate || formatVNDate(new Date()),
+        note: tr.note || 'Chuyển từ học thử'
+      });
+      if (st) {
+        this.data.trialStudents = this.data.trialStudents.filter((t) => t.id !== trialId);
+        this.save();
+      }
+      return st;
+    },
+
+    // ===== SỔ CHI PHÍ & BÁO CÁO TỔNG KẾT THÁNG (CHỈ GIÁO VIÊN THẤY TIỀN) =====
+    addExpense(item) {
+      if (!this.isAdmin()) return null;
+      const amount = Math.max(0, Number(item.amount) || 0);
+      const title = String(item.title || '').trim();
+      if (!title || amount <= 0) return null;
+      if (!Array.isArray(this.data.expenses)) this.data.expenses = [];
+      const rec = {
+        id: 'EXP-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+        dateStr: String(item.dateStr || formatVNDate(new Date())).trim(),
+        category: String(item.category || 'Khác').trim(),
+        title,
+        amount,
+        note: String(item.note || '').trim(),
+        timeIso: new Date().toISOString()
+      };
+      this.data.expenses.unshift(rec);
+      this.save();
+      return rec;
+    },
+
+    deleteExpense(id) {
+      if (!this.isAdmin() || !Array.isArray(this.data.expenses)) return false;
+      const before = this.data.expenses.length;
+      this.data.expenses = this.data.expenses.filter((e) => e.id !== id);
+      if (this.data.expenses.length === before) return false;
+      this.save();
+      return true;
+    },
+
+    getMonthlyReport(monthKey) {
+      const now = new Date();
+      const mk = monthKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const matchMonth = (dateStr, isoStr) => {
+        if (dateStr) {
+          const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(dateStr));
+          if (m) return `${m[3]}-${String(Number(m[2])).padStart(2, '0')}` === mk;
+        }
+        if (isoStr) {
+          const d = new Date(isoStr);
+          if (!Number.isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === mk;
+        }
+        return false;
+      };
+
+      const monthSessions = (this.data.sessions || []).filter((s) => matchMonth(s.dateStr));
+      let totalChecks = 0, totalPresent = 0;
+      monthSessions.forEach((s) => {
+        Object.values(s.attendance || {}).forEach((v) => {
+          totalChecks++;
+          if (v === 'present') totalPresent++;
+        });
+      });
+      const attendanceRate = totalChecks > 0 ? Math.round((totalPresent / totalChecks) * 100) : 100;
+      const newStudents = (this.data.students || []).filter((s) => matchMonth(s.startDate));
+      const droppedStudents = (this.data.students || []).filter((s) => s.status === 'dropped' && matchMonth(s.dropDate));
+
+      const canRev = this.canViewRevenue();
+      let revenueTotal = null, revenueCash = null, revenueTransfer = null, expenseTotal = null, netProfit = null, paymentCount = 0;
+      if (canRev) {
+        const logs = (this.data.paymentLogs || []).filter((l) => matchMonth(l.dateStr, l.timeIso || l.timestamp));
+        paymentCount = logs.length;
+        revenueTotal = logs.reduce((a, l) => a + (Number(l.amount) || 0), 0);
+        revenueCash = logs.filter((l) => /tiền mặt|tm/i.test(l.method || '')).reduce((a, l) => a + (Number(l.amount) || 0), 0);
+        revenueTransfer = revenueTotal - revenueCash;
+        const exps = (this.data.expenses || []).filter((e) => matchMonth(e.dateStr, e.timeIso));
+        expenseTotal = exps.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        netProfit = revenueTotal - expenseTotal;
+      }
+      return {
+        monthKey: mk,
+        sessionsCount: monthSessions.length,
+        attendanceRate,
+        newStudentsCount: newStudents.length,
+        droppedStudentsCount: droppedStudents.length,
+        paymentCount,
+        revenueTotal,
+        revenueCash,
+        revenueTransfer,
+        expenseTotal,
+        netProfit
+      };
     },
 
     updateSessionInfo(sessionId, timeSlot, dateStr, lessonTopic, materialLink) {

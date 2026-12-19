@@ -532,6 +532,20 @@
       global.Views.openCancelSessionModal(btn.dataset.group, btn.dataset.date || global.Views.isoToday(0), btn.dataset.slot || '');
     } else if (act === 'cancel-next-group-session') {
       global.Views.openEarlyCancelForGroup(btn.dataset.group);
+    } else if (act === 'reschedule-group-session') {
+      global.Views.openRescheduleGroupModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
+    } else if (act === 'open-curriculum') {
+      global.Views.openCurriculumProgressModal();
+    } else if (act === 'open-trial-students') {
+      global.Views.openTrialStudentsModal();
+    } else if (act === 'open-monthly-report') {
+      global.Views.openMonthlyReportModal();
+    } else if (act === 'wish-birthday') {
+      const st = (global.Store.data.students || []).find((s) => s.id === btn.dataset.id);
+      if (st) {
+        const msg = `Chúc mừng sinh nhật em ${st.fullName}! 🎂\nChúc em thêm tuổi mới luôn mạnh khỏe, vui vẻ, học tập tiến bộ và đạt kết quả thật cao trong môn Toán nhé!`;
+        openZaloRecipientPicker(st, msg, `Chúc mừng sinh nhật — ${st.fullName}`);
+      }
     } else if (act === 'view-cancelled-session') {
       global.Views.openCancelledSessionDetailModal(btn.dataset.offId);
     } else if (act === 'open-cloud-sync') {
