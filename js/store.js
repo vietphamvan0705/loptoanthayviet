@@ -50,6 +50,20 @@
     tuition_remind: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nThầy gửi thông tin học phí của em:\n{ChiTietHocPhi}\n- Tổng số tiền cần nộp: {SoTien}{ThongTinCK}\n\nEm gửi lại cho bố/mẹ hoặc chuyển khoản giúp thầy nhé. Cảm ơn em!',
     makeup: 'Chào em {HoTen} (Nhóm {Nhom}),\n\nHiện em còn {SoBuoiVang} buổi vắng chưa học bù: {CacBuoiVang}.{GoiYNhomBu}\n\nEm xem lịch rồi nhắn lại cho thầy buổi nào đi học bù được để kịp bài nhé!'
   };
+  const DEFAULT_MESSAGE_SNIPPETS = {
+    grpAbsentTitle: 'Vắng không phép',
+    grpExcusedTitle: 'Xin nghỉ có phép',
+    grpLateTitle: 'Đi học muộn',
+    grpNoHwTitle: 'Thiếu bài tập về nhà',
+    grpAllGood: 'Cả nhóm đã tham gia học đầy đủ và có ý thức học tập nghiêm túc.',
+    stAbsent: 'nghỉ học không phép',
+    stExcused: 'xin nghỉ có phép',
+    stLate: 'đi học muộn',
+    stNoHw: 'chưa hoàn thành bài tập về nhà',
+    lessonPrefix: '- Nội dung bài học:',
+    materialPrefix: '- Tài liệu / Đề bài:',
+    bankBlock: 'Thông tin chuyển khoản:\n- Số tài khoản: {STK} ({NganHang}{ChuTK})\n- Nội dung chuyển khoản: {NoiDungCK}{LinkQR}'
+  };
 
   function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
   function loadJSON(key, fallback) {
@@ -249,6 +263,13 @@
       }
       Object.keys(DEFAULT_MESSAGE_TEMPLATES).forEach((k) => {
         if (!data.messageTemplates[k]) data.messageTemplates[k] = DEFAULT_MESSAGE_TEMPLATES[k];
+      });
+    }
+    if (!data.messageSnippets || typeof data.messageSnippets !== 'object') {
+      data.messageSnippets = deepClone(DEFAULT_MESSAGE_SNIPPETS);
+    } else {
+      Object.keys(DEFAULT_MESSAGE_SNIPPETS).forEach((k) => {
+        if (!data.messageSnippets[k]) data.messageSnippets[k] = DEFAULT_MESSAGE_SNIPPETS[k];
       });
     }
     if (!data.termNormalizedV1) {
@@ -490,6 +511,48 @@
         }
         return match;
       });
+    },
+
+    getDefaultMessageSnippets() {
+      return deepClone(DEFAULT_MESSAGE_SNIPPETS);
+    },
+
+    getMessageSnippets() {
+      const saved = (this.data && this.data.messageSnippets && typeof this.data.messageSnippets === 'object')
+        ? this.data.messageSnippets
+        : {};
+      return { ...DEFAULT_MESSAGE_SNIPPETS, ...saved };
+    },
+
+    saveMessageSnippets(map) {
+      if (!this.isAdmin() || !map || typeof map !== 'object') return false;
+      if (!this.data.messageSnippets || typeof this.data.messageSnippets !== 'object') {
+        this.data.messageSnippets = deepClone(DEFAULT_MESSAGE_SNIPPETS);
+      }
+      Object.keys(DEFAULT_MESSAGE_SNIPPETS).forEach((k) => {
+        if (map[k] !== undefined) {
+          const clean = String(map[k] || '').trim();
+          this.data.messageSnippets[k] = clean || DEFAULT_MESSAGE_SNIPPETS[k];
+        }
+      });
+      this.save();
+      return true;
+    },
+
+    renderBankBlock(bank, info, qrUrl) {
+      if (!bank) return '';
+      const sn = this.getMessageSnippets();
+      const vars = {
+        STK: bank.accountNo || '',
+        NganHang: bank.bankId || '',
+        ChuTK: bank.accountName ? ` - ${bank.accountName}` : '',
+        NoiDungCK: info || '',
+        LinkQR: qrUrl ? `\n- Mã QR thanh toán: ${qrUrl}` : ''
+      };
+      const rendered = String(sn.bankBlock || DEFAULT_MESSAGE_SNIPPETS.bankBlock).replace(/\{([A-Za-z0-9_]+)\}/g, (m, k) => (
+        Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m
+      ));
+      return rendered.trim() ? `\n\n${rendered.trim()}` : '';
     },
 
     // ===== PHÂN QUYỀN =====
@@ -1257,7 +1320,8 @@
       const st = this.data.students.find((s) => s.id === studentId);
       if (!st) return null;
       if (!st.payments) st.payments = {};
-      const prevAmt = Number(this.getStudentPayment(st, periodId).amount) || 0;
+      const prevPay = deepClone(this.getStudentPayment(st, periodId));
+      const prevAmt = Number(prevPay.amount) || 0;
       const exempt = !!payObj.exempt;
       const hasBreakdown = payObj.tuitionFee !== undefined || payObj.materialFee !== undefined || payObj.otherFee !== undefined;
       const tuitionFee = exempt ? 0 : (hasBreakdown ? (Number(payObj.tuitionFee) || 0) : (Number(payObj.amount) || 0));
@@ -1280,7 +1344,7 @@
         const periodObj = (this.data.periods || []).find((p) => p.id === periodId);
         if (!Array.isArray(this.data.paymentLogs)) this.data.paymentLogs = [];
         this.data.paymentLogs.unshift({
-          id: 'LOG-' + Date.now().toString(36),
+          id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
           timeIso: new Date().toISOString(),
           dateStr: clean.paidDate || formatVNDate(new Date()),
           collectorRole: this.user ? this.user.role : 'admin',
@@ -1288,9 +1352,11 @@
           studentId: st.id,
           studentName: st.fullName,
           groupCode: st.groupCode,
+          periodId,
           periodName: periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId,
           amount: clean.amount,
-          method: clean.method || 'Tiền mặt'
+          method: clean.method || 'Tiền mặt',
+          prevPayment: prevPay
         });
       }
       if (periodId === 'p1') {
@@ -1305,6 +1371,78 @@
       }
       this.save();
       return st;
+    },
+
+    undoPaymentLog(logId) {
+      if (!this.isAdmin() || !logId) return false;
+      const logs = this.data.paymentLogs || [];
+      const idx = logs.findIndex((l) => l.id === logId);
+      if (idx === -1) return false;
+      const log = logs[idx];
+      const st = (this.data.students || []).find((s) => s.id === log.studentId);
+      if (st) {
+        if (!st.payments) st.payments = {};
+        let pid = log.periodId || '';
+        if (!pid) {
+          const matched = (this.data.periods || []).find(
+            (p) => p.name === log.periodName || this.getGroupPeriodName(st.groupCode, p) === log.periodName
+          );
+          if (matched) pid = matched.id;
+        }
+        if (pid) {
+          const restored = log.prevPayment
+            ? deepClone(log.prevPayment)
+            : { amount: 0, tuitionFee: 0, materialFee: 0, otherFee: 0, otherFeeNote: '', method: '', exempt: false, paidDate: '', note: '' };
+          st.payments[pid] = restored;
+          if (pid === 'p1') {
+            st.fee1Amount = Number(restored.amount) || 0;
+            st.fee1Exempt = !!restored.exempt;
+            st.fee1Method = restored.method || '';
+            st.fee1Note = restored.note || '';
+          } else if (pid === 'p2') {
+            st.fee2Amount = Number(restored.amount) || 0;
+            st.fee2Method = restored.method || '';
+            st.fee2Note = restored.note || '';
+          }
+        }
+      }
+      this.data.paymentLogs.splice(idx, 1);
+      this.save();
+      return true;
+    },
+
+    getMonthlyRevenueSeries(numMonths = 6) {
+      if (!this.canViewRevenue()) return null;
+      const now = new Date();
+      const buckets = [];
+      const map = new Map();
+      for (let i = numMonths - 1; i >= 0; i--) {
+        const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        const item = { key, label: `T${dt.getMonth() + 1}/${String(dt.getFullYear()).slice(-2)}`, fullLabel: `Tháng ${dt.getMonth() + 1}/${dt.getFullYear()}`, total: 0, cash: 0, transfer: 0, count: 0 };
+        buckets.push(item);
+        map.set(key, item);
+      }
+      (this.data.paymentLogs || []).forEach((l) => {
+        let mk = '';
+        const iso = l.timeIso || l.timestamp;
+        if (iso) {
+          const d = new Date(iso);
+          if (!Number.isNaN(d.getTime())) mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        if (!mk) {
+          const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(l.dateStr || ''));
+          if (m) mk = `${m[3]}-${String(Number(m[2])).padStart(2, '0')}`;
+        }
+        const b = map.get(mk);
+        if (!b) return;
+        const amt = Number(l.amount) || 0;
+        b.total += amt;
+        b.count += 1;
+        if (/tiền mặt|tm/i.test(l.method || '')) b.cash += amt;
+        else b.transfer += amt;
+      });
+      return buckets;
     },
 
     getStudentPaidBreakdown(student) {

@@ -83,6 +83,7 @@
       || (global.Store.data.cancelledSessions || []).find((c) => c.groupCode === grp.code && c.dateStr === todayDateVN)
       || null;
     const todaySlotTxt = (todayItem && todayItem.defaultSlot) || (todayExistingSess && shiftLabel(todayExistingSess.timeSlot || todayExistingSess.shift)) || grp.defaultSlot || '';
+    const lastTopicSess = sessions.slice().reverse().find((b) => String(b.lessonTopic || '').trim() || String(b.materialLink || '').trim()) || null;
 
     let nextUpcoming = null;
     for (let off = 1; off <= 14; off++) {
@@ -161,6 +162,7 @@
                       <span class="font-extrabold text-slate-900 truncate">${esc(todaySchedAll.dayLabel)} (${esc(todayDateVN)})</span>
                     </div>
                     <div class="text-[11px] font-bold text-indigo-700 mt-0.5 tabular-nums">${esc(todaySlotTxt)}${todayOffRec && todayOffRec.reason ? ` · <span class="text-rose-600">${esc(todayOffRec.reason)}</span>` : ''}</div>
+                    ${lastTopicSess && lastTopicSess.lessonTopic ? `<div class="text-[11px] text-slate-600 mt-0.5 truncate" title="${esc(lastTopicSess.lessonTopic)}">📝 Bài gần nhất (B${lastTopicSess.sessionNumber}): <b>${esc(lastTopicSess.lessonTopic)}</b></div>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     ${todayExistingSess
@@ -1261,6 +1263,44 @@
                 </div>
               `;
             })()}
+            ${(() => {
+              const series = global.Store.getMonthlyRevenueSeries ? global.Store.getMonthlyRevenueSeries(6) : null;
+              if (!series) return '';
+              const maxVal = Math.max(1, ...series.map((m) => m.total));
+              const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
+              return `
+                <div class="mt-3.5 pt-3.5 border-t border-slate-200 space-y-2 tabular-nums">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-extrabold text-slate-800">Thực thu 6 tháng gần nhất (theo Sổ thu tiền)</span>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Tiền mặt</span>
+                      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block"></span> Chuyển khoản</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-6 gap-2 items-end h-28 pt-3 px-1 bg-slate-50/70 rounded-xl border border-slate-100">
+                    ${series.map((m) => {
+                      const pctTot = m.total > 0 ? Math.max(8, Math.round((m.total / maxVal) * 100)) : 0;
+                      const cashPct = m.total > 0 ? Math.round((m.cash / m.total) * 100) : 0;
+                      const trPct = m.total > 0 ? (100 - cashPct) : 0;
+                      return `
+                        <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(m.fullLabel)}: Tổng ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})">
+                          <span class="text-[10px] font-extrabold ${m.total > 0 ? 'text-slate-700' : 'text-slate-300'}">${fmtShort(m.total)}</span>
+                          <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-200/50">
+                            ${m.total > 0 ? `
+                              <div class="w-full flex flex-col justify-end" style="height:${pctTot}%">
+                                ${trPct > 0 ? `<div class="w-full bg-indigo-500" style="height:${trPct}%"></div>` : ''}
+                                ${cashPct > 0 ? `<div class="w-full bg-emerald-500" style="height:${cashPct}%"></div>` : ''}
+                              </div>
+                            ` : ''}
+                          </div>
+                          <span class="text-[10px] font-bold text-slate-500">${esc(m.label)}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            })()}
           </div>
         ` : ''}
       </div>
@@ -2003,28 +2043,29 @@
       const noHw = students.filter((st) => att[st.id] === 'present' && flags[st.id]?.noHw);
       const presentCnt = students.length - absentNo.length - excused.length;
 
-      const baiHoc = lessonTopic ? `\n- Nội dung bài học: ${lessonTopic}.` : '';
-      const taiLieu = materialLink ? `\n- Tài liệu / Đề bài buổi học: ${materialLink}` : '';
+      const sn = global.Store.getMessageSnippets();
+      const baiHoc = lessonTopic ? `\n${sn.lessonPrefix} ${lessonTopic}.` : '';
+      const taiLieu = materialLink ? `\n${sn.materialPrefix} ${materialLink}` : '';
 
       const detailLines = [];
       if (absentNo.length === 0 && excused.length === 0 && late.length === 0 && noHw.length === 0) {
-        detailLines.push('Cả nhóm đã tham gia học đầy đủ và có ý thức học tập nghiêm túc.');
+        detailLines.push(sn.grpAllGood);
       } else {
         let idx = 1;
         if (absentNo.length > 0) {
-          detailLines.push(`${idx++}. Vắng không phép (${absentNo.length} em):`);
+          detailLines.push(`${idx++}. ${sn.grpAbsentTitle} (${absentNo.length} em):`);
           absentNo.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (excused.length > 0) {
-          detailLines.push(`${idx++}. Xin nghỉ có phép (${excused.length} em):`);
+          detailLines.push(`${idx++}. ${sn.grpExcusedTitle} (${excused.length} em):`);
           excused.forEach((st) => detailLines.push(`   - ${st.fullName}${st.schoolClass ? ` (Lớp ${st.schoolClass})` : ''}`));
         }
         if (late.length > 0) {
-          detailLines.push(`${idx++}. Đi học muộn (${late.length} em):`);
+          detailLines.push(`${idx++}. ${sn.grpLateTitle} (${late.length} em):`);
           late.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
         if (noHw.length > 0) {
-          detailLines.push(`${idx++}. Thiếu bài tập về nhà (${noHw.length} em):`);
+          detailLines.push(`${idx++}. ${sn.grpNoHwTitle} (${noHw.length} em):`);
           noHw.forEach((st) => detailLines.push(`   - ${st.fullName}`));
         }
       }
@@ -2097,15 +2138,16 @@
       if (!st) return;
       const a = att[sid];
       const fl = flags[sid] || {};
+      const sn = global.Store.getMessageSnippets();
       const notes = [];
-      if (a === 'absent') notes.push('nghỉ học không phép');
-      else if (a === 'excused') notes.push('xin nghỉ có phép');
+      if (a === 'absent') notes.push(sn.stAbsent);
+      else if (a === 'excused') notes.push(sn.stExcused);
       else {
-        if (fl.late) notes.push('đi học muộn');
-        if (fl.noHw) notes.push('chưa hoàn thành BTVN');
+        if (fl.late) notes.push(sn.stLate);
+        if (fl.noHw) notes.push(sn.stNoHw);
       }
-      const topicExtra = lessonTopic ? `\n- Nội dung bài học hôm nay: ${lessonTopic}.` : '';
-      const linkExtra = materialLink ? `\n- Tài liệu học bù / ôn tập: ${materialLink}` : '';
+      const topicExtra = lessonTopic ? `\n${sn.lessonPrefix} ${lessonTopic}.` : '';
+      const linkExtra = materialLink ? `\n${sn.materialPrefix} ${materialLink}` : '';
       const msg = global.Store.renderMessageTemplate('absent', {
         HoTen: st.fullName,
         Nhom: sess.groupCode,
@@ -2227,15 +2269,16 @@
                 if (!c || !normalizeZaloPhone(c.phone)) return null;
                 const a = att[st.id];
                 const fl = flags[st.id] || {};
+                const sn = global.Store.getMessageSnippets();
                 const notes = [];
-                if (a === 'absent') notes.push('nghỉ học không phép');
-                else if (a === 'excused') notes.push('xin nghỉ có phép');
+                if (a === 'absent') notes.push(sn.stAbsent);
+                else if (a === 'excused') notes.push(sn.stExcused);
                 else {
-                  if (fl.late) notes.push('đi học muộn');
-                  if (fl.noHw) notes.push('chưa hoàn thành BTVN');
+                  if (fl.late) notes.push(sn.stLate);
+                  if (fl.noHw) notes.push(sn.stNoHw);
                 }
-                const topicExtra = lessonTopic ? `\n- Nội dung bài học hôm nay: ${lessonTopic}.` : '';
-                const linkExtra = materialLink ? `\n- Tài liệu học bù / ôn tập: ${materialLink}` : '';
+                const topicExtra = lessonTopic ? `\n${sn.lessonPrefix} ${lessonTopic}.` : '';
+                const linkExtra = materialLink ? `\n${sn.materialPrefix} ${materialLink}` : '';
                 const msg = global.Store.renderMessageTemplate('absent', {
                   HoTen: st.fullName,
                   Nhom: sess.groupCode,
@@ -2270,6 +2313,11 @@
       }
     }
 
+    const prevTopicSess = (global.Store.data.sessions || [])
+      .filter((s) => s.groupCode === sess.groupCode && s.id !== sess.id && (Number(s.sessionNumber) || 0) < (Number(sess.sessionNumber) || 99999))
+      .sort((a, b) => (Number(b.sessionNumber) || 0) - (Number(a.sessionNumber) || 0))
+      .find((s) => String(s.lessonTopic || '').trim() || String(s.materialLink || '').trim()) || null;
+
     openModal({
       title: `Điểm danh ${sess.groupCode} — Buổi ${sess.sessionNumber} (${slotText} · ${sess.dateStr})`,
       size: 'lg',
@@ -2285,6 +2333,12 @@
               <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
               <button type="button" id="att-edit-slots" class="ml-auto text-indigo-600 font-bold hover:underline">+ Khung giờ</button>
             </div>
+            ${prevTopicSess ? `
+              <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200/80 text-[11px] text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+                <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
+                ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-extrabold text-indigo-700 hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
+              </div>
+            ` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
               <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
@@ -2470,9 +2524,7 @@
   }
 
   function buildTuitionRemindMessage(st, sum, mode, amt, bank, info, qrUrl, unpaidPeriods) {
-    const ckBlock = bank
-      ? `\n\nThông tin chuyển khoản:\n- Số tài khoản: ${bank.accountNo} (${bank.bankId}${bank.accountName ? ' - ' + bank.accountName : ''})\n- Nội dung chuyển khoản: ${info}\n- Mã QR thanh toán: ${qrUrl}`
-      : '';
+    const ckBlock = global.Store.renderBankBlock(bank, info, qrUrl);
     let detailBlock = '';
     let tenDot = '';
     if (mode === 'periods' && Array.isArray(unpaidPeriods) && unpaidPeriods.length > 0) {
@@ -3005,8 +3057,9 @@
     let groupFilter = 'all';
 
     const getLogMonthKey = (l) => {
-      if (l.timestamp) {
-        const d = new Date(l.timestamp);
+      const iso = l.timeIso || l.timestamp;
+      if (iso) {
+        const d = new Date(iso);
         if (!Number.isNaN(d.getTime())) {
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
@@ -3078,9 +3131,12 @@
                     <span class="text-slate-400 ml-1">(${esc(l.groupCode)} · ${esc(l.periodName)})</span>
                     <div class="text-[11px] text-slate-500">${esc(l.dateStr)} · Người thu: <b class="${l.collectorRole === 'assistant' ? 'text-amber-700' : 'text-blue-700'}">${esc(l.collectorName)}</b></div>
                   </div>
-                  <div class="text-right">
-                    <div class="font-extrabold text-emerald-700">${global.Store.formatMoney(l.amount)}</div>
-                    <div class="text-[10px] text-slate-400">${esc(l.method)}</div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="text-right">
+                      <div class="font-extrabold text-emerald-700">${global.Store.formatMoney(l.amount)}</div>
+                      <div class="text-[10px] text-slate-400">${esc(l.method)}</div>
+                    </div>
+                    <button type="button" data-pl-undo="${esc(l.id)}" data-pl-name="${esc(l.studentName)}" data-pl-amt="${Number(l.amount) || 0}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold" title="Hoàn tác giao dịch này (trừ lại tiền cho HS & xóa dòng log)">Hoàn tác</button>
                   </div>
                 </div>
               `).join('')}
@@ -3112,6 +3168,25 @@
             groupFilter = e.target.value;
             rerender();
           });
+          root.querySelectorAll('[data-pl-undo]').forEach((b) => b.addEventListener('click', () => {
+            const logId = b.dataset.plUndo;
+            const stName = b.dataset.plName;
+            const amt = Number(b.dataset.plAmt) || 0;
+            confirmModal({
+              title: `Hoàn tác giao dịch của ${stName}?`,
+              message: `Hệ thống sẽ khôi phục lại số tiền học phí trước giao dịch (${global.Store.formatMoney(amt)}) của học sinh ${stName} và xóa dòng này khỏi Sổ thu tiền.`,
+              confirmText: 'Hoàn tác ngay',
+              danger: true,
+              onConfirm: () => {
+                if (global.Store.undoPaymentLog(logId)) {
+                  showToast(`Đã hoàn tác giao dịch của ${stName}!`, 'info');
+                  rerender();
+                } else {
+                  showToast('Không thể hoàn tác giao dịch này.', 'error');
+                }
+              }
+            });
+          }));
         };
         bind();
       }
@@ -7266,10 +7341,37 @@
       }
     ];
 
-    let activeKey = meta.some((m) => m.key === initialKey) ? initialKey : 'session_notice';
+    let activeKey = (initialKey === '__snippets__' || meta.some((m) => m.key === initialKey)) ? initialKey : 'session_notice';
+    const defaultSnippets = global.Store.getDefaultMessageSnippets();
+    const snippetDraft = { ...global.Store.getMessageSnippets() };
+
+    const buildDynamicSample = (mKey) => {
+      const m = meta.find((x) => x.key === mKey) || meta[0];
+      const base = { ...m.sample };
+      if (mKey === 'session_notice') {
+        base.BaiHoc = `\n${snippetDraft.lessonPrefix} Tích phân từng phần.`;
+        base.DanhSachLuuY = `1. ${snippetDraft.grpAbsentTitle} (1 em):\n   - Nguyễn Minh Anh (Lớp 12A1)\n2. ${snippetDraft.grpLateTitle} (1 em):\n   - Trần Bảo Nam`;
+      } else if (mKey === 'absent') {
+        base.TrangThai = snippetDraft.stAbsent;
+        base.ChiTietBai = `\n${snippetDraft.lessonPrefix} Tích phân từng phần.`;
+      } else if (mKey === 'tuition_remind') {
+        const bkVars = {
+          STK: '0123456789',
+          NganHang: 'MB',
+          ChuTK: ' - PHAM VAN VIET',
+          NoiDungCK: '12.1 Nguyen Minh Anh',
+          LinkQR: '\n- Mã QR thanh toán: https://img.vietqr.io/...'
+        };
+        const renderedCk = String(snippetDraft.bankBlock || '').replace(/\{([A-Za-z0-9_]+)\}/g, (mm, kk) => (
+          Object.prototype.hasOwnProperty.call(bkVars, kk) ? bkVars[kk] : mm
+        ));
+        base.ThongTinCK = renderedCk.trim() ? `\n\n${renderedCk.trim()}` : '';
+      }
+      return base;
+    };
 
     openModal({
-      title: 'Chỉnh sửa Mẫu tin nhắn Zalo (Nhóm & Cá nhân)',
+      title: 'Chỉnh sửa Mẫu tin nhắn Zalo & Nội dung thẻ {}',
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3 text-xs">
@@ -7285,26 +7387,68 @@
             ${meta.map((m) => `
               <button type="button" data-mt-key="${m.key}" class="px-3 py-1.5 rounded-xl font-bold transition ${m.key === activeKey ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(m.title)}</button>
             `).join('')}
+            <button type="button" data-mt-key="__snippets__" class="px-3 py-1.5 rounded-xl font-bold transition ${activeKey === '__snippets__' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}">⚙ Sửa nội dung thẻ {}</button>
           </div>
 
-          <div id="mt-desc" class="text-[11px] text-slate-500"></div>
+          <div id="mt-tpl-pane" class="space-y-3">
+            <div id="mt-desc" class="text-[11px] text-slate-500"></div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-slate-700">Bấm vào thẻ để chèn biến tự động vào vị trí con trỏ:</span>
-              <button type="button" id="mt-reset-one" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">↺ Khôi phục mặc định mẫu này</button>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-700">Bấm vào thẻ để chèn biến tự động vào vị trí con trỏ:</span>
+                <button type="button" id="mt-reset-one" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">↺ Khôi phục mặc định mẫu này</button>
+              </div>
+              <div id="mt-vars" class="flex flex-wrap gap-1.5"></div>
             </div>
-            <div id="mt-vars" class="flex flex-wrap gap-1.5"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="block font-extrabold text-slate-700">Nội dung mẫu:</label>
+                <textarea id="mt-editor" rows="9" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed font-medium focus:border-indigo-500 outline-none"></textarea>
+              </div>
+              <div class="space-y-1">
+                <label class="block font-extrabold text-emerald-800">Xem trước với dữ liệu mẫu:</label>
+                <div id="mt-preview" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed min-h-[190px] max-h-[240px] overflow-y-auto"></div>
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div class="space-y-1">
-              <label class="block font-extrabold text-slate-700">Nội dung mẫu:</label>
-              <textarea id="mt-editor" rows="9" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed font-medium focus:border-indigo-500 outline-none"></textarea>
+          <div id="mt-snippets-pane" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] text-slate-500">Chỉnh sửa câu chữ hiển thị bên trong các thẻ khối tự động <b>{DanhSachLuuY}</b>, <b>{TrangThai}</b>, <b>{BaiHoc}</b>, <b>{TaiLieu}</b> và <b>{ThongTinCK}</b>.</p>
+              <button type="button" id="mt-reset-snippets" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">↺ Khôi phục mặc định thẻ {}</button>
             </div>
-            <div class="space-y-1">
-              <label class="block font-extrabold text-emerald-800">Xem trước với dữ liệu mẫu:</label>
-              <div id="mt-preview" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed min-h-[190px] max-h-[240px] overflow-y-auto"></div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="font-extrabold text-slate-800">1. Thẻ <span class="font-mono text-indigo-700">{DanhSachLuuY}</span> (Điểm danh gửi nhóm)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Tiêu đề Vắng không phép</label><input data-sn="grpAbsentTitle" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Tiêu đề Nghỉ có phép</label><input data-sn="grpExcusedTitle" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Tiêu đề Đi muộn</label><input data-sn="grpLateTitle" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Tiêu đề Thiếu BTVN</label><input data-sn="grpNoHwTitle" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Câu hiển thị khi đủ sĩ số (không ai vắng / muộn)</label>
+                <input data-sn="grpAllGood" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="font-extrabold text-slate-800">2. Thẻ <span class="font-mono text-indigo-700">{TrangThai}</span>, <span class="font-mono text-indigo-700">{BaiHoc}</span> &amp; <span class="font-mono text-indigo-700">{TaiLieu}</span></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Trạng thái: Vắng không phép</label><input data-sn="stAbsent" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Trạng thái: Xin nghỉ có phép</label><input data-sn="stExcused" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Trạng thái: Đi muộn</label><input data-sn="stLate" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Trạng thái: Thiếu BTVN</label><input data-sn="stNoHw" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Nhãn đầu dòng bài học</label><input data-sn="lessonPrefix" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Nhãn đầu dòng tài liệu</label><input data-sn="materialPrefix" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-slate-800">3. Thẻ <span class="font-mono text-indigo-700">{ThongTinCK}</span> (Khối chuyển khoản VietQR)</div>
+              <div class="text-[11px] text-slate-500">Hỗ trợ các thẻ con: <code class="font-mono text-indigo-700">{STK}</code>, <code class="font-mono text-indigo-700">{NganHang}</code>, <code class="font-mono text-indigo-700">{ChuTK}</code>, <code class="font-mono text-indigo-700">{NoiDungCK}</code>, <code class="font-mono text-indigo-700">{LinkQR}</code></div>
+              <textarea data-sn="bankBlock" rows="4" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs leading-relaxed font-medium"></textarea>
             </div>
           </div>
         </div>
@@ -7318,26 +7462,55 @@
         const preview = root.querySelector('#mt-preview');
         const descEl = root.querySelector('#mt-desc');
         const varsBox = root.querySelector('#mt-vars');
+        const tplPane = root.querySelector('#mt-tpl-pane');
+        const snPane = root.querySelector('#mt-snippets-pane');
 
         const getMeta = () => meta.find((m) => m.key === activeKey) || meta[0];
 
+        const syncSnippetInputs = () => {
+          root.querySelectorAll('[data-sn]').forEach((el) => {
+            el.value = snippetDraft[el.dataset.sn] ?? defaultSnippets[el.dataset.sn] ?? '';
+          });
+        };
+        const readSnippetInputs = () => {
+          root.querySelectorAll('[data-sn]').forEach((el) => {
+            snippetDraft[el.dataset.sn] = el.value;
+          });
+        };
+
         const updatePreview = () => {
-          const m = getMeta();
+          if (activeKey === '__snippets__') return;
           const txt = editor.value || '';
           draft[activeKey] = txt;
+          const sample = buildDynamicSample(activeKey);
           preview.textContent = txt.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name) => (
-            Object.prototype.hasOwnProperty.call(m.sample, name) ? String(m.sample[name]) : match
+            Object.prototype.hasOwnProperty.call(sample, name) ? String(sample[name]) : match
           ));
         };
 
         const renderTab = () => {
-          const m = getMeta();
           root.querySelectorAll('[data-mt-key]').forEach((b) => {
-            const on = b.dataset.mtKey === activeKey;
-            b.className = on
-              ? 'px-3 py-1.5 rounded-xl font-bold transition bg-indigo-600 text-white'
-              : 'px-3 py-1.5 rounded-xl font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+            const k = b.dataset.mtKey;
+            const on = k === activeKey;
+            if (k === '__snippets__') {
+              b.className = on
+                ? 'px-3 py-1.5 rounded-xl font-bold transition bg-amber-500 text-white'
+                : 'px-3 py-1.5 rounded-xl font-bold transition bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+            } else {
+              b.className = on
+                ? 'px-3 py-1.5 rounded-xl font-bold transition bg-indigo-600 text-white'
+                : 'px-3 py-1.5 rounded-xl font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+            }
           });
+          if (activeKey === '__snippets__') {
+            tplPane.classList.add('hidden');
+            snPane.classList.remove('hidden');
+            syncSnippetInputs();
+            return;
+          }
+          snPane.classList.add('hidden');
+          tplPane.classList.remove('hidden');
+          const m = getMeta();
           descEl.textContent = m.desc;
           varsBox.innerHTML = m.vars.map(([tok, lbl]) => `
             <button type="button" data-mt-tok="${esc(tok)}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition" title="${esc(lbl)}">
@@ -7378,12 +7551,16 @@
 
         root.querySelectorAll('[data-mt-key]').forEach((b) => {
           b.addEventListener('click', () => {
-            draft[activeKey] = editor.value;
+            if (activeKey === '__snippets__') readSnippetInputs();
+            else draft[activeKey] = editor.value;
             activeKey = b.dataset.mtKey;
             renderTab();
           });
         });
         editor.addEventListener('input', updatePreview);
+        root.querySelectorAll('[data-sn]').forEach((el) => {
+          el.addEventListener('input', () => { snippetDraft[el.dataset.sn] = el.value; });
+        });
 
         root.querySelector('#mt-reset-one')?.addEventListener('click', () => {
           const m = getMeta();
@@ -7400,16 +7577,31 @@
           });
         });
 
+        root.querySelector('#mt-reset-snippets')?.addEventListener('click', () => {
+          confirmModal({
+            title: 'Khôi phục mặc định nội dung các thẻ {}?',
+            message: 'Toàn bộ tiêu đề Vắng/Muộn, câu đủ sĩ số, nhãn bài học và khối chuyển khoản sẽ quay về mặc định.',
+            confirmText: 'Khôi phục',
+            onConfirm: () => {
+              Object.keys(defaultSnippets).forEach((k) => { snippetDraft[k] = defaultSnippets[k]; });
+              syncSnippetInputs();
+              showToast('Đã khôi phục mặc định nội dung thẻ {}.', 'info');
+            }
+          });
+        });
+
         root.querySelector('#mt-cancel')?.addEventListener('click', close);
         root.querySelector('#mt-save')?.addEventListener('click', () => {
-          draft[activeKey] = editor.value;
+          if (activeKey === '__snippets__') readSnippetInputs();
+          else draft[activeKey] = editor.value;
           confirmModal({
-            title: 'Lưu tất cả mẫu tin nhắn Zalo?',
-            message: 'Các mẫu tin nhắn mới sẽ được áp dụng ngay cho toàn bộ chức năng gửi Zalo và đồng bộ lên Cloud (nếu đã bật).',
+            title: 'Lưu tất cả mẫu tin nhắn Zalo & thẻ {}?',
+            message: 'Các mẫu tin nhắn và nội dung thẻ {} mới sẽ được áp dụng ngay cho toàn bộ chức năng gửi Zalo và đồng bộ lên Cloud.',
             confirmText: 'Lưu mẫu tin',
             onConfirm: () => {
               global.Store.saveMessageTemplates(draft);
-              showToast('Đã lưu các mẫu tin nhắn Zalo!');
+              global.Store.saveMessageSnippets(snippetDraft);
+              showToast('Đã lưu mẫu tin nhắn & nội dung thẻ {}!');
               close();
             }
           });
