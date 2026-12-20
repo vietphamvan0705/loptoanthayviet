@@ -640,8 +640,6 @@
       global.Views.openStudentModal(btn.dataset.id);
     } else if (act === 'open-attendance') {
       global.Views.openAttendanceModal(btn.dataset.id);
-    } else if (act === 'open-all-sessions') {
-      global.Views.openAllSessionsModal(btn.dataset.group);
     } else if (act === 'batch-add-score') {
       global.Views.openBatchScoreModal(btn.dataset.group);
     } else if (act === 'add-score') {

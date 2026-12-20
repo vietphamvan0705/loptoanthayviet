@@ -1607,7 +1607,8 @@
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
         paymentLogs: this.data.paymentLogs,
-        expenses: this.data.expenses || []
+        expenses: this.data.expenses || [],
+        trialStudents: this.data.trialStudents || []
       });
       this.data.termArchives[curName] = snapshot;
 
@@ -1619,6 +1620,7 @@
       this.data.schoolScores = [];
       this.data.paymentLogs = [];
       this.data.expenses = [];
+      this.data.trialStudents = [];
       this.data.periods = [
         {
           id: 'p1', name: 'Đợt 1', plannedSessions: 24,
@@ -1646,6 +1648,9 @@
               p2: { amount: 0, method: '', exempt: false, paidDate: '', note: '' }
             },
             customPeriodFees: {},
+            discountPercent: 0,
+            discountAmount: 0,
+            discountReason: '',
             lastRemindedAt: ''
           }));
       } else {
@@ -1670,7 +1675,8 @@
         schoolScores: this.data.schoolScores,
         periods: this.data.periods,
         paymentLogs: this.data.paymentLogs,
-        expenses: this.data.expenses || []
+        expenses: this.data.expenses || [],
+        trialStudents: this.data.trialStudents || []
       });
 
       const target = deepClone(this.data.termArchives[targetTerm]);
@@ -1685,6 +1691,7 @@
       this.data.periods = target.periods || deepClone(DEFAULT_PERIODS);
       this.data.paymentLogs = target.paymentLogs || [];
       this.data.expenses = target.expenses || [];
+      this.data.trialStudents = target.trialStudents || [];
       ensureSchema(this.data);
       this.save();
       return true;
@@ -2095,7 +2102,14 @@
 
     deleteStudent(id) {
       if (!this.isAdmin()) return false;
+      const target = (this.data.students || []).find((s) => s.id === id);
       this.data.students = this.data.students.filter((s) => s.id !== id);
+      if (target) {
+        const keyName = String(target.fullName || '').trim().toLowerCase();
+        this.data.scores = (this.data.scores || []).filter(
+          (sc) => !(sc.groupCode === target.groupCode && String(sc.studentName || '').trim().toLowerCase() === keyName)
+        );
+      }
       this.save();
       return true;
     },

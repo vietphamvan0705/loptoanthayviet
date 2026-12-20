@@ -5372,7 +5372,11 @@
     if (!grp) return;
     const students = (global.Store.data.students || [])
       .filter((s) => s.groupCode === groupCode && s.status === 'active')
-      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi'));
+      .sort((a, b) => {
+        const na = a.fullName.trim().split(/\s+/).pop() || a.fullName;
+        const nb = b.fullName.trim().split(/\s+/).pop() || b.fullName;
+        return na.localeCompare(nb, 'vi') || a.fullName.localeCompare(b.fullName, 'vi');
+      });
     const scoreMap = new Map();
     (global.Store.data.scores || []).filter((r) => r.groupCode === groupCode).forEach((r) => {
       scoreMap.set(String(r.studentName || '').trim().toLowerCase(), r);
@@ -9184,8 +9188,6 @@
   }
 
   function openA4PrintWindow(title, bodyHtml, landscape = true) {
-    const win = window.open('', '_blank', 'width=1024,height=760');
-    if (!win) return showToast('Trình duyệt đang chặn cửa sổ in PDF. Vui lòng cho phép popup rồi thử lại!', 'warning');
     const html = `<!doctype html>
 <html lang="vi">
 <head>
@@ -9217,9 +9219,30 @@
   <script>setTimeout(function(){ window.print(); }, 250);</script>
 </body>
 </html>`;
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
+    const win = window.open('', '_blank', 'width=1024,height=760');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      return;
+    }
+    // Dự phòng in trực tiếp qua iframe ẩn khi trình duyệt / iOS PWA chặn popup
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(iframe);
+    const idoc = iframe.contentWindow.document;
+    idoc.open();
+    idoc.write(html.replace('setTimeout(function(){ window.print(); }, 250);', ''));
+    idoc.close();
+    setTimeout(() => {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch {
+        showToast('Trình duyệt đang chặn cửa sổ in PDF. Vui lòng cho phép popup rồi thử lại!', 'warning');
+      }
+      setTimeout(() => iframe.remove(), 1500);
+    }, 250);
   }
 
   global.Views = {

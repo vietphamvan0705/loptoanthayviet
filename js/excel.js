@@ -464,13 +464,10 @@
   async function exportGroupParentExcel(groupCode) {
     const grp = global.Store.getGroup(groupCode);
     if (!grp) return;
-    if (!global.ExcelJS) return exportWorkbook(groupCode);
     const data = global.Store.data;
     const d = new Date();
     const todayVN = formatDateVN(d);
     const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    const wb = new global.ExcelJS.Workbook();
-    wb.creator = 'Toán Thầy Việt';
 
     const grpPeriods = global.Store.getGroupPeriods(grp.code);
     const grpStudents = (data.students || [])
@@ -489,10 +486,12 @@
       { header: 'Số buổi vắng', key: 'absent', align: 'center', minWidth: 12 }
     ];
     grpPeriods.forEach((p) => {
-      cols.push({ header: global.Store.getGroupPeriodName(grp.code, p), key: 'p_' + p.id, align: 'center', minWidth: 14 });
+      cols.push({ header: global.Store.getGroupPeriodName(grp.code, p), key: 'p_' + p.id, align: 'center', minWidth: 15 });
     });
+
     const rows = grpStudents.map((s, idx) => {
       const sum = global.Store.getStudentTuitionSummary(s);
+      const bdMap = new Map((sum.periodBreakdown || []).map((b) => [b.periodId, b]));
       const r = {
         stt: idx + 1,
         name: s.fullName,
@@ -502,21 +501,60 @@
       };
       grpPeriods.forEach((p) => {
         const pay = global.Store.getStudentPayment(s, p.id);
-        r['p_' + p.id] = pay.exempt ? 'Miễn HP' : (pay.amount > 0 ? 'Đã nộp' : 'Chưa nộp');
+        const bd = bdMap.get(p.id);
+        if (pay.exempt) {
+          r['p_' + p.id] = 'Miễn HP';
+        } else if (bd && bd.expected === 0 && pay.amount === 0) {
+          r['p_' + p.id] = '—';
+        } else if (bd && bd.remaining <= 0 && (pay.amount > 0 || bd.expected > 0)) {
+          r['p_' + p.id] = 'Đã nộp đủ';
+        } else if (pay.amount > 0) {
+          r['p_' + p.id] = 'Đóng 1 phần';
+        } else {
+          r['p_' + p.id] = 'Chưa nộp';
+        }
       });
       return r;
     });
 
-    const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
-    buildStyledSheet(
-      wb,
-      `Nhom_${grp.code}`,
-      `BẢNG THEO DÕI CHUYÊN CẦN & HỌC PHÍ — ${grp.name.toUpperCase()}`,
-      `Năm học ${data.termName}  ·  Lịch học: ${grp.scheduleLabel || '—'}  ·  Đã dạy: ${gSessionsCnt} buổi  ·  Cập nhật: ${todayVN}`,
-      cols,
-      rows
-    );
-    await downloadExcelJsWorkbook(wb, `BangTheoDoi_${grp.code.replace(/[^\w\-]+/g, '_')}_${tag}.xlsx`);
+    const filename = `BangTheoDoi_${grp.code.replace(/[^\w\-]+/g, '_')}_${tag}.xlsx`;
+    if (global.ExcelJS) {
+      try {
+        const wb = new global.ExcelJS.Workbook();
+        wb.creator = 'Toán Thầy Việt';
+        const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
+        buildStyledSheet(
+          wb,
+          `Nhom_${grp.code}`,
+          `BẢNG THEO DÕI CHUYÊN CẦN & HỌC PHÍ — ${grp.name.toUpperCase()}`,
+          `Năm học ${data.termName}  ·  Lịch học: ${grp.scheduleLabel || '—'}  ·  Đã dạy: ${gSessionsCnt} buổi  ·  Cập nhật: ${todayVN}`,
+          cols,
+          rows
+        );
+        await downloadExcelJsWorkbook(wb, filename);
+        global.UI.showToast(`Đã xuất file Excel gửi PH/HS nhóm ${grp.code}!`);
+        return;
+      } catch (err) {
+        console.error('ExcelJS parent export error, fallback to SheetJS:', err);
+      }
+    }
+
+    // Fallback SheetJS an toàn (chỉ chứa đúng cột gửi PH/HS, tuyệt đối không lộ SĐT/doanh thu)
+    if (!global.XLSX) {
+      global.UI.showToast('Chưa tải được thư viện Excel.', 'error');
+      return;
+    }
+    const XLSX = global.XLSX;
+    const wb = XLSX.utils.book_new();
+    const safeRows = rows.map((r) => {
+      const obj = {};
+      cols.forEach((c) => { obj[c.header] = r[c.key]; });
+      return obj;
+    });
+    const ws = XLSX.utils.json_to_sheet(safeRows);
+    ws['!cols'] = cols.map((c) => ({ wch: c.minWidth + 2 }));
+    XLSX.utils.book_append_sheet(wb, ws, safeSheetName(`Nhom_${grp.code}`));
+    XLSX.writeFile(wb, filename);
     global.UI.showToast(`Đã xuất file Excel gửi PH/HS nhóm ${grp.code}!`);
   }
 
