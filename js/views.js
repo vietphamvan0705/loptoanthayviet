@@ -9166,70 +9166,80 @@
     return out;
   }
 
-  // ===== HELPER XỬ LÝ ẢNH PNG AN TOÀN CHO IPHONE (iOS SAFARI/PWA) & PC =====
-  function syncCanvasToImg(canvas, imgEl) {
-    if (!canvas || !imgEl) return;
-    try { imgEl.src = canvas.toDataURL('image/png'); } catch {}
+  // ===== HELPER XỬ LÝ ẢNH PNG ĐỒNG BỘ 100% CHO IPHONE (iOS SAFARI/PWA) & PC =====
+  function dataUrlToPngBlobSync(dataUrl) {
+    try {
+      const parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: 'image/png' });
+    } catch {
+      return null;
+    }
   }
 
-  function canvasToPngBlob(canvas) {
-    return new Promise((resolve) => {
-      try {
-        canvas.toBlob((blob) => {
-          if (blob) return resolve(blob);
-          try {
-            const bin = atob(canvas.toDataURL('image/png').split(',')[1]);
-            const arr = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-            resolve(new Blob([arr], { type: 'image/png' }));
-          } catch { resolve(null); }
-        }, 'image/png');
-      } catch { resolve(null); }
-    });
+  function syncCanvasToImg(canvas, imgEl) {
+    if (!canvas) return;
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      canvas._pngDataUrl = dataUrl;
+      canvas._pngBlob = dataUrlToPngBlobSync(dataUrl);
+      if (imgEl) imgEl.src = dataUrl;
+    } catch {}
+  }
+
+  function getCanvasPngBlobSync(canvas) {
+    if (!canvas) return null;
+    if (canvas._pngBlob) return canvas._pngBlob;
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      canvas._pngDataUrl = dataUrl;
+      canvas._pngBlob = dataUrlToPngBlobSync(dataUrl);
+      return canvas._pngBlob;
+    } catch {
+      return null;
+    }
   }
 
   function downloadCanvasPngDesktop(canvas, filename) {
     const a = document.createElement('a');
     a.download = filename || `ToanThayViet_${isoToday(0)}.png`;
-    a.href = canvas.toDataURL('image/png');
+    a.href = canvas._pngDataUrl || canvas.toDataURL('image/png');
     a.click();
   }
 
-  async function tryWebShareCanvasPng(canvas, filename, title) {
+  function tryWebShareCanvasPngSync(canvas, filename, title) {
     if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof File === 'undefined') {
-      return 'unsupported';
+      return Promise.resolve('unsupported');
     }
-    const blob = await canvasToPngBlob(canvas);
-    if (!blob) return 'unsupported';
+    const blob = getCanvasPngBlobSync(canvas);
+    if (!blob) return Promise.resolve('unsupported');
     const file = new File([blob], filename || `ToanThayViet_${isoToday(0)}.png`, { type: 'image/png' });
     if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
-      return 'unsupported';
+      return Promise.resolve('unsupported');
     }
+    // Gọi navigator.share ĐỒNG BỘ 100% trong sự kiện chạm (không await trước đó) để iOS PWA luôn mở Share Sheet
     try {
-      await navigator.share({ files: [file], title: title || 'Toán Thầy Việt' });
-      return 'shared';
-    } catch (err) {
-      if (err && err.name === 'AbortError') return 'cancelled';
-      return 'unsupported';
+      return navigator.share({ files: [file], title: title || 'Toán Thầy Việt' })
+        .then(() => 'shared')
+        .catch((err) => (err && err.name === 'AbortError' ? 'cancelled' : 'unsupported'));
+    } catch {
+      return Promise.resolve('unsupported');
     }
   }
 
   function copyCanvasPngSmart(canvas, filename, onDone = null) {
-    // QUAN TRỌNG CHO IPHONE: gọi navigator.clipboard.write ĐỒNG BỘ ngay trong click handler với ClipboardItem(Promise)
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
-      const blobPromise = canvasToPngBlob(canvas);
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(() => {
+    const blob = getCanvasPngBlobSync(canvas);
+    if (blob && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+      // Truyền trực tiếp Blob (đã tạo sẵn đồng bộ) để iOS Safari/PWA & Desktop copy tức thì
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
         if (typeof onDone === 'function') onDone();
         showToast(isMobileDevice() ? 'Đã copy ảnh! Mở Zalo và bấm Dán để gửi.' : 'Đã copy ảnh! Mở Zalo và nhấn Ctrl+V để gửi.');
-      }).catch(async () => {
+      }).catch(() => {
         if (isMobileDevice()) {
-          const st = await tryWebShareCanvasPng(canvas, filename, 'Chia sẻ ảnh');
-          if (st === 'shared') {
-            if (typeof onDone === 'function') onDone();
-            return;
-          }
-          if (st === 'cancelled') return;
-          showToast('iPhone đang chặn copy tự động — hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn Sao chép / Lưu vào Ảnh!', 'info');
+          showToast('iPhone đang chặn nút Copy — hãy bấm "Gửi Zalo / Chia sẻ" hoặc nhấn giữ trực tiếp lên ảnh → Sao chép!', 'info');
         } else {
           downloadCanvasPngDesktop(canvas, filename);
           if (typeof onDone === 'function') onDone();
@@ -9239,9 +9249,9 @@
       return;
     }
     if (isMobileDevice()) {
-      tryWebShareCanvasPng(canvas, filename, 'Chia sẻ ảnh').then((st) => {
+      tryWebShareCanvasPngSync(canvas, filename, 'Chia sẻ ảnh').then((st) => {
         if (st === 'shared' && typeof onDone === 'function') onDone();
-        else if (st === 'unsupported') showToast('Hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn Sao chép / Lưu vào Ảnh!', 'info');
+        else if (st === 'unsupported') showToast('Hãy nhấn giữ trực tiếp lên ảnh phía trên rồi chọn Sao chép / Lưu vào Ảnh!', 'info');
       });
     } else {
       downloadCanvasPngDesktop(canvas, filename);
@@ -9252,13 +9262,13 @@
 
   function shareOrDownloadCanvasPng(canvas, filename, title, onDone = null) {
     if (isMobileDevice()) {
-      tryWebShareCanvasPng(canvas, filename, title).then((st) => {
+      tryWebShareCanvasPngSync(canvas, filename, title).then((st) => {
         if (st === 'shared') {
           if (typeof onDone === 'function') onDone();
           return;
         }
         if (st === 'cancelled') return;
-        showToast('Hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn "Lưu vào Ảnh"!', 'info');
+        showToast('Hãy nhấn giữ trực tiếp lên ảnh phía trên rồi chọn "Lưu vào Ảnh"!', 'info');
       });
       return;
     }
@@ -9270,29 +9280,29 @@
   function sendCanvasPngToZalo(canvas, filename, title, opts = {}) {
     const { zaloGroupUrl = '', student = null, messageText = '', onDone = null } = opts || {};
     if (isMobileDevice()) {
-      tryWebShareCanvasPng(canvas, filename, title).then((st) => {
+      tryWebShareCanvasPngSync(canvas, filename, title).then((st) => {
         if (st === 'shared') {
           if (typeof onDone === 'function') onDone();
           return;
         }
         if (st === 'cancelled') return;
         if (student) {
-          openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas.toDataURL('image/png') });
+          openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas._pngDataUrl || canvas.toDataURL('image/png') });
         } else {
-          copyCanvasPngSmart(canvas, filename, onDone);
+          showToast('Hãy nhấn giữ trực tiếp lên ảnh → Sao chép, rồi dán vào Zalo!', 'info');
           window.open(zaloGroupUrl || 'https://chat.zalo.me/', '_blank', 'noopener');
         }
       });
       return;
     }
     if (student) {
-      openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas.toDataURL('image/png') });
+      openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas._pngDataUrl || canvas.toDataURL('image/png') });
       return;
     }
     const targetUrl = zaloGroupUrl || 'https://chat.zalo.me/';
-    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
-      const blobPromise = canvasToPngBlob(canvas);
-      navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(() => {
+    const blob = getCanvasPngBlobSync(canvas);
+    if (blob && typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
         if (typeof onDone === 'function') onDone();
         showToast(zaloGroupUrl ? 'Đã copy ảnh & mở nhóm Zalo! Nhấn Ctrl+V để gửi.' : 'Đã copy ảnh & mở Zalo! Chọn người/nhóm rồi nhấn Ctrl+V để gửi.');
         window.open(targetUrl, '_blank', 'noopener');
