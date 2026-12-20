@@ -718,6 +718,7 @@
       const billableSessions = deductAbsent ? attendedSessions : Math.max(0, inRangeSessions - excusedCount);
 
       const feeMode = student.feeMode || 'group';
+      const isDroppedFinal = student.status === 'dropped' && !student._settlementPreview;
       let unitPrice = groupPrice;
       let expectedTotal = 0;
 
@@ -726,10 +727,33 @@
         expectedTotal = 0;
       } else if (feeMode === 'fixed') {
         unitPrice = 0;
-        expectedTotal = Number(student.fixedFee) || 0;
+        const anyPaid = (this.data.periods || []).some((p) => (Number(this.getStudentPayment(student, p.id).amount) || 0) > 0);
+        expectedTotal = (isDroppedFinal && !anyPaid) ? 0 : (Number(student.fixedFee) || 0);
       } else if (feeMode === 'custom_rate') {
         unitPrice = Number(student.customRate) || 0;
-        expectedTotal = billableSessions * unitPrice;
+        if (isDroppedFinal) {
+          const buckets = this.getGroupPeriodSessionBuckets(student.groupCode);
+          let sumPaidBuckets = 0;
+          buckets.forEach((bk) => {
+            const pPay = this.getStudentPayment(student, bk.id);
+            if (pPay.exempt || (Number(pPay.amount) || 0) <= 0) return;
+            let bkInRange = 0, bkAbs = 0, bkExc = 0;
+            (bk.sessions || []).forEach((b) => {
+              const bDt = parseVNDate(b.dateStr);
+              if (bDt && startDt && bDt < startDt) return;
+              if (bDt && dropDt && bDt > dropDt) return;
+              bkInRange++;
+              const stAtt = b.attendance && b.attendance[student.id];
+              if (stAtt === 'absent') bkAbs++;
+              else if (stAtt === 'excused') bkExc++;
+            });
+            const bkBillable = deductAbsent ? Math.max(0, bkInRange - bkAbs - bkExc) : Math.max(0, bkInRange - bkExc);
+            sumPaidBuckets += bkBillable * unitPrice;
+          });
+          expectedTotal = sumPaidBuckets;
+        } else {
+          expectedTotal = billableSessions * unitPrice;
+        }
       } else {
         unitPrice = groupPrice;
         // Tính HP theo buổi theo đúng đơn giá riêng của từng đợt (VD: Đợt 1 giá 50k, Đợt 2 giá 100k)
@@ -737,6 +761,9 @@
         if (buckets.length > 0) {
           let sumByPeriodRates = 0;
           buckets.forEach((bk) => {
+            const pPay = this.getStudentPayment(student, bk.id);
+            if (pPay.exempt) return;
+            if (isDroppedFinal && (Number(pPay.amount) || 0) <= 0) return;
             const rate = bk.unitPrice > 0 ? bk.unitPrice : groupPrice;
             let bkInRange = 0;
             let bkAbs = 0;
@@ -757,7 +784,7 @@
           });
           expectedTotal = sumByPeriodRates;
         } else {
-          expectedTotal = billableSessions * groupPrice;
+          expectedTotal = isDroppedFinal ? 0 : (billableSessions * groupPrice);
         }
       }
 
@@ -1107,7 +1134,7 @@
         const groupPlanned = cfg.plannedSessions;
         const unitPrice = feeMode === 'custom_rate' ? (Number(student.customRate) || 0) : cfg.unitPrice;
 
-        if (feeMode === 'exempt' || pay.exempt) {
+        if (feeMode === 'exempt' || pay.exempt || (student.status === 'dropped' && !student._settlementPreview && (Number(pay.amount) || 0) <= 0)) {
           return {
             id: bk.id,
             name: cfg.name,
@@ -1115,14 +1142,16 @@
             plannedSessions: 0,
             missedBeforeStart: 0,
             missedWholePeriod: true,
-            exempt: true,
+            exempt: feeMode === 'exempt' || pay.exempt,
             unitPrice: 0,
             tuitionPerStudent: 0,
             materialFeePerStudent: 0,
             otherFeePerStudent: 0,
             otherFeeNote: cfg.otherFeeNote,
             extraFeePerStudent: 0,
-            expectedPerStudent: 0
+            expectedPerStudent: 0,
+            paidInPeriod: Number(pay.amount) || 0,
+            remainingInPeriod: 0
           };
         }
 
@@ -1478,11 +1507,21 @@
         if (sDt && dropDt && sDt > dropDt) return;
 
         // 2. Bỏ qua HS miễn học phí (cấu hình HS hoặc miễn riêng đợt chứa buổi này)
+        //    và HS đã nghỉ học mà đợt chứa buổi học đó chưa nhập tiền -> coi như không thu, không tính doanh thu
         const feeMode = st.feeMode || 'group';
         if (feeMode === 'exempt') return;
         if (feeMode === 'fixed' && (Number(st.fixedFee) || 0) <= 0) return;
-        if (bucket && this.getStudentPayment(st, bucket.id).exempt) return;
-        if (!bucket && buckets.length > 0 && buckets.every((bk) => this.getStudentPayment(st, bk.id).exempt)) return;
+        if (bucket) {
+          const bPay = this.getStudentPayment(st, bucket.id);
+          if (bPay.exempt) return;
+          if (st.status === 'dropped' && (Number(bPay.amount) || 0) <= 0) return;
+        } else if (buckets.length > 0) {
+          if (buckets.every((bk) => this.getStudentPayment(st, bk.id).exempt)) return;
+          if (st.status === 'dropped' && buckets.every((bk) => (Number(this.getStudentPayment(st, bk.id).amount) || 0) <= 0)) return;
+        } else if (st.status === 'dropped') {
+          const anyPaid = (this.data.periods || []).some((p) => (Number(this.getStudentPayment(st, p.id).amount) || 0) > 0);
+          if (!anyPaid) return;
+        }
 
         // 3. Điểm danh buổi: Nghỉ có phép (excused) luôn không tính tiền; Vắng KP (absent) trừ nếu nhóm bật deductAbsent
         const att = attMap[st.id] || 'present';

@@ -5827,7 +5827,7 @@
           const dIso = root.querySelector('#drop-date').value || isoToday(0);
           const startVN = isoToVN(sIso);
           const dropVN = isoToVN(dIso);
-          const tempSt = { ...st, status: 'dropped', startDate: startVN, dropDate: dropVN };
+          const tempSt = { ...st, status: 'dropped', startDate: startVN, dropDate: dropVN, _settlementPreview: true };
           const sum = global.Store.getStudentTuitionSummary(tempSt);
           const box = root.querySelector('#drop-settlement');
           const statusLine = sum.remaining > 0
