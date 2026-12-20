@@ -918,6 +918,12 @@
               <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
             </button>
             ${isAdmin ? `
+              <button data-action="open-auto-qr" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full relative" title="Tự động gạch nợ khi phụ huynh quét mã VietQR (SePay + Supabase) hoặc dán tin nhắn biến động số dư">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i>
+                <span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
+              </button>
+            ` : ''}
+            ${isAdmin ? `
               <button data-action="open-settings" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
                 <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i><span class="truncate">Cài đặt</span>
               </button>
@@ -1496,6 +1502,11 @@
                 <i data-lucide="cloud" class="w-3.5 h-3.5 ${cloudSynced ? 'text-emerald-600' : 'text-indigo-600'}"></i>
                 ${cloudSynced ? 'Cloud: Đã đồng bộ' : 'Cài đặt đồng bộ Cloud'}
               </button>
+              ${isAdmin ? `
+                <button data-action="open-auto-qr" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 border-indigo-200 bg-indigo-50/70 text-indigo-800">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 text-indigo-600"></i> Tự động gạch nợ QR (SePay)
+                </button>
+              ` : ''}
               <button data-action="download-template" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
                 <i data-lucide="file-down" class="w-3.5 h-3.5 text-blue-600"></i> Tải file Excel mẫu
               </button>
@@ -2419,7 +2430,7 @@
       }
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) — Gửi Zalo:</div>
+          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) <span class="font-semibold text-rose-600/80">(bấm tên để sửa nhanh)</span>:</div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
             ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">⚙ Sửa mẫu tin</button>` : ''}
@@ -2440,9 +2451,9 @@
             const contacts = global.Store.getStudentZaloContacts(st);
             const contactHint = contacts.length > 0 ? contacts.map((c) => c.roleLabel).join(', ') : 'Chưa có SĐT';
             return `
-              <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-white border border-rose-200/70">
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-rose-200/70">
                 <div class="text-xs min-w-0">
-                  <span class="font-bold text-slate-900">${esc(st.fullName)}</span>
+                  <button type="button" data-att-jump="${esc(st.id)}" title="Bấm để cuộn tới dòng học sinh này và điểm danh lại" class="font-extrabold text-sm text-slate-900 hover:text-blue-700 hover:underline text-left cursor-pointer">${esc(st.fullName)}</button>
                   <span class="ml-1.5 text-[11px]">(${tags.join(' · ')})</span>
                   <div class="text-[10px] ${contacts.length > 0 ? 'text-slate-400' : 'text-amber-600 font-semibold'}">Zalo: ${esc(contactHint)}</div>
                 </div>
@@ -2466,6 +2477,21 @@
       });
       box.querySelectorAll('[data-send-zalo]').forEach((zBtn) => {
         zBtn.addEventListener('click', () => sendParentZaloForStudent(zBtn.dataset.sendZalo, root));
+      });
+      box.querySelectorAll('[data-att-jump]').forEach((jBtn) => {
+        jBtn.addEventListener('click', () => {
+          const sid = jBtn.dataset.attJump;
+          const searchInp = root.querySelector('#att-search');
+          if (searchInp && searchInp.value) { searchInp.value = ''; }
+          const targetRow = root.querySelector(`.att-row[data-sid="${sid}"]`);
+          if (!targetRow) return;
+          if (targetRow.style.display === 'none') {
+            root.querySelectorAll('.att-row').forEach((r) => { r.style.display = ''; });
+          }
+          targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetRow.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50/70');
+          setTimeout(() => targetRow.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50/70'), 1800);
+        });
       });
       if (!isMobileDevice()) {
         zaloBridge.ping().then((stBr) => {
@@ -2573,20 +2599,20 @@
               const sum = canRev ? global.Store.getStudentTuitionSummary(st) : null;
               const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
               return `
-                <div class="att-row flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl border border-slate-200" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
+                <div class="att-row flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl border border-slate-200 transition-all" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
                   <div class="min-w-0 flex flex-wrap items-center gap-1.5">
-                    <span class="font-bold text-sm text-slate-800 truncate">${i + 1}. ${esc(st.fullName)}</span>
+                    <span class="font-extrabold text-[15px] text-slate-900 truncate">${i + 1}. ${esc(st.fullName)}</span>
                     ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
                     ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
                     ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                   </div>
-                  <div class="flex flex-wrap items-center gap-1 shrink-0">
-                    <button type="button" data-v="present" class="ab px-2.5 py-1 rounded-lg text-xs font-bold border ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200'}">Có mặt</button>
-                    <button type="button" data-v="absent" class="ab px-2.5 py-1 rounded-lg text-xs font-bold border ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-500 border-slate-200'}">Vắng</button>
-                    <button type="button" data-v="excused" class="ab px-2.5 py-1 rounded-lg text-xs font-bold border ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-500 border-slate-200'}">Có phép</button>
-                    <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
-                    <button type="button" data-flag="late" class="fb px-2 py-1 rounded-lg text-[11px] font-bold border ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-400 border-slate-200'}">Đi muộn</button>
-                    <button type="button" data-flag="noHw" class="fb px-2 py-1 rounded-lg text-[11px] font-bold border ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-400 border-slate-200'}">Thiếu BTVN</button>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" data-v="present" class="ab px-3 py-1.5 rounded-lg text-xs font-bold border ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">Có mặt</button>
+                    <button type="button" data-v="absent" class="ab px-3 py-1.5 rounded-lg text-xs font-bold border ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'}">Vắng</button>
+                    <button type="button" data-v="excused" class="ab px-3 py-1.5 rounded-lg text-xs font-bold border ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">Có phép</button>
+                    <span class="w-px h-5 bg-slate-200 mx-0.5"></span>
+                    <button type="button" data-flag="late" class="fb px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-500 border-slate-200'}">Đi muộn</button>
+                    <button type="button" data-flag="noHw" class="fb px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-500 border-slate-200'}">Thiếu BTVN</button>
                   </div>
                 </div>
               `;
@@ -2860,7 +2886,7 @@
               const item = owing.find((x) => x.st.id === b.dataset.brSend);
               if (!item) return;
               const { st, sum, unpaidPeriods, amt } = item;
-              const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
+              const info = buildQrTransferInfo(st);
               const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
               const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
               openZaloRecipientPicker(st, msg, `Nhắc học phí Zalo — ${st.fullName}`, () => {
@@ -2895,7 +2921,7 @@
               const items = owing.map(({ st, sum, unpaidPeriods, amt }) => {
                 const c = global.Store.getStudentZaloContacts(st)[0];
                 if (!c || !normalizeZaloPhone(c.phone)) return null;
-                const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
+                const info = buildQrTransferInfo(st);
                 const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
                 const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
                 return { sid: st.id, name: st.fullName, phone: normalizeZaloPhone(c.phone), message: msg };
@@ -2934,7 +2960,7 @@
     const scores = (global.Store.data.scores || []).filter((sc) => sc.studentName.trim().toLowerCase() === st.fullName.trim().toLowerCase());
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const bank = banks[0] || null;
-    const info = removeDiacritics(`${st.groupCode} ${st.fullName}`);
+    const info = buildQrTransferInfo(st);
     const qrAmt = sum.remaining > 0 ? sum.remaining : 0;
 
     const OPT_KEY = 'ql_report_card_opts_v1';
@@ -4788,7 +4814,7 @@
           `}
           <div class="grid grid-cols-2 gap-2">
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ)</label><input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-emerald-700" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(removeDiacritics(`${st.groupCode} ${st.fullName}`))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
         </div>
@@ -9473,6 +9499,311 @@
     }, 250);
   }
 
+  // Tạo nội dung chuyển khoản chuẩn kèm Mã HS (VD: HS0018 12.1 Nguyen Van A) để SePay tự động gạch nợ chính xác 100%
+  function buildQrTransferInfo(st) {
+    if (!st) return '';
+    const code = String(st.studentCode || '').trim().toUpperCase();
+    const parts = [code, st.groupCode, st.fullName].filter(Boolean).join(' ');
+    return removeDiacritics(parts).replace(/\s+/g, ' ').trim().slice(0, 48);
+  }
+
+  // ===== TỰ ĐỘNG GẠCH NỢ KHI PHỤ HUYNH QUÉT QR (SEPAY REALTIME + DÁN SMS NGÂN HÀNG) =====
+  function openAutoQrReconcileModal(initialTab = 'live') {
+    if (!global.Store.isAdmin()) return;
+    let activeTab = initialTab; // 'live' | 'sms' | 'setup'
+    let smsParsed = [];
+
+    const allActiveStudents = () => (global.Store.data.students || [])
+      .filter((s) => s.status === 'active')
+      .slice()
+      .sort((a, b) => a.groupCode.localeCompare(b.groupCode, 'vi') || a.fullName.localeCompare(b.fullName, 'vi'));
+
+    const renderBody = () => {
+      const txList = (global.CloudSync && global.CloudSync.getBankTxList) ? global.CloudSync.getBankTxList() : [];
+      const pending = txList.filter((t) => t.status === 'pending');
+      const applied = txList.filter((t) => t.status === 'applied');
+      const autoOn = global.CloudSync ? global.CloudSync.isAutoApplyEnabled() : true;
+      const students = allActiveStudents();
+      const periods = global.Store.data.periods || [];
+      const secret = global.CloudSync ? global.CloudSync.getSepaySecret() : 'TV2026SECRET';
+      const wsId = (global.CloudSync && global.CloudSync.state && global.CloudSync.state.workspaceId) || 'lop-toan-thay-viet';
+      const webhookUrl = global.CloudSync ? global.CloudSync.buildSepayWebhookUrl() : '';
+      const setupSql = global.CloudSync ? global.CloudSync.buildSepaySetupSql(wsId, secret) : '';
+
+      const tabsHtml = `
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-extrabold gap-1">
+          <button type="button" data-aqr-tab="live" class="px-3 py-1.5 rounded-lg ${activeTab === 'live' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            ⚡ Giao dịch tự động ${pending.length > 0 ? `(${pending.length} chờ)` : ''}
+          </button>
+          <button type="button" data-aqr-tab="sms" class="px-3 py-1.5 rounded-lg ${activeTab === 'sms' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            📋 Dán biến động số dư
+          </button>
+          <button type="button" data-aqr-tab="setup" class="px-3 py-1.5 rounded-lg ${activeTab === 'setup' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            ⚙ Cài đặt SePay (3 phút)
+          </button>
+        </div>
+      `;
+
+      if (activeTab === 'setup') {
+        return `
+          <div class="space-y-3.5 text-xs">
+            ${tabsHtml}
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+              <div class="font-extrabold text-indigo-950">Cách kết nối tự động 100% (MB Bank, TPBank, ACB, Vietcombank, BIDV...)</div>
+              <p class="text-slate-700 leading-relaxed">
+                Khi phụ huynh quét mã VietQR chuyển khoản (nội dung tự gắn sẵn Mã HS như <b>HS0018 12.1 Nguyen Van A</b>),
+                <b>SePay</b> sẽ báo thẳng về <b>Supabase</b> của bạn trong 2–5 giây → App tự gạch nợ <b>Đã nộp</b> và ghi vào Sổ thu tiền!
+              </p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-slate-800">Bước 1: Chạy đoạn SQL này 1 lần trên Supabase (SQL Editor → Run)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="font-bold text-slate-600">Mã bí mật Webhook:</label>
+                <input id="aqr-secret" value="${esc(secret)}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-mono font-bold w-40" />
+                <button type="button" id="aqr-save-secret" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold">Cập nhật mã</button>
+                <button type="button" id="aqr-copy-sql" class="ml-auto px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Copy SQL</button>
+              </div>
+              <textarea readonly rows="6" class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-[11px] text-slate-700">${esc(setupSql)}</textarea>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-extrabold text-slate-800">Bước 2: Dán thông tin sau vào SePay (my.sepay.vn → Webhooks → Thêm Webhook)</div>
+              ${webhookUrl ? `
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-600 shrink-0 w-24">URL Webhook:</span>
+                    <input readonly value="${esc(webhookUrl)}" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-mono text-[11px]" />
+                    <button type="button" id="aqr-copy-url" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold shrink-0">Copy URL</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-600 shrink-0 w-24">Kiểu xác thực:</span>
+                    <span class="font-bold text-slate-800">API Key</span>
+                    <span class="text-slate-400">·</span>
+                    <span class="font-bold text-slate-600">API Key:</span>
+                    <code class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono font-bold text-indigo-700">${esc(secret)}</code>
+                    <button type="button" id="aqr-copy-key" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold shrink-0">Copy Key</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+                  Bạn cần kết nối <b>Đồng bộ Cloud (Supabase)</b> trước để hệ thống tự sinh Link Webhook.
+                </div>
+              `}
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-950">
+              <b>Bước 3:</b> Vào <b>Cài đặt → Tài khoản VietQR</b> điền số tài khoản MB / TPBank / ACB / Vietcombank đã nối SePay làm tài khoản mặc định. Từ đó mọi mã QR gửi phụ huynh sẽ tự động gạch nợ 100%!
+            </div>
+          </div>
+        `;
+      }
+
+      if (activeTab === 'sms') {
+        return `
+          <div class="space-y-3 text-xs">
+            ${tabsHtml}
+            <p class="text-slate-600">Dán 1 hoặc nhiều dòng thông báo biến động số dư (Agribank, MB, Vietcombank...) vào ô dưới đây để tự tách tiền và khớp học sinh hàng loạt:</p>
+            <textarea id="aqr-sms-input" rows="5" placeholder="VD: +1,300,000 VND ND: HS0018 12.1 Nguyen Hai Anh&#10;+1.500.000d ND: 12.1 Ha Thi Minh Chau" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="aqr-parse-sms" class="btn-primary text-xs">Phân tích tự động</button>
+              ${smsParsed.length > 0 ? `<button type="button" id="aqr-apply-sms-all" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✓ Xác nhận gạch nợ (${smsParsed.filter((x) => x.student && x.periodId).length} HS)</button>` : ''}
+            </div>
+            ${smsParsed.length > 0 ? `
+              <div class="space-y-2 max-h-60 overflow-y-auto">
+                ${smsParsed.map((item, idx) => `
+                  <div class="p-2.5 rounded-xl border ${item.student ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-emerald-700 tabular-nums">+${global.Store.formatMoney(item.amount)}</span>
+                      <span class="text-[11px] text-slate-600 truncate flex-1">${esc(item.content)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <select data-sms-st="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                        <option value="">-- Chọn học sinh --</option>
+                        ${students.map((s) => `<option value="${esc(s.id)}" ${item.student && item.student.id === s.id ? 'selected' : ''}>[${esc(s.groupCode)}] ${esc(s.fullName)} (${esc(s.studentCode)})</option>`).join('')}
+                      </select>
+                      <select data-sms-per="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                        ${periods.map((p) => `<option value="${esc(p.id)}" ${item.periodId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3.5 text-xs">
+          ${tabsHtml}
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="aqr-auto-toggle" class="accent-indigo-600 w-4 h-4" ${autoOn ? 'checked' : ''} />
+              Tự động gạch nợ ngay khi nội dung CK khớp chính xác Mã HS
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="aqr-refresh" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-700">↻ Kiểm tra mới</button>
+              <button type="button" id="aqr-sim-test" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">⚡ Test thử 1 GD</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-extrabold text-slate-800">Giao dịch chờ duyệt (${pending.length})</div>
+            ${pending.length === 0 ? `<div class="p-4 rounded-xl border border-dashed border-slate-200 text-center text-slate-500">Không có giao dịch nào đang chờ duyệt.</div>` : `
+              <div class="space-y-2 max-h-60 overflow-y-auto">
+                ${pending.map((tx) => {
+                  const m = global.CloudSync.matchStudentForBankTx(tx.content, tx.amount);
+                  return `
+                    <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 space-y-2" data-tx-card="${esc(tx.id)}">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-sm font-extrabold text-emerald-700 tabular-nums">+${global.Store.formatMoney(tx.amount)}</span>
+                        <span class="text-[11px] font-semibold text-slate-500">${esc(tx.gateway || 'Bank')} · ${esc(tx.tx_date || '')}</span>
+                      </div>
+                      <div class="text-xs font-semibold text-slate-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-amber-100">${esc(tx.content || '(Không có nội dung CK)')}</div>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <select data-tx-st="${esc(tx.id)}" class="flex-1 min-w-[160px] px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                          <option value="">-- Chọn học sinh --</option>
+                          ${students.map((s) => `<option value="${esc(s.id)}" ${m.student && m.student.id === s.id ? 'selected' : ''}>[${esc(s.groupCode)}] ${esc(s.fullName)} (${esc(s.studentCode)})</option>`).join('')}
+                        </select>
+                        <select data-tx-per="${esc(tx.id)}" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                          ${periods.map((p) => `<option value="${esc(p.id)}" ${m.periodId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                        </select>
+                        <button type="button" data-tx-apply="${esc(tx.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">✓ Gạch nợ</button>
+                        <button type="button" data-tx-ignore="${esc(tx.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-bold">Bỏ qua</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          ${applied.length > 0 ? `
+            <div class="space-y-1.5 pt-2 border-t border-slate-200">
+              <div class="font-extrabold text-emerald-800">Đã tự động / xác nhận gạch nợ (${applied.length})</div>
+              <div class="max-h-40 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white">
+                ${applied.slice(0, 15).map((tx) => {
+                  const st = (global.Store.data.students || []).find((s) => s.id === tx.matched_student_id);
+                  return `
+                    <div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <div class="min-w-0">
+                        <b class="text-slate-800">${esc(st ? `${st.fullName} (${st.groupCode})` : tx.content)}</b>
+                        <div class="text-slate-400 truncate">${esc(tx.content)}</div>
+                      </div>
+                      <span class="font-extrabold text-emerald-700 tabular-nums shrink-0">+${global.Store.formatMoney(tx.amount)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    openModal({
+      title: 'Tự động gạch nợ VietQR (SePay + Supabase)',
+      size: 'lg',
+      bodyHtml: `<div id="aqr-root">${renderBody()}</div>`,
+      footerHtml: `<button type="button" id="aqr-close" class="btn-secondary">Đóng</button>`,
+      onMount: (root, close) => {
+        const rerender = () => {
+          root.querySelector('#aqr-root').innerHTML = renderBody();
+          bind();
+        };
+        const bind = () => {
+          root.querySelectorAll('[data-aqr-tab]').forEach((b) => b.addEventListener('click', () => {
+            activeTab = b.dataset.aqrTab;
+            rerender();
+          }));
+          root.querySelector('#aqr-auto-toggle')?.addEventListener('change', (e) => {
+            global.CloudSync.setAutoApplyEnabled(e.target.checked);
+            showToast(e.target.checked ? 'Đã bật tự động gạch nợ khi khớp Mã HS!' : 'Đã chuyển sang chế độ chờ thầy duyệt thủ công.');
+          });
+          root.querySelector('#aqr-refresh')?.addEventListener('click', async () => {
+            await global.CloudSync.fetchBankTransactions();
+            showToast('Đã kiểm tra giao dịch mới từ Cloud!');
+            rerender();
+          });
+          root.querySelector('#aqr-sim-test')?.addEventListener('click', async () => {
+            const st = allActiveStudents().find((s) => global.Store.getStudentTuitionSummary(s).remainingByPeriods > 0) || allActiveStudents()[0];
+            if (!st) return showToast('Chưa có học sinh để test.', 'warning');
+            const info = buildQrTransferInfo(st);
+            await global.CloudSync.simulateIncomingBankTx(500000, info, 'MBBank (Test)');
+            rerender();
+          });
+          root.querySelectorAll('[data-tx-apply]').forEach((b) => b.addEventListener('click', async () => {
+            const txId = b.dataset.txApply;
+            const stId = root.querySelector(`[data-tx-st="${txId}"]`)?.value;
+            const perId = root.querySelector(`[data-tx-per="${txId}"]`)?.value;
+            if (!stId || !perId) return showToast('Vui lòng chọn học sinh và đợt nộp.', 'error');
+            const tx = global.CloudSync.getBankTxList().find((t) => String(t.id) === String(txId));
+            if (tx && await global.CloudSync.applyBankTxToStore(tx, stId, perId)) {
+              showToast('Đã gạch nợ học phí thành công!');
+              rerender();
+            }
+          }));
+          root.querySelectorAll('[data-tx-ignore]').forEach((b) => b.addEventListener('click', async () => {
+            await global.CloudSync.updateBankTxStatus(b.dataset.txIgnore, 'ignored');
+            showToast('Đã bỏ qua giao dịch.', 'info');
+            rerender();
+          }));
+          root.querySelector('#aqr-parse-sms')?.addEventListener('click', () => {
+            const txt = root.querySelector('#aqr-sms-input')?.value || '';
+            smsParsed = global.CloudSync.parseBankSmsLines(txt);
+            if (smsParsed.length === 0) showToast('Không tìm thấy dòng tiền vào nào (VD: +1,300,000 VND ...).', 'warning');
+            rerender();
+          });
+          root.querySelector('#aqr-apply-sms-all')?.addEventListener('click', () => {
+            let appliedCnt = 0;
+            smsParsed.forEach((item, idx) => {
+              const stId = root.querySelector(`[data-sms-st="${idx}"]`)?.value;
+              const perId = root.querySelector(`[data-sms-per="${idx}"]`)?.value;
+              if (!stId || !perId) return;
+              const st = (global.Store.data.students || []).find((s) => s.id === stId);
+              if (!st) return;
+              const curPay = global.Store.getStudentPayment(st, perId);
+              global.Store.saveStudentPayment(st.id, perId, {
+                amount: (Number(curPay.amount) || 0) + item.amount,
+                method: 'Chuyển khoản (Đối soát SMS)',
+                paidDate: isoToVN(isoToday(0)),
+                note: curPay.note ? `${curPay.note} | Đối soát SMS` : 'Đối soát SMS'
+              });
+              appliedCnt++;
+            });
+            if (appliedCnt > 0) {
+              smsParsed = [];
+              showToast(`Đã gạch nợ thành công cho ${appliedCnt} học sinh!`);
+              rerender();
+            } else {
+              showToast('Chưa chọn học sinh nào để gạch nợ.', 'warning');
+            }
+          });
+          root.querySelector('#aqr-save-secret')?.addEventListener('click', () => {
+            const val = root.querySelector('#aqr-secret')?.value || '';
+            global.CloudSync.setSepaySecret(val);
+            showToast('Đã cập nhật Mã bí mật Webhook!');
+            rerender();
+          });
+          root.querySelector('#aqr-copy-sql')?.addEventListener('click', () => {
+            const secretVal = global.CloudSync.getSepaySecret();
+            const wsIdVal = (global.CloudSync.state && global.CloudSync.state.workspaceId) || 'lop-toan-thay-viet';
+            copyText(global.CloudSync.buildSepaySetupSql(wsIdVal, secretVal)).then(() => showToast('Đã copy đoạn SQL! Dán vào Supabase → SQL Editor → Run.'));
+          });
+          root.querySelector('#aqr-copy-url')?.addEventListener('click', () => {
+            copyText(global.CloudSync.buildSepayWebhookUrl()).then(() => showToast('Đã copy Link Webhook!'));
+          });
+          root.querySelector('#aqr-copy-key')?.addEventListener('click', () => {
+            copyText(global.CloudSync.getSepaySecret()).then(() => showToast('Đã copy API Key!'));
+          });
+        };
+        root.querySelector('#aqr-close')?.addEventListener('click', close);
+        bind();
+      }
+    });
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
@@ -9500,6 +9831,7 @@
     openEarlyCancelForGroup,
     openCancelledSessionDetailModal,
     openCloudSyncModal,
+    openAutoQrReconcileModal,
     openDropStudentModal,
     openNewTermModal,
     openNewSessionModal,

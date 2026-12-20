@@ -389,22 +389,22 @@ button.card-pro:active { transform: scale(0.985); }
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.02em;
-  padding-bottom: 0.7rem;
+  padding-bottom: 0.72rem;
   border-bottom: 1.5px solid var(--border);
   margin-bottom: 1rem;
 }
 .section-title-accent {
   width: 4.5px;
-  height: 1.2rem;
+  height: 1.25rem;
   border-radius: 99px;
   background: linear-gradient(180deg, var(--accent), var(--accent-2));
 }
 .page-heading {
-  font-size: 1.5rem;
+  font-size: 1.58rem;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.03em;
@@ -412,10 +412,10 @@ button.card-pro:active { transform: scale(0.985); }
 
 /* Bảng dữ liệu thoáng, sắc nét, dòng xen kẽ dễ đọc */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.data-table { font-size: 0.84rem; }
+.data-table { font-size: 0.875rem; }
 .data-table th {
   white-space: nowrap;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -432,9 +432,13 @@ button.card-pro:active { transform: scale(0.985); }
 [data-theme="twilight"] .data-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
 .data-table tbody tr:hover { background: rgba(37, 99, 235, 0.055); }
 
-/* ===== NÂNG CHUẨN CỠ CHỮ & ĐỘ TƯƠNG PHẢN CAO TRÊN NỀN SÁNG ===== */
-:root:not([data-theme="twilight"]) .text-\[10px\] { font-size: 11.5px !important; line-height: 1.38 !important; }
-:root:not([data-theme="twilight"]) .text-\[11px\] { font-size: 12.5px !important; line-height: 1.42 !important; }
+/* ===== NÂNG CHUẨN CỠ CHỮ TO RÕ, PHÂN CẤP CÂN ĐỐI TOÀN APP ===== */
+.text-\[10px\] { font-size: 11.5px !important; line-height: 1.38 !important; }
+.text-\[11px\] { font-size: 12.5px !important; line-height: 1.42 !important; }
+.text-xs { font-size: 13px !important; line-height: 1.45 !important; }
+.text-sm { font-size: 14.5px !important; line-height: 1.48 !important; }
+.text-2xl { font-size: 1.65rem !important; line-height: 1.2 !important; }
+.ios-tab-btn { font-size: 10.5px !important; }
 :root:not([data-theme="twilight"]) main .text-slate-400,
 :root:not([data-theme="twilight"]) main .text-zinc-400 { color: #52637a !important; }
 :root:not([data-theme="twilight"]) main .text-slate-500,
@@ -501,7 +505,7 @@ button.card-pro:active { transform: scale(0.985); }
 }
 .modal-header h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.08rem;
   font-weight: 800;
   letter-spacing: -0.015em;
   color: var(--ink);

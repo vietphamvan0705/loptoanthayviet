@@ -190,21 +190,21 @@
               </button>
             </div>
           </div>
-          <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="px-3 pb-2.5 grid grid-cols-4 gap-1.5">
             ${groups.map((g) => {
               const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
               const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
               return `
                 <button data-action="select-group" data-group="${esc(g.code)}"
-                  class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 active:scale-95 ${isAct ? 'bg-[#0071e3] text-white shadow-sm' : 'bg-slate-100/90 text-slate-700'}">
-                  <span class="w-2 h-2 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
-                  <span>${esc(g.code)}</span>
-                  <span class="text-[10px] tabular-nums ${isAct ? 'text-blue-100' : 'text-slate-400'}">${cnt}</span>
+                  class="px-1.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 min-w-0 active:scale-95 ${isAct ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100/90 text-slate-800 border border-slate-200/70'}">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
+                  <span class="truncate">${esc(g.code)}</span>
+                  <span class="text-[10px] tabular-nums shrink-0 ${isAct ? 'text-blue-100' : 'text-slate-500'}">${cnt}</span>
                 </button>
               `;
             }).join('')}
             ${isAdmin ? `
-              <button data-action="add-group" class="px-3 py-1.5 rounded-full border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 shrink-0 active:scale-95">
+              <button data-action="add-group" class="px-1.5 py-1.5 rounded-xl border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 flex items-center justify-center whitespace-nowrap min-w-0 active:scale-95">
                 + Nhóm
               </button>
             ` : ''}
@@ -582,6 +582,8 @@
       global.Views.openCancelledSessionDetailModal(btn.dataset.offId);
     } else if (act === 'open-cloud-sync') {
       global.Views.openCloudSyncModal();
+    } else if (act === 'open-auto-qr') {
+      global.Views.openAutoQrReconcileModal();
     } else if (act === 'batch-remind') {
       global.Views.openBatchRemindModal(btn.dataset.group);
     } else if (act === 'open-payment-logs') {
