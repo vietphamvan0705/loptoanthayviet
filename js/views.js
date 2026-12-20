@@ -2384,6 +2384,83 @@
       });
     }
 
+    function openQuickReattendOverlay(sid, root) {
+      const st = students.find((x) => x.id === sid);
+      if (!st) return;
+      const ov = document.createElement('div');
+      ov.className = 'modal-backdrop';
+      ov.dataset.topOverlay = 'true';
+      ov.style.zIndex = '84';
+      const closeOv = () => ov.remove();
+      const cur = att[sid];
+      const fl = flags[sid] || {};
+      ov.innerHTML = `
+        <div class="modal-box modal-sm" role="dialog" aria-modal="true">
+          <div class="modal-header">
+            <h3>Điểm danh lại — ${esc(st.fullName)}</h3>
+            <button type="button" id="qra-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+          </div>
+          <div class="modal-body space-y-3">
+            <div class="text-xs text-slate-500">Chọn nhanh trạng thái mới cho em <b>${esc(st.fullName)}</b>:</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-qra-v="present" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'}">Có mặt</button>
+              <button type="button" data-qra-v="absent" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-200 hover:border-rose-400'}">Vắng KP</button>
+              <button type="button" data-qra-v="excused" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-200 hover:border-amber-400'}">Có phép</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+              <button type="button" data-qra-flag="late" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300'}">${fl.late ? '✓ Đang: Đi muộn' : 'Đi muộn (Có mặt)'}</button>
+              <button type="button" data-qra-flag="noHw" class="py-2.5 px-2 rounded-xl text-xs font-bold border transition ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'}">${fl.noHw ? '✓ Đang: Thiếu BTVN' : 'Thiếu BTVN'}</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="qra-close" class="btn-secondary w-full">Đóng</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      const syncAll = () => {
+        const row = root.querySelector(`#att-list .att-row[data-sid="${sid}"]`);
+        if (row) {
+          const v = att[sid];
+          const f = flags[sid] || {};
+          row.querySelectorAll('.ab').forEach((b) => {
+            const bv = b.dataset.v;
+            b.className = 'ab px-3 py-1.5 rounded-lg text-xs font-bold border ' + (
+              bv === v ? (bv === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : bv === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-600 border-slate-200'
+            );
+          });
+          row.querySelectorAll('.fb').forEach((fb) => {
+            const fk = fb.dataset.flag;
+            const on = !!f[fk];
+            fb.className = 'fb px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ' + (
+              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-500 border-slate-200'
+            );
+          });
+        }
+        renderAbsentPanel(root);
+      };
+      ov.querySelector('#qra-x')?.addEventListener('click', closeOv);
+      ov.querySelector('#qra-close')?.addEventListener('click', closeOv);
+      ov.querySelectorAll('[data-qra-v]').forEach((b) => b.addEventListener('click', () => {
+        const v = b.dataset.qraV;
+        att[sid] = v;
+        if (v !== 'present' && flags[sid]) {
+          flags[sid].late = false;
+          flags[sid].noHw = false;
+        }
+        syncAll();
+        closeOv();
+      }));
+      ov.querySelectorAll('[data-qra-flag]').forEach((b) => b.addEventListener('click', () => {
+        const fk = b.dataset.qraFlag;
+        if (!flags[sid]) flags[sid] = {};
+        flags[sid][fk] = !flags[sid][fk];
+        if (flags[sid][fk] && att[sid] !== 'present') att[sid] = 'present';
+        syncAll();
+        closeOv();
+      }));
+    }
+
     function renderAbsentPanel(root) {
       const stickyBar = root.querySelector('#att-sticky-bar');
       if (stickyBar) {
@@ -2479,19 +2556,7 @@
         zBtn.addEventListener('click', () => sendParentZaloForStudent(zBtn.dataset.sendZalo, root));
       });
       box.querySelectorAll('[data-att-jump]').forEach((jBtn) => {
-        jBtn.addEventListener('click', () => {
-          const sid = jBtn.dataset.attJump;
-          const searchInp = root.querySelector('#att-search');
-          if (searchInp && searchInp.value) { searchInp.value = ''; }
-          const targetRow = root.querySelector(`.att-row[data-sid="${sid}"]`);
-          if (!targetRow) return;
-          if (targetRow.style.display === 'none') {
-            root.querySelectorAll('.att-row').forEach((r) => { r.style.display = ''; });
-          }
-          targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          targetRow.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50/70');
-          setTimeout(() => targetRow.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50/70'), 1800);
-        });
+        jBtn.addEventListener('click', () => openQuickReattendOverlay(jBtn.dataset.attJump, root));
       });
       if (!isMobileDevice()) {
         zaloBridge.ping().then((stBr) => {
@@ -2652,15 +2717,15 @@
           const fl = flags[sid] || {};
           row.querySelectorAll('.ab').forEach((b) => {
             const v = b.dataset.v;
-            b.className = 'ab px-2.5 py-1 rounded-lg text-xs font-bold border ' + (
-              v === val ? (v === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-500 border-slate-200'
+            b.className = 'ab px-3 py-1.5 rounded-lg text-xs font-bold border ' + (
+              v === val ? (v === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-600 border-slate-200'
             );
           });
           row.querySelectorAll('.fb').forEach((fb) => {
             const fk = fb.dataset.flag;
             const on = !!fl[fk];
-            fb.className = 'fb px-2 py-1 rounded-lg text-[11px] font-bold border ' + (
-              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-400 border-slate-200'
+            fb.className = 'fb px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ' + (
+              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-500 border-slate-200'
             );
           });
         };
