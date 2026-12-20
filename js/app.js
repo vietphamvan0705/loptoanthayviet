@@ -14,14 +14,14 @@
     quickShift: 'T',
     quickDateIso: global.Views.isoToday(0),
     schoolScoreFilter: { search: '', schoolClass: 'all', issueOnly: false },
-    theme: localStorage.getItem('ql_theme_v2') || 'dark', // 'dark' (mặc định Dark Glass) | 'light' | 'warm'
+    theme: localStorage.getItem('ql_theme_v3') || 'hybrid', // 'hybrid' (mặc định Sáng + Sidebar Navy) | 'twilight' | 'warm'
     loginRole: 'admin'
   };
 
   function applyTheme(theme) {
-    uiState.theme = theme || 'dark';
-    localStorage.setItem('ql_theme_v2', uiState.theme);
-    if (uiState.theme === 'dark') document.documentElement.removeAttribute('data-theme');
+    uiState.theme = theme || 'hybrid';
+    localStorage.setItem('ql_theme_v3', uiState.theme);
+    if (uiState.theme === 'hybrid') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', uiState.theme);
   }
 
@@ -73,8 +73,8 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'light' ? 'Giao diện sáng' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Dark Glass';
-    const themeIcon = uiState.theme === 'light' ? 'sun' : uiState.theme === 'warm' ? 'palette' : 'moon';
+    const themeLabel = uiState.theme === 'twilight' ? 'Xanh đêm dịu' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Sáng cao cấp';
+    const themeIcon = uiState.theme === 'twilight' ? 'moon' : uiState.theme === 'warm' ? 'palette' : 'sun';
     const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
     const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
@@ -87,21 +87,21 @@
 
     return `
       <div class="min-h-dvh flex flex-col lg:flex-row">
-        <!-- SIDEBAR DESKTOP CHUẨN APPLE / MACOS -->
+        <!-- SIDEBAR DESKTOP XANH NAVY SANG TRỌNG -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
-          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 border-b border-slate-200/60 text-left hover:bg-black/[0.025] transition cursor-pointer" title="Bấm để về tab Tổng hợp">
-            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-xs border border-black/5 object-cover shrink-0" />
+          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về tab Tổng hợp">
+            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 tracking-tight truncate">Toán Thầy Việt</div>
-              <div class="text-[11px] font-semibold text-blue-600">Năm học ${esc(global.Store.data.termName)}</div>
+              <div class="font-extrabold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
+              <div class="text-[11px] font-semibold sidebar-brand-sub">Năm học ${esc(global.Store.data.termName)}</div>
             </div>
           </button>
 
           <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             <div class="space-y-1">
-              <button data-action="open-global-search" class="nav-item bg-slate-50 border border-slate-200/80 mb-2">
-                <span class="inline-flex items-center gap-2 text-slate-500"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm HS nhanh...</span>
-                <span class="text-[10px] font-mono text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200">Ctrl K</span>
+              <button data-action="open-global-search" class="nav-item sidebar-search mb-2">
+                <span class="inline-flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm HS nhanh...</span>
+                <span class="text-[10px] font-mono sidebar-kbd px-1.5 py-0.5 rounded">Ctrl K</span>
               </button>
               <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
@@ -116,7 +116,7 @@
               return `
                 <div>
                   <div class="px-2.5 mb-1.5 flex items-center justify-between">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Khối ${gr}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider sidebar-section-label">Khối ${gr}</span>
                   </div>
                   <div class="space-y-0.5">
                     ${list.map((g) => {
@@ -128,7 +128,7 @@
                             <span class="w-2 h-2 rounded-full shrink-0" style="background:${g.color}"></span>
                             <span class="truncate">${esc(g.name)}</span>
                           </span>
-                          <span class="tabular-nums text-[11px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-indigo-600/15 text-indigo-700' : 'bg-slate-100 text-slate-500'}">${cnt}</span>
+                          <span class="tabular-nums text-[11px] px-1.5 py-0.5 rounded-md nav-count">${cnt}</span>
                         </button>
                       `;
                     }).join('')}
@@ -138,29 +138,29 @@
             }).join('')}
 
             ${isAdmin ? `
-              <button data-action="add-group" class="w-full py-2 px-3 rounded-xl border border-dashed border-slate-300 hover:border-indigo-400 hover:text-indigo-600 text-xs font-semibold text-slate-500 transition flex items-center justify-center gap-1.5">
+              <button data-action="add-group" class="w-full py-2 px-3 rounded-xl sidebar-add-btn text-xs font-semibold transition flex items-center justify-center gap-1.5">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tạo nhóm lớp mới
               </button>
             ` : ''}
           </div>
 
-          <div class="p-3 border-t border-slate-200/70 space-y-2">
+          <div class="p-3 border-t sidebar-divider space-y-2">
             <button data-action="open-cloud-sync" class="nav-item !py-2">
               <span class="inline-flex items-center gap-2 text-xs">
                 <span class="w-2 h-2 rounded-full ${cloudDot}"></span>
                 <span>${cloudLabel}</span>
               </span>
-              <i data-lucide="cloud" class="w-3.5 h-3.5 text-slate-400"></i>
+              <i data-lucide="cloud" class="w-3.5 h-3.5 opacity-70"></i>
             </button>
             <button data-action="cycle-theme" class="nav-item !py-2">
               <span class="inline-flex items-center gap-2 text-xs"><i data-lucide="${themeIcon}" class="w-3.5 h-3.5"></i> ${themeLabel}</span>
             </button>
-            <div class="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+            <div class="px-2.5 py-2 rounded-xl sidebar-user-card flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-800 truncate">${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</div>
+                <div class="text-xs font-bold text-white truncate">${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</div>
                 <div class="text-[10px] text-slate-400">${isAdmin ? 'Toàn quyền' : 'Ẩn doanh thu'}</div>
               </div>
-              <button data-action="logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Đăng xuất">
+              <button data-action="logout" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-400 hover:bg-rose-500/15 transition" title="Đăng xuất">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
               </button>
             </div>
@@ -474,7 +474,7 @@
       return;
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
-      const order = ['dark', 'light', 'warm'];
+      const order = ['hybrid', 'twilight', 'warm'];
       const next = order[(order.indexOf(uiState.theme) + 1) % order.length];
       applyTheme(next);
       render();
