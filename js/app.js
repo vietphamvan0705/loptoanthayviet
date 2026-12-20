@@ -215,7 +215,7 @@
 
         <!-- NỘI DUNG CHÍNH -->
         <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-5 pb-24 lg:pb-12 max-w-6xl w-full mx-auto">
-          ${uiState.mode === 'overview' ? global.Views.renderOverview() : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
+          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState) : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI -->
@@ -546,6 +546,9 @@
       global.Views.openQuickNoteModal(btn.dataset.id);
     } else if (act === 'toggle-hide-completed-periods') {
       uiState.hideCompletedPeriods = !uiState.hideCompletedPeriods;
+      render();
+    } else if (act === 'toggle-rev-chart-mode') {
+      uiState.revChartMode = btn.dataset.mode === 'collected' ? 'collected' : 'earned';
       render();
     } else if (act === 'wish-birthday') {
       const st = (global.Store.data.students || []).find((s) => s.id === btn.dataset.id);

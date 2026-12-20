@@ -862,7 +862,7 @@
   }
 
   // ===== MÀN HÌNH TỔNG HỢP =====
-  function renderOverview() {
+  function renderOverview(uiState = {}) {
     const stats = global.Store.getStats();
     const canRevenue = global.Store.canViewRevenue();
     const isAdmin = global.Store.isAdmin();
@@ -1145,8 +1145,9 @@
             </button>
             <div class="rounded-2xl p-4 bg-zinc-950 text-white shadow-sm">
               <div class="text-xs font-medium text-zinc-400">Tổng doanh thu</div>
-              <div class="text-2xl font-extrabold mt-1.5">${global.Store.formatMoney(stats.grandTotal)}</div>
-              <div class="text-[11px] text-emerald-400 mt-0.5">Tháng ${esc(stats.monthLabel)}: <b>${global.Store.formatMoney(stats.monthCollected)}</b></div>
+              <div class="text-2xl font-extrabold mt-1">${global.Store.formatMoney(stats.grandTotal)}</div>
+              <div class="text-[11px] text-emerald-400 mt-0.5">Thu nhập T${esc(stats.monthLabel)} (${stats.monthSessionsCount || 0}b): <b>${global.Store.formatMoney(stats.monthEarned)}</b></div>
+              <div class="text-[10px] text-zinc-400">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</div>
             </div>
           ` : `
             <button data-action="open-all-debt-modal" class="card-pro p-4 col-span-2 text-left hover:border-amber-300 hover:shadow-md transition group">
@@ -1362,34 +1363,50 @@
             ${(() => {
               const series = global.Store.getMonthlyRevenueSeries ? global.Store.getMonthlyRevenueSeries(6) : null;
               if (!series) return '';
-              const maxVal = Math.max(1, ...series.map((m) => m.total));
+              const chartMode = uiState.revChartMode === 'collected' ? 'collected' : 'earned';
+              const isEarned = chartMode === 'earned';
+              const maxVal = Math.max(1, ...series.map((m) => (isEarned ? m.earnedTotal : m.total)));
               const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
               return `
                 <div class="mt-3.5 pt-3.5 border-t border-slate-200 space-y-2 tabular-nums">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-extrabold text-slate-800">Thực thu 6 tháng gần nhất (theo Sổ thu tiền)</span>
-                    <div class="flex items-center gap-3 text-[11px] text-slate-500">
-                      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Tiền mặt</span>
-                      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block"></span> Chuyển khoản</span>
+                    <span class="font-extrabold text-slate-800">${isEarned ? 'Thu nhập 6 tháng gần nhất (theo số buổi dạy)' : 'Thực thu 6 tháng gần nhất (theo Sổ thu tiền)'}</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="earned" class="px-2 py-0.5 rounded-md ${isEarned ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500'}">Theo buổi dạy</button>
+                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="collected" class="px-2 py-0.5 rounded-md ${!isEarned ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500'}">Thực thu</button>
+                      </div>
+                      ${!isEarned ? `
+                        <div class="flex items-center gap-2.5 text-[11px] text-slate-500">
+                          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> TM</span>
+                          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block"></span> CK</span>
+                        </div>
+                      ` : ''}
                     </div>
                   </div>
                   <div class="grid grid-cols-6 gap-2 items-end h-28 pt-3 px-1 bg-slate-50/70 rounded-xl border border-slate-100">
                     ${series.map((m) => {
-                      const pctTot = m.total > 0 ? Math.max(8, Math.round((m.total / maxVal) * 100)) : 0;
-                      const cashPct = m.total > 0 ? Math.round((m.cash / m.total) * 100) : 0;
-                      const trPct = m.total > 0 ? (100 - cashPct) : 0;
+                      const val = isEarned ? m.earnedTotal : m.total;
+                      const pctTot = val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 0;
+                      const cashPct = !isEarned && m.total > 0 ? Math.round((m.cash / m.total) * 100) : 0;
+                      const trPct = !isEarned && m.total > 0 ? (100 - cashPct) : 0;
+                      const tip = isEarned
+                        ? `${m.fullLabel}: Thu nhập thực dạy ${global.Store.formatMoney(m.earnedTotal)} (${m.sessionsCount} buổi) · Thực thu: ${global.Store.formatMoney(m.total)}`
+                        : `${m.fullLabel}: Thực thu ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)}) · Theo buổi: ${global.Store.formatMoney(m.earnedTotal)}`;
                       return `
-                        <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(m.fullLabel)}: Tổng ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})">
-                          <span class="text-[10px] font-extrabold ${m.total > 0 ? 'text-slate-700' : 'text-slate-300'}">${fmtShort(m.total)}</span>
+                        <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(tip)}">
+                          <span class="text-[10px] font-extrabold ${val > 0 ? 'text-slate-700' : 'text-slate-300'}">${fmtShort(val)}</span>
                           <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-200/50">
-                            ${m.total > 0 ? `
+                            ${val > 0 ? `
                               <div class="w-full flex flex-col justify-end" style="height:${pctTot}%">
-                                ${trPct > 0 ? `<div class="w-full bg-indigo-500" style="height:${trPct}%"></div>` : ''}
-                                ${cashPct > 0 ? `<div class="w-full bg-emerald-500" style="height:${cashPct}%"></div>` : ''}
+                                ${isEarned
+                                  ? `<div class="w-full h-full bg-gradient-to-t from-indigo-600 to-blue-400"></div>`
+                                  : `${trPct > 0 ? `<div class="w-full bg-indigo-500" style="height:${trPct}%"></div>` : ''}${cashPct > 0 ? `<div class="w-full bg-emerald-500" style="height:${cashPct}%"></div>` : ''}`
+                                }
                               </div>
                             ` : ''}
                           </div>
-                          <span class="text-[10px] font-bold text-slate-500">${esc(m.label)}</span>
+                          <span class="text-[10px] font-bold text-slate-500">${esc(m.label)}${isEarned && m.sessionsCount > 0 ? ` <span class="text-[9px] text-indigo-500 font-semibold">(${m.sessionsCount}b)</span>` : ''}</span>
                         </div>
                       `;
                     }).join('')}
@@ -8542,11 +8559,12 @@
       ];
       if (canRev && rep.revenueTotal !== null) {
         lines.push(
-          `- Tổng thực thu (${rep.paymentCount} giao dịch): ${global.Store.formatMoney(rep.revenueTotal)}`,
+          `- Thu nhập theo buổi dạy (${rep.sessionsCount} buổi): ${global.Store.formatMoney(rep.earnedTotal)}`,
+          `- Thực thu dòng tiền (${rep.paymentCount} giao dịch): ${global.Store.formatMoney(rep.revenueTotal)}`,
           `  · Tiền mặt: ${global.Store.formatMoney(rep.revenueCash)}`,
           `  · Chuyển khoản: ${global.Store.formatMoney(rep.revenueTransfer)}`,
           `- Tổng chi phí lớp học: ${global.Store.formatMoney(rep.expenseTotal)}`,
-          `- Thực lãi tháng: ${global.Store.formatMoney(rep.netProfit)}`
+          `- Thu nhập ròng (theo buổi − chi phí): ${global.Store.formatMoney(rep.earnedNetProfit)}`
         );
       }
       return lines.join('\n');
@@ -8574,12 +8592,19 @@
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[11px] text-rose-700">HS nghỉ học</div><div class="text-lg font-extrabold text-rose-600 mt-0.5">${rep.droppedStudentsCount}</div></div>
           </div>
           ${canRev && rep.revenueTotal !== null ? `
-            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 tabular-nums">
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2 tabular-nums">
               <div class="font-extrabold text-indigo-950 text-xs">Tổng hợp tài chính ${esc(mObj.label)}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div>Thực thu (${rep.paymentCount} GD): <b class="text-emerald-700">${global.Store.formatMoney(rep.revenueTotal)}</b><div class="text-[11px] text-slate-500">TM: ${global.Store.formatMoney(rep.revenueCash)} · CK: ${global.Store.formatMoney(rep.revenueTransfer)}</div></div>
-                <div>Tổng chi phí: <b class="text-rose-600">${global.Store.formatMoney(rep.expenseTotal)}</b></div>
-                <div>Thực lãi tháng: <b class="text-indigo-800 text-sm">${global.Store.formatMoney(rep.netProfit)}</b></div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-2.5 rounded-lg bg-white/80 border border-indigo-100">
+                  <div class="text-[11px] text-slate-500">Thu nhập theo buổi dạy (${rep.sessionsCount}b)</div>
+                  <div class="text-sm font-extrabold text-indigo-700 mt-0.5">${global.Store.formatMoney(rep.earnedTotal)}</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white/80 border border-emerald-100">
+                  <div class="text-[11px] text-slate-500">Thu nhập ròng (buổi − chi phí)</div>
+                  <div class="text-sm font-extrabold text-emerald-700 mt-0.5">${global.Store.formatMoney(rep.earnedNetProfit)}</div>
+                </div>
+                <div>Thực thu (${rep.paymentCount} GD): <b class="text-slate-800">${global.Store.formatMoney(rep.revenueTotal)}</b><div class="text-[11px] text-slate-500">TM: ${global.Store.formatMoney(rep.revenueCash)} · CK: ${global.Store.formatMoney(rep.revenueTransfer)}</div></div>
+                <div>Tổng chi phí lớp học: <b class="text-rose-600">${global.Store.formatMoney(rep.expenseTotal)}</b></div>
               </div>
             </div>
           ` : ''}
@@ -8611,7 +8636,7 @@
               filename: `BaoCaoThang_${selectedMonth}.png`,
               draw: (canvas, th) => {
                 const W = 820;
-                const H = canRev && rep.revenueTotal !== null ? 510 : 350;
+                const H = canRev && rep.revenueTotal !== null ? 545 : 350;
                 const ctx = initHiDpiCanvas(canvas, W, H);
                 drawPosterHeader(ctx, W, th, {
                   badge: 'TỔNG KẾT HOẠT ĐỘNG THÁNG',
@@ -8639,16 +8664,17 @@
                 });
 
                 if (canRev && rep.revenueTotal !== null) {
-                  drawRoundedBox(ctx, 36, 264, W - 72, 174, 16, th.softBg, th.softBd, 1.5, true);
+                  drawRoundedBox(ctx, 36, 264, W - 72, 206, 16, th.softBg, th.softBd, 1.5, true);
                   ctx.fillStyle = th.accentDark;
                   ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
                   ctx.fillText(`TỔNG HỢP TÀI CHÍNH ${mObj.label.toUpperCase()}`, 56, 298);
 
                   const lines = [
-                    [`Thực thu (${rep.paymentCount} giao dịch):`, global.Store.formatMoney(rep.revenueTotal), '#047857'],
+                    [`Thu nhập theo buổi dạy (${rep.sessionsCount} buổi):`, global.Store.formatMoney(rep.earnedTotal), th.accentDark],
+                    [`Thực thu dòng tiền (${rep.paymentCount} GD):`, global.Store.formatMoney(rep.revenueTotal), '#047857'],
                     ['   · Tiền mặt / Chuyển khoản:', `${global.Store.formatMoney(rep.revenueCash)}  /  ${global.Store.formatMoney(rep.revenueTransfer)}`, '#475569'],
                     ['Tổng chi phí lớp học:', global.Store.formatMoney(rep.expenseTotal), '#be123c'],
-                    ['Thực lãi tháng:', global.Store.formatMoney(rep.netProfit), th.accentDark]
+                    ['Thu nhập ròng (theo buổi − chi phí):', global.Store.formatMoney(rep.earnedNetProfit), '#047857']
                   ];
                   lines.forEach(([k, v, col], idx) => {
                     const ly = 334 + idx * 28;
@@ -8657,7 +8683,7 @@
                     ctx.fillText(k, 56, ly);
                     ctx.fillStyle = col;
                     ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
-                    ctx.fillText(v, 360, ly);
+                    ctx.fillText(v, 385, ly);
                   });
                 }
 
@@ -8681,10 +8707,11 @@
                   <tr><td>Học sinh nhập học mới</td><td style="text-align:right"><b>+${rep.newStudentsCount} em</b></td></tr>
                   <tr><td>Học sinh nghỉ học</td><td style="text-align:right"><b>${rep.droppedStudentsCount} em</b></td></tr>
                   ${canRev && rep.revenueTotal !== null ? `
-                    <tr><td>Tổng thực thu (${rep.paymentCount} giao dịch)</td><td style="text-align:right;color:#047857"><b>${esc(global.Store.formatMoney(rep.revenueTotal))}</b></td></tr>
+                    <tr><td><b>Thu nhập theo buổi dạy (${rep.sessionsCount} buổi)</b></td><td style="text-align:right;color:#1e3a8a"><b>${esc(global.Store.formatMoney(rep.earnedTotal))}</b></td></tr>
+                    <tr><td>Thực thu dòng tiền (${rep.paymentCount} giao dịch)</td><td style="text-align:right;color:#047857"><b>${esc(global.Store.formatMoney(rep.revenueTotal))}</b></td></tr>
                     <tr><td>— Trong đó Tiền mặt / Chuyển khoản</td><td style="text-align:right">${esc(global.Store.formatMoney(rep.revenueCash))} / ${esc(global.Store.formatMoney(rep.revenueTransfer))}</td></tr>
                     <tr><td>Tổng chi phí lớp học</td><td style="text-align:right;color:#be123c"><b>${esc(global.Store.formatMoney(rep.expenseTotal))}</b></td></tr>
-                    <tr><td><b>Thực lãi tháng</b></td><td style="text-align:right;color:#1e3a8a"><b>${esc(global.Store.formatMoney(rep.netProfit))}</b></td></tr>
+                    <tr><td><b>Thu nhập ròng (theo buổi − chi phí)</b></td><td style="text-align:right;color:#047857"><b>${esc(global.Store.formatMoney(rep.earnedNetProfit))}</b></td></tr>
                   ` : ''}
                 </tbody>
               </table>

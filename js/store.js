@@ -1448,6 +1448,42 @@
       return true;
     },
 
+    // Tính thu nhập thực dạy của 1 buổi học (tôn trọng cài đặt trừ buổi vắng, ngày nhập/nghỉ học, đơn giá riêng & ưu đãi %)
+    calcSessionEarnedIncome(session) {
+      if (!this.canViewRevenue()) return null;
+      if (!session) return { earned: 0, billableStudents: 0 };
+      const grp = this.getGroup(session.groupCode);
+      const groupPrice = grp ? (Number(grp.pricePerSession) || 0) : 50000;
+      const deductAbsent = grp ? grp.deductAbsent !== false : true;
+      const sDt = parseVNDate(session.dateStr);
+      const attMap = session.attendance || {};
+      const periods = this.getGroupPeriods(session.groupCode);
+
+      let earned = 0;
+      let billableStudents = 0;
+      (this.data.students || []).forEach((st) => {
+        if (st.groupCode !== session.groupCode) return;
+        const startDt = parseVNDate(st.startDate);
+        const dropDt = st.status === 'dropped' ? parseVNDate(st.dropDate) : null;
+        if (sDt && startDt && sDt < startDt) return;
+        if (sDt && dropDt && sDt > dropDt) return;
+        if (st.feeMode === 'fixed' && Number(st.fixedFee) === 0) return;
+        // Nếu HS được miễn học phí ở tất cả các đợt đang bật -> không tính thu nhập
+        if (periods.length > 0 && periods.every((p) => this.getStudentPayment(st, p.id).exempt)) return;
+
+        const att = attMap[st.id] || 'present';
+        if (deductAbsent && (att === 'absent' || att === 'excused')) return;
+
+        const unit = (st.feeMode === 'custom_rate' && Number(st.customPricePerSession) > 0)
+          ? Number(st.customPricePerSession)
+          : groupPrice;
+        const discPct = Math.min(100, Math.max(0, Number(st.discountPercent) || 0));
+        earned += Math.round(unit * (100 - discPct) / 100);
+        billableStudents += 1;
+      });
+      return { earned, billableStudents };
+    },
+
     getMonthlyRevenueSeries(numMonths = 6) {
       if (!this.canViewRevenue()) return null;
       const now = new Date();
@@ -1456,7 +1492,17 @@
       for (let i = numMonths - 1; i >= 0; i--) {
         const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
         const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-        const item = { key, label: `T${dt.getMonth() + 1}/${String(dt.getFullYear()).slice(-2)}`, fullLabel: `Tháng ${dt.getMonth() + 1}/${dt.getFullYear()}`, total: 0, cash: 0, transfer: 0, count: 0 };
+        const item = {
+          key,
+          label: `T${dt.getMonth() + 1}/${String(dt.getFullYear()).slice(-2)}`,
+          fullLabel: `Tháng ${dt.getMonth() + 1}/${dt.getFullYear()}`,
+          total: 0,
+          cash: 0,
+          transfer: 0,
+          count: 0,
+          earnedTotal: 0,
+          sessionsCount: 0
+        };
         buckets.push(item);
         map.set(key, item);
       }
@@ -1478,6 +1524,16 @@
         b.count += 1;
         if (/tiền mặt|tm/i.test(l.method || '')) b.cash += amt;
         else b.transfer += amt;
+      });
+      (this.data.sessions || []).forEach((s) => {
+        const dt = parseVNDate(s.dateStr);
+        if (!dt) return;
+        const mk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        const b = map.get(mk);
+        if (!b) return;
+        const res = this.calcSessionEarnedIncome(s);
+        b.sessionsCount += 1;
+        b.earnedTotal += res ? res.earned : 0;
       });
       return buckets;
     },
@@ -2361,8 +2417,12 @@
       const droppedStudents = (this.data.students || []).filter((s) => s.status === 'dropped' && matchMonth(s.dropDate));
 
       const canRev = this.canViewRevenue();
-      let revenueTotal = null, revenueCash = null, revenueTransfer = null, expenseTotal = null, netProfit = null, paymentCount = 0;
+      let earnedTotal = null, earnedNetProfit = null, revenueTotal = null, revenueCash = null, revenueTransfer = null, expenseTotal = null, netProfit = null, paymentCount = 0;
       if (canRev) {
+        earnedTotal = monthSessions.reduce((acc, s) => {
+          const res = this.calcSessionEarnedIncome(s);
+          return acc + (res ? res.earned : 0);
+        }, 0);
         const logs = (this.data.paymentLogs || []).filter((l) => matchMonth(l.dateStr, l.timeIso || l.timestamp));
         paymentCount = logs.length;
         revenueTotal = logs.reduce((a, l) => a + (Number(l.amount) || 0), 0);
@@ -2371,6 +2431,7 @@
         const exps = (this.data.expenses || []).filter((e) => matchMonth(e.dateStr, e.timeIso));
         expenseTotal = exps.reduce((a, e) => a + (Number(e.amount) || 0), 0);
         netProfit = revenueTotal - expenseTotal;
+        earnedNetProfit = earnedTotal - expenseTotal;
       }
       return {
         monthKey: mk,
@@ -2379,6 +2440,8 @@
         newStudentsCount: newStudents.length,
         droppedStudentsCount: droppedStudents.length,
         paymentCount,
+        earnedTotal,
+        earnedNetProfit,
         revenueTotal,
         revenueCash,
         revenueTransfer,
@@ -2657,8 +2720,24 @@
       const curY = nowDt.getFullYear();
       const monthLabel = `${curM + 1}/${curY}`;
       let monthCollected = null;
+      let monthEarned = null;
+      let monthSessionsCount = 0;
       let totalExpectedRevenue = null;
+      (this.data.sessions || []).forEach((s) => {
+        const dt = parseVNDate(s.dateStr);
+        if (dt && dt.getMonth() === curM && dt.getFullYear() === curY) {
+          monthSessionsCount += 1;
+        }
+      });
       if (this.canViewRevenue()) {
+        monthEarned = (this.data.sessions || []).reduce((acc, s) => {
+          const dt = parseVNDate(s.dateStr);
+          if (dt && dt.getMonth() === curM && dt.getFullYear() === curY) {
+            const res = this.calcSessionEarnedIncome(s);
+            return acc + (res ? res.earned : 0);
+          }
+          return acc;
+        }, 0);
         const logs = this.data.paymentLogs || [];
         let fromLogs = 0;
         logs.forEach((lg) => {
@@ -2706,6 +2785,8 @@
         revenueByPeriod,
         grandTotal,
         monthCollected,
+        monthEarned,
+        monthSessionsCount,
         monthLabel,
         totalExpectedRevenue,
         unmadeAbsenceStudentsCount,
