@@ -2230,102 +2230,80 @@
           filename: `DiemDanh_${removeDiacritics(sess.groupCode)}_B${sess.sessionNumber}.png`,
           zaloGroupUrl: zaloGrpUrl,
           onCopied: () => global.Store.markSessionGroupNotified(sess.id),
-          draw: (canvas) => {
+          draw: (canvas, th) => {
             const W = 820;
-            let estH = 250 + (lessonTopic ? 42 : 0);
-            if (sections.length === 0) estH += 80;
-            else sections.forEach((sec) => { estH += 56 + Math.ceil(sec.names.length / 2) * 30 + 18; });
-            estH += 64;
-            canvas.width = W;
-            canvas.height = Math.max(420, estH);
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, W, canvas.height);
+            const ctxTmp = canvas.getContext('2d');
+            ctxTmp.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+            const topicLines = lessonTopic ? wrapCanvasText(ctxTmp, `Nội dung bài học: ${lessonTopic}`, W - 108, 2) : [];
+            let estH = 256 + (topicLines.length ? (24 + topicLines.length * 22 + 14) : 0);
+            if (sections.length === 0) estH += 88;
+            else sections.forEach((sec) => { estH += 56 + Math.ceil(sec.names.length / 2) * 32 + 18; });
+            estH += 56;
+            const H = Math.max(430, estH);
+            const ctx = initHiDpiCanvas(canvas, W, H);
+            drawPosterHeader(ctx, W, th, {
+              badge: 'THÔNG BÁO ĐIỂM DANH',
+              title: `NHÓM ${String(sess.groupCode).toUpperCase()} — BUỔI ${sess.sessionNumber}${sess.isMakeup ? ' (DẠY BÙ)' : ''}`,
+              subtitle: `Ngày ${currentDateStr}  ·  Khung giờ ${slotText}  ·  Năm học ${global.Store.data.termName}`,
+              height: 132
+            });
 
-            const grad = ctx.createLinearGradient(0, 0, W, 126);
-            grad.addColorStop(0, '#1e3a8a');
-            grad.addColorStop(1, '#4f46e5');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, W, 126);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(`THÔNG BÁO ĐIỂM DANH — NHÓM ${String(sess.groupCode).toUpperCase()}`, 36, 52);
-            ctx.fillStyle = '#dbeafe';
-            ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(`Buổi ${sess.sessionNumber}${sess.isMakeup ? ' (Dạy bù)' : ''}  ·  Ngày ${currentDateStr}  ·  ${slotText}`, 36, 88);
-
-            let y = 146;
+            let y = 152;
             const stats = [
               { label: 'Có mặt', val: `${presentCnt}/${students.length}`, bg: '#ecfdf5', fg: '#047857', bd: '#a7f3d0' },
-              { label: 'Vắng KP', val: String(absentNo.length), bg: absentNo.length ? '#fff1f2' : '#f8fafc', fg: absentNo.length ? '#be123c' : '#64748b', bd: absentNo.length ? '#fecdd3' : '#e2e8f0' },
-              { label: 'Có phép', val: String(excused.length), bg: excused.length ? '#fffbeb' : '#f8fafc', fg: excused.length ? '#b45309' : '#64748b', bd: excused.length ? '#fde68a' : '#e2e8f0' },
+              { label: 'Vắng không phép', val: String(absentNo.length), bg: absentNo.length ? '#fff1f2' : '#f8fafc', fg: absentNo.length ? '#be123c' : '#64748b', bd: absentNo.length ? '#fecdd3' : '#e2e8f0' },
+              { label: 'Nghỉ có phép', val: String(excused.length), bg: excused.length ? '#fffbeb' : '#f8fafc', fg: excused.length ? '#b45309' : '#64748b', bd: excused.length ? '#fde68a' : '#e2e8f0' },
               { label: 'Muộn / BTVN', val: `${late.length} / ${noHw.length}`, bg: (late.length || noHw.length) ? '#fff7ed' : '#f8fafc', fg: (late.length || noHw.length) ? '#9a3412' : '#64748b', bd: (late.length || noHw.length) ? '#fed7aa' : '#e2e8f0' }
             ];
             const boxW = (W - 72 - 36) / 4;
             stats.forEach((st, i) => {
               const bx = 36 + i * (boxW + 12);
-              ctx.fillStyle = st.bg;
-              ctx.strokeStyle = st.bd;
-              ctx.lineWidth = 1.5;
-              ctx.fillRect(bx, y, boxW, 66);
-              ctx.strokeRect(bx, y, boxW, 66);
+              drawRoundedBox(ctx, bx, y, boxW, 70, 12, st.bg, st.bd, 1.5, true);
               ctx.fillStyle = '#64748b';
-              ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(st.label, bx + 14, y + 24);
               ctx.fillStyle = st.fg;
-              ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(st.val, bx + 14, y + 52);
+              ctx.font = '800 24px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(st.val, bx + 14, y + 54);
             });
-            y += 84;
+            y += 88;
 
-            if (lessonTopic) {
-              ctx.fillStyle = '#eef2ff';
-              ctx.strokeStyle = '#c7d2fe';
-              ctx.fillRect(36, y, W - 72, 36);
-              ctx.strokeRect(36, y, W - 72, 36);
-              ctx.fillStyle = '#312e81';
+            if (topicLines.length) {
+              const thH = 22 + topicLines.length * 22;
+              drawRoundedBox(ctx, 36, y, W - 72, thH, 12, th.softBg, th.softBd, 1.5);
+              ctx.fillStyle = th.accentDark;
               ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`Nội dung bài học: ${lessonTopic.slice(0, 68)}`, 50, y + 23);
-              y += 50;
+              topicLines.forEach((ln, idx) => ctx.fillText(ln, 52, y + 24 + idx * 22));
+              y += thH + 16;
             }
 
             if (sections.length === 0) {
-              ctx.fillStyle = '#ecfdf5';
-              ctx.strokeStyle = '#a7f3d0';
-              ctx.fillRect(36, y, W - 72, 64);
-              ctx.strokeRect(36, y, W - 72, 64);
+              drawRoundedBox(ctx, 36, y, W - 72, 68, 14, '#ecfdf5', '#a7f3d0', 1.5, true);
               ctx.fillStyle = '#047857';
               ctx.font = '800 18px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText('Lớp đi học đầy đủ, đúng giờ và hoàn thành tốt BTVN!', 56, y + 39);
+              ctx.fillText('✓ Lớp đi học đầy đủ, đúng giờ và hoàn thành tốt BTVN!', 56, y + 41);
             } else {
               sections.forEach((sec) => {
                 const rows = Math.ceil(sec.names.length / 2);
-                const sh = 46 + rows * 30 + 12;
-                ctx.fillStyle = sec.bg;
-                ctx.strokeStyle = sec.bd;
-                ctx.lineWidth = 1.5;
-                ctx.fillRect(36, y, W - 72, sh);
-                ctx.strokeRect(36, y, W - 72, sh);
+                const sh = 46 + rows * 32 + 12;
+                drawRoundedBox(ctx, 36, y, W - 72, sh, 14, sec.bg, sec.bd, 1.5, true);
                 ctx.fillStyle = sec.color;
                 ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(sec.title, 52, y + 28);
+                ctx.fillText(sec.title, 54, y + 30);
                 ctx.fillStyle = '#1e293b';
                 ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
                 const half = Math.ceil(sec.names.length / 2);
                 sec.names.forEach((nm, idx) => {
                   const col = idx < half ? 0 : 1;
                   const r = idx < half ? idx : idx - half;
-                  const nx = col === 0 ? 54 : (W / 2 + 12);
-                  const ny = y + 58 + r * 30;
+                  const nx = col === 0 ? 56 : (W / 2 + 14);
+                  const ny = y + 60 + r * 32;
                   ctx.fillText(`${idx + 1}. ${nm}`, nx, ny);
                 });
                 y += sh + 16;
               });
             }
-            ctx.fillStyle = '#64748b';
-            ctx.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText('Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, canvas.height - 22);
+            drawPosterFooter(ctx, W, H, th, 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!');
           }
         });
       });
@@ -3046,8 +3024,9 @@
           </div>
 
           <div class="text-center space-y-2">
-            <canvas id="rc-canvas" width="760" height="600" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm"></canvas>
-            <p class="text-[11px] text-slate-500">Bấm <b>Copy ảnh</b> để dán ảnh vào Zalo, hoặc <b>Copy tin nhắn</b> để gửi đúng các mục đã chọn bằng văn bản.</p>
+            ${renderPngThemeBar()}
+            <canvas id="rc-canvas" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm"></canvas>
+            <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh</b> để dán vào Zalo, hoặc <b>Copy tin nhắn</b>.</p>
           </div>
         </div>
       `,
@@ -3060,87 +3039,57 @@
       `,
       onMount: (root, close) => {
         const canvas = root.querySelector('#rc-canvas');
-        const ctx = canvas.getContext('2d');
 
-        function wrapCanvasLines(text, maxWidth) {
-          const words = String(text || '').split(/\s+/);
-          const out = [];
-          let line = '';
-          words.forEach((w) => {
-            const test = line ? `${line} ${w}` : w;
-            if (ctx.measureText(test).width > maxWidth && line) {
-              out.push(line);
-              line = w;
-            } else {
-              line = test;
-            }
-          });
-          if (line) out.push(line);
-          return out;
-        }
-
-        function drawCard() {
-          const W = canvas.width;
+        function drawCard(themeOverride) {
+          const th = themeOverride || getPngTheme();
+          const W = 780;
           const hasScoresBox = opts.showScores && scores.length > 0;
           const noteClean = teacherNote.trim();
-          ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-          const noteLines = noteClean ? wrapCanvasLines(noteClean, W - 120) : [];
+          const tmpCtx = canvas.getContext('2d');
+          tmpCtx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
+          const noteLines = noteClean ? wrapCanvasText(tmpCtx, noteClean, W - 124, 5) : [];
           const showQrBlock = opts.showTuition && opts.showQr && bank && qrAmt > 0;
 
           // Tính chiều cao vừa khít nội dung đã tích chọn
           let totalH = 248;
-          if (opts.showAttendance) totalH += (92 + periodStats.length * 40) + 18;
-          if (hasScoresBox) totalH += 82 + 18;
-          if (noteLines.length > 0) totalH += (52 + noteLines.length * 26) + 18;
-          if (opts.showTuition) totalH += (sum.discountSaved > 0 ? 175 : 145) + 20;
-          totalH += showQrBlock ? 215 : 64;
-          canvas.height = Math.max(360, totalH);
+          if (opts.showAttendance) totalH += (92 + periodStats.length * 38) + 18;
+          if (hasScoresBox) totalH += 86 + 18;
+          if (noteLines.length > 0) totalH += (52 + noteLines.length * 25) + 18;
+          if (opts.showTuition) totalH += (sum.discountSaved > 0 ? 178 : 148) + 20;
+          totalH += showQrBlock ? 228 : 66;
+          const H = Math.max(380, totalH);
+          const ctx = initHiDpiCanvas(canvas, W, H);
 
-          const H = canvas.height;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, W, H);
-
-          // Header gradient
-          const grad = ctx.createLinearGradient(0, 0, W, 150);
-          grad.addColorStop(0, '#1d4ed8');
-          grad.addColorStop(1, '#4f46e5');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, W, 145);
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '800 29px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(buildHeaderTitle(), 40, 62);
-          ctx.fillStyle = '#dbeafe';
-          ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(`Năm học ${global.Store.data.termName}  ·  Ngày lập: ${isoToVN(isoToday(0))}`, 40, 102);
+          drawPosterHeader(ctx, W, th, {
+            badge: 'PHIẾU BÁO HỌC TẬP',
+            title: buildHeaderTitle(),
+            subtitle: `Năm học ${global.Store.data.termName}  ·  Ngày lập: ${isoToVN(isoToday(0))}`,
+            height: 138
+          });
 
           // Student info
-          let y = 185;
+          let y = 180;
           ctx.fillStyle = '#0f172a';
-          ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(st.fullName, 40, y);
-          y += 34;
+          ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(st.fullName, 38, y);
+          y += 30;
           ctx.fillStyle = '#475569';
-          ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
-          ctx.fillText(`Nhóm: ${st.groupCode}${st.school ? '  ·  ' + st.school : ''}`, 40, y);
-          y += 26;
+          ctx.font = '600 18px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(`Nhóm ${st.groupCode}${st.school ? '  ·  ' + st.school : ''}`, 38, y);
+          y += 24;
 
           // 1. Attendance + Per-period breakdown
           if (opts.showAttendance) {
-            const attBoxH = 92 + periodStats.length * 40;
-            ctx.fillStyle = '#f8fafc';
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 2;
-            ctx.fillRect(40, y, W - 80, attBoxH);
-            ctx.strokeRect(40, y, W - 80, attBoxH);
-            ctx.fillStyle = '#1e3a8a';
-            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('CHUYÊN CẦN & THỐNG KÊ TỪNG ĐỢT', 60, y + 32);
+            const attBoxH = 92 + periodStats.length * 38;
+            drawRoundedBox(ctx, 38, y, W - 76, attBoxH, 16, '#f8fafc', '#e2e8f0', 1.5, true);
+            ctx.fillStyle = th.accentDark;
+            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('CHUYÊN CẦN & THỐNG KÊ TỪNG ĐỢT', 58, y + 32);
             ctx.fillStyle = '#0f172a';
-            ctx.font = '700 19px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`Bắt đầu: ${sum.startDate || '—'}   ·   Tổng đã học: ${sum.attendedSessions} buổi   ·   Vắng: ${sum.absentCount + sum.excusedCount} buổi`, 60, y + 66);
+            ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`Bắt đầu: ${sum.startDate || '—'}   ·   Đã học: ${sum.attendedSessions} buổi   ·   Vắng: ${sum.absentCount + sum.excusedCount} buổi`, 58, y + 64);
 
-            let py = y + 102;
+            let py = y + 98;
             periodStats.forEach((ps) => {
               let suffix = '';
               if (opts.showAbsenceDetails) {
@@ -3149,9 +3098,9 @@
                 suffix = `  —  ${absNote}`;
               }
               ctx.fillStyle = '#334155';
-              ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
-              ctx.fillText(`• ${ps.name}: ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi${suffix}`, 64, py);
-              py += 38;
+              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`• ${ps.name}: ${ps.attended}/${ps.plannedSessions || ps.taughtSessions} buổi${suffix}`, 62, py);
+              py += 36;
             });
             y += attBoxH + 18;
           }
@@ -3159,35 +3108,27 @@
           // 2. Scores
           if (hasScoresBox) {
             const sc = scores[0];
-            ctx.fillStyle = '#f0fdf4';
-            ctx.strokeStyle = '#bbf7d0';
-            ctx.lineWidth = 2;
-            ctx.fillRect(40, y, W - 80, 82);
-            ctx.strokeRect(40, y, W - 80, 82);
+            drawRoundedBox(ctx, 38, y, W - 76, 86, 16, '#f0fdf4', '#bbf7d0', 1.5, true);
             ctx.fillStyle = '#166534';
-            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('KẾT QUẢ KIỂM TRA', 60, y + 30);
+            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('KẾT QUẢ KIỂM TRA', 58, y + 30);
             ctx.fillStyle = '#0f172a';
-            ctx.font = '700 20px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`Điểm lần 1: ${sc.score1 ?? '—'}${sc.score2 !== null && sc.score2 !== undefined ? '   ·   Điểm lần 2: ' + sc.score2 : ''}`, 60, y + 62);
-            y += 100;
+            ctx.font = '700 19px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`Điểm lần 1: ${sc.score1 ?? '—'}${sc.score2 !== null && sc.score2 !== undefined ? '   ·   Điểm lần 2: ' + sc.score2 : ''}`, 58, y + 64);
+            y += 104;
           }
 
           // 3. Optional teacher comment
           if (noteLines.length > 0) {
-            const noteH = 52 + noteLines.length * 26;
-            ctx.fillStyle = '#fffbeb';
-            ctx.strokeStyle = '#fde68a';
-            ctx.lineWidth = 2;
-            ctx.fillRect(40, y, W - 80, noteH);
-            ctx.strokeRect(40, y, W - 80, noteH);
+            const noteH = 52 + noteLines.length * 25;
+            drawRoundedBox(ctx, 38, y, W - 76, noteH, 16, '#fffbeb', '#fde68a', 1.5, true);
             ctx.fillStyle = '#92400e';
-            ctx.font = '700 17px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('NHẬN XÉT CỦA THẦY', 60, y + 30);
+            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('NHẬN XÉT CỦA THẦY', 58, y + 30);
             ctx.fillStyle = '#1e293b';
-            ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+            ctx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
             noteLines.forEach((ln, idx) => {
-              ctx.fillText(ln, 60, y + 58 + idx * 26);
+              ctx.fillText(ln, 58, y + 58 + idx * 25);
             });
             y += noteH + 18;
           }
@@ -3195,47 +3136,54 @@
           // 4. Tuition box
           if (opts.showTuition) {
             const hasDisc = sum.discountSaved > 0;
-            const tuitionBoxH = hasDisc ? 175 : 145;
-            ctx.fillStyle = '#eff6ff';
-            ctx.strokeStyle = '#bfdbfe';
-            ctx.lineWidth = 2;
-            ctx.fillRect(40, y, W - 80, tuitionBoxH);
-            ctx.strokeRect(40, y, W - 80, tuitionBoxH);
-            ctx.fillStyle = '#1e3a8a';
-            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('TÌNH HÌNH HỌC PHÍ', 60, y + 32);
+            const tuitionBoxH = hasDisc ? 178 : 148;
+            drawRoundedBox(ctx, 38, y, W - 76, tuitionBoxH, 16, th.softBg, th.softBd, 1.5, true);
+            ctx.fillStyle = th.accentDark;
+            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('TÌNH HÌNH HỌC PHÍ', 58, y + 32);
             let ty = y + 66;
             if (hasDisc) {
               ctx.fillStyle = '#b45309';
-              ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-              ctx.fillText(`Ưu đãi / Giảm học phí${sum.discountReason ? ' (' + sum.discountReason + ')' : ''}:  -${global.Store.formatMoney(sum.discountSaved)}`, 60, ty);
+              ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Ưu đãi / Giảm học phí${sum.discountReason ? ' (' + sum.discountReason + ')' : ''}:  -${global.Store.formatMoney(sum.discountSaved)}`, 58, ty);
               ty += 30;
             }
             ctx.fillStyle = '#0f172a';
-            ctx.font = '600 21px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 60, ty);
+            ctx.font = '600 19px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 58, ty);
             ctx.fillStyle = '#047857';
-            ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 60, ty + 32);
+            ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 58, ty + 32);
             ctx.fillStyle = sum.remaining > 0 ? '#be123c' : '#047857';
-            ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 60, ty + 64);
+            ctx.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 58, ty + 64);
             y += tuitionBoxH + 20;
           }
 
           // 5. VietQR or Footer
           if (showQrBlock) {
+            drawRoundedBox(ctx, 38, y, W - 76, 174, 16, '#f8fafc', '#e2e8f0', 1.2);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('THÔNG TIN CHUYỂN KHOẢN', 56, y + 32);
             ctx.fillStyle = '#334155';
-            ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`Chuyển khoản: ${bank.bankId} - ${bank.accountNo}`, 40, y + 26);
-            if (bank.accountName) ctx.fillText(`Chủ TK: ${bank.accountName}`, 40, y + 54);
-            ctx.fillText(`Nội dung CK: ${info}`, 40, y + 82);
-            if (loadedQrImg) ctx.drawImage(loadedQrImg, W - 245, y - 10, 200, 200);
+            ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`Ngân hàng: ${bank.bankId}`, 56, y + 64);
+            ctx.fillText(`Số TK: ${bank.accountNo}`, 56, y + 92);
+            if (bank.accountName) ctx.fillText(`Chủ TK: ${bank.accountName}`, 56, y + 120);
+            ctx.fillStyle = th.accentDark;
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`Nội dung: ${info}`, 56, y + 148);
+            if (loadedQrImg) {
+              drawRoundedBox(ctx, W - 216, y + 10, 154, 154, 12, '#ffffff', '#e2e8f0', 1);
+              ctx.drawImage(loadedQrImg, W - 212, y + 14, 146, 146);
+            }
+            drawPosterFooter(ctx, W, H, th, 'Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!');
           } else {
-            ctx.fillStyle = '#64748b';
-            ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-            ctx.fillText('Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!', 40, y + 28);
+            drawPosterFooter(ctx, W, H, th, 'Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!');
           }
         }
+
+        bindPngThemeBar(root, (th) => drawCard(th));
 
         const bindOpt = (id, key) => {
           root.querySelector(id)?.addEventListener('change', (e) => {
@@ -3736,85 +3684,70 @@
           openPngExportPreviewModal({
             title: `Ảnh Thời khóa biểu tuần (${wkRange})`,
             filename: `TKB_Tuan_${days[0].dateText.replace('/', '-')}_${mon.getFullYear()}.png`,
-            draw: (canvas) => {
+            draw: (canvas, th) => {
               const W = 960;
               const colW = (W - 72 - 36) / 4;
               const calcRowH = (slice) => {
                 const maxItems = Math.max(1, ...slice.map((d) => d.list.length));
-                return 48 + maxItems * 54 + 14;
+                return 52 + maxItems * 56 + 14;
               };
               const r1H = calcRowH(days.slice(0, 4));
               const r2H = calcRowH(days.slice(4, 7));
-              const H = 136 + r1H + 16 + r2H + 56;
-              canvas.width = W;
-              canvas.height = Math.max(460, H);
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, W, canvas.height);
-
-              const grad = ctx.createLinearGradient(0, 0, W, 114);
-              grad.addColorStop(0, '#1e3a8a');
-              grad.addColorStop(1, '#4f46e5');
-              ctx.fillStyle = grad;
-              ctx.fillRect(0, 0, W, 114);
-
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT`, 36, 48);
-              ctx.fillStyle = '#dbeafe';
-              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`, 36, 82);
+              const H = Math.max(480, 148 + r1H + 16 + r2H + 56);
+              const ctx = initHiDpiCanvas(canvas, W, H);
+              drawPosterHeader(ctx, W, th, {
+                badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
+                title: 'THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT',
+                subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
+                height: 126
+              });
 
               const drawDayCard = (d, bx, by, bw, bh) => {
-                ctx.fillStyle = d.isToday ? '#eef2ff' : '#f8fafc';
-                ctx.strokeStyle = d.isToday ? '#6366f1' : '#e2e8f0';
-                ctx.lineWidth = d.isToday ? 2 : 1.5;
-                ctx.fillRect(bx, by, bw, bh);
-                ctx.strokeRect(bx, by, bw, bh);
-
-                ctx.fillStyle = d.isToday ? '#312e81' : '#0f172a';
+                drawRoundedBox(ctx, bx, by, bw, bh, 14, d.isToday ? th.softBg : '#f8fafc', d.isToday ? th.accent : '#e2e8f0', d.isToday ? 2 : 1.5, true);
+                ctx.fillStyle = d.isToday ? th.accentDark : '#0f172a';
                 ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`${d.label} (${d.dateText})`, bx + 12, by + 26);
-                ctx.strokeStyle = '#e2e8f0';
+                ctx.fillText(`${d.label}`, bx + 14, by + 27);
+                ctx.fillStyle = d.isToday ? th.accent : '#64748b';
+                ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+                const dtW = ctx.measureText(d.dateText).width;
+                ctx.fillText(d.dateText, bx + bw - 14 - dtW, by + 27);
+
+                ctx.strokeStyle = d.isToday ? th.softBd : '#e2e8f0';
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(bx + 10, by + 36);
-                ctx.lineTo(bx + bw - 10, by + 36);
+                ctx.moveTo(bx + 12, by + 38);
+                ctx.lineTo(bx + bw - 12, by + 38);
                 ctx.stroke();
 
                 if (d.list.length === 0) {
                   ctx.fillStyle = '#94a3b8';
                   ctx.font = '500 13px "Be Vietnam Pro", system-ui, sans-serif';
-                  ctx.fillText('Trống lịch', bx + 12, by + 62);
+                  ctx.fillText('Trống lịch', bx + 14, by + 64);
                 } else {
                   d.list.forEach((it, idx) => {
-                    const iy = by + 46 + idx * 54;
+                    const iy = by + 48 + idx * 56;
                     const isOff = it.kind === 'cancelled';
-                    ctx.fillStyle = isOff ? '#fff1f2' : (it.kind === 'actual' ? '#ecfdf5' : '#ffffff');
-                    ctx.strokeStyle = isOff ? '#fecdd3' : (it.kind === 'actual' ? '#a7f3d0' : '#cbd5e1');
-                    ctx.lineWidth = 1;
-                    ctx.fillRect(bx + 10, iy, bw - 20, 46);
-                    ctx.strokeRect(bx + 10, iy, bw - 20, 46);
+                    const bg = isOff ? '#fff1f2' : (it.kind === 'actual' ? '#ecfdf5' : '#ffffff');
+                    const bd = isOff ? '#fecdd3' : (it.kind === 'actual' ? '#a7f3d0' : '#cbd5e1');
+                    drawRoundedBox(ctx, bx + 10, iy, bw - 20, 48, 10, bg, bd, 1.2);
 
-                    ctx.fillStyle = isOff ? '#be123c' : '#1e293b';
+                    ctx.fillStyle = isOff ? '#be123c' : (it.kind === 'actual' ? '#047857' : '#0f172a');
                     ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
                     const headTxt = isOff
                       ? `Nghỉ: Nhóm ${it.groupCode}`
-                      : (it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} (B${it.session.sessionNumber})` : `Nhóm ${it.groupCode}`);
-                    ctx.fillText(headTxt, bx + 18, iy + 19);
+                      : (it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} · B${it.session.sessionNumber}` : `Nhóm ${it.groupCode}`);
+                    ctx.fillText(headTxt, bx + 18, iy + 20);
 
                     ctx.fillStyle = isOff ? '#9f1239' : '#475569';
                     ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
-                    ctx.fillText(isOff ? (it.off.reason || it.slotTxt).slice(0, 24) : it.slotTxt, bx + 18, iy + 37);
+                    ctx.fillText(isOff ? (it.off.reason || it.slotTxt).slice(0, 24) : it.slotTxt, bx + 18, iy + 39);
                   });
                 }
               };
 
-              days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 134, colW, r1H));
-              days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 134 + r1H + 16, colW, r2H));
-
-              ctx.fillStyle = '#64748b';
-              ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`, 36, canvas.height - 20);
+              days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
+              days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
+              drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`);
             }
           });
         });
@@ -4302,15 +4235,16 @@
     const allExempt = items.every((x) => x.pay.exempt);
     const totalAmt = items.reduce((acc, x) => acc + (x.pay.exempt ? 0 : (Number(x.pay.amount) || 0)), 0);
     const collector = (global.Store.user && global.Store.user.name) || 'Giáo viên';
-    const canvasH = isCombined ? (520 + items.length * 42) : 540;
+    const canvasH = isCombined ? (540 + items.length * 42) : 560;
 
     openModal({
       title: isCombined ? `Ảnh biên lai gộp (${items.length} đợt) — ${st.fullName}` : `Ảnh biên lai xác nhận — ${st.fullName}`,
       size: 'sm',
       bodyHtml: `
         <div class="space-y-3 text-center">
-          <canvas id="rcp-canvas" width="700" height="${canvasH}" class="w-full rounded-xl border border-slate-200 shadow-xs"></canvas>
-          <p class="text-xs text-slate-500">Bấm <b>Copy ảnh</b> rồi nhấn <b>Ctrl+V</b> dán gửi Zalo xác nhận với phụ huynh.</p>
+          ${renderPngThemeBar()}
+          <canvas id="rcp-canvas" class="w-full rounded-xl border border-slate-200 shadow-sm"></canvas>
+          <p class="text-xs text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh</b> rồi nhấn <b>Ctrl+V</b> gửi Zalo phụ huynh.</p>
         </div>
       `,
       footerHtml: `
@@ -4320,95 +4254,83 @@
       `,
       onMount: (root, close) => {
         const canvas = root.querySelector('#rcp-canvas');
-        const ctx = canvas.getContext('2d');
-        const W = canvas.width, H = canvas.height;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, W, H);
-
-        // Header xanh ngọc xác nhận
-        const grad = ctx.createLinearGradient(0, 0, W, 120);
-        grad.addColorStop(0, '#059669');
-        grad.addColorStop(1, '#0d9488');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, 120);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 28px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(isCombined ? 'BIÊN LAI XÁC NHẬN HỌC PHÍ (GỘP ĐỢT)' : 'BIÊN LAI XÁC NHẬN HỌC PHÍ', 36, 56);
-        ctx.fillStyle = '#d1fae5';
-        ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-        const subHeader = items.map((x) => x.name).join(' + ');
-        ctx.fillText(`Năm học ${global.Store.data.termName}  ·  ${subHeader}`, 36, 92);
-
-        let y = 175;
-        ctx.fillStyle = '#0f172a';
-        ctx.font = '800 28px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(st.fullName, 36, y);
-        y += 32;
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(`Mã HS: ${st.studentCode}   ·   Nhóm ${st.groupCode}`, 36, y);
-
-        y += 28;
-        ctx.fillStyle = '#ecfdf5';
-        ctx.strokeStyle = '#a7f3d0';
-        ctx.lineWidth = 2;
-        ctx.fillRect(36, y, W - 72, 108);
-        ctx.strokeRect(36, y, W - 72, 108);
-        ctx.fillStyle = '#065f46';
-        ctx.font = '700 16px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(isCombined ? `TỔNG SỐ TIỀN ĐÃ NHẬN (${items.length} ĐỢT)` : 'SỐ TIỀN ĐÃ NHẬN', 58, y + 34);
-        ctx.fillStyle = '#047857';
-        ctx.font = '800 38px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(allExempt ? 'MIỄN HỌC PHÍ' : global.Store.formatMoney(totalAmt), 58, y + 84);
-
-        y += 142;
-        ctx.fillStyle = '#334155';
-        if (isCombined) {
-          ctx.font = '700 16px "Be Vietnam Pro", sans-serif';
-          ctx.fillStyle = '#0f172a';
-          ctx.fillText('Chi tiết tách riêng từng đợt:', 36, y);
-          y += 28;
-          items.forEach((it) => {
-            const p = it.pay;
-            const detParts = [];
-            if (!p.exempt && (p.materialFee > 0 || p.otherFee > 0)) {
-              detParts.push(`HP ${global.Store.formatMoney(p.tuitionFee)}`);
-              if (p.materialFee > 0) detParts.push(`Photo ${global.Store.formatMoney(p.materialFee)}`);
-              if (p.otherFee > 0) detParts.push(`${p.otherFeeNote || 'Khác'} ${global.Store.formatMoney(p.otherFee)}`);
-            }
-            const detStr = detParts.length > 0 ? `  (${detParts.join(' + ')})` : '';
-            ctx.fillStyle = '#334155';
-            ctx.font = '600 16px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`• ${it.name}${detStr}`, 44, y);
-            ctx.fillStyle = '#047857';
-            ctx.font = '800 16px "Be Vietnam Pro", sans-serif';
-            const amtTxt = p.exempt ? 'Miễn phí' : global.Store.formatMoney(p.amount);
-            const tw = ctx.measureText(amtTxt).width;
-            ctx.fillText(amtTxt, W - 40 - tw, y);
-            y += 30;
+        const drawReceipt = (thOverride) => {
+          const th = thOverride || getPngTheme();
+          const W = 740, H = canvasH;
+          const ctx = initHiDpiCanvas(canvas, W, H);
+          const subHeader = items.map((x) => x.name).join(' + ');
+          drawPosterHeader(ctx, W, th, {
+            badge: 'XÁC NHẬN ĐÃ NỘP HỌC PHÍ',
+            title: isCombined ? 'BIÊN LAI HỌC PHÍ (GỘP ĐỢT)' : 'BIÊN LAI XÁC NHẬN HỌC PHÍ',
+            subtitle: `Năm học ${global.Store.data.termName}  ·  ${subHeader}`,
+            height: 132
           });
-          y += 10;
-        } else {
-          const pay = primaryPay;
-          ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
-          if (!pay.exempt && (pay.materialFee > 0 || pay.otherFee > 0)) {
-            const parts = [`Học phí: ${global.Store.formatMoney(pay.tuitionFee)}`];
-            if (pay.materialFee > 0) parts.push(`Photo TL: ${global.Store.formatMoney(pay.materialFee)}`);
-            if (pay.otherFee > 0) parts.push(`${pay.otherFeeNote || 'Phí khác'}: ${global.Store.formatMoney(pay.otherFee)}`);
-            ctx.fillText(parts.join('  ·  '), 36, y);
-            y += 30;
+
+          let y = 178;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(st.fullName, 36, y);
+          y += 30;
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(`Mã HS: ${st.studentCode}   ·   Nhóm ${st.groupCode}`, 36, y);
+
+          y += 24;
+          drawRoundedBox(ctx, 36, y, W - 72, 108, 16, th.softBg, th.softBd, 2, true);
+          ctx.fillStyle = th.accentDark;
+          ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(isCombined ? `TỔNG SỐ TIỀN ĐÃ NHẬN (${items.length} ĐỢT)` : 'SỐ TIỀN ĐÃ NHẬN', 58, y + 34);
+          ctx.fillStyle = th.accent;
+          ctx.font = '800 38px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(allExempt ? 'MIỄN HỌC PHÍ' : global.Store.formatMoney(totalAmt), 58, y + 84);
+
+          y += 138;
+          ctx.fillStyle = '#334155';
+          if (isCombined) {
+            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Chi tiết tách riêng từng đợt:', 36, y);
+            y += 28;
+            items.forEach((it) => {
+              const p = it.pay;
+              const detParts = [];
+              if (!p.exempt && (p.materialFee > 0 || p.otherFee > 0)) {
+                detParts.push(`HP ${global.Store.formatMoney(p.tuitionFee)}`);
+                if (p.materialFee > 0) detParts.push(`Photo ${global.Store.formatMoney(p.materialFee)}`);
+                if (p.otherFee > 0) detParts.push(`${p.otherFeeNote || 'Khác'} ${global.Store.formatMoney(p.otherFee)}`);
+              }
+              const detStr = detParts.length > 0 ? `  (${detParts.join(' + ')})` : '';
+              ctx.fillStyle = '#334155';
+              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`• ${it.name}${detStr}`, 44, y);
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+              const amtTxt = p.exempt ? 'Miễn phí' : global.Store.formatMoney(p.amount);
+              const tw = ctx.measureText(amtTxt).width;
+              ctx.fillText(amtTxt, W - 40 - tw, y);
+              y += 30;
+            });
+            y += 10;
+          } else {
+            const pay = primaryPay;
+            ctx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
+            if (!pay.exempt && (pay.materialFee > 0 || pay.otherFee > 0)) {
+              const parts = [`Học phí: ${global.Store.formatMoney(pay.tuitionFee)}`];
+              if (pay.materialFee > 0) parts.push(`Photo TL: ${global.Store.formatMoney(pay.materialFee)}`);
+              if (pay.otherFee > 0) parts.push(`${pay.otherFeeNote || 'Phí khác'}: ${global.Store.formatMoney(pay.otherFee)}`);
+              ctx.fillText(parts.join('  ·  '), 36, y);
+              y += 30;
+            }
           }
-        }
-        ctx.fillStyle = '#334155';
-        ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
-        ctx.fillText(`Hình thức:  ${primaryPay.method || 'Đã nộp'}   ·   Ngày nộp:  ${primaryPay.paidDate || isoToVN(isoToday(0))}`, 36, y);
-        y += 30;
-        ctx.fillText(`Người xác nhận:  ${collector}`, 36, y);
-        y += 38;
-        ctx.fillStyle = '#059669';
-        ctx.font = '700 16px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('✓ Trân trọng cảm ơn Quý phụ huynh đã hoàn thành học phí!', 36, y);
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.fillText(`Hình thức:  ${primaryPay.method || 'Đã nộp'}   ·   Ngày nộp:  ${primaryPay.paidDate || isoToVN(isoToday(0))}`, 36, y);
+          y += 28;
+          ctx.fillText(`Người xác nhận:  ${collector}`, 36, y);
+          drawPosterFooter(ctx, W, H, th, '✓ Trân trọng cảm ơn Quý phụ huynh đã hoàn thành học phí!');
+        };
+        drawReceipt();
+        bindPngThemeBar(root, (th) => drawReceipt(th));
 
         root.querySelector('#rcp-close')?.addEventListener('click', close);
         root.querySelector('#rcp-dl')?.addEventListener('click', () => {
@@ -5532,93 +5454,72 @@
             title: `Ảnh Bảng điểm — ${grp.name}${title ? ` (${title})` : ''}`,
             filename: `BangDiem_${removeDiacritics(grp.code)}_${isoToday(0)}.png`,
             zaloGroupUrl: grp.zaloGroupUrl || '',
-            draw: (canvas) => {
-              const W = 820;
+            draw: (canvas, th) => {
+              const W = 840;
               const rows = Math.ceil(entries.length / 2);
-              const H = 225 + (top3.length ? 48 : 0) + 46 + rows * 34 + 62;
-              canvas.width = W;
-              canvas.height = Math.max(440, H);
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, W, canvas.height);
+              const ctxTmp = canvas.getContext('2d');
+              ctxTmp.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+              const topText = top3.length ? `★ Tuyên dương điểm cao: ${top3.map((x) => `${x.name} (${x.s1})`).join('  ·  ')}` : '';
+              const topLines = topText ? wrapCanvasText(ctxTmp, topText, W - 108, 2) : [];
+              const topH = topLines.length ? (22 + topLines.length * 22) : 0;
+              const H = Math.max(460, 224 + (topH ? topH + 14 : 0) + 42 + rows * 36 + 60);
+              const ctx = initHiDpiCanvas(canvas, W, H);
+              drawPosterHeader(ctx, W, th, {
+                badge: 'KẾT QUẢ KIỂM TRA',
+                title: `BẢNG ĐIỂM — ${grp.name.toUpperCase()}`,
+                subtitle: `${title ? title + '  ·  ' : ''}Năm học ${global.Store.data.termName}  ·  Ngày ${isoToVN(isoToday(0))}`,
+                height: 132
+              });
 
-              const grad = ctx.createLinearGradient(0, 0, W, 124);
-              grad.addColorStop(0, '#1e3a8a');
-              grad.addColorStop(1, '#4f46e5');
-              ctx.fillStyle = grad;
-              ctx.fillRect(0, 0, W, 124);
-
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '800 25px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`BẢNG ĐIỂM KIỂM TRA — ${grp.name.toUpperCase()}`, 36, 50);
-              ctx.fillStyle = '#dbeafe';
-              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`${title ? title + '  ·  ' : ''}Năm học ${global.Store.data.termName}  ·  Ngày ${isoToVN(isoToday(0))}`, 36, 86);
-
-              let y = 142;
-              ctx.fillStyle = '#eef2ff';
-              ctx.strokeStyle = '#c7d2fe';
-              ctx.lineWidth = 1.5;
-              ctx.fillRect(36, y, W - 72, 46);
-              ctx.strokeRect(36, y, W - 72, 46);
-              ctx.fillStyle = '#312e81';
+              let y = 150;
+              drawRoundedBox(ctx, 36, y, W - 72, 48, 12, th.softBg, th.softBd, 1.5, true);
+              ctx.fillStyle = th.accentDark;
               ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`Số HS có điểm: ${entries.length}/${students.length}   ·   Điểm TB: ${avg1}   ·   Cao nhất: ${max1}`, 54, y + 29);
-              y += 58;
+              ctx.fillText(`Số HS có điểm: ${entries.length}/${students.length}   ·   Điểm trung bình: ${avg1}   ·   Cao nhất: ${max1}`, 54, y + 30);
+              y += 62;
 
-              if (top3.length) {
-                ctx.fillStyle = '#fffbeb';
-                ctx.strokeStyle = '#fde68a';
-                ctx.fillRect(36, y, W - 72, 38);
-                ctx.strokeRect(36, y, W - 72, 38);
+              if (topLines.length) {
+                drawRoundedBox(ctx, 36, y, W - 72, topH, 12, '#fffbeb', '#fde68a', 1.5);
                 ctx.fillStyle = '#92400e';
                 ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`★ Tuyên dương: ${top3.map((x) => `${x.name} (${x.s1})`).join('  ·  ')}`.slice(0, 78), 52, y + 24);
-                y += 50;
+                topLines.forEach((ln, idx) => ctx.fillText(ln, 52, y + 24 + idx * 22));
+                y += topH + 14;
               }
 
-              // 2-column score table
               const half = Math.ceil(entries.length / 2);
               const colW = (W - 72 - 16) / 2;
               [0, 1].forEach((c) => {
                 const cx = 36 + c * (colW + 16);
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(cx, y, colW, 34);
+                drawRoundedBox(ctx, cx, y, colW, 36, 10, th.tableHead, th.tableHead, 0);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText('#   Họ tên học sinh', cx + 10, y + 22);
-                ctx.fillText(showL2 ? 'L1 / L2' : 'Điểm', cx + colW - 68, y + 22);
+                ctx.fillText('#    Họ tên học sinh', cx + 12, y + 23);
+                ctx.fillText(showL2 ? 'L1 / L2' : 'Điểm', cx + colW - 70, y + 23);
               });
-              y += 34;
+              y += 40;
 
               entries.forEach((x, idx) => {
                 const c = idx < half ? 0 : 1;
                 const r = idx < half ? idx : idx - half;
                 const cx = 36 + c * (colW + 16);
-                const ry = y + r * 34;
-                ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f8fafc';
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.lineWidth = 1;
-                ctx.fillRect(cx, ry, colW, 34);
-                ctx.strokeRect(cx, ry, colW, 34);
+                const ry = y + r * 36;
+                drawRoundedBox(ctx, cx, ry, colW, 34, 8, r % 2 === 0 ? '#ffffff' : '#f8fafc', '#e2e8f0', 1);
 
                 ctx.fillStyle = '#64748b';
                 ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(String(idx + 1), cx + 10, ry + 22);
+                ctx.fillText(String(idx + 1), cx + 12, ry + 22);
                 ctx.fillStyle = '#0f172a';
                 ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(x.name.slice(0, 24), cx + 38, ry + 22);
+                ctx.fillText(x.name.slice(0, 25), cx + 40, ry + 22);
 
                 const scStr = showL2 ? `${x.s1 ?? '—'} / ${x.s2 ?? '—'}` : `${x.s1 ?? '—'}`;
-                const hi = (x.s1 !== null && x.s1 >= 8) ? '#047857' : ((x.s1 !== null && x.s1 < 5) ? '#be123c' : '#1d4ed8');
+                const hi = (x.s1 !== null && x.s1 >= 8) ? '#047857' : ((x.s1 !== null && x.s1 < 5) ? '#be123c' : th.accent);
                 ctx.fillStyle = hi;
                 ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(scStr, cx + colW - 68, ry + 22);
+                ctx.fillText(scStr, cx + colW - 70, ry + 22);
               });
 
-              ctx.fillStyle = '#64748b';
-              ctx.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText('Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, canvas.height - 20);
+              drawPosterFooter(ctx, W, H, th, 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!');
             }
           });
         });
@@ -6352,77 +6253,52 @@
       return lines.join('\n');
     }
 
-    function drawStatsCanvas(canvas) {
+    function drawStatsCanvas(canvas, thOverride) {
+      const th = thOverride || getPngTheme();
       const chosen = getChosenBuckets();
       const totalPlanned = chosen.reduce((a, b) => a + b.plannedSessions, 0);
       const totalTaught = chosen.reduce((a, b) => a + b.taughtSessions, 0);
       const totalLeft = Math.max(0, totalPlanned - totalTaught);
 
-      // Tính chiều cao động theo số buổi (xếp 2 cột gọn trên ảnh)
-      let estH = 220;
+      let estH = 228;
       chosen.forEach((bk) => {
         const rows = Math.max(1, Math.ceil(bk.sessions.length / 2));
         estH += 72 + rows * 32 + 24;
       });
-      estH += 70;
-      canvas.width = 820;
-      canvas.height = Math.max(460, estH);
+      estH += 64;
+      const W = 840;
+      const H = Math.max(460, estH);
+      const ctx = initHiDpiCanvas(canvas, W, H);
+      drawPosterHeader(ctx, W, th, {
+        badge: 'THỐNG KÊ TIẾN ĐỘ HỌC TẬP',
+        title: `CÁC BUỔI HỌC — ${grp.name.toUpperCase()}`,
+        subtitle: `Năm học ${global.Store.data.termName}  ·  Lịch: ${grp.scheduleLabel || '—'}  ·  Cập nhật: ${isoToVN(isoToday(0))}`,
+        height: 132
+      });
 
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
-
-      const grad = ctx.createLinearGradient(0, 0, W, 130);
-      grad.addColorStop(0, '#1e3a8a');
-      grad.addColorStop(1, '#4f46e5');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, 128);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
-      ctx.fillText(`THỐNG KÊ CÁC BUỔI HỌC — ${grp.name.toUpperCase()}`, 36, 54);
-      ctx.fillStyle = '#dbeafe';
-      ctx.font = '600 17px "Be Vietnam Pro", sans-serif';
-      ctx.fillText(`Năm học ${global.Store.data.termName}  ·  Lịch: ${grp.scheduleLabel || '—'}  ·  Cập nhật: ${isoToVN(isoToday(0))}`, 36, 92);
-
-      // Thanh tổng kết
-      let y = 148;
-      ctx.fillStyle = '#eef2ff';
-      ctx.strokeStyle = '#c7d2fe';
-      ctx.lineWidth = 2;
-      ctx.fillRect(36, y, W - 72, 50);
-      ctx.strokeRect(36, y, W - 72, 50);
-      ctx.fillStyle = '#312e81';
-      ctx.font = '800 17px "Be Vietnam Pro", sans-serif';
-      ctx.fillText(
-        `TỔNG QUAN:   Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi   ·   Còn lại: ${totalLeft} buổi`,
-        54,
-        y + 31
-      );
-      y += 70;
+      let y = 152;
+      drawRoundedBox(ctx, 36, y, W - 72, 50, 14, th.softBg, th.softBd, 1.5, true);
+      ctx.fillStyle = th.accentDark;
+      ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillText(`TỔNG QUAN:   Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi   ·   Còn lại: ${totalLeft} buổi`, 54, y + 31);
+      y += 68;
 
       chosen.forEach((bk) => {
         const rows = Math.max(1, Math.ceil(bk.sessions.length / 2));
         const boxH = 58 + rows * 32 + 12;
-        ctx.fillStyle = '#f8fafc';
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(36, y, W - 72, boxH);
-        ctx.strokeRect(36, y, W - 72, boxH);
+        drawRoundedBox(ctx, 36, y, W - 72, boxH, 14, '#f8fafc', '#e2e8f0', 1.5, true);
 
-        // Header đợt
         ctx.fillStyle = '#0f172a';
-        ctx.font = '800 18px "Be Vietnam Pro", sans-serif';
+        ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillText(bk.name, 54, y + 32);
-        ctx.fillStyle = bk.remainingSessions === 0 && bk.plannedSessions > 0 ? '#047857' : '#4338ca';
-        ctx.font = '700 16px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = bk.remainingSessions === 0 && bk.plannedSessions > 0 ? '#047857' : th.accent;
+        ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
         const rightLbl = `Đã dạy ${bk.taughtSessions}/${bk.plannedSessions || '?'} buổi${bk.plannedSessions > 0 ? (bk.remainingSessions === 0 ? ' (Hoàn thành)' : ` · Còn ${bk.remainingSessions} buổi`) : ''}`;
         const tw = ctx.measureText(rightLbl).width;
         ctx.fillText(rightLbl, W - 54 - tw, y + 32);
 
         ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(54, y + 46);
         ctx.lineTo(W - 54, y + 46);
@@ -6430,7 +6306,7 @@
 
         if (bk.sessions.length === 0) {
           ctx.fillStyle = '#94a3b8';
-          ctx.font = '500 15px "Be Vietnam Pro", sans-serif';
+          ctx.font = '500 15px "Be Vietnam Pro", system-ui, sans-serif';
           ctx.fillText('Chưa có buổi học nào trong đợt này.', 54, y + 76);
         } else {
           const half = Math.ceil(bk.sessions.length / 2);
@@ -6442,11 +6318,11 @@
             const slot = shiftLabel(s.timeSlot || s.shift);
             const lblTxt = `Buổi ${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}:`;
             ctx.fillStyle = '#1e293b';
-            ctx.font = '700 14px "Be Vietnam Pro", sans-serif';
+            ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText(lblTxt, cx, cy);
             const lblW = ctx.measureText(lblTxt).width;
             ctx.fillStyle = '#334155';
-            ctx.font = '500 14px "Be Vietnam Pro", sans-serif';
+            ctx.font = '500 14px "Be Vietnam Pro", system-ui, sans-serif';
             const lineTxt = `${s.dateStr} (${slot})${s.lessonTopic ? ' · ' + s.lessonTopic.slice(0, 14) : ''}`;
             ctx.fillText(lineTxt, cx + lblW + 8, cy);
           });
@@ -6454,9 +6330,7 @@
         y += boxH + 18;
       });
 
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 15px "Be Vietnam Pro", sans-serif';
-      ctx.fillText('Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!', 36, H - 24);
+      drawPosterFooter(ctx, W, H, th, 'Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!');
     }
 
     openModal({
@@ -6483,10 +6357,11 @@
           </div>
 
           <div id="ps-img-wrap" class="hidden space-y-2 text-center">
+            ${renderPngThemeBar()}
             <div class="max-h-[460px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
-              <canvas id="ps-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-xs"></canvas>
+              <canvas id="ps-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm"></canvas>
             </div>
-            <p class="text-[11px] text-slate-500">Bấm <b>Copy ảnh PNG</b> rồi nhấn <b>Ctrl+V</b> trong Zalo, hoặc bấm <b>Tải ảnh (.png)</b>.</p>
+            <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh PNG</b> rồi nhấn <b>Ctrl+V</b> trong Zalo, hoặc <b>Tải ảnh (.png)</b>.</p>
           </div>
         </div>
       `,
@@ -6531,6 +6406,7 @@
         });
         root.querySelector('#ps-tab-text')?.addEventListener('click', () => { viewTab = 'text'; refresh(); });
         root.querySelector('#ps-tab-img')?.addEventListener('click', () => { viewTab = 'image'; refresh(); });
+        bindPngThemeBar(root, (th) => drawStatsCanvas(canvas, th));
         root.querySelector('#ps-close')?.addEventListener('click', close);
         root.querySelector('#ps-excel-parent')?.addEventListener('click', () => {
           global.ExcelIO.exportGroupParentExcel(groupCode);
@@ -8742,27 +8618,16 @@
             openPngExportPreviewModal({
               title: `Ảnh Báo cáo tổng kết ${mObj.label}`,
               filename: `BaoCaoThang_${selectedMonth}.png`,
-              draw: (canvas) => {
-                const W = 800;
-                const H = canRev && rep.revenueTotal !== null ? 490 : 340;
-                canvas.width = W;
-                canvas.height = H;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, W, H);
-
-                const grad = ctx.createLinearGradient(0, 0, W, 120);
-                grad.addColorStop(0, '#1e3a8a');
-                grad.addColorStop(1, '#4f46e5');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, W, 120);
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`BÁO CÁO TỔNG KẾT ${mObj.label.toUpperCase()}`, 36, 52);
-                ctx.fillStyle = '#dbeafe';
-                ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`, 36, 88);
+              draw: (canvas, th) => {
+                const W = 820;
+                const H = canRev && rep.revenueTotal !== null ? 510 : 350;
+                const ctx = initHiDpiCanvas(canvas, W, H);
+                drawPosterHeader(ctx, W, th, {
+                  badge: 'TỔNG KẾT HOẠT ĐỘNG THÁNG',
+                  title: `BÁO CÁO ${mObj.label.toUpperCase()}`,
+                  subtitle: `Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`,
+                  height: 130
+                });
 
                 const cards = [
                   { label: 'Buổi đã dạy', val: String(rep.sessionsCount), bg: '#f8fafc', fg: '#0f172a', bd: '#cbd5e1' },
@@ -8773,48 +8638,39 @@
                 const bw = (W - 72 - 36) / 4;
                 cards.forEach((c, i) => {
                   const bx = 36 + i * (bw + 12);
-                  ctx.fillStyle = c.bg;
-                  ctx.strokeStyle = c.bd;
-                  ctx.lineWidth = 1.5;
-                  ctx.fillRect(bx, 144, bw, 88);
-                  ctx.strokeRect(bx, 144, bw, 88);
+                  drawRoundedBox(ctx, bx, 152, bw, 92, 14, c.bg, c.bd, 1.5, true);
                   ctx.fillStyle = '#64748b';
                   ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
-                  ctx.fillText(c.label, bx + 14, 172);
+                  ctx.fillText(c.label, bx + 16, 180);
                   ctx.fillStyle = c.fg;
-                  ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif';
-                  ctx.fillText(c.val, bx + 14, 212);
+                  ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.fillText(c.val, bx + 16, 222);
                 });
 
                 if (canRev && rep.revenueTotal !== null) {
-                  ctx.fillStyle = '#eef2ff';
-                  ctx.strokeStyle = '#c7d2fe';
-                  ctx.fillRect(36, 254, W - 72, 162);
-                  ctx.strokeRect(36, 254, W - 72, 162);
-                  ctx.fillStyle = '#312e81';
+                  drawRoundedBox(ctx, 36, 264, W - 72, 174, 16, th.softBg, th.softBd, 1.5, true);
+                  ctx.fillStyle = th.accentDark;
                   ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
-                  ctx.fillText(`TỔNG HỢP TÀI CHÍNH ${mObj.label.toUpperCase()}`, 54, 286);
+                  ctx.fillText(`TỔNG HỢP TÀI CHÍNH ${mObj.label.toUpperCase()}`, 56, 298);
 
                   const lines = [
                     [`Thực thu (${rep.paymentCount} giao dịch):`, global.Store.formatMoney(rep.revenueTotal), '#047857'],
-                    [`   · Tiền mặt / Chuyển khoản:`, `${global.Store.formatMoney(rep.revenueCash)}  /  ${global.Store.formatMoney(rep.revenueTransfer)}`, '#475569'],
-                    [`Tổng chi phí lớp học:`, global.Store.formatMoney(rep.expenseTotal), '#be123c'],
-                    [`Thực lãi tháng:`, global.Store.formatMoney(rep.netProfit), '#1e3a8a']
+                    ['   · Tiền mặt / Chuyển khoản:', `${global.Store.formatMoney(rep.revenueCash)}  /  ${global.Store.formatMoney(rep.revenueTransfer)}`, '#475569'],
+                    ['Tổng chi phí lớp học:', global.Store.formatMoney(rep.expenseTotal), '#be123c'],
+                    ['Thực lãi tháng:', global.Store.formatMoney(rep.netProfit), th.accentDark]
                   ];
                   lines.forEach(([k, v, col], idx) => {
-                    const ly = 320 + idx * 26;
+                    const ly = 334 + idx * 28;
                     ctx.fillStyle = '#334155';
                     ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
-                    ctx.fillText(k, 54, ly);
+                    ctx.fillText(k, 56, ly);
                     ctx.fillStyle = col;
-                    ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
                     ctx.fillText(v, 360, ly);
                   });
                 }
 
-                ctx.fillStyle = '#64748b';
-                ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText('Báo cáo nội bộ — Toán Thầy Việt', 36, H - 22);
+                drawPosterFooter(ctx, W, H, th, 'Báo cáo tổng kết — Toán Thầy Việt');
               }
             });
           });
@@ -8990,74 +8846,54 @@
             title: `Ảnh Thông báo lịch học — ${grp.name}`,
             filename: `LichHoc_${removeDiacritics(grp.code)}_${dIso}.png`,
             zaloGroupUrl: grp.zaloGroupUrl || '',
-            draw: (canvas) => {
-              const W = 800;
-              const H = 370 + (noteTxt ? 44 : 0) + (linkTxt ? 38 : 0);
-              canvas.width = W;
-              canvas.height = H;
-              const ctx = canvas.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, W, H);
+            draw: (canvas, th) => {
+              const W = 820;
+              const ctxTmp = canvas.getContext('2d');
+              ctxTmp.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+              const mainRaw = mode === 'weekly' ? fullTkb : `${getDayLabel(dIso)}, ngày ${isoToVN(dIso)}  ·  ${sl || ''}`;
+              const mainLines = wrapCanvasText(ctxTmp, mainRaw, W - 116, 2);
+              ctxTmp.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+              const noteLines = noteTxt ? wrapCanvasText(ctxTmp, `Dặn dò: ${noteTxt}`, W - 108, 3) : [];
+              const linkLines = linkTxt ? wrapCanvasText(ctxTmp, `Tài liệu: ${linkTxt}`, W - 108, 2) : [];
+              const mainBoxH = 66 + mainLines.length * 30;
+              const noteH = noteLines.length ? (22 + noteLines.length * 22) : 0;
+              const linkH = linkLines.length ? (20 + linkLines.length * 20) : 0;
+              const H = 156 + mainBoxH + 16 + (noteH ? noteH + 12 : 0) + (linkH ? linkH + 12 : 0) + 64;
+              const ctx = initHiDpiCanvas(canvas, W, H);
+              drawPosterHeader(ctx, W, th, {
+                badge: mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC',
+                title: grp.name.toUpperCase(),
+                subtitle: `Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}`,
+                height: 136
+              });
 
-              const grad = ctx.createLinearGradient(0, 0, W, 130);
-              grad.addColorStop(0, '#1e3a8a');
-              grad.addColorStop(1, '#4f46e5');
-              ctx.fillStyle = grad;
-              ctx.fillRect(0, 0, W, 130);
-
-              ctx.fillStyle = '#fef08a';
-              ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC', 36, 40);
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(grp.name.toUpperCase(), 36, 82);
-              ctx.fillStyle = '#dbeafe';
-              ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(`Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}`, 36, 110);
-
-              let y = 152;
-              ctx.fillStyle = '#eef2ff';
-              ctx.strokeStyle = '#c7d2fe';
-              ctx.lineWidth = 2;
-              ctx.fillRect(36, y, W - 72, 102);
-              ctx.strokeRect(36, y, W - 72, 102);
-
-              ctx.fillStyle = '#4338ca';
-              ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText(mode === 'weekly' ? 'THỜI KHÓA BIỂU CỐ ĐỊNH:' : 'THỜI GIAN BUỔI HỌC SẮP TỚI:', 56, y + 32);
+              let y = 156;
+              drawRoundedBox(ctx, 36, y, W - 72, mainBoxH, 16, th.softBg, th.softBd, 2, true);
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(mode === 'weekly' ? 'THỜI KHÓA BIỂU CỐ ĐỊNH:' : 'THỜI GIAN BUỔI HỌC SẮP TỚI:', 58, y + 32);
 
               ctx.fillStyle = '#0f172a';
               ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
-              const mainLine = mode === 'weekly'
-                ? fullTkb.slice(0, 48)
-                : `${getDayLabel(dIso)}, ngày ${isoToVN(dIso)}  ·  ${sl || ''}`;
-              ctx.fillText(mainLine, 56, y + 72);
-              y += 120;
+              mainLines.forEach((ln, idx) => ctx.fillText(ln, 58, y + 66 + idx * 30));
+              y += mainBoxH + 16;
 
-              if (noteTxt) {
-                ctx.fillStyle = '#fffbeb';
-                ctx.strokeStyle = '#fde68a';
-                ctx.fillRect(36, y, W - 72, 36);
-                ctx.strokeRect(36, y, W - 72, 36);
+              if (noteLines.length) {
+                drawRoundedBox(ctx, 36, y, W - 72, noteH, 12, '#fffbeb', '#fde68a', 1.5);
                 ctx.fillStyle = '#92400e';
                 ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`Dặn dò: ${noteTxt.slice(0, 70)}`, 52, y + 23);
-                y += 46;
+                noteLines.forEach((ln, idx) => ctx.fillText(ln, 54, y + 24 + idx * 22));
+                y += noteH + 12;
               }
-              if (linkTxt) {
-                ctx.fillStyle = '#f8fafc';
-                ctx.strokeStyle = '#e2e8f0';
-                ctx.fillRect(36, y, W - 72, 34);
-                ctx.strokeRect(36, y, W - 72, 34);
-                ctx.fillStyle = '#1d4ed8';
+              if (linkLines.length) {
+                drawRoundedBox(ctx, 36, y, W - 72, linkH, 12, '#f8fafc', '#e2e8f0', 1.2);
+                ctx.fillStyle = th.accent;
                 ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(`Tài liệu: ${linkTxt.slice(0, 74)}`, 52, y + 22);
-                y += 42;
+                linkLines.forEach((ln, idx) => ctx.fillText(ln, 54, y + 22 + idx * 20));
+                y += linkH + 12;
               }
 
-              ctx.fillStyle = '#475569';
-              ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
-              ctx.fillText('Các em chú ý mang đầy đủ vở, tài liệu và đến đúng giờ nhé!', 36, H - 30);
+              drawPosterFooter(ctx, W, H, th, 'Các em chú ý mang đầy đủ vở, tài liệu và đến đúng giờ nhé!');
             }
           });
         });
@@ -9120,6 +8956,225 @@
     });
   }
 
+  // ===== BỘ GIAO DIỆN ẢNH PNG RETINA 2X + 6 BẢNG MÀU CHỌN 1 CHẠM =====
+  const PNG_THEME_KEY = 'ql_png_theme_v1';
+  const PNG_THEMES = [
+    { id: 'royal',   name: 'Xanh Hoàng Gia', dot: '#2563eb', grad1: '#1e3a8a', grad2: '#4f46e5', accent: '#2563eb', accentDark: '#1e3a8a', softBg: '#eef2ff', softBd: '#c7d2fe', subText: '#dbeafe', badgeBg: 'rgba(255,255,255,0.18)', badgeText: '#fef08a', tableHead: '#1e3a8a' },
+    { id: 'emerald', name: 'Ngọc Lục Bảo',   dot: '#059669', grad1: '#065f46', grad2: '#0d9488', accent: '#059669', accentDark: '#065f46', softBg: '#ecfdf5', softBd: '#a7f3d0', subText: '#d1fae5', badgeBg: 'rgba(255,255,255,0.18)', badgeText: '#fef08a', tableHead: '#065f46' },
+    { id: 'violet',  name: 'Tím Thiên Hà',   dot: '#7c3aed', grad1: '#4c1d95', grad2: '#9333ea', accent: '#7c3aed', accentDark: '#5b21b6', softBg: '#f5f3ff', softBd: '#ddd6fe', subText: '#ede9fe', badgeBg: 'rgba(255,255,255,0.18)', badgeText: '#fde047', tableHead: '#5b21b6' },
+    { id: 'sunset',  name: 'Hoàng Hôn Ấm',   dot: '#ea580c', grad1: '#9a3412', grad2: '#ea580c', accent: '#ea580c', accentDark: '#9a3412', softBg: '#fff7ed', softBd: '#fed7aa', subText: '#ffedd5', badgeBg: 'rgba(255,255,255,0.18)', badgeText: '#fef08a', tableHead: '#9a3412' },
+    { id: 'crimson', name: 'Đỏ Đô Thanh Lịch', dot: '#be123c', grad1: '#881337', grad2: '#e11d48', accent: '#be123c', accentDark: '#881337', softBg: '#fff1f2', softBd: '#fecdd3', subText: '#ffe4e6', badgeBg: 'rgba(255,255,255,0.18)', badgeText: '#fef08a', tableHead: '#881337' },
+    { id: 'slate',   name: 'Than Chì Tối Giản', dot: '#334155', grad1: '#0f172a', grad2: '#334155', accent: '#334155', accentDark: '#0f172a', softBg: '#f1f5f9', softBd: '#cbd5e1', subText: '#cbd5e1', badgeBg: 'rgba(255,255,255,0.16)', badgeText: '#bae6fd', tableHead: '#1e293b' }
+  ];
+
+  function getPngTheme() {
+    let saved = 'royal';
+    try { saved = localStorage.getItem(PNG_THEME_KEY) || 'royal'; } catch {}
+    return PNG_THEMES.find((t) => t.id === saved) || PNG_THEMES[0];
+  }
+
+  function setPngTheme(id) {
+    const found = PNG_THEMES.find((t) => t.id === id);
+    if (!found) return getPngTheme();
+    try { localStorage.setItem(PNG_THEME_KEY, found.id); } catch {}
+    return found;
+  }
+
+  function renderPngThemeBar(activeId) {
+    const cur = activeId || getPngTheme().id;
+    return `
+      <div class="png-theme-bar flex flex-wrap items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-slate-100/90 border border-slate-200 text-[11px]">
+        <span class="font-bold text-slate-600 mr-1">Màu ảnh:</span>
+        ${PNG_THEMES.map((t) => {
+          const on = t.id === cur;
+          return `<button type="button" data-png-theme="${t.id}" title="${esc(t.name)}"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-bold transition ${on ? 'bg-white text-slate-900 shadow-xs ring-2 ring-indigo-500' : 'text-slate-600 hover:bg-white/70'}">
+            <span class="w-3 h-3 rounded-full inline-block shrink-0 border border-black/15" style="background:${t.dot}"></span>
+            <span class="hidden sm:inline">${esc(t.name)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function bindPngThemeBar(container, onChange) {
+    if (!container) return;
+    container.querySelectorAll('[data-png-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const th = setPngTheme(btn.dataset.pngTheme);
+        container.querySelectorAll('[data-png-theme]').forEach((b) => {
+          const on = b.dataset.pngTheme === th.id;
+          b.className = `inline-flex items-center gap-1 px-2 py-1 rounded-lg font-bold transition ${on ? 'bg-white text-slate-900 shadow-xs ring-2 ring-indigo-500' : 'text-slate-600 hover:bg-white/70'}`;
+        });
+        if (typeof onChange === 'function') onChange(th);
+      });
+    });
+  }
+
+  function initHiDpiCanvas(canvas, logicalW, logicalH) {
+    const scale = 2; // Retina 2x siêu nét khi gửi Zalo & xem trên iPhone
+    canvas.width = Math.round(logicalW * scale);
+    canvas.height = Math.round(logicalH * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, logicalW, logicalH);
+    return ctx;
+  }
+
+  function traceRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r || 0, w / 2, h / 2);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, rad);
+    } else {
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+  }
+
+  function drawRoundedBox(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1.5, shadow = false) {
+    ctx.save();
+    if (shadow) {
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.07)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+    }
+    traceRoundRect(ctx, x, y, w, h, r);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.restore();
+    if (stroke && lineWidth > 0) {
+      ctx.save();
+      traceRoundRect(ctx, x, y, w, h, r);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawPosterHeader(ctx, W, th, { badge = 'TOÁN THẦY VIỆT', title = '', subtitle = '', height = 132 } = {}) {
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, 0, W, height);
+    grad.addColorStop(0, th.grad1);
+    grad.addColorStop(1, th.grad2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, height);
+
+    // Họa tiết vòng tròn mờ hiện đại
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.beginPath();
+    ctx.arc(W - 55, 28, 92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W - 155, height + 10, 64, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Huy hiệu thương hiệu TV góc phải
+    const bx = W - 78, by = height / 2;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath();
+    ctx.arc(bx, by, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('TV', bx, by + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    // Nhãn badge trên tiêu đề
+    if (badge) {
+      ctx.font = '800 11px "Be Vietnam Pro", system-ui, sans-serif';
+      const bw = ctx.measureText(badge).width + 20;
+      drawRoundedBox(ctx, 36, 20, bw, 22, 11, th.badgeBg, null, 0);
+      ctx.fillStyle = th.badgeText;
+      ctx.fillText(badge, 46, 35);
+    }
+
+    // Tiêu đề chính (tự giảm cỡ nếu quá dài)
+    const maxTitleW = W - 165;
+    let tSize = 25;
+    ctx.font = `800 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+    while (tSize > 18 && ctx.measureText(title).width > maxTitleW) {
+      tSize -= 1;
+      ctx.font = `800 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(title, 36, badge ? 76 : 56);
+
+    // Dòng phụ
+    if (subtitle) {
+      ctx.fillStyle = th.subText;
+      ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillText(subtitle, 36, badge ? 106 : 90);
+    }
+    ctx.restore();
+  }
+
+  function drawPosterFooter(ctx, W, H, th, text) {
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(36, H - 42);
+    ctx.lineTo(W - 36, H - 42);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.fillText(text || 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, H - 18);
+    ctx.fillStyle = th.accent;
+    ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
+    const tag = 'Toán Thầy Việt';
+    const tw = ctx.measureText(tag).width;
+    ctx.fillText(tag, W - 36 - tw, H - 18);
+    ctx.restore();
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth, maxLines = 4) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const out = [];
+    let line = '';
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        out.push(line);
+        line = w;
+        if (out.length >= maxLines - 1) {
+          const rest = [line, ...words.slice(i + 1)].join(' ');
+          let trimmed = rest;
+          while (trimmed.length > 3 && ctx.measureText(trimmed + '…').width > maxWidth) {
+            trimmed = trimmed.slice(0, -1);
+          }
+          out.push(trimmed === rest ? trimmed : trimmed + '…');
+          return out;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
   // ===== HELPER CHUNG: XEM TRƯỚC & COPY/TẢI ẢNH PNG + IN/XUẤT PDF A4 =====
   function openPngExportPreviewModal({ title, filename, draw, zaloGroupUrl = '', onCopied = null }) {
     const overlay = document.createElement('div');
@@ -9135,10 +9190,11 @@
           <button type="button" id="png-ex-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
         </div>
         <div class="modal-body space-y-2.5 text-center">
-          <div class="max-h-[480px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
-            <canvas id="png-ex-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-xs"></canvas>
+          ${renderPngThemeBar()}
+          <div class="max-h-[460px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
+            <canvas id="png-ex-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm"></canvas>
           </div>
-          <p class="text-[11px] text-slate-500">Bấm <b>Copy ảnh (dán Zalo)</b> rồi nhấn <b>Ctrl+V</b> trong Zalo, hoặc bấm <b>Tải ảnh (.png)</b> để lưu về máy / iPhone.</p>
+          <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh (dán Zalo)</b> rồi nhấn <b>Ctrl+V</b>, hoặc <b>Tải ảnh (.png)</b>.</p>
         </div>
         <div class="modal-footer flex-wrap">
           <button type="button" id="png-ex-close" class="btn-secondary">Đóng</button>
@@ -9150,7 +9206,9 @@
     `;
     document.body.appendChild(overlay);
     const canvas = overlay.querySelector('#png-ex-canvas');
-    try { draw(canvas); } catch (e) { console.error(e); }
+    const redraw = (th) => { try { draw(canvas, th || getPngTheme()); } catch (e) { console.error(e); } };
+    redraw();
+    bindPngThemeBar(overlay, redraw);
 
     const dlImage = () => {
       const a = document.createElement('a');
