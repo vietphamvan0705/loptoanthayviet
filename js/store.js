@@ -1448,7 +1448,9 @@
       return true;
     },
 
-    // Tính thu nhập thực dạy của 1 buổi học (tôn trọng cài đặt trừ buổi vắng, ngày nhập/nghỉ học, đơn giá riêng & ưu đãi %)
+    // Tính thu nhập thực dạy của 1 buổi học — khớp 100% công thức học phí từng HS:
+    // ngày nhập học, ngày nghỉ học, vắng/có phép, đơn giá từng đợt, miễn HP (cả HS hoặc riêng đợt),
+    // đơn giá riêng (customRate), trọn gói (fixedFee), ưu đãi giảm % & giảm tiền cố định (discountAmount).
     calcSessionEarnedIncome(session) {
       if (!this.canViewRevenue()) return null;
       if (!session) return { earned: 0, billableStudents: 0 };
@@ -1457,28 +1459,66 @@
       const deductAbsent = grp ? grp.deductAbsent !== false : true;
       const sDt = parseVNDate(session.dateStr);
       const attMap = session.attendance || {};
-      const periods = this.getGroupPeriods(session.groupCode);
+
+      // Xác định đợt chứa buổi học này để lấy đúng đơn giá đợt & kiểm tra miễn HP riêng đợt
+      const buckets = this.getGroupPeriodSessionBuckets(session.groupCode);
+      const bucket = buckets.find((bk) => (bk.sessions || []).some((b) => b.id === session.id)) || null;
+      const periodRate = (bucket && bucket.unitPrice > 0) ? bucket.unitPrice : groupPrice;
+      const groupSessions = (this.data.sessions || []).filter((b) => b.groupCode === session.groupCode);
 
       let earned = 0;
       let billableStudents = 0;
+
       (this.data.students || []).forEach((st) => {
         if (st.groupCode !== session.groupCode) return;
         const startDt = parseVNDate(st.startDate);
         const dropDt = st.status === 'dropped' ? parseVNDate(st.dropDate) : null;
+        // 1. Chỉ tính HS đã nhập học và chưa nghỉ ở ngày dạy buổi đó
         if (sDt && startDt && sDt < startDt) return;
         if (sDt && dropDt && sDt > dropDt) return;
-        if (st.feeMode === 'fixed' && Number(st.fixedFee) === 0) return;
-        // Nếu HS được miễn học phí ở tất cả các đợt đang bật -> không tính thu nhập
-        if (periods.length > 0 && periods.every((p) => this.getStudentPayment(st, p.id).exempt)) return;
 
+        // 2. Bỏ qua HS miễn học phí (cấu hình HS hoặc miễn riêng đợt chứa buổi này)
+        const feeMode = st.feeMode || 'group';
+        if (feeMode === 'exempt') return;
+        if (feeMode === 'fixed' && (Number(st.fixedFee) || 0) <= 0) return;
+        if (bucket && this.getStudentPayment(st, bucket.id).exempt) return;
+        if (!bucket && buckets.length > 0 && buckets.every((bk) => this.getStudentPayment(st, bk.id).exempt)) return;
+
+        // 3. Điểm danh buổi: Nghỉ có phép (excused) luôn không tính tiền; Vắng KP (absent) trừ nếu nhóm bật deductAbsent
         const att = attMap[st.id] || 'present';
-        if (deductAbsent && (att === 'absent' || att === 'excused')) return;
+        if (att === 'excused') return;
+        if (deductAbsent && att === 'absent') return;
 
-        const unit = (st.feeMode === 'custom_rate' && Number(st.customPricePerSession) > 0)
-          ? Number(st.customPricePerSession)
-          : groupPrice;
+        // 4. Tính số buổi phải đóng của HS (chỉ tính khi cần phân bổ trọn gói hoặc giảm tiền cố định)
         const discPct = Math.min(100, Math.max(0, Number(st.discountPercent) || 0));
-        earned += Math.round(unit * (100 - discPct) / 100);
+        const discAmt = Math.max(0, Number(st.discountAmount) || 0);
+        let stBillableTotal = 0;
+        if (feeMode === 'fixed' || discAmt > 0) {
+          groupSessions.forEach((b) => {
+            const bDt = parseVNDate(b.dateStr);
+            if (bDt && startDt && bDt < startDt) return;
+            if (bDt && dropDt && bDt > dropDt) return;
+            const bAtt = (b.attendance && b.attendance[st.id]) || 'present';
+            if (bAtt === 'excused') return;
+            if (deductAbsent && bAtt === 'absent') return;
+            stBillableTotal += 1;
+          });
+        }
+
+        // 5. Đơn giá buổi theo đúng chế độ học phí của HS
+        let rawUnit = periodRate;
+        if (feeMode === 'custom_rate') {
+          rawUnit = Math.max(0, Number(st.customRate) || 0);
+        } else if (feeMode === 'fixed') {
+          rawUnit = (Number(st.fixedFee) || 0) / Math.max(1, stBillableTotal);
+        }
+
+        // 6. Áp dụng ưu đãi giảm % và phân bổ giảm tiền cố định (discountAmount)
+        const afterPct = discPct > 0 ? (rawUnit * (100 - discPct) / 100) : rawUnit;
+        const perSessDiscAmt = discAmt > 0 ? (discAmt / Math.max(1, stBillableTotal)) : 0;
+        const netUnit = Math.max(0, Math.round(afterPct - perSessDiscAmt));
+
+        earned += netUnit;
         billableStudents += 1;
       });
       return { earned, billableStudents };

@@ -3286,6 +3286,7 @@
       monthSet.add(curMonthKey);
       allLogs.forEach((l) => { const mk = getLogMonthKey(l); if (mk) monthSet.add(mk); });
       allExpenses.forEach((e) => { const mk = getLogMonthKey(e); if (mk) monthSet.add(mk); });
+      (global.Store.data.sessions || []).forEach((s) => { const mk = getLogMonthKey(s); if (mk) monthSet.add(mk); });
       const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
       const groups = global.Store.data.groups || [];
 
@@ -3301,7 +3302,16 @@
 
       const filteredExp = allExpenses.filter((e) => monthFilter === 'all' || getLogMonthKey(e) === monthFilter);
       const totalExp = filteredExp.reduce((a, e) => a + (Number(e.amount) || 0), 0);
-      const netProfit = total - totalExp;
+      const filteredSessions = (global.Store.data.sessions || []).filter((s) => {
+        if (monthFilter !== 'all' && getLogMonthKey(s) !== monthFilter) return false;
+        if (activeTab === 'income' && groupFilter !== 'all' && s.groupCode !== groupFilter) return false;
+        return true;
+      });
+      const earnedIncome = filteredSessions.reduce((acc, s) => {
+        const res = global.Store.calcSessionEarnedIncome(s);
+        return acc + (res ? res.earned : 0);
+      }, 0);
+      const earnedNet = earnedIncome - totalExp;
 
       const tabHeader = `
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
@@ -3328,10 +3338,11 @@
         return `
           <div class="space-y-3 text-xs">
             ${tabHeader}
-            <div class="grid grid-cols-3 gap-2 tabular-nums">
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] text-emerald-700 font-bold">Tổng thu</div><div class="text-sm font-extrabold text-emerald-800 mt-0.5">${global.Store.formatMoney(total)}</div></div>
-              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[11px] text-rose-700 font-bold">Tổng chi</div><div class="text-sm font-extrabold text-rose-700 mt-0.5">${global.Store.formatMoney(totalExp)}</div></div>
-              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[11px] text-indigo-700 font-bold">Thực lãi</div><div class="text-sm font-extrabold ${netProfit >= 0 ? 'text-indigo-800' : 'text-rose-700'} mt-0.5">${global.Store.formatMoney(netProfit)}</div></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 tabular-nums">
+              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[11px] text-indigo-700 font-bold">Thu nhập buổi dạy (${filteredSessions.length}b)</div><div class="text-sm font-extrabold text-indigo-800 mt-0.5">${global.Store.formatMoney(earnedIncome)}</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] text-emerald-700 font-bold">Thực thu dòng tiền</div><div class="text-sm font-extrabold text-emerald-800 mt-0.5">${global.Store.formatMoney(total)}</div></div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[11px] text-rose-700 font-bold">Tổng chi phí</div><div class="text-sm font-extrabold text-rose-700 mt-0.5">${global.Store.formatMoney(totalExp)}</div></div>
+              <div class="p-2.5 rounded-xl bg-slate-900 text-white"><div class="text-[11px] text-slate-300 font-bold">Thu nhập ròng</div><div class="text-sm font-extrabold ${earnedNet >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">${global.Store.formatMoney(earnedNet)}</div></div>
             </div>
             <form id="exp-add-form" class="p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
               <div class="sm:col-span-3">
@@ -3387,7 +3398,7 @@
               <button type="button" data-pl-f="assistant" class="px-3 py-1 rounded-lg ${roleFilter === 'assistant' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-500'}">Trợ giảng thu</button>
               <button type="button" data-pl-f="admin" class="px-3 py-1 rounded-lg ${roleFilter === 'admin' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500'}">Giáo viên thu</button>
             </div>
-            <div class="text-xs text-slate-500">Chi phí kỳ này: <b class="text-rose-600">${global.Store.formatMoney(totalExp)}</b> · Thực lãi: <b class="text-indigo-700">${global.Store.formatMoney(netProfit)}</b></div>
+            <div class="text-xs text-slate-500">Thu nhập buổi (${filteredSessions.length}b): <b class="text-indigo-700">${global.Store.formatMoney(earnedIncome)}</b> · Chi phí: <b class="text-rose-600">${global.Store.formatMoney(totalExp)}</b> · Ròng: <b class="text-emerald-700">${global.Store.formatMoney(earnedNet)}</b></div>
           </div>
 
           <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-xs">
