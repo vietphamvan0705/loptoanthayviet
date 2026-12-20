@@ -3025,20 +3025,22 @@
 
           <div class="text-center space-y-2">
             ${renderPngThemeBar()}
-            <canvas id="rc-canvas" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm"></canvas>
-            <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh</b> để dán vào Zalo, hoặc <b>Copy tin nhắn</b>.</p>
+            <canvas id="rc-canvas" class="hidden"></canvas>
+            <img id="rc-preview-img" alt="Phiếu báo học sinh" class="w-full max-w-md mx-auto rounded-2xl border border-slate-200 shadow-sm" />
+            <p class="text-[11px] text-slate-500">Ảnh <b>Retina 2x</b>. Bấm <b>Copy ảnh</b>, <b>Gửi Zalo</b>${isMobileDevice() ? ' hoặc <b>nhấn giữ vào ảnh</b> để Sao chép / Lưu' : ''}.</p>
           </div>
         </div>
       `,
       footerHtml: `
         <button type="button" id="rc-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
         <button type="button" id="rc-copy-text" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">Copy tin nhắn</button>
-        <button type="button" id="rc-download" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Tải ảnh</button>
-        ${!isMobileDevice() ? `<button type="button" id="rc-pc-zalo" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">⚡ Gửi Zalo PC</button>` : ''}
-        <button type="button" id="rc-copy" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Copy ảnh</button>
+        <button type="button" id="rc-download" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">${isMobileDevice() ? 'Lưu / Chia sẻ' : 'Tải ảnh'}</button>
+        <button type="button" id="rc-copy" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100">Copy ảnh</button>
+        <button type="button" id="rc-send-zalo" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Gửi Zalo</button>
       `,
       onMount: (root, close) => {
         const canvas = root.querySelector('#rc-canvas');
+        const previewImg = root.querySelector('#rc-preview-img');
 
         function drawCard(themeOverride) {
           const th = themeOverride || getPngTheme();
@@ -3181,6 +3183,7 @@
           } else {
             drawPosterFooter(ctx, W, H, th, 'Trân trọng cảm ơn Quý phụ huynh đã đồng hành cùng lớp học!');
           }
+          syncCanvasToImg(canvas, previewImg);
         }
 
         bindPngThemeBar(root, (th) => drawCard(th));
@@ -3210,33 +3213,21 @@
           img.src = buildVietQrUrl(bank, qrAmt, info);
         }
 
+        const rcFilename = `PhieuBao_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
         root.querySelector('#rc-close')?.addEventListener('click', close);
         root.querySelector('#rc-copy-text')?.addEventListener('click', () => {
           copyText(buildStudentSummaryText()).then(() => showToast('Đã copy tin nhắn theo đúng các mục đã chọn!'));
         });
         root.querySelector('#rc-download')?.addEventListener('click', () => {
-          const a = document.createElement('a');
-          a.download = `PhieuBao_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
-          a.href = canvas.toDataURL('image/png');
-          a.click();
-          showToast('Đã tải ảnh phiếu báo!');
-        });
-        root.querySelector('#rc-pc-zalo')?.addEventListener('click', () => {
-          const imgData = canvas.toDataURL('image/png');
-          openZaloRecipientPicker(st, buildStudentSummaryText(), `Gửi Phiếu báo — ${st.fullName}`, null, { imageBase64: imgData });
+          shareOrDownloadCanvasPng(canvas, rcFilename, `Phiếu báo — ${st.fullName}`);
         });
         root.querySelector('#rc-copy')?.addEventListener('click', () => {
-          canvas.toBlob(async (blob) => {
-            try {
-              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-              showToast('Đã copy ảnh! Mở Zalo và nhấn Ctrl+V để gửi phụ huynh.');
-            } catch {
-              const a = document.createElement('a');
-              a.download = `PhieuBao_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
-              a.href = canvas.toDataURL('image/png');
-              a.click();
-              showToast('Trình duyệt không hỗ trợ copy ảnh trực tiếp — đã tự động tải ảnh về máy!', 'info');
-            }
+          copyCanvasPngSmart(canvas, rcFilename);
+        });
+        root.querySelector('#rc-send-zalo')?.addEventListener('click', () => {
+          sendCanvasPngToZalo(canvas, rcFilename, `Gửi Phiếu báo — ${st.fullName}`, {
+            student: st,
+            messageText: buildStudentSummaryText()
           });
         });
       }
@@ -4243,17 +4234,20 @@
       bodyHtml: `
         <div class="space-y-3 text-center">
           ${renderPngThemeBar()}
-          <canvas id="rcp-canvas" class="w-full rounded-xl border border-slate-200 shadow-sm"></canvas>
-          <p class="text-xs text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh</b> rồi nhấn <b>Ctrl+V</b> gửi Zalo phụ huynh.</p>
+          <canvas id="rcp-canvas" class="hidden"></canvas>
+          <img id="rcp-preview-img" alt="Biên lai học phí" class="w-full rounded-xl border border-slate-200 shadow-sm" />
+          <p class="text-xs text-slate-500">Ảnh <b>Retina 2x</b>. Bấm <b>Copy ảnh</b>, <b>Gửi Zalo</b>${isMobileDevice() ? ' hoặc <b>nhấn giữ vào ảnh</b> để Sao chép / Lưu' : ''}.</p>
         </div>
       `,
       footerHtml: `
         <button type="button" id="rcp-close" class="btn-secondary">Đóng</button>
-        <button type="button" id="rcp-dl" class="btn-secondary">Tải ảnh</button>
-        <button type="button" id="rcp-copy" class="btn-primary">Copy ảnh gửi Zalo</button>
+        <button type="button" id="rcp-dl" class="btn-secondary">${isMobileDevice() ? 'Lưu / Chia sẻ' : 'Tải ảnh'}</button>
+        <button type="button" id="rcp-copy" class="btn-soft">Copy ảnh</button>
+        <button type="button" id="rcp-send-zalo" class="btn-primary">Gửi Zalo</button>
       `,
       onMount: (root, close) => {
         const canvas = root.querySelector('#rcp-canvas');
+        const previewImg = root.querySelector('#rcp-preview-img');
         const drawReceipt = (thOverride) => {
           const th = thOverride || getPngTheme();
           const W = 740, H = canvasH;
@@ -4328,30 +4322,24 @@
           y += 28;
           ctx.fillText(`Người xác nhận:  ${collector}`, 36, y);
           drawPosterFooter(ctx, W, H, th, '✓ Trân trọng cảm ơn Quý phụ huynh đã hoàn thành học phí!');
+          syncCanvasToImg(canvas, previewImg);
         };
         drawReceipt();
         bindPngThemeBar(root, (th) => drawReceipt(th));
 
+        const rcpFilename = `BienLai_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
+        const rcpMsg = `Thầy xác nhận đã nhận học phí ${items.map((x) => x.name).join(' + ')} của em ${st.fullName} (${allExempt ? 'Miễn học phí' : global.Store.formatMoney(totalAmt)}). Trân trọng cảm ơn Quý phụ huynh!`;
         root.querySelector('#rcp-close')?.addEventListener('click', close);
         root.querySelector('#rcp-dl')?.addEventListener('click', () => {
-          const a = document.createElement('a');
-          a.download = `BienLai_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
-          a.href = canvas.toDataURL('image/png');
-          a.click();
-          showToast('Đã tải ảnh biên lai!');
+          shareOrDownloadCanvasPng(canvas, rcpFilename, `Biên lai — ${st.fullName}`);
         });
         root.querySelector('#rcp-copy')?.addEventListener('click', () => {
-          canvas.toBlob(async (blob) => {
-            try {
-              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-              showToast('Đã copy ảnh biên lai! Mở Zalo và nhấn Ctrl+V để gửi.');
-            } catch {
-              const a = document.createElement('a');
-              a.download = `BienLai_${removeDiacritics(st.fullName).replace(/\s+/g, '_')}.png`;
-              a.href = canvas.toDataURL('image/png');
-              a.click();
-              showToast('Đã tải ảnh biên lai về máy!', 'info');
-            }
+          copyCanvasPngSmart(canvas, rcpFilename);
+        });
+        root.querySelector('#rcp-send-zalo')?.addEventListener('click', () => {
+          sendCanvasPngToZalo(canvas, rcpFilename, `Gửi Biên lai — ${st.fullName}`, {
+            student: st,
+            messageText: rcpMsg
           });
         });
       }
@@ -4762,7 +4750,7 @@
               </div>
             ` : ''}
           </div>
-          ${banks.length === 0 ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Tổng hợp → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
+          ${banks.length === 0 ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Cài đặt → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tài khoản nhận</label>
               <select id="qr-bank" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
@@ -6359,9 +6347,10 @@
           <div id="ps-img-wrap" class="hidden space-y-2 text-center">
             ${renderPngThemeBar()}
             <div class="max-h-[460px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
-              <canvas id="ps-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm"></canvas>
+              <canvas id="ps-canvas" class="hidden"></canvas>
+              <img id="ps-preview-img" alt="Thống kê buổi học" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm" />
             </div>
-            <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh PNG</b> rồi nhấn <b>Ctrl+V</b> trong Zalo, hoặc <b>Tải ảnh (.png)</b>.</p>
+            <p class="text-[11px] text-slate-500">Ảnh <b>Retina 2x</b>. Bấm <b>Copy ảnh PNG</b>, <b>Gửi Zalo</b>${isMobileDevice() ? ' hoặc <b>nhấn giữ vào ảnh</b> để Sao chép / Lưu' : ''}.</p>
           </div>
         </div>
       `,
@@ -6369,13 +6358,15 @@
         <button type="button" id="ps-close" class="btn-secondary">Đóng</button>
         <button type="button" id="ps-excel-parent" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Excel PHHS</button>
         <button type="button" id="ps-pdf" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
-        <button type="button" id="ps-download-img" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Tải ảnh (.png)</button>
-        <button type="button" id="ps-copy-img" class="hidden btn-primary">Copy ảnh PNG</button>
-        <button type="button" id="ps-copy-text" class="btn-primary">Copy tin nhắn gửi PHHS</button>
+        <button type="button" id="ps-download-img" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">${isMobileDevice() ? 'Lưu / Chia sẻ' : 'Tải ảnh (.png)'}</button>
+        <button type="button" id="ps-copy-img" class="hidden btn-soft">Copy ảnh PNG</button>
+        <button type="button" id="ps-copy-text" class="btn-soft">Copy tin nhắn</button>
+        <button type="button" id="ps-send-zalo" class="btn-primary">Gửi Zalo</button>
       `,
       onMount: (root, close) => {
         const ta = root.querySelector('#ps-textarea');
         const canvas = root.querySelector('#ps-canvas');
+        const previewImg = root.querySelector('#ps-preview-img');
         const textWrap = root.querySelector('#ps-text-wrap');
         const imgWrap = root.querySelector('#ps-img-wrap');
         const btnCopyText = root.querySelector('#ps-copy-text');
@@ -6385,6 +6376,7 @@
         const refresh = () => {
           ta.value = buildGroupPeriodText();
           drawStatsCanvas(canvas);
+          syncCanvasToImg(canvas, previewImg);
           root.querySelectorAll('[data-ps-pid]').forEach((b) => {
             const on = b.dataset.psPid === selectedId;
             b.className = on
@@ -6406,7 +6398,7 @@
         });
         root.querySelector('#ps-tab-text')?.addEventListener('click', () => { viewTab = 'text'; refresh(); });
         root.querySelector('#ps-tab-img')?.addEventListener('click', () => { viewTab = 'image'; refresh(); });
-        bindPngThemeBar(root, (th) => drawStatsCanvas(canvas, th));
+        bindPngThemeBar(root, (th) => { drawStatsCanvas(canvas, th); syncCanvasToImg(canvas, previewImg); });
         root.querySelector('#ps-close')?.addEventListener('click', close);
         root.querySelector('#ps-excel-parent')?.addEventListener('click', () => {
           global.ExcelIO.exportGroupParentExcel(groupCode);
@@ -6439,29 +6431,28 @@
           openA4PrintWindow(`Thống kê buổi học ${grp.name}`, html, false);
         });
 
+        const psFilename = `ThongKeBuoi_${removeDiacritics(grp.code).replace(/\s+/g, '_')}.png`;
         btnCopyText?.addEventListener('click', () => {
           copyText(ta.value).then(() => showToast('Đã copy tin nhắn thống kê các buổi! Dán gửi ngay vào nhóm Zalo PHHS.'));
         });
         btnDlImg?.addEventListener('click', () => {
-          const a = document.createElement('a');
-          a.download = `ThongKeBuoi_${removeDiacritics(grp.code).replace(/\s+/g, '_')}.png`;
-          a.href = canvas.toDataURL('image/png');
-          a.click();
-          showToast('Đã tải ảnh thống kê buổi học!');
+          shareOrDownloadCanvasPng(canvas, psFilename, `Thống kê buổi học — ${grp.name}`);
         });
         btnCopyImg?.addEventListener('click', () => {
-          canvas.toBlob(async (blob) => {
-            try {
-              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-              showToast('Đã copy ảnh thống kê! Mở Zalo và nhấn Ctrl+V để gửi.');
-            } catch {
-              const a = document.createElement('a');
-              a.download = `ThongKeBuoi_${removeDiacritics(grp.code).replace(/\s+/g, '_')}.png`;
-              a.href = canvas.toDataURL('image/png');
-              a.click();
-              showToast('Trình duyệt không hỗ trợ copy ảnh — đã tự động tải ảnh về máy!', 'info');
-            }
-          });
+          copyCanvasPngSmart(canvas, psFilename);
+        });
+        root.querySelector('#ps-send-zalo')?.addEventListener('click', () => {
+          if (viewTab === 'image') {
+            sendCanvasPngToZalo(canvas, psFilename, `Thống kê buổi học — ${grp.name}`, {
+              zaloGroupUrl: grp.zaloGroupUrl || ''
+            });
+          } else {
+            copyText(ta.value).then(() => {
+              const targetUrl = grp.zaloGroupUrl || 'https://chat.zalo.me/';
+              showToast(grp.zaloGroupUrl ? `Đã copy tin nhắn & mở nhóm Zalo ${grp.name}!` : 'Đã copy tin nhắn & mở Zalo! Dán gửi vào nhóm lớp.');
+              window.open(targetUrl, '_blank', 'noopener');
+            });
+          }
         });
 
         refresh();
@@ -9175,6 +9166,150 @@
     return out;
   }
 
+  // ===== HELPER XỬ LÝ ẢNH PNG AN TOÀN CHO IPHONE (iOS SAFARI/PWA) & PC =====
+  function syncCanvasToImg(canvas, imgEl) {
+    if (!canvas || !imgEl) return;
+    try { imgEl.src = canvas.toDataURL('image/png'); } catch {}
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve) => {
+      try {
+        canvas.toBlob((blob) => {
+          if (blob) return resolve(blob);
+          try {
+            const bin = atob(canvas.toDataURL('image/png').split(',')[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          } catch { resolve(null); }
+        }, 'image/png');
+      } catch { resolve(null); }
+    });
+  }
+
+  function downloadCanvasPngDesktop(canvas, filename) {
+    const a = document.createElement('a');
+    a.download = filename || `ToanThayViet_${isoToday(0)}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  async function tryWebShareCanvasPng(canvas, filename, title) {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof File === 'undefined') {
+      return 'unsupported';
+    }
+    const blob = await canvasToPngBlob(canvas);
+    if (!blob) return 'unsupported';
+    const file = new File([blob], filename || `ToanThayViet_${isoToday(0)}.png`, { type: 'image/png' });
+    if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+      return 'unsupported';
+    }
+    try {
+      await navigator.share({ files: [file], title: title || 'Toán Thầy Việt' });
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'cancelled';
+      return 'unsupported';
+    }
+  }
+
+  function copyCanvasPngSmart(canvas, filename, onDone = null) {
+    // QUAN TRỌNG CHO IPHONE: gọi navigator.clipboard.write ĐỒNG BỘ ngay trong click handler với ClipboardItem(Promise)
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+      const blobPromise = canvasToPngBlob(canvas);
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(() => {
+        if (typeof onDone === 'function') onDone();
+        showToast(isMobileDevice() ? 'Đã copy ảnh! Mở Zalo và bấm Dán để gửi.' : 'Đã copy ảnh! Mở Zalo và nhấn Ctrl+V để gửi.');
+      }).catch(async () => {
+        if (isMobileDevice()) {
+          const st = await tryWebShareCanvasPng(canvas, filename, 'Chia sẻ ảnh');
+          if (st === 'shared') {
+            if (typeof onDone === 'function') onDone();
+            return;
+          }
+          if (st === 'cancelled') return;
+          showToast('iPhone đang chặn copy tự động — hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn Sao chép / Lưu vào Ảnh!', 'info');
+        } else {
+          downloadCanvasPngDesktop(canvas, filename);
+          if (typeof onDone === 'function') onDone();
+          showToast('Trình duyệt không hỗ trợ copy ảnh trực tiếp — đã tự động tải ảnh về máy!', 'info');
+        }
+      });
+      return;
+    }
+    if (isMobileDevice()) {
+      tryWebShareCanvasPng(canvas, filename, 'Chia sẻ ảnh').then((st) => {
+        if (st === 'shared' && typeof onDone === 'function') onDone();
+        else if (st === 'unsupported') showToast('Hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn Sao chép / Lưu vào Ảnh!', 'info');
+      });
+    } else {
+      downloadCanvasPngDesktop(canvas, filename);
+      if (typeof onDone === 'function') onDone();
+      showToast('Đã tải ảnh PNG về máy!', 'info');
+    }
+  }
+
+  function shareOrDownloadCanvasPng(canvas, filename, title, onDone = null) {
+    if (isMobileDevice()) {
+      tryWebShareCanvasPng(canvas, filename, title).then((st) => {
+        if (st === 'shared') {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        if (st === 'cancelled') return;
+        showToast('Hãy nhấn giữ trực tiếp vào ảnh phía trên rồi chọn "Lưu vào Ảnh"!', 'info');
+      });
+      return;
+    }
+    downloadCanvasPngDesktop(canvas, filename);
+    if (typeof onDone === 'function') onDone();
+    showToast('Đã tải ảnh PNG về máy!');
+  }
+
+  function sendCanvasPngToZalo(canvas, filename, title, opts = {}) {
+    const { zaloGroupUrl = '', student = null, messageText = '', onDone = null } = opts || {};
+    if (isMobileDevice()) {
+      tryWebShareCanvasPng(canvas, filename, title).then((st) => {
+        if (st === 'shared') {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        if (st === 'cancelled') return;
+        if (student) {
+          openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas.toDataURL('image/png') });
+        } else {
+          copyCanvasPngSmart(canvas, filename, onDone);
+          window.open(zaloGroupUrl || 'https://chat.zalo.me/', '_blank', 'noopener');
+        }
+      });
+      return;
+    }
+    if (student) {
+      openZaloRecipientPicker(student, messageText, title, onDone, { imageBase64: canvas.toDataURL('image/png') });
+      return;
+    }
+    const targetUrl = zaloGroupUrl || 'https://chat.zalo.me/';
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+      const blobPromise = canvasToPngBlob(canvas);
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]).then(() => {
+        if (typeof onDone === 'function') onDone();
+        showToast(zaloGroupUrl ? 'Đã copy ảnh & mở nhóm Zalo! Nhấn Ctrl+V để gửi.' : 'Đã copy ảnh & mở Zalo! Chọn người/nhóm rồi nhấn Ctrl+V để gửi.');
+        window.open(targetUrl, '_blank', 'noopener');
+      }).catch(() => {
+        downloadCanvasPngDesktop(canvas, filename);
+        if (typeof onDone === 'function') onDone();
+        showToast('Đã tải ảnh & mở Zalo! Kéo ảnh vừa tải vào Zalo để gửi.', 'info');
+        window.open(targetUrl, '_blank', 'noopener');
+      });
+    } else {
+      downloadCanvasPngDesktop(canvas, filename);
+      if (typeof onDone === 'function') onDone();
+      showToast('Đã tải ảnh & mở Zalo! Kéo ảnh vừa tải vào Zalo để gửi.', 'info');
+      window.open(targetUrl, '_blank', 'noopener');
+    }
+  }
+
   // ===== HELPER CHUNG: XEM TRƯỚC & COPY/TẢI ẢNH PNG + IN/XUẤT PDF A4 =====
   function openPngExportPreviewModal({ title, filename, draw, zaloGroupUrl = '', onCopied = null }) {
     const overlay = document.createElement('div');
@@ -9182,6 +9317,8 @@
     overlay.dataset.topOverlay = 'true';
     overlay.style.zIndex = '86';
     const closeOv = () => overlay.remove();
+    const safeFile = filename || `ToanThayViet_${isoToday(0)}.png`;
+    const isMob = isMobileDevice();
 
     overlay.innerHTML = `
       <div class="modal-box modal-lg" role="dialog" aria-modal="true">
@@ -9192,57 +9329,42 @@
         <div class="modal-body space-y-2.5 text-center">
           ${renderPngThemeBar()}
           <div class="max-h-[460px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
-            <canvas id="png-ex-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm"></canvas>
+            <canvas id="png-ex-canvas" class="hidden"></canvas>
+            <img id="png-ex-img" alt="${esc(title || 'Ảnh PNG')}" class="w-full max-w-2xl mx-auto rounded-xl shadow-sm" />
           </div>
-          <p class="text-[11px] text-slate-500">Ảnh xuất chuẩn <b>Retina 2x sắc nét</b>. Bấm <b>Copy ảnh (dán Zalo)</b> rồi nhấn <b>Ctrl+V</b>, hoặc <b>Tải ảnh (.png)</b>.</p>
+          <p class="text-[11px] text-slate-500">Ảnh <b>Retina 2x</b>. Bấm <b>Copy ảnh</b>, <b>Gửi Zalo</b>${isMob ? ' hoặc <b>nhấn giữ trực tiếp vào ảnh</b> để Sao chép / Lưu vào Ảnh' : ''}.</p>
         </div>
         <div class="modal-footer flex-wrap">
           <button type="button" id="png-ex-close" class="btn-secondary">Đóng</button>
-          <button type="button" id="png-ex-dl" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Tải ảnh (.png)</button>
-          <button type="button" id="png-ex-copy" class="${zaloGroupUrl ? 'btn-soft' : 'btn-primary'}">Copy ảnh (dán Zalo)</button>
-          ${zaloGroupUrl ? `<button type="button" id="png-ex-copy-zalo" class="btn-primary">Copy ảnh & Mở nhóm Zalo</button>` : ''}
+          <button type="button" id="png-ex-dl" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">${isMob ? 'Lưu / Chia sẻ' : 'Tải ảnh (.png)'}</button>
+          <button type="button" id="png-ex-copy" class="btn-soft">Copy ảnh</button>
+          <button type="button" id="png-ex-zalo" class="btn-primary">${isMob ? 'Gửi Zalo / Chia sẻ' : (zaloGroupUrl ? 'Copy & Mở nhóm Zalo' : 'Gửi Zalo')}</button>
         </div>
       </div>
     `;
     document.body.appendChild(overlay);
     const canvas = overlay.querySelector('#png-ex-canvas');
-    const redraw = (th) => { try { draw(canvas, th || getPngTheme()); } catch (e) { console.error(e); } };
+    const previewImg = overlay.querySelector('#png-ex-img');
+    const redraw = (th) => {
+      try {
+        draw(canvas, th || getPngTheme());
+        syncCanvasToImg(canvas, previewImg);
+      } catch (e) { console.error(e); }
+    };
     redraw();
     bindPngThemeBar(overlay, redraw);
-
-    const dlImage = () => {
-      const a = document.createElement('a');
-      a.download = filename || `ToanThayViet_${isoToday(0)}.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-    };
-    const copyImage = (openZalo = false) => {
-      canvas.toBlob(async (blob) => {
-        let copied = false;
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          copied = true;
-        } catch {}
-        if (typeof onCopied === 'function') onCopied();
-        if (copied) {
-          showToast(openZalo ? 'Đã copy ảnh & mở nhóm Zalo! Nhấn Ctrl+V để gửi.' : 'Đã copy ảnh! Mở Zalo và nhấn Ctrl+V để gửi.');
-        } else {
-          dlImage();
-          showToast('Trình duyệt không hỗ trợ copy ảnh trực tiếp — đã tự động tải ảnh về máy!', 'info');
-        }
-        if (openZalo && zaloGroupUrl) window.open(zaloGroupUrl, '_blank', 'noopener');
-      });
-    };
 
     overlay.querySelector('#png-ex-x')?.addEventListener('click', closeOv);
     overlay.querySelector('#png-ex-close')?.addEventListener('click', closeOv);
     overlay.querySelector('#png-ex-dl')?.addEventListener('click', () => {
-      dlImage();
-      if (typeof onCopied === 'function') onCopied();
-      showToast('Đã tải ảnh PNG về máy!');
+      shareOrDownloadCanvasPng(canvas, safeFile, title, onCopied);
     });
-    overlay.querySelector('#png-ex-copy')?.addEventListener('click', () => copyImage(false));
-    overlay.querySelector('#png-ex-copy-zalo')?.addEventListener('click', () => copyImage(true));
+    overlay.querySelector('#png-ex-copy')?.addEventListener('click', () => {
+      copyCanvasPngSmart(canvas, safeFile, onCopied);
+    });
+    overlay.querySelector('#png-ex-zalo')?.addEventListener('click', () => {
+      sendCanvasPngToZalo(canvas, safeFile, title, { zaloGroupUrl, onDone: onCopied });
+    });
   }
 
   function openA4PrintWindow(title, bodyHtml, landscape = true) {
