@@ -945,7 +945,7 @@
           const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
           return `
-        <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-indigo-950 via-indigo-900 to-blue-900 text-white shadow-lg shadow-indigo-950/15 space-y-3.5">
+        <div class="rounded-[22px] p-4 sm:p-5 bg-gradient-to-br from-[#0f172a] via-[#132145] to-[#1d4ed8] text-white border border-blue-400/25 shadow-2xl shadow-blue-950/50 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3">
               <span class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 text-white inline-flex items-center justify-center shrink-0">
@@ -987,7 +987,7 @@
                         ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Sắp vào ca</span>'
                         : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold">Chưa điểm danh</span>';
                 return `
-                  <div class="p-3.5 rounded-xl bg-white text-slate-900 shadow-sm flex items-center justify-between gap-2.5 ${isLive && !it.todaySession && !it.offRecord ? 'ring-2 ring-amber-300' : ''}">
+                  <div class="p-3.5 rounded-2xl bg-white/95 backdrop-blur text-slate-900 shadow-sm flex items-center justify-between gap-2.5 ${isLive && !it.todaySession && !it.offRecord ? 'ring-2 ring-amber-300' : ''}">
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1143,11 +1143,11 @@
               <div class="text-2xl font-extrabold text-rose-600 mt-1.5">${stats.unpaidActiveCount} <span class="text-xs font-semibold text-zinc-400">HS</span></div>
               <div class="text-[11px] text-rose-600/80 font-semibold mt-0.5">Còn thu: ${global.Store.formatMoney(stats.totalRemainingDebt)}</div>
             </button>
-            <div class="rounded-2xl p-4 bg-zinc-950 text-white shadow-sm">
-              <div class="text-xs font-medium text-zinc-400">Tổng doanh thu</div>
-              <div class="text-2xl font-extrabold mt-1">${global.Store.formatMoney(stats.grandTotal)}</div>
-              <div class="text-[11px] text-emerald-400 mt-0.5">Thu nhập T${esc(stats.monthLabel)} (${stats.monthSessionsCount || 0}b): <b>${global.Store.formatMoney(stats.monthEarned)}</b></div>
-              <div class="text-[10px] text-zinc-400">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</div>
+            <div class="rounded-[18px] p-4 bg-gradient-to-br from-[#0b1f2a] via-[#0f2938] to-[#0b3b36] text-white shadow-xl border border-emerald-400/25">
+              <div class="text-xs font-semibold text-emerald-300/80">Tổng doanh thu</div>
+              <div class="text-2xl font-extrabold tracking-tight text-white mt-1">${global.Store.formatMoney(stats.grandTotal)}</div>
+              <div class="text-[11px] text-emerald-300 mt-1">Thu nhập T${esc(stats.monthLabel)} (${stats.monthSessionsCount || 0}b): <b>${global.Store.formatMoney(stats.monthEarned)}</b></div>
+              <div class="text-[10px] text-slate-300/80 mt-0.5">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</div>
             </div>
           ` : `
             <button data-action="open-all-debt-modal" class="card-pro p-4 col-span-2 text-left hover:border-amber-300 hover:shadow-md transition group">

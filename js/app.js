@@ -14,56 +14,54 @@
     quickShift: 'T',
     quickDateIso: global.Views.isoToday(0),
     schoolScoreFilter: { search: '', schoolClass: 'all', issueOnly: false },
-    theme: localStorage.getItem('ql_theme_v1') || 'indigo', // 'indigo' | 'warm' | 'dark'
+    theme: localStorage.getItem('ql_theme_v2') || 'dark', // 'dark' (mặc định Dark Glass) | 'light' | 'warm'
     loginRole: 'admin'
   };
 
   function applyTheme(theme) {
-    uiState.theme = theme || 'indigo';
-    localStorage.setItem('ql_theme_v1', uiState.theme);
-    if (uiState.theme === 'indigo') document.documentElement.removeAttribute('data-theme');
+    uiState.theme = theme || 'dark';
+    localStorage.setItem('ql_theme_v2', uiState.theme);
+    if (uiState.theme === 'dark') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', uiState.theme);
   }
 
   function renderLogin() {
     const role = uiState.loginRole;
     return `
-      <div class="min-h-dvh flex items-center justify-center p-4 login-bg">
-        <div class="w-full max-w-[400px] bg-white rounded-2xl border border-zinc-200/80 shadow-xl shadow-zinc-900/5 p-7 space-y-6">
-          <div class="text-center space-y-2">
-            <div class="w-11 h-11 mx-auto rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm">
-              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
-            </div>
+      <div class="min-h-dvh flex items-center justify-center p-5 login-bg">
+        <div class="w-full max-w-[390px] bg-white/90 backdrop-blur-xl rounded-[28px] border border-black/10 shadow-2xl shadow-black/10 p-7 space-y-6">
+          <div class="text-center space-y-3">
+            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
             <div>
-              <h1 class="text-lg font-extrabold text-zinc-950 tracking-tight">Quản Lý Lớp Học Thêm</h1>
-              <p class="text-xs text-zinc-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
+              <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Toán Thầy Việt</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
             </div>
           </div>
 
           <form id="login-form" class="space-y-4">
-            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-100">
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
               <button type="button" data-action="choose-role" data-role="admin"
-                class="py-2 px-3 rounded-lg text-xs font-bold transition ${role === 'admin' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'}">
+                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'admin' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
                 Giáo viên
               </button>
               <button type="button" data-action="choose-role" data-role="assistant"
-                class="py-2 px-3 rounded-lg text-xs font-bold transition ${role === 'assistant' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-800'}">
+                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'assistant' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
                 Trợ giảng / Thu phí
               </button>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 mb-1.5">Mã PIN</label>
-              <input id="login-pin" type="password" inputmode="numeric" required placeholder="${role === 'admin' ? '••••' : '••••'}"
-                class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-center text-lg font-bold tracking-[0.35em] focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 outline-none transition" />
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mã PIN</label>
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="••••"
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xl font-extrabold tracking-[0.4em] focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition" />
             </div>
 
-            <button type="submit" class="w-full py-2.5 btn-primary text-sm">
+            <button type="submit" class="w-full !h-11 btn-primary text-sm">
               Tiếp tục
             </button>
 
-            <div class="text-center text-[11px] text-zinc-400">
-              Mặc định · Giáo viên: <span class="font-semibold text-zinc-600">1234</span> · Trợ giảng: <span class="font-semibold text-zinc-600">0000</span>
+            <div class="text-center text-[11px] text-slate-400">
+              Mặc định · Giáo viên: <span class="font-semibold text-slate-600">1234</span> · Trợ giảng: <span class="font-semibold text-slate-600">0000</span>
             </div>
           </form>
         </div>
@@ -75,8 +73,8 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'dark' ? 'Giao diện tối' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Giao diện sáng';
-    const themeIcon = uiState.theme === 'dark' ? 'moon' : uiState.theme === 'warm' ? 'sun' : 'palette';
+    const themeLabel = uiState.theme === 'light' ? 'Giao diện sáng' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Dark Glass';
+    const themeIcon = uiState.theme === 'light' ? 'sun' : uiState.theme === 'warm' ? 'palette' : 'moon';
     const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
     const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
@@ -89,15 +87,13 @@
 
     return `
       <div class="min-h-dvh flex flex-col lg:flex-row">
-        <!-- SIDEBAR DESKTOP CHUẨN SAAS -->
+        <!-- SIDEBAR DESKTOP CHUẨN APPLE / MACOS -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
-          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 border-b border-slate-200/70 text-left hover:bg-slate-50/80 transition cursor-pointer" title="Bấm để về tab Tổng hợp">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-            </div>
+          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 border-b border-slate-200/60 text-left hover:bg-black/[0.025] transition cursor-pointer" title="Bấm để về tab Tổng hợp">
+            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-xs border border-black/5 object-cover shrink-0" />
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900 tracking-tight truncate">Toán Thầy Việt</div>
-              <div class="text-[11px] font-semibold text-indigo-600">Năm học ${esc(global.Store.data.termName)}</div>
+              <div class="text-[11px] font-semibold text-blue-600">Năm học ${esc(global.Store.data.termName)}</div>
             </div>
           </button>
 
@@ -171,42 +167,44 @@
           </div>
         </aside>
 
-        <!-- HEADER GỌN CHO ĐIỆN THOẠI / TABLET (TỐI ƯU iOS) -->
-        <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 safe-top">
-          <div class="px-3 py-2 flex items-center justify-between gap-1.5">
-            <button type="button" data-action="open-overview" class="flex items-center gap-1.5 min-w-0 text-left active:opacity-75 transition" title="Về tab Tổng hợp">
-              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+        <!-- HEADER KÍNH MỜ GỌN CHO iPHONE / TABLET (TỐI ƯU iOS) -->
+        <header class="lg:hidden sticky top-0 z-30 ios-header safe-top">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <button type="button" data-action="open-overview" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về tab Tổng hợp">
+              <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="font-extrabold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
+                <div class="text-[10px] font-semibold text-slate-500 leading-tight">${esc(global.Store.data.termName)}</div>
               </div>
-              <span class="font-extrabold text-[13px] text-slate-900 truncate">Toán Thầy Việt</span>
             </button>
-            <div class="flex items-center gap-0.5 shrink-0">
-              <button data-action="open-cloud-sync" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 relative" title="${cloudLabel}">
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-action="open-cloud-sync" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center relative active:scale-95 transition" title="${cloudLabel}">
                 <i data-lucide="cloud" class="w-4 h-4"></i>
-                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1"></span>
+                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1 ring-2 ring-white"></span>
               </button>
-              <button data-action="open-global-search" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Tìm nhanh học sinh toàn trường"><i data-lucide="search" class="w-4 h-4"></i></button>
-              <button data-action="cycle-theme" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" title="Đổi giao diện"><i data-lucide="${themeIcon}" class="w-4 h-4"></i></button>
-              <button data-action="open-overview" class="ml-0.5 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 ${uiState.mode === 'overview' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tổng hợp</button>
-              <button data-action="open-settings" class="p-1.5 rounded-lg ${uiState.mode === 'settings' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-100'}" title="Cài đặt hệ thống"><i data-lucide="settings" class="w-4 h-4"></i></button>
-              <button data-action="logout" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Đăng xuất"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+              <button data-action="cycle-theme" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center active:scale-95 transition" title="Đổi giao diện">
+                <i data-lucide="${themeIcon}" class="w-4 h-4"></i>
+              </button>
+              <button data-action="logout" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-500 hover:text-rose-600 flex items-center justify-center active:scale-95 transition" title="Đăng xuất">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
-          <div class="px-3 pb-2.5 grid grid-cols-4 gap-1.5">
+          <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             ${groups.map((g) => {
               const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
               const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
               return `
                 <button data-action="select-group" data-group="${esc(g.code)}"
-                  class="px-2 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 min-w-0 ${isAct ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 active:bg-slate-200'}">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
-                  <span class="truncate">${esc(g.code)}</span>
-                  <span class="text-[10px] tabular-nums ${isAct ? 'text-indigo-100' : 'text-slate-400'}">${cnt}</span>
+                  class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 active:scale-95 ${isAct ? 'bg-[#0071e3] text-white shadow-sm' : 'bg-slate-100/90 text-slate-700'}">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
+                  <span>${esc(g.code)}</span>
+                  <span class="text-[10px] tabular-nums ${isAct ? 'text-blue-100' : 'text-slate-400'}">${cnt}</span>
                 </button>
               `;
             }).join('')}
             ${isAdmin ? `
-              <button data-action="add-group" class="px-2 py-1.5 rounded-xl border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 flex items-center justify-center whitespace-nowrap">
+              <button data-action="add-group" class="px-3 py-1.5 rounded-full border border-dashed border-slate-300 text-[11px] font-bold text-slate-500 shrink-0 active:scale-95">
                 + Nhóm
               </button>
             ` : ''}
@@ -214,20 +212,44 @@
         </header>
 
         <!-- NỘI DUNG CHÍNH -->
-        <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-5 pb-24 lg:pb-12 max-w-6xl w-full mx-auto">
+        <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-6 pb-32 lg:pb-12 max-w-6xl w-full mx-auto">
           ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState) : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
-        <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI -->
+        <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (NỔI TRÊN BOTTOM TAB BAR) -->
         ${uiState.mode === 'group' ? `
-          <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);">
+          <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
             <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
-              class="h-12 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 text-xs font-extrabold inline-flex items-center gap-2 transition">
+              class="h-11 px-4 rounded-full bg-[#0071e3] hover:bg-[#005bb5] active:scale-95 text-white shadow-lg shadow-blue-600/35 text-xs font-extrabold inline-flex items-center gap-2 transition">
               <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
               <span>Điểm danh ${esc(uiState.activeGroup)}</span>
             </button>
           </div>
         ` : ''}
+
+        <!-- THANH ĐIỀU HƯỚNG ĐÁY CHUẨN iOS (BOTTOM TAB BAR) -->
+        <nav class="lg:hidden ios-tab-bar" aria-label="Điều hướng chính">
+          <button type="button" data-action="open-overview" class="ios-tab-btn ${uiState.mode === 'overview' ? 'active' : ''}">
+            <span class="ios-tab-icon-wrap"><i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i></span>
+            <span>Tổng hợp</span>
+          </button>
+          <button type="button" data-action="open-weekly-schedule" class="ios-tab-btn">
+            <span class="ios-tab-icon-wrap"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i></span>
+            <span>Lịch dạy</span>
+          </button>
+          <button type="button" data-action="select-group" data-group="${esc(uiState.activeGroup || (groups[0] && groups[0].code) || '12.1')}" class="ios-tab-btn ${uiState.mode === 'group' ? 'active' : ''}">
+            <span class="ios-tab-icon-wrap"><i data-lucide="users" class="w-[18px] h-[18px]"></i></span>
+            <span>Nhóm ${esc(uiState.activeGroup || '')}</span>
+          </button>
+          <button type="button" data-action="open-global-search" class="ios-tab-btn">
+            <span class="ios-tab-icon-wrap"><i data-lucide="search" class="w-[18px] h-[18px]"></i></span>
+            <span>Tìm HS</span>
+          </button>
+          <button type="button" data-action="open-settings" class="ios-tab-btn ${uiState.mode === 'settings' ? 'active' : ''}">
+            <span class="ios-tab-icon-wrap"><i data-lucide="settings" class="w-[18px] h-[18px]"></i></span>
+            <span>Cài đặt</span>
+          </button>
+        </nav>
       </div>
     `;
   }
@@ -452,7 +474,7 @@
       return;
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
-      const order = ['indigo', 'warm', 'dark'];
+      const order = ['dark', 'light', 'warm'];
       const next = order[(order.indexOf(uiState.theme) + 1) % order.length];
       applyTheme(next);
       render();
