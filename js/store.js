@@ -670,6 +670,12 @@
         (this.data.paymentLogs || []).forEach((l) => {
           if (l.groupCode === oldCode) l.groupCode = newCode;
         });
+        (this.data.cancelledSessions || []).forEach((c) => {
+          if (c.groupCode === oldCode) c.groupCode = newCode;
+        });
+        (this.data.trialStudents || []).forEach((t) => {
+          if (t.targetGroup === oldCode) t.targetGroup = newCode;
+        });
         (this.data.periods || []).forEach((per) => {
           if (per.groupOverrides && per.groupOverrides[oldCode]) {
             per.groupOverrides[newCode] = per.groupOverrides[oldCode];
@@ -784,7 +790,9 @@
           expectedByPeriods += pb.expectedPerStudent;
           extraExpectedByPeriods += pb.extraFeePerStudent;
         });
-        expectedByPeriods = applyDiscount(expectedByPeriods);
+        if (discountAmount > 0) {
+          expectedByPeriods = Math.max(0, expectedByPeriods - discountAmount);
+        }
       }
       const comparedPaidForPeriods = extraExpectedByPeriods > 0 ? paidTotal : tuitionPaid;
       const remainingByPeriods = expectedByPeriods - comparedPaidForPeriods;
@@ -1174,7 +1182,9 @@
           if (billablePlanned === 0) missedWholePeriod = true;
         }
 
-        const tuitionPerStudent = billablePlanned * unitPrice;
+        const rawTuitionPerStudent = billablePlanned * unitPrice;
+        const discPct = feeMode === 'exempt' ? 0 : Math.min(100, Math.max(0, Number(student.discountPercent) || 0));
+        const tuitionPerStudent = discPct > 0 ? Math.max(0, rawTuitionPerStudent - Math.round((rawTuitionPerStudent * discPct) / 100)) : rawTuitionPerStudent;
         const materialFeePerStudent = missedWholePeriod ? 0 : cfg.materialFeePerStudent;
         const otherFeePerStudent = missedWholePeriod ? 0 : cfg.otherFeePerStudent;
         const extraFeePerStudent = materialFeePerStudent + otherFeePerStudent;

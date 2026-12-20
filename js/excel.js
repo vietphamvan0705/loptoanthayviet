@@ -42,10 +42,12 @@
         'Người bảo hộ': s.guardianName || '',
         'Zalo Người bảo hộ': s.guardianPhone || '',
         'Trạng thái': s.status === 'active' ? 'Đang học' : 'Đã nghỉ',
-        'Ngày bắt đầu học': sum.startDate || '',
+        'Ngày nhập học': sum.startDate || '',
+        'Ngày sinh': s.birthday || s.dob || '',
         'Số buổi đã học': sum.attendedSessions,
         'Số buổi vắng': sum.absentCount + sum.excusedCount,
         'Cách tính tiền': sum.feeMode === 'group' ? 'Theo nhóm' : sum.feeMode === 'custom_rate' ? 'Đơn giá riêng' : sum.feeMode === 'fixed' ? 'Trọn gói' : 'Miễn phí',
+        'Ưu đãi HP': sum.discountSaved > 0 ? `${sum.discountPercent > 0 ? `-${sum.discountPercent}% ` : ''}${sum.discountAmount > 0 ? `-${sum.discountAmount}đ ` : ''}${sum.discountReason ? `(${sum.discountReason})` : ''}`.trim() : '',
         'HP theo buổi (VNĐ)': sum.expectedTotal,
         'HP dự thu đợt (VNĐ)': sum.expectedByPeriods,
         'Đã nộp Học phí (VNĐ)': sum.tuitionPaid,
@@ -118,6 +120,19 @@
         'Tổng thu (VNĐ)': stats.grandTotal
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Tong_Hop_Doanh_Thu');
+
+      const expenses = global.Store.data.expenses || [];
+      if (expenses.length > 0) {
+        const expRows = expenses.map((e, i) => ({
+          'STT': i + 1,
+          'Ngày': e.dateStr || '',
+          'Loại chi': e.category || '',
+          'Nội dung': e.title || '',
+          'Số tiền (VNĐ)': Number(e.amount) || 0,
+          'Ghi chú': e.note || ''
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), 'Chi_Phi_Lop_Hoc');
+      }
     }
 
     const d = new Date();

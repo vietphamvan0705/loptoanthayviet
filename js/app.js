@@ -540,6 +540,11 @@
       global.Views.openTrialStudentsModal();
     } else if (act === 'open-monthly-report') {
       global.Views.openMonthlyReportModal();
+    } else if (act === 'quick-note') {
+      global.Views.openQuickNoteModal(btn.dataset.id);
+    } else if (act === 'toggle-hide-completed-periods') {
+      uiState.hideCompletedPeriods = !uiState.hideCompletedPeriods;
+      render();
     } else if (act === 'wish-birthday') {
       const st = (global.Store.data.students || []).find((s) => s.id === btn.dataset.id);
       if (st) {

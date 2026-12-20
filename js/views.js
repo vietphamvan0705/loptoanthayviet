@@ -317,6 +317,14 @@
       return 'hover:bg-zinc-50/70';
     };
 
+    const progList = global.Store.getGroupPeriodProgress(grp.code);
+    const completedPeriodIds = new Set(
+      progList.filter((pp) => pp.plannedSessions > 0 && pp.remainingSessions === 0).map((pp) => pp.id)
+    );
+    const canHideCompleted = periods.length > 1 && completedPeriodIds.size > 0 && completedPeriodIds.size < periods.length;
+    const hideCompleted = !!(uiState.hideCompletedPeriods && canHideCompleted);
+    const visiblePeriods = hideCompleted ? periods.filter((p) => !completedPeriodIds.has(p.id)) : periods;
+
     const filtered = activeAll.filter((s) => {
       if (filterVal === 'owing') {
         if (global.Store.getStudentTuitionSummary(s).remaining <= 0) return false;
@@ -456,6 +464,11 @@
             <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5">
               <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-600"></i> Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})
             </button>
+            ${canHideCompleted ? `
+              <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5 ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
+                <i data-lucide="${hideCompleted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 text-indigo-600"></i> ${hideCompleted ? `Hiện ${completedPeriodIds.size} đợt cũ` : 'Ẩn đợt đã xong'}
+              </button>
+            ` : ''}
             ${isAdmin ? `
               <button data-action="manage-periods" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5">
                 <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i> Đợt nộp (${periods.length})
@@ -476,13 +489,13 @@
                 <th class="py-3 px-3">Học sinh</th>
                 <th class="py-3 px-2.5 text-right">HP theo buổi</th>
                 <th class="py-3 px-2.5 text-right">HP dự thu đợt</th>
-                ${periods.map((p) => `<th class="py-2.5 px-2.5 text-center leading-tight"><div class="text-[9px] font-semibold text-emerald-600/90 tracking-wider">ĐÃ NỘP</div><div class="text-[11px] font-bold text-slate-600 mt-0.5">${esc(global.Store.getGroupPeriodName(grp.code, p))}</div></th>`).join('')}
+                ${visiblePeriods.map((p) => `<th class="py-2.5 px-2.5 text-center leading-tight"><div class="text-[9px] font-semibold text-emerald-600/90 tracking-wider">ĐÃ NỘP</div><div class="text-[11px] font-bold text-slate-600 mt-0.5">${esc(global.Store.getGroupPeriodName(grp.code, p))}</div></th>`).join('')}
                 <th class="py-3 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
               ${filtered.length === 0 ? `
-                <tr><td colspan="${5 + periods.length}" class="py-12 text-center text-zinc-400">Không có học sinh nào.</td></tr>
+                <tr><td colspan="${5 + visiblePeriods.length}" class="py-12 text-center text-zinc-400">Không có học sinh nào.</td></tr>
               ` : filtered.map((s, idx) => {
                 const absences = global.Store.getStudentAbsences(s.id);
                 const sum = global.Store.getStudentTuitionSummary(s);
@@ -496,9 +509,10 @@
                         <div class="min-w-0">
                           <div class="flex flex-wrap items-center gap-1.5">
                             <button data-action="view-student" data-id="${esc(s.id)}" class="font-semibold text-zinc-900 hover:text-blue-600 text-left truncate" title="Xem hồ sơ học sinh">${esc(s.fullName)}</button>
+                            ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${esc(s.schoolClass)}</span>` : ''}
                             ${renderCustomFeeBadge(s)}
                             <span class="text-[11px] font-mono text-zinc-400">${esc(s.studentCode)}</span>
-                            ${s.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80 text-[10px] font-semibold max-w-[160px] truncate" title="${esc(s.note)}">📝 ${esc(s.note)}</span>` : ''}
+                            <button data-action="quick-note" data-id="${esc(s.id)}" class="${s.note ? 'px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-semibold max-w-[160px] truncate' : 'px-1 py-0.5 rounded text-zinc-300 hover:text-amber-600 hover:bg-amber-50 text-[10px] font-semibold'}" title="${s.note ? esc(s.note) + ' (bấm để sửa nhanh)' : 'Thêm ghi chú nhanh'}">${s.note ? `📝 ${esc(s.note)}` : '📝'}</button>
                             ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md hover:bg-rose-100">Vắng ${absences.length}b</button>` : ''}
                           </div>
                           <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">
@@ -525,7 +539,7 @@
                         </div>
                       </button>
                     </td>
-                    ${periods.map((p) => `<td class="py-3 px-2 text-center">${renderMoneyButton(s, p, grp.code, false)}</td>`).join('')}
+                    ${visiblePeriods.map((p) => `<td class="py-3 px-2 text-center">${renderMoneyButton(s, p, grp.code, false)}</td>`).join('')}
                     <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
                       <div class="act-grid">
                         <button data-action="zalo-student" data-id="${esc(s.id)}" class="act-pill ${zaloCnt > 0 ? 'sky' : ''}" title="${zaloCnt > 0 ? `Chọn gửi Zalo (${zaloCnt} số)` : 'Chưa có SĐT Zalo — bấm để copy tin'}">
@@ -570,11 +584,12 @@
                       <button data-action="view-student" data-id="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:text-blue-700 text-left leading-snug">
                         ${idx + 1}. ${esc(s.fullName)}
                       </button>
+                      ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${esc(s.schoolClass)}</span>` : ''}
                       ${renderCustomFeeBadge(s)}
                     </div>
                     <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                       <button data-action="config-student-fee" data-id="${esc(s.id)}" class="text-blue-600 font-medium">Từ ${esc(sum.startDate)} · ${sum.attendedSessions}b</button>
-                      ${s.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[150px] truncate" title="${esc(s.note)}">📝 ${esc(s.note)}</span>` : ''}
+                      <button data-action="quick-note" data-id="${esc(s.id)}" class="${s.note ? 'px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[150px] truncate' : 'px-1 py-0.5 rounded text-slate-300 hover:text-amber-600 text-[10px]'}" title="Ghi chú nhanh">${s.note ? `📝 ${esc(s.note)}` : '📝'}</button>
                       ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded-md">Vắng ${absences.length}b</button>` : ''}
                     </div>
                   </div>
@@ -2443,6 +2458,7 @@
                 <div class="att-row flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl border border-slate-200" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
                   <div class="min-w-0 flex flex-wrap items-center gap-1.5">
                     <span class="font-bold text-sm text-slate-800 truncate">${i + 1}. ${esc(st.fullName)}</span>
+                    ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
                     ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
                     ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                   </div>
@@ -2953,7 +2969,7 @@
           if (opts.showAttendance) totalH += (92 + periodStats.length * 40) + 18;
           if (hasScoresBox) totalH += 82 + 18;
           if (noteLines.length > 0) totalH += (52 + noteLines.length * 26) + 18;
-          if (opts.showTuition) totalH += 145 + 20;
+          if (opts.showTuition) totalH += (sum.discountSaved > 0 ? 175 : 145) + 20;
           totalH += showQrBlock ? 215 : 64;
           canvas.height = Math.max(360, totalH);
 
@@ -3055,23 +3071,32 @@
 
           // 4. Tuition box
           if (opts.showTuition) {
+            const hasDisc = sum.discountSaved > 0;
+            const tuitionBoxH = hasDisc ? 175 : 145;
             ctx.fillStyle = '#eff6ff';
             ctx.strokeStyle = '#bfdbfe';
             ctx.lineWidth = 2;
-            ctx.fillRect(40, y, W - 80, 145);
-            ctx.strokeRect(40, y, W - 80, 145);
+            ctx.fillRect(40, y, W - 80, tuitionBoxH);
+            ctx.strokeRect(40, y, W - 80, tuitionBoxH);
             ctx.fillStyle = '#1e3a8a';
             ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
             ctx.fillText('TÌNH HÌNH HỌC PHÍ', 60, y + 32);
+            let ty = y + 66;
+            if (hasDisc) {
+              ctx.fillStyle = '#b45309';
+              ctx.font = '700 18px "Be Vietnam Pro", sans-serif';
+              ctx.fillText(`Ưu đãi / Giảm học phí${sum.discountReason ? ' (' + sum.discountReason + ')' : ''}:  -${global.Store.formatMoney(sum.discountSaved)}`, 60, ty);
+              ty += 30;
+            }
             ctx.fillStyle = '#0f172a';
             ctx.font = '600 21px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 60, y + 68);
+            ctx.fillText(`HP phải đóng (theo buổi):  ${global.Store.formatMoney(sum.expectedTotal)}`, 60, ty);
             ctx.fillStyle = '#047857';
-            ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 60, y + 100);
+            ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 60, ty + 32);
             ctx.fillStyle = sum.remaining > 0 ? '#be123c' : '#047857';
             ctx.font = '800 22px "Be Vietnam Pro", sans-serif';
-            ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 60, y + 132);
-            y += 165;
+            ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 60, ty + 64);
+            y += tuitionBoxH + 20;
           }
 
           // 5. VietQR or Footer
@@ -6421,6 +6446,7 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-extrabold text-slate-900">${esc(s.fullName)}</span>
+                    ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
                     <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                     <span class="text-[10px] font-mono text-slate-400">${esc(s.studentCode || '')}</span>
                     ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 font-bold text-[10px]">Đã nghỉ</span>` : ''}
@@ -8264,6 +8290,48 @@
     });
   }
 
+  // ===== GHI CHÚ NHANH 1 CHẠM CHO HỌC SINH =====
+  function openQuickNoteModal(studentId) {
+    const st = (global.Store.data.students || []).find((s) => s.id === studentId);
+    if (!st) return;
+    const presets = ['Đã hẹn đóng tuần sau', 'Yếu hình học', 'Mục tiêu 9+', 'Anh em ruột', 'Cần nhắc làm BTVN'];
+    openModal({
+      title: `Ghi chú nhanh — ${st.fullName}`,
+      size: 'sm',
+      bodyHtml: `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            ${presets.map((p) => `<button type="button" data-qn-preset="${esc(p)}" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold">${esc(p)}</button>`).join('')}
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nội dung ghi chú (để trống để xóa)</label>
+            <input id="qn-inp" value="${esc(st.note || '')}" placeholder="Nhập ghi chú ngắn về học sinh..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" id="qn-cancel" class="btn-secondary">Đóng</button>
+        <button type="button" id="qn-save" class="btn-primary">Lưu ghi chú</button>
+      `,
+      onMount: (root, close) => {
+        const inp = root.querySelector('#qn-inp');
+        root.querySelectorAll('[data-qn-preset]').forEach((b) => b.addEventListener('click', () => {
+          inp.value = b.dataset.qnPreset;
+          inp.focus();
+        }));
+        root.querySelector('#qn-cancel')?.addEventListener('click', close);
+        const doSave = () => {
+          global.Store.updateStudent(st.id, { note: String(inp.value || '').trim() });
+          close();
+          showToast('Đã lưu ghi chú học sinh!');
+        };
+        root.querySelector('#qn-save')?.addEventListener('click', doSave);
+        inp?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+        setTimeout(() => inp?.focus(), 20);
+      }
+    });
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
@@ -8271,6 +8339,7 @@
     renderGroupWorkspace,
     renderOverview,
     renderSettings,
+    openQuickNoteModal,
     openAllDebtModal,
     openMakeupTrackerModal,
     openAdvancePeriodModal,
