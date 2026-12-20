@@ -534,6 +534,8 @@
       global.Views.openEarlyCancelForGroup(btn.dataset.group);
     } else if (act === 'reschedule-group-session') {
       global.Views.openRescheduleGroupModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
+    } else if (act === 'remind-schedule') {
+      global.Views.openScheduleReminderModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
     } else if (act === 'open-curriculum') {
       global.Views.openCurriculumProgressModal();
     } else if (act === 'open-trial-students') {

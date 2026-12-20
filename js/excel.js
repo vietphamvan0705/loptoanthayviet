@@ -1,146 +1,523 @@
 // Xuất & Nhập Excel (.xlsx) hỗ trợ nhiều đợt thu động và ẩn doanh thu với Trợ giảng
 (function (global) {
-  function exportWorkbook(groupCodeFilter) {
+  function safeSheetName(raw) {
+    return String(raw || 'Sheet').replace(/[\\\/\?\*\[\]\:]/g, '_').slice(0, 31);
+  }
+
+  function formatDateVN(d) {
+    return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  }
+
+  // Xây dựng sheet ExcelJS căn chỉnh đẹp chuẩn in A4 ngang
+  function buildStyledSheet(wb, name, title, subtitle, columns, rows, opts = {}) {
+    const ws = wb.addWorksheet(safeSheetName(name), {
+      views: [{ state: 'frozen', ySplit: 4 }],
+      pageSetup: {
+        paperSize: 9, // A4
+        orientation: 'landscape',
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 0,
+        margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 }
+      }
+    });
+
+    const colCount = Math.max(1, columns.length);
+    const thinBorder = {
+      top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+      right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+    };
+
+    ws.mergeCells(1, 1, 1, colCount);
+    const r1 = ws.getRow(1);
+    r1.height = 30;
+    const c1 = ws.getCell(1, 1);
+    c1.value = title;
+    c1.font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+    c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+    c1.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    ws.mergeCells(2, 1, 2, colCount);
+    const r2 = ws.getRow(2);
+    r2.height = 20;
+    const c2 = ws.getCell(2, 1);
+    c2.value = subtitle;
+    c2.font = { name: 'Arial', size: 10, italic: true, color: { argb: 'FF334155' } };
+    c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+    c2.alignment = { vertical: 'middle', horizontal: 'center' };
+
+    ws.getRow(3).height = 6;
+
+    const headerRow = ws.getRow(4);
+    headerRow.height = 26;
+    columns.forEach((col, i) => {
+      const cell = headerRow.getCell(i + 1);
+      cell.value = col.header;
+      cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF312E81' } };
+      cell.alignment = { vertical: 'middle', horizontal: col.align || 'center', wrapText: true };
+      cell.border = thinBorder;
+    });
+
+    rows.forEach((rowObj, rIdx) => {
+      const row = ws.getRow(5 + rIdx);
+      row.height = 21;
+      const isTotal = !!rowObj._isTotal;
+      const isAlt = !isTotal && (rIdx % 2 === 1);
+      columns.forEach((col, cIdx) => {
+        const cell = row.getCell(cIdx + 1);
+        const val = rowObj[col.key];
+        cell.value = val === undefined || val === null ? '' : val;
+        cell.font = {
+          name: 'Arial',
+          size: 10,
+          bold: isTotal || !!col.bold,
+          color: {
+            argb: isTotal
+              ? 'FF1E3A8A'
+              : (col.highlightNeg && Number(val) > 0)
+                ? 'FFBE123C'
+                : (col.highlightPos && Number(val) > 0)
+                  ? 'FF047857'
+                  : 'FF0F172A'
+          }
+        };
+        if (isTotal) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } };
+        } else if (isAlt) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+        }
+        if (col.numFmt && typeof val === 'number') {
+          cell.numFmt = col.numFmt;
+        }
+        cell.alignment = { vertical: 'middle', horizontal: col.align || (typeof val === 'number' ? 'right' : 'left'), wrapText: !!col.wrap };
+        cell.border = thinBorder;
+      });
+    });
+
+    columns.forEach((col, cIdx) => {
+      let maxLen = String(col.header || '').length;
+      rows.forEach((r) => {
+        const raw = r[col.key];
+        const s = typeof raw === 'number' ? raw.toLocaleString('vi-VN') : String(raw || '');
+        if (s.length > maxLen) maxLen = s.length;
+      });
+      const minW = col.minWidth || 8;
+      const maxW = col.maxWidth || 34;
+      ws.getColumn(cIdx + 1).width = Math.min(maxW, Math.max(minW, maxLen + 3));
+    });
+
+    if (opts.autoFilter !== false && rows.length > 0) {
+      ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + rows.length, column: colCount } };
+    }
+    return ws;
+  }
+
+  async function downloadExcelJsWorkbook(wb, filename) {
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function exportWorkbook(groupCodeFilter) {
+    const data = global.Store.data;
+    const canRevenue = global.Store.canViewRevenue();
+    const d = new Date();
+    const todayVN = formatDateVN(d);
+    const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const scopeTag = groupCodeFilter ? `Nhom_${groupCodeFilter}_` : '';
+    const safeTerm = String(data.termName || '2026-2027').replace(/[^\w\-]+/g, '-');
+    const filename = `QuanLyLopHocThem_${scopeTag}${safeTerm}_${tag}.xlsx`;
+
+    if (global.ExcelJS) {
+      try {
+        const wb = new global.ExcelJS.Workbook();
+        wb.creator = 'Toán Thầy Việt';
+        wb.created = d;
+
+        const targetGroups = groupCodeFilter
+          ? (data.groups || []).filter((g) => g.code === groupCodeFilter)
+          : (data.groups || []);
+
+        if (!groupCodeFilter) {
+          const stats = global.Store.getStats();
+          const ovCols = [
+            { header: 'STT', key: 'stt', align: 'center', minWidth: 6 },
+            { header: 'Nhóm lớp', key: 'name', bold: true, minWidth: 16 },
+            { header: 'Lịch cố định', key: 'tkb', minWidth: 24 },
+            { header: 'Đang học', key: 'active', align: 'center', minWidth: 10 },
+            { header: 'Đã nghỉ', key: 'dropped', align: 'center', minWidth: 9 },
+            { header: 'Buổi đã dạy', key: 'taught', align: 'center', minWidth: 12 },
+            { header: 'Đơn giá/buổi', key: 'price', align: 'right', numFmt: '#,##0', minWidth: 14 },
+            { header: 'HS thiếu HP', key: 'unpaid', align: 'center', highlightNeg: true, minWidth: 12 }
+          ];
+          if (canRevenue) {
+            ovCols.push(
+              { header: 'Thực thu (VNĐ)', key: 'collected', align: 'right', numFmt: '#,##0', highlightPos: true, minWidth: 16 },
+              { header: 'Còn thiếu (VNĐ)', key: 'debt', align: 'right', numFmt: '#,##0', highlightNeg: true, minWidth: 16 }
+            );
+          }
+          const ovRows = (stats.byGroup || []).map((row, idx) => {
+            const gSessions = (data.sessions || []).filter((s) => s.groupCode === row.group.code).length;
+            const gDropped = (data.students || []).filter((s) => s.groupCode === row.group.code && s.status === 'dropped').length;
+            const gCollected = canRevenue
+              ? (data.students || []).filter((s) => s.groupCode === row.group.code).reduce((a, s) => a + global.Store.getStudentTotalPaid(s), 0)
+              : 0;
+            return {
+              stt: idx + 1,
+              name: row.group.name,
+              tkb: row.group.scheduleLabel || '',
+              active: row.activeCount,
+              dropped: gDropped,
+              taught: gSessions,
+              price: Number(row.group.pricePerSession) || 0,
+              unpaid: row.unpaidCount,
+              collected: gCollected,
+              debt: Number(row.remainingDebt) || 0
+            };
+          });
+          ovRows.push({
+            _isTotal: true,
+            stt: '',
+            name: 'TỔNG CỘNG',
+            tkb: `${targetGroups.length} nhóm lớp`,
+            active: stats.activeStudents,
+            dropped: stats.droppedStudents,
+            taught: stats.totalSessions,
+            price: '',
+            unpaid: stats.unpaidStudentsCount,
+            collected: canRevenue ? stats.grandTotal : '',
+            debt: canRevenue ? stats.totalRemainingDebt : ''
+          });
+          buildStyledSheet(
+            wb,
+            'Tong_Hop',
+            `BÁO CÁO TỔNG HỢP LỚP HỌC THÊM — NĂM HỌC ${data.termName}`,
+            `Ngày xuất: ${todayVN}  ·  Tổng ${stats.activeStudents} học sinh đang học trên ${targetGroups.length} nhóm lớp`,
+            ovCols,
+            ovRows
+          );
+        }
+
+        // Mỗi nhóm 1 sheet riêng, căn chỉnh đẹp chuẩn A4
+        targetGroups.forEach((grp) => {
+          const grpPeriods = global.Store.getGroupPeriods(grp.code);
+          const grpStudents = (data.students || [])
+            .filter((s) => s.groupCode === grp.code)
+            .sort((a, b) => {
+              if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+              const na = a.fullName.trim().split(/\s+/).pop() || a.fullName;
+              const nb = b.fullName.trim().split(/\s+/).pop() || b.fullName;
+              return na.localeCompare(nb, 'vi') || a.fullName.localeCompare(b.fullName, 'vi');
+            });
+
+          const cols = [
+            { header: 'STT', key: 'stt', align: 'center', minWidth: 6 },
+            { header: 'Mã HS', key: 'code', align: 'center', minWidth: 10 },
+            { header: 'Họ tên học sinh', key: 'name', bold: true, minWidth: 22 },
+            { header: 'Trạng thái', key: 'status', align: 'center', minWidth: 11 },
+            { header: 'Ngày nhập học', key: 'startDate', align: 'center', minWidth: 13 },
+            { header: 'Đã học', key: 'attended', align: 'center', minWidth: 9 },
+            { header: 'Vắng', key: 'absent', align: 'center', minWidth: 8 },
+            { header: 'Ưu đãi HP', key: 'discount', minWidth: 14 },
+            { header: 'HP theo buổi', key: 'expSess', align: 'right', numFmt: '#,##0', minWidth: 14 },
+            { header: 'HP dự thu đợt', key: 'expPer', align: 'right', numFmt: '#,##0', minWidth: 14 },
+            { header: 'Tổng đã nộp', key: 'paid', align: 'right', numFmt: '#,##0', highlightPos: true, minWidth: 14 },
+            { header: 'Còn thiếu', key: 'remain', align: 'right', numFmt: '#,##0', highlightNeg: true, minWidth: 14 }
+          ];
+          grpPeriods.forEach((p) => {
+            const pName = global.Store.getGroupPeriodName(grp.code, p);
+            cols.push({ header: pName, key: 'p_' + p.id, align: 'right', numFmt: '#,##0', minWidth: 13 });
+          });
+          cols.push(
+            { header: 'Zalo HS / PH', key: 'phone', minWidth: 14 },
+            { header: 'Ghi chú', key: 'note', minWidth: 18, wrap: true }
+          );
+
+          let sumExpSess = 0, sumExpPer = 0, sumPaid = 0, sumRemain = 0;
+          const rows = grpStudents.map((s, idx) => {
+            const sum = global.Store.getStudentTuitionSummary(s);
+            sumExpSess += Number(sum.expectedTotal) || 0;
+            sumExpPer += Number(sum.expectedByPeriods) || 0;
+            sumPaid += Number(sum.paidTotal) || 0;
+            if (sum.remaining > 0) sumRemain += Number(sum.remaining) || 0;
+            const r = {
+              stt: idx + 1,
+              code: s.studentCode || '',
+              name: s.fullName,
+              status: s.status === 'active' ? 'Đang học' : 'Đã nghỉ',
+              startDate: sum.startDate || '',
+              attended: sum.attendedSessions,
+              absent: sum.absentCount + sum.excusedCount,
+              discount: sum.discountSaved > 0 ? `${sum.discountPercent > 0 ? `-${sum.discountPercent}% ` : ''}${sum.discountAmount > 0 ? `-${sum.discountAmount}đ ` : ''}${sum.discountReason ? `(${sum.discountReason})` : ''}`.trim() : '',
+              expSess: sum.expectedTotal,
+              expPer: sum.expectedByPeriods,
+              paid: sum.paidTotal,
+              remain: Math.max(0, sum.remaining),
+              phone: s.studentPhone || s.fatherPhone || s.motherPhone || s.phone1 || '',
+              note: [s.joinedNote, s.transferNote, s.note].filter(Boolean).join(' | ')
+            };
+            grpPeriods.forEach((p) => {
+              const pay = global.Store.getStudentPayment(s, p.id);
+              r['p_' + p.id] = pay.exempt ? 'Miễn phí' : (Number(pay.amount) || 0);
+            });
+            return r;
+          });
+          if (canRevenue && rows.length > 0) {
+            const totRow = {
+              _isTotal: true,
+              stt: '',
+              code: '',
+              name: `TỔNG NHÓM ${grp.code} (${grpStudents.filter((s) => s.status === 'active').length} đang học)`,
+              status: '',
+              startDate: '',
+              attended: '',
+              absent: '',
+              discount: '',
+              expSess: sumExpSess,
+              expPer: sumExpPer,
+              paid: sumPaid,
+              remain: sumRemain,
+              phone: '',
+              note: ''
+            };
+            grpPeriods.forEach((p) => {
+              totRow['p_' + p.id] = grpStudents.reduce((a, s) => a + (Number(global.Store.getStudentPayment(s, p.id).amount) || 0), 0);
+            });
+            rows.push(totRow);
+          }
+
+          const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
+          buildStyledSheet(
+            wb,
+            `Nhom_${grp.code}`,
+            `DANH SÁCH & THEO DÕI HỌC PHÍ — ${grp.name.toUpperCase()}`,
+            `Năm học ${data.termName}  ·  Lịch học: ${grp.scheduleLabel || '—'}  ·  Đã dạy: ${gSessionsCnt} buổi  ·  Đơn giá: ${global.Store.formatMoney(grp.pricePerSession)}/buổi  ·  Ngày xuất: ${todayVN}`,
+            cols,
+            rows
+          );
+        });
+
+        // Sheet Lịch dạy & Điểm danh
+        const targetSessions = groupCodeFilter
+          ? (data.sessions || []).filter((s) => s.groupCode === groupCodeFilter)
+          : (data.sessions || []);
+        const sessCols = [
+          { header: 'Nhóm', key: 'grp', align: 'center', minWidth: 9 },
+          { header: 'Buổi', key: 'num', align: 'center', minWidth: 8 },
+          { header: 'Ngày học', key: 'date', align: 'center', minWidth: 13 },
+          { header: 'Khung giờ', key: 'slot', align: 'center', minWidth: 15 },
+          { header: 'Có mặt', key: 'present', align: 'center', minWidth: 9 },
+          { header: 'Vắng KP', key: 'absent', align: 'center', highlightNeg: true, minWidth: 9 },
+          { header: 'Có phép', key: 'excused', align: 'center', minWidth: 9 },
+          { header: 'Nội dung bài dạy', key: 'topic', minWidth: 28, wrap: true },
+          { header: 'Dạy bù', key: 'makeup', align: 'center', minWidth: 12 }
+        ];
+        const sessRows = targetSessions.map((sess) => {
+          const vals = Object.values(sess.attendance || {});
+          return {
+            grp: sess.groupCode,
+            num: sess.sessionNumber,
+            date: sess.dateStr,
+            slot: global.UI.shiftLabel(sess.timeSlot || sess.shift),
+            present: vals.filter((v) => v === 'present').length,
+            absent: vals.filter((v) => v === 'absent').length,
+            excused: vals.filter((v) => v === 'excused').length,
+            topic: sess.lessonTopic || '',
+            makeup: sess.isMakeup ? (sess.makeupNote || 'Dạy bù') : ''
+          };
+        });
+        buildStyledSheet(
+          wb,
+          'Lich_Day_Diem_Danh',
+          `NHẬT KÝ BUỔI DẠY & ĐIỂM DANH${groupCodeFilter ? ` — NHÓM ${groupCodeFilter}` : ''}`,
+          `Năm học ${data.termName}  ·  Tổng ${sessRows.length} buổi  ·  Ngày xuất: ${todayVN}`,
+          sessCols,
+          sessRows
+        );
+
+        // Sheet Bảng điểm
+        const targetScores = groupCodeFilter
+          ? (data.scores || []).filter((s) => s.groupCode === groupCodeFilter)
+          : (data.scores || []);
+        if (targetScores.length > 0) {
+          const scCols = [
+            { header: 'STT', key: 'stt', align: 'center', minWidth: 6 },
+            { header: 'Nhóm', key: 'grp', align: 'center', minWidth: 9 },
+            { header: 'Họ tên học sinh', key: 'name', bold: true, minWidth: 22 },
+            { header: 'Điểm L1', key: 's1', align: 'center', minWidth: 10 },
+            { header: 'Điểm L2', key: 's2', align: 'center', minWidth: 10 },
+            { header: 'Ghi chú', key: 'note', minWidth: 22, wrap: true }
+          ];
+          const scRows = targetScores.map((sc, i) => ({
+            stt: i + 1,
+            grp: sc.groupCode,
+            name: sc.studentName,
+            s1: sc.score1 ?? '',
+            s2: sc.score2 ?? '',
+            note: sc.note || ''
+          }));
+          buildStyledSheet(
+            wb,
+            'Bang_Diem',
+            `BẢNG ĐIỂM KIỂM TRA${groupCodeFilter ? ` — NHÓM ${groupCodeFilter}` : ''}`,
+            `Năm học ${data.termName}  ·  Ngày xuất: ${todayVN}`,
+            scCols,
+            scRows
+          );
+        }
+
+        // Sheet Chi phí lớp học (chỉ Giáo viên khi xuất toàn bộ)
+        const expenses = data.expenses || [];
+        if (canRevenue && !groupCodeFilter && expenses.length > 0) {
+          const expCols = [
+            { header: 'STT', key: 'stt', align: 'center', minWidth: 6 },
+            { header: 'Ngày', key: 'date', align: 'center', minWidth: 13 },
+            { header: 'Loại chi', key: 'cat', minWidth: 18 },
+            { header: 'Nội dung chi', key: 'title', bold: true, minWidth: 26 },
+            { header: 'Số tiền (VNĐ)', key: 'amt', align: 'right', numFmt: '#,##0', highlightNeg: true, minWidth: 16 }
+          ];
+          const expRows = expenses.map((e, i) => ({
+            stt: i + 1,
+            date: e.dateStr || '',
+            cat: e.category || '',
+            title: e.title || '',
+            amt: Number(e.amount) || 0
+          }));
+          expRows.push({
+            _isTotal: true,
+            stt: '',
+            date: '',
+            cat: '',
+            title: 'TỔNG CHI PHÍ',
+            amt: expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0)
+          });
+          buildStyledSheet(
+            wb,
+            'Chi_Phi_Lop_Hoc',
+            `SỔ CHI PHÍ LỚP HỌC — NĂM HỌC ${data.termName}`,
+            `Ngày xuất: ${todayVN}`,
+            expCols,
+            expRows
+          );
+        }
+
+        await downloadExcelJsWorkbook(wb, filename);
+        global.UI.showToast(
+          groupCodeFilter
+            ? `Đã xuất file Excel đẹp riêng nhóm ${groupCodeFilter}!`
+            : `Đã xuất file Excel đẹp (${targetGroups.length} sheet riêng từng nhóm)!`
+        );
+        return;
+      } catch (err) {
+        console.error('ExcelJS export error, fallback to SheetJS:', err);
+      }
+    }
+
+    // Fallback SheetJS nếu chưa nạp được ExcelJS
     if (!global.XLSX) {
-      global.UI.showToast('Chưa tải được thư viện Excel (cần có mạng để tải SheetJS).', 'error');
+      global.UI.showToast('Chưa tải được thư viện Excel (cần có mạng).', 'error');
       return;
     }
     const XLSX = global.XLSX;
     const wb = XLSX.utils.book_new();
-    const canRevenue = global.Store.canViewRevenue();
+    const targetGroups = groupCodeFilter
+      ? (data.groups || []).filter((g) => g.code === groupCodeFilter)
+      : (data.groups || []);
+    targetGroups.forEach((grp) => {
+      const grpPeriods = global.Store.getGroupPeriods(grp.code);
+      const grpStudents = (data.students || []).filter((s) => s.groupCode === grp.code);
+      const rows = grpStudents.map((s, idx) => {
+        const sum = global.Store.getStudentTuitionSummary(s);
+        const r = {
+          'STT': idx + 1,
+          'Mã HS': s.studentCode || '',
+          'Họ tên': s.fullName,
+          'Ngày nhập học': sum.startDate || '',
+          'Đã học': sum.attendedSessions,
+          'Vắng': sum.absentCount + sum.excusedCount,
+          'HP theo buổi': sum.expectedTotal,
+          'Đã nộp': sum.paidTotal,
+          'Còn thiếu': Math.max(0, sum.remaining)
+        };
+        grpPeriods.forEach((p) => {
+          r[global.Store.getGroupPeriodName(grp.code, p)] = global.Store.getStudentPayment(s, p.id).amount || 0;
+        });
+        return r;
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), safeSheetName(`Nhom_${grp.code}`));
+    });
+    XLSX.writeFile(wb, filename);
+    global.UI.showToast(groupCodeFilter ? `Đã xuất file Excel nhóm ${groupCodeFilter}!` : 'Đã xuất file Excel từng nhóm!');
+  }
+
+  // Xuất riêng 1 sheet sạch đẹp để gửi PH/HS của 1 nhóm (không lộ SĐT người khác / tổng thu lớp)
+  async function exportGroupParentExcel(groupCode) {
+    const grp = global.Store.getGroup(groupCode);
+    if (!grp) return;
+    if (!global.ExcelJS) return exportWorkbook(groupCode);
     const data = global.Store.data;
-    const periods = groupCodeFilter
-      ? global.Store.getGroupPeriods(groupCodeFilter)
-      : (data.periods || []);
-    const targetStudents = groupCodeFilter
-      ? data.students.filter((s) => s.groupCode === groupCodeFilter)
-      : data.students;
-    const targetSessions = groupCodeFilter
-      ? data.sessions.filter((s) => s.groupCode === groupCodeFilter)
-      : data.sessions;
-    const targetScores = groupCodeFilter
-      ? data.scores.filter((s) => s.groupCode === groupCodeFilter)
-      : data.scores;
-
-    // 1. Sheet Học sinh & Học phí (đủ ngày vào học, số buổi, phải đóng, còn thiếu & các đợt thu)
-    const studentRows = targetStudents.map((s, idx) => {
-      const sum = global.Store.getStudentTuitionSummary(s);
-      const row = {
-        'STT': idx + 1,
-        'Mã HS': s.studentCode || '',
-        'Họ tên': s.fullName,
-        'Khối': s.grade,
-        'Nhóm': s.groupCode,
-        'Lớp trường': s.schoolClass || '',
-        'Trường': s.school || '',
-        'Địa chỉ': s.address || '',
-        'Zalo HS': s.studentPhone || '',
-        'Họ tên Bố': s.fatherName || '',
-        'Zalo Bố': s.fatherPhone || s.phone1 || '',
-        'Họ tên Mẹ': s.motherName || '',
-        'Zalo Mẹ': s.motherPhone || s.phone2 || '',
-        'Người bảo hộ': s.guardianName || '',
-        'Zalo Người bảo hộ': s.guardianPhone || '',
-        'Trạng thái': s.status === 'active' ? 'Đang học' : 'Đã nghỉ',
-        'Ngày nhập học': sum.startDate || '',
-        'Ngày sinh': s.birthday || s.dob || '',
-        'Số buổi đã học': sum.attendedSessions,
-        'Số buổi vắng': sum.absentCount + sum.excusedCount,
-        'Cách tính tiền': sum.feeMode === 'group' ? 'Theo nhóm' : sum.feeMode === 'custom_rate' ? 'Đơn giá riêng' : sum.feeMode === 'fixed' ? 'Trọn gói' : 'Miễn phí',
-        'Ưu đãi HP': sum.discountSaved > 0 ? `${sum.discountPercent > 0 ? `-${sum.discountPercent}% ` : ''}${sum.discountAmount > 0 ? `-${sum.discountAmount}đ ` : ''}${sum.discountReason ? `(${sum.discountReason})` : ''}`.trim() : '',
-        'HP theo buổi (VNĐ)': sum.expectedTotal,
-        'HP dự thu đợt (VNĐ)': sum.expectedByPeriods,
-        'Đã nộp Học phí (VNĐ)': sum.tuitionPaid,
-        'Photo & Phí khác (VNĐ)': sum.extraPaid,
-        'Tổng đã nộp (VNĐ)': sum.paidTotal,
-        'Thiếu theo buổi (VNĐ)': sum.remaining,
-        'Thiếu theo đợt (VNĐ)': sum.remainingByPeriods
-      };
-      periods.forEach((p) => {
-        const pay = global.Store.getStudentPayment(s, p.id);
-        const colName = groupCodeFilter ? global.Store.getGroupPeriodName(groupCodeFilter, p) : p.name;
-        const enabled = global.Store.isGroupPeriodEnabled(s.groupCode, p);
-        row[colName + ' (Tổng)'] = !enabled ? '—' : (pay.exempt ? 'Miễn phí' : (pay.amount || 0));
-        if (enabled && (pay.materialFee > 0 || pay.otherFee > 0)) {
-          row[colName + ' (Chi tiết)'] = `HP: ${pay.tuitionFee || 0}, Photo: ${pay.materialFee || 0}, Khác: ${pay.otherFee || 0}`;
-        }
-        row['HT ' + colName] = enabled ? (pay.method || '') : '';
-      });
-      row['Ghi chú'] = [s.joinedNote, s.transferNote, s.note].filter(Boolean).join(' | ');
-      return row;
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(studentRows), 'Hoc_Sinh_Hoc_Phi');
-
-    // 2. Sheet Lịch dạy & Điểm danh
-    const sessionRows = targetSessions.map((sess) => {
-      const vals = Object.values(sess.attendance || {});
-      return {
-        'Nhóm': sess.groupCode,
-        'Buổi số': sess.sessionNumber,
-        'Mã buổi': sess.rawCode,
-        'Khung giờ': global.UI.shiftLabel(sess.timeSlot || sess.shift),
-        'Ngày': sess.dateStr,
-        'Dạy bù': sess.isMakeup ? (sess.makeupNote || 'Có') : '',
-        'Có mặt': vals.filter((v) => v === 'present').length,
-        'Vắng KP': vals.filter((v) => v === 'absent').length,
-        'Có phép': vals.filter((v) => v === 'excused').length,
-        'Học bù': vals.filter((v) => v === 'makeup').length
-      };
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sessionRows), 'Lich_Day_Diem_Danh');
-
-    // 3. Sheet Bảng điểm
-    const scoreRows = targetScores.map((sc, i) => ({
-      'STT': i + 1,
-      'Khối': sc.grade,
-      'Nhóm': sc.groupCode,
-      'Họ tên': sc.studentName,
-      'Lớp trường': sc.schoolClass || '',
-      'Điểm lần 1': sc.score1 ?? '',
-      'Điểm lần 2': sc.score2 ?? '',
-      'Ghi chú': sc.note || ''
-    }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(scoreRows), 'Bang_Diem');
-
-    // 4. Sheet Tổng hợp doanh thu (CHỈ XUẤT KHI LÀ GIÁO VIÊN)
-    if (canRevenue) {
-      const stats = global.Store.getStats();
-      const summaryRows = stats.byGrade.map((g) => ({
-        'Khối': 'Khối ' + g.grade,
-        'Tổng HS': g.totalStudents,
-        'Đang học': g.active,
-        'Đã nghỉ': g.dropped,
-        'Tổng thu (VNĐ)': g.total
-      }));
-      summaryRows.push({
-        'Khối': 'TỔNG CỘNG',
-        'Tổng HS': stats.totalStudents,
-        'Đang học': stats.activeStudents,
-        'Đã nghỉ': stats.droppedStudents,
-        'Tổng thu (VNĐ)': stats.grandTotal
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Tong_Hop_Doanh_Thu');
-
-      const expenses = global.Store.data.expenses || [];
-      if (expenses.length > 0) {
-        const expRows = expenses.map((e, i) => ({
-          'STT': i + 1,
-          'Ngày': e.dateStr || '',
-          'Loại chi': e.category || '',
-          'Nội dung': e.title || '',
-          'Số tiền (VNĐ)': Number(e.amount) || 0,
-          'Ghi chú': e.note || ''
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), 'Chi_Phi_Lop_Hoc');
-      }
-    }
-
     const d = new Date();
+    const todayVN = formatDateVN(d);
     const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    const scopeTag = groupCodeFilter ? `Nhom_${groupCodeFilter}_` : '';
-    const safeTerm = String(data.termName || '2026-2027').replace(/[^\w\-]+/g, '-');
-    XLSX.writeFile(wb, `QuanLyLopHocThem_${scopeTag}${safeTerm}_${tag}.xlsx`);
-    global.UI.showToast(groupCodeFilter ? `Đã xuất file Excel nhóm ${groupCodeFilter}!` : 'Đã xuất file Excel toàn bộ!');
+    const wb = new global.ExcelJS.Workbook();
+    wb.creator = 'Toán Thầy Việt';
+
+    const grpPeriods = global.Store.getGroupPeriods(grp.code);
+    const grpStudents = (data.students || [])
+      .filter((s) => s.groupCode === grp.code && s.status === 'active')
+      .sort((a, b) => {
+        const na = a.fullName.trim().split(/\s+/).pop() || a.fullName;
+        const nb = b.fullName.trim().split(/\s+/).pop() || b.fullName;
+        return na.localeCompare(nb, 'vi') || a.fullName.localeCompare(b.fullName, 'vi');
+      });
+
+    const cols = [
+      { header: 'STT', key: 'stt', align: 'center', minWidth: 6 },
+      { header: 'Họ tên học sinh', key: 'name', bold: true, minWidth: 24 },
+      { header: 'Ngày nhập học', key: 'startDate', align: 'center', minWidth: 13 },
+      { header: 'Số buổi đã học', key: 'attended', align: 'center', minWidth: 14 },
+      { header: 'Số buổi vắng', key: 'absent', align: 'center', minWidth: 12 }
+    ];
+    grpPeriods.forEach((p) => {
+      cols.push({ header: global.Store.getGroupPeriodName(grp.code, p), key: 'p_' + p.id, align: 'center', minWidth: 14 });
+    });
+    const rows = grpStudents.map((s, idx) => {
+      const sum = global.Store.getStudentTuitionSummary(s);
+      const r = {
+        stt: idx + 1,
+        name: s.fullName,
+        startDate: sum.startDate || '',
+        attended: sum.attendedSessions,
+        absent: sum.absentCount + sum.excusedCount
+      };
+      grpPeriods.forEach((p) => {
+        const pay = global.Store.getStudentPayment(s, p.id);
+        r['p_' + p.id] = pay.exempt ? 'Miễn HP' : (pay.amount > 0 ? 'Đã nộp' : 'Chưa nộp');
+      });
+      return r;
+    });
+
+    const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
+    buildStyledSheet(
+      wb,
+      `Nhom_${grp.code}`,
+      `BẢNG THEO DÕI CHUYÊN CẦN & HỌC PHÍ — ${grp.name.toUpperCase()}`,
+      `Năm học ${data.termName}  ·  Lịch học: ${grp.scheduleLabel || '—'}  ·  Đã dạy: ${gSessionsCnt} buổi  ·  Cập nhật: ${todayVN}`,
+      cols,
+      rows
+    );
+    await downloadExcelJsWorkbook(wb, `BangTheoDoi_${grp.code.replace(/[^\w\-]+/g, '_')}_${tag}.xlsx`);
+    global.UI.showToast(`Đã xuất file Excel gửi PH/HS nhóm ${grp.code}!`);
   }
 
   function downloadTemplate() {
@@ -282,5 +659,5 @@
     reader.readAsArrayBuffer(file);
   }
 
-  global.ExcelIO = { exportWorkbook, downloadTemplate, exportStudentInfoSheet, importStudentsFromFile };
+  global.ExcelIO = { exportWorkbook, exportGroupParentExcel, downloadTemplate, exportStudentInfoSheet, importStudentsFromFile };
 })(window);

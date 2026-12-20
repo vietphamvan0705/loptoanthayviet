@@ -170,6 +170,7 @@
                       : todayOffRec
                         ? `<button data-action="view-cancelled-session" data-off-id="${esc(todayOffRec.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold">Đã báo nghỉ</button>`
                         : `
+                          <button data-action="remind-schedule" data-group="${esc(grp.code)}" data-date="${esc(isoToday(0))}" data-slot="${esc(todaySlotTxt)}" class="px-2 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold" title="Gửi tin nhắn nhắc lịch học hôm nay">🔔 Nhắc</button>
                           <button data-action="cancel-session-today" data-group="${esc(grp.code)}" data-slot="${esc(todaySlotTxt)}" class="px-2 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs font-bold">Nghỉ</button>
                           <button data-action="quick-attend-today" data-group="${esc(grp.code)}" data-slot="${esc(todaySlotTxt)}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Điểm danh</button>
                         `}
@@ -188,7 +189,10 @@
                   <div class="flex items-center gap-1.5 shrink-0">
                     ${nextUpcoming.offRecord
                       ? `<button data-action="view-cancelled-session" data-off-id="${esc(nextUpcoming.offRecord.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold">Đã báo nghỉ</button>`
-                      : `<button data-action="cancel-session-date" data-group="${esc(grp.code)}" data-date="${esc(nextUpcoming.iso)}" data-slot="${esc(nextUpcoming.slot)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Báo nghỉ sớm</button>`}
+                      : `
+                        <button data-action="remind-schedule" data-group="${esc(grp.code)}" data-date="${esc(nextUpcoming.iso)}" data-slot="${esc(nextUpcoming.slot)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold" title="Soạn & gửi tin nhắc lịch học buổi sắp tới">🔔 Nhắc lịch</button>
+                        <button data-action="cancel-session-date" data-group="${esc(grp.code)}" data-date="${esc(nextUpcoming.iso)}" data-slot="${esc(nextUpcoming.slot)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Báo nghỉ sớm</button>
+                      `}
                   </div>
                 </div>
               ` : ''}
@@ -1041,7 +1045,10 @@
                       </button>
                       ${it.offRecord
                         ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">Đã báo nghỉ</button>`
-                        : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] shrink-0" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>`}
+                        : `
+                          <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] shrink-0" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
+                          <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] shrink-0" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                        `}
                     </div>
                   `;
                 }).join('')}
@@ -2191,9 +2198,10 @@
             <p class="text-xs text-slate-500">Bạn có thể sửa nhanh nội dung bên dưới rồi bấm <b>Copy tin nhắn</b>${zaloGrpUrl ? ' hoặc <b>Copy & Mở nhóm Zalo</b>' : ' (có thể gắn Link nhóm Zalo trong Cài đặt nhóm để mở 1 chạm)'}.</p>
             <textarea id="np-text" rows="12" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed font-medium text-slate-800">${esc(msgText)}</textarea>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer flex-wrap">
             ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin nhóm</button>` : ''}
             <button type="button" id="np-close" class="btn-secondary">Đóng</button>
+            <button type="button" id="np-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
             <button type="button" id="np-copy" class="${zaloGrpUrl ? 'btn-soft' : 'btn-primary'}">Copy tin nhắn</button>
             ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary">Copy & Mở nhóm Zalo</button>` : ''}
           </div>
@@ -2205,6 +2213,121 @@
       overlay.querySelector('#np-edit-tpl')?.addEventListener('click', () => {
         closeOv();
         openMessageTemplatesModal('session_notice');
+      });
+      overlay.querySelector('#np-png')?.addEventListener('click', () => {
+        const absentNo = students.filter((st) => att[st.id] === 'absent');
+        const excused = students.filter((st) => att[st.id] === 'excused');
+        const late = students.filter((st) => att[st.id] === 'present' && flags[st.id]?.late);
+        const noHw = students.filter((st) => att[st.id] === 'present' && flags[st.id]?.noHw);
+        const presentCnt = students.length - absentNo.length - excused.length;
+        const sections = [];
+        if (absentNo.length > 0) sections.push({ title: `Vắng không phép (${absentNo.length} em)`, color: '#be123c', bg: '#fff1f2', bd: '#fecdd3', names: absentNo.map((s) => s.fullName) });
+        if (excused.length > 0) sections.push({ title: `Nghỉ có phép (${excused.length} em)`, color: '#b45309', bg: '#fffbeb', bd: '#fde68a', names: excused.map((s) => s.fullName) });
+        if (late.length > 0) sections.push({ title: `Đi học muộn (${late.length} em)`, color: '#9a3412', bg: '#fff7ed', bd: '#fed7aa', names: late.map((s) => s.fullName) });
+        if (noHw.length > 0) sections.push({ title: `Thiếu BTVN (${noHw.length} em)`, color: '#6b21a8', bg: '#faf5ff', bd: '#e9d5ff', names: noHw.map((s) => s.fullName) });
+        openPngExportPreviewModal({
+          title: `Ảnh Phiếu điểm danh — Nhóm ${sess.groupCode} (Buổi ${sess.sessionNumber})`,
+          filename: `DiemDanh_${removeDiacritics(sess.groupCode)}_B${sess.sessionNumber}.png`,
+          zaloGroupUrl: zaloGrpUrl,
+          onCopied: () => global.Store.markSessionGroupNotified(sess.id),
+          draw: (canvas) => {
+            const W = 820;
+            let estH = 250 + (lessonTopic ? 42 : 0);
+            if (sections.length === 0) estH += 80;
+            else sections.forEach((sec) => { estH += 56 + Math.ceil(sec.names.length / 2) * 30 + 18; });
+            estH += 64;
+            canvas.width = W;
+            canvas.height = Math.max(420, estH);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, canvas.height);
+
+            const grad = ctx.createLinearGradient(0, 0, W, 126);
+            grad.addColorStop(0, '#1e3a8a');
+            grad.addColorStop(1, '#4f46e5');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, 126);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`THÔNG BÁO ĐIỂM DANH — NHÓM ${String(sess.groupCode).toUpperCase()}`, 36, 52);
+            ctx.fillStyle = '#dbeafe';
+            ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`Buổi ${sess.sessionNumber}${sess.isMakeup ? ' (Dạy bù)' : ''}  ·  Ngày ${currentDateStr}  ·  ${slotText}`, 36, 88);
+
+            let y = 146;
+            const stats = [
+              { label: 'Có mặt', val: `${presentCnt}/${students.length}`, bg: '#ecfdf5', fg: '#047857', bd: '#a7f3d0' },
+              { label: 'Vắng KP', val: String(absentNo.length), bg: absentNo.length ? '#fff1f2' : '#f8fafc', fg: absentNo.length ? '#be123c' : '#64748b', bd: absentNo.length ? '#fecdd3' : '#e2e8f0' },
+              { label: 'Có phép', val: String(excused.length), bg: excused.length ? '#fffbeb' : '#f8fafc', fg: excused.length ? '#b45309' : '#64748b', bd: excused.length ? '#fde68a' : '#e2e8f0' },
+              { label: 'Muộn / BTVN', val: `${late.length} / ${noHw.length}`, bg: (late.length || noHw.length) ? '#fff7ed' : '#f8fafc', fg: (late.length || noHw.length) ? '#9a3412' : '#64748b', bd: (late.length || noHw.length) ? '#fed7aa' : '#e2e8f0' }
+            ];
+            const boxW = (W - 72 - 36) / 4;
+            stats.forEach((st, i) => {
+              const bx = 36 + i * (boxW + 12);
+              ctx.fillStyle = st.bg;
+              ctx.strokeStyle = st.bd;
+              ctx.lineWidth = 1.5;
+              ctx.fillRect(bx, y, boxW, 66);
+              ctx.strokeRect(bx, y, boxW, 66);
+              ctx.fillStyle = '#64748b';
+              ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(st.label, bx + 14, y + 24);
+              ctx.fillStyle = st.fg;
+              ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(st.val, bx + 14, y + 52);
+            });
+            y += 84;
+
+            if (lessonTopic) {
+              ctx.fillStyle = '#eef2ff';
+              ctx.strokeStyle = '#c7d2fe';
+              ctx.fillRect(36, y, W - 72, 36);
+              ctx.strokeRect(36, y, W - 72, 36);
+              ctx.fillStyle = '#312e81';
+              ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Nội dung bài học: ${lessonTopic.slice(0, 68)}`, 50, y + 23);
+              y += 50;
+            }
+
+            if (sections.length === 0) {
+              ctx.fillStyle = '#ecfdf5';
+              ctx.strokeStyle = '#a7f3d0';
+              ctx.fillRect(36, y, W - 72, 64);
+              ctx.strokeRect(36, y, W - 72, 64);
+              ctx.fillStyle = '#047857';
+              ctx.font = '800 18px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText('Lớp đi học đầy đủ, đúng giờ và hoàn thành tốt BTVN!', 56, y + 39);
+            } else {
+              sections.forEach((sec) => {
+                const rows = Math.ceil(sec.names.length / 2);
+                const sh = 46 + rows * 30 + 12;
+                ctx.fillStyle = sec.bg;
+                ctx.strokeStyle = sec.bd;
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(36, y, W - 72, sh);
+                ctx.strokeRect(36, y, W - 72, sh);
+                ctx.fillStyle = sec.color;
+                ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(sec.title, 52, y + 28);
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
+                const half = Math.ceil(sec.names.length / 2);
+                sec.names.forEach((nm, idx) => {
+                  const col = idx < half ? 0 : 1;
+                  const r = idx < half ? idx : idx - half;
+                  const nx = col === 0 ? 54 : (W / 2 + 12);
+                  const ny = y + 58 + r * 30;
+                  ctx.fillText(`${idx + 1}. ${nm}`, nx, ny);
+                });
+                y += sh + 16;
+              });
+            }
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, canvas.height - 22);
+          }
+        });
       });
       overlay.querySelector('#np-copy-zalo')?.addEventListener('click', () => {
         const val = overlay.querySelector('#np-text').value;
@@ -3533,6 +3656,8 @@
               <span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200">Ca muộn (≥19h15)</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="wk-png" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
+              <button type="button" id="wk-pdf" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
               ${global.Store.isAdmin() ? `<button type="button" id="wk-edit-all" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs">✎ Sửa TKB cố định</button>` : ''}
               <button type="button" id="wk-cur" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Tuần hiện tại</button>
               <button type="button" id="wk-next" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">Tuần sau →</button>
@@ -3606,6 +3731,117 @@
         root.querySelector('#wk-prev')?.addEventListener('click', () => openWeeklyScheduleModal(weekOffset - 1));
         root.querySelector('#wk-cur')?.addEventListener('click', () => openWeeklyScheduleModal(0));
         root.querySelector('#wk-next')?.addEventListener('click', () => openWeeklyScheduleModal(weekOffset + 1));
+        root.querySelector('#wk-png')?.addEventListener('click', () => {
+          const wkRange = `${days[0].dateText} — ${days[6].dateText}/${mon.getFullYear()}`;
+          openPngExportPreviewModal({
+            title: `Ảnh Thời khóa biểu tuần (${wkRange})`,
+            filename: `TKB_Tuan_${days[0].dateText.replace('/', '-')}_${mon.getFullYear()}.png`,
+            draw: (canvas) => {
+              const W = 960;
+              const colW = (W - 72 - 36) / 4;
+              const calcRowH = (slice) => {
+                const maxItems = Math.max(1, ...slice.map((d) => d.list.length));
+                return 48 + maxItems * 54 + 14;
+              };
+              const r1H = calcRowH(days.slice(0, 4));
+              const r2H = calcRowH(days.slice(4, 7));
+              const H = 136 + r1H + 16 + r2H + 56;
+              canvas.width = W;
+              canvas.height = Math.max(460, H);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, W, canvas.height);
+
+              const grad = ctx.createLinearGradient(0, 0, W, 114);
+              grad.addColorStop(0, '#1e3a8a');
+              grad.addColorStop(1, '#4f46e5');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, W, 114);
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT`, 36, 48);
+              ctx.fillStyle = '#dbeafe';
+              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`, 36, 82);
+
+              const drawDayCard = (d, bx, by, bw, bh) => {
+                ctx.fillStyle = d.isToday ? '#eef2ff' : '#f8fafc';
+                ctx.strokeStyle = d.isToday ? '#6366f1' : '#e2e8f0';
+                ctx.lineWidth = d.isToday ? 2 : 1.5;
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.strokeRect(bx, by, bw, bh);
+
+                ctx.fillStyle = d.isToday ? '#312e81' : '#0f172a';
+                ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`${d.label} (${d.dateText})`, bx + 12, by + 26);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(bx + 10, by + 36);
+                ctx.lineTo(bx + bw - 10, by + 36);
+                ctx.stroke();
+
+                if (d.list.length === 0) {
+                  ctx.fillStyle = '#94a3b8';
+                  ctx.font = '500 13px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.fillText('Trống lịch', bx + 12, by + 62);
+                } else {
+                  d.list.forEach((it, idx) => {
+                    const iy = by + 46 + idx * 54;
+                    const isOff = it.kind === 'cancelled';
+                    ctx.fillStyle = isOff ? '#fff1f2' : (it.kind === 'actual' ? '#ecfdf5' : '#ffffff');
+                    ctx.strokeStyle = isOff ? '#fecdd3' : (it.kind === 'actual' ? '#a7f3d0' : '#cbd5e1');
+                    ctx.lineWidth = 1;
+                    ctx.fillRect(bx + 10, iy, bw - 20, 46);
+                    ctx.strokeRect(bx + 10, iy, bw - 20, 46);
+
+                    ctx.fillStyle = isOff ? '#be123c' : '#1e293b';
+                    ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+                    const headTxt = isOff
+                      ? `Nghỉ: Nhóm ${it.groupCode}`
+                      : (it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} (B${it.session.sessionNumber})` : `Nhóm ${it.groupCode}`);
+                    ctx.fillText(headTxt, bx + 18, iy + 19);
+
+                    ctx.fillStyle = isOff ? '#9f1239' : '#475569';
+                    ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.fillText(isOff ? (it.off.reason || it.slotTxt).slice(0, 24) : it.slotTxt, bx + 18, iy + 37);
+                  });
+                }
+              };
+
+              days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 134, colW, r1H));
+              days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 134 + r1H + 16, colW, r2H));
+
+              ctx.fillStyle = '#64748b';
+              ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`, 36, canvas.height - 20);
+            }
+          });
+        });
+        root.querySelector('#wk-pdf')?.addEventListener('click', () => {
+          const wkRange = `${days[0].dateText} — ${days[6].dateText}/${mon.getFullYear()}`;
+          const html = `
+            <div class="doc-head">
+              <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
+              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+            </div>
+            <table>
+              <thead>
+                <tr>${days.map((d) => `<th style="width:14.28%">${esc(d.label)}<br><small>${esc(d.dateText)}</small></th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                <tr>
+                  ${days.map((d) => `<td style="vertical-align:top;padding:8px">${d.list.length === 0 ? '<span style="color:#94a3b8">Trống lịch</span>' : d.list.map((it) => {
+                    if (it.kind === 'cancelled') return `<div style="margin-bottom:6px;padding:6px;border:1px solid #fecdd3;background:#fff1f2;border-radius:6px"><b style="color:#be123c;text-decoration:line-through">Nhóm ${esc(it.groupCode)}</b><div style="font-size:11px;color:#9f1239">Nghỉ: ${esc(it.off.reason || it.slotTxt)}</div></div>`;
+                    const head = it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} (B${it.session.sessionNumber})` : `Nhóm ${it.groupCode}`;
+                    return `<div style="margin-bottom:6px;padding:6px;border:1px solid #cbd5e1;background:${it.kind === 'actual' ? '#ecfdf5' : '#f8fafc'};border-radius:6px"><b>${esc(head)}</b><div style="font-size:11px;color:#475569">${esc(it.slotTxt)}</div></div>`;
+                  }).join('')}</td>`).join('')}
+                </tr>
+              </tbody>
+            </table>
+          `;
+          openA4PrintWindow(`Thời khóa biểu tuần ${wkRange}`, html, true);
+        });
         root.querySelector('#wk-edit-all')?.addEventListener('click', () => openEditAllWeeklySchedulesModal(() => openWeeklyScheduleModal(weekOffset)));
         root.querySelector('#wk-reinfer')?.addEventListener('click', () => {
           confirmModal({
@@ -5152,6 +5388,8 @@
             <div id="bs-summary" class="font-bold text-indigo-950">Đang tính...</div>
             <div class="flex flex-wrap items-center gap-1.5">
               <input id="bs-title" placeholder="Tên bài KT (VD: KT Chương 2)..." class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs w-44" />
+              <button type="button" id="bs-png" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold">Ảnh PNG</button>
+              <button type="button" id="bs-pdf" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">PDF / In A4</button>
               <button type="button" id="bs-copy-zalo" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 font-bold">Copy bảng điểm</button>
               ${grp.zaloGroupUrl ? `<button type="button" id="bs-copy-open-zalo" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Copy & Mở nhóm Zalo</button>` : ''}
             </div>
@@ -5273,6 +5511,148 @@
           });
         });
 
+        root.querySelector('#bs-png')?.addEventListener('click', () => {
+          const title = (root.querySelector('#bs-title')?.value || '').trim();
+          const entries = collectEntries().map((e) => ({
+            name: e.studentName,
+            s1: e.score1 !== '' && !Number.isNaN(Number(e.score1)) ? Number(e.score1) : null,
+            s2: e.score2 !== '' && !Number.isNaN(Number(e.score2)) ? Number(e.score2) : null,
+            note: e.note || ''
+          })).filter((x) => x.s1 !== null || x.s2 !== null);
+          if (entries.length === 0) return showToast('Chưa có điểm nào để xuất ảnh!', 'error');
+          const s1List = entries.filter((x) => x.s1 !== null).sort((a, b) => b.s1 - a.s1);
+          const avg1 = s1List.length ? (s1List.reduce((a, x) => a + x.s1, 0) / s1List.length).toFixed(2) : '—';
+          const max1 = s1List.length ? s1List[0].s1 : '—';
+          const top3 = s1List.slice(0, 3);
+          openPngExportPreviewModal({
+            title: `Ảnh Bảng điểm — ${grp.name}${title ? ` (${title})` : ''}`,
+            filename: `BangDiem_${removeDiacritics(grp.code)}_${isoToday(0)}.png`,
+            zaloGroupUrl: grp.zaloGroupUrl || '',
+            draw: (canvas) => {
+              const W = 820;
+              const rows = Math.ceil(entries.length / 2);
+              const H = 225 + (top3.length ? 48 : 0) + 46 + rows * 34 + 62;
+              canvas.width = W;
+              canvas.height = Math.max(440, H);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, W, canvas.height);
+
+              const grad = ctx.createLinearGradient(0, 0, W, 124);
+              grad.addColorStop(0, '#1e3a8a');
+              grad.addColorStop(1, '#4f46e5');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, W, 124);
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 25px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`BẢNG ĐIỂM KIỂM TRA — ${grp.name.toUpperCase()}`, 36, 50);
+              ctx.fillStyle = '#dbeafe';
+              ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`${title ? title + '  ·  ' : ''}Năm học ${global.Store.data.termName}  ·  Ngày ${isoToVN(isoToday(0))}`, 36, 86);
+
+              let y = 142;
+              ctx.fillStyle = '#eef2ff';
+              ctx.strokeStyle = '#c7d2fe';
+              ctx.lineWidth = 1.5;
+              ctx.fillRect(36, y, W - 72, 46);
+              ctx.strokeRect(36, y, W - 72, 46);
+              ctx.fillStyle = '#312e81';
+              ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Số HS có điểm: ${entries.length}/${students.length}   ·   Điểm TB: ${avg1}   ·   Cao nhất: ${max1}`, 54, y + 29);
+              y += 58;
+
+              if (top3.length) {
+                ctx.fillStyle = '#fffbeb';
+                ctx.strokeStyle = '#fde68a';
+                ctx.fillRect(36, y, W - 72, 38);
+                ctx.strokeRect(36, y, W - 72, 38);
+                ctx.fillStyle = '#92400e';
+                ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`★ Tuyên dương: ${top3.map((x) => `${x.name} (${x.s1})`).join('  ·  ')}`.slice(0, 78), 52, y + 24);
+                y += 50;
+              }
+
+              // 2-column score table
+              const half = Math.ceil(entries.length / 2);
+              const colW = (W - 72 - 16) / 2;
+              [0, 1].forEach((c) => {
+                const cx = 36 + c * (colW + 16);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(cx, y, colW, 34);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText('#   Họ tên học sinh', cx + 10, y + 22);
+                ctx.fillText(showL2 ? 'L1 / L2' : 'Điểm', cx + colW - 68, y + 22);
+              });
+              y += 34;
+
+              entries.forEach((x, idx) => {
+                const c = idx < half ? 0 : 1;
+                const r = idx < half ? idx : idx - half;
+                const cx = 36 + c * (colW + 16);
+                const ry = y + r * 34;
+                ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f8fafc';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                ctx.fillRect(cx, ry, colW, 34);
+                ctx.strokeRect(cx, ry, colW, 34);
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(String(idx + 1), cx + 10, ry + 22);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(x.name.slice(0, 24), cx + 38, ry + 22);
+
+                const scStr = showL2 ? `${x.s1 ?? '—'} / ${x.s2 ?? '—'}` : `${x.s1 ?? '—'}`;
+                const hi = (x.s1 !== null && x.s1 >= 8) ? '#047857' : ((x.s1 !== null && x.s1 < 5) ? '#be123c' : '#1d4ed8');
+                ctx.fillStyle = hi;
+                ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(scStr, cx + colW - 68, ry + 22);
+              });
+
+              ctx.fillStyle = '#64748b';
+              ctx.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText('Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, canvas.height - 20);
+            }
+          });
+        });
+        root.querySelector('#bs-pdf')?.addEventListener('click', () => {
+          const title = (root.querySelector('#bs-title')?.value || '').trim();
+          const entries = collectEntries();
+          const s1Vals = entries.map((e) => e.score1).filter((v) => v !== '').map(Number).filter((n) => !Number.isNaN(n));
+          const avg1 = s1Vals.length ? (s1Vals.reduce((a, b) => a + b, 0) / s1Vals.length).toFixed(2) : '—';
+          const html = `
+            <div class="doc-head">
+              <h1>BẢNG ĐIỂM KIỂM TRA — ${esc(grp.name.toUpperCase())}${title ? ` (${esc(title)})` : ''}</h1>
+              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Điểm TB: <b>${avg1}</b> · Ngày in: ${esc(isoToVN(isoToday(0)))}</p>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:40px">STT</th>
+                  <th style="text-align:left">Họ tên học sinh</th>
+                  <th style="width:90px">Điểm L1</th>
+                  ${showL2 ? '<th style="width:90px">Điểm L2</th>' : ''}
+                  <th style="text-align:left">Nhận xét / Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${entries.map((e, i) => `
+                  <tr>
+                    <td style="text-align:center">${i + 1}</td>
+                    <td><b>${esc(e.studentName)}</b></td>
+                    <td style="text-align:center;font-weight:700">${esc(e.score1 !== '' ? e.score1 : '—')}</td>
+                    ${showL2 ? `<td style="text-align:center;font-weight:700">${esc(e.score2 !== '' ? e.score2 : '—')}</td>` : ''}
+                    <td>${esc(e.note || '')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+          openA4PrintWindow(`Bảng điểm ${grp.name}`, html, false);
+        });
         root.querySelector('#bs-copy-zalo')?.addEventListener('click', () => {
           const msg = buildZaloScoreMsg();
           if (!msg) return showToast('Chưa có điểm nào để xuất tin nhắn!', 'error');
@@ -5428,8 +5808,12 @@
           </div>
           <p class="text-[11px] text-slate-400">Nếu cột <b>Mã HS</b> để trống sẽ tự sinh mã mới; nếu khớp Mã HS đã có sẽ tự cập nhật mà không trùng lặp.</p>
 
-          <div class="pt-2 border-t border-slate-100 text-xs font-bold text-slate-500 uppercase">Đầu ra (Xuất Excel)</div>
+          <div class="pt-2 border-t border-slate-100 text-xs font-bold text-slate-500 uppercase">Đầu ra (Xuất Excel đẹp — chuẩn in A4)</div>
           <div class="grid grid-cols-1 gap-2">
+            <button type="button" id="ex-out-parent" class="w-full p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-left flex items-center justify-between">
+              <span>Xuất Excel gửi PH / HS nhóm ${esc(groupCode)} (gọn, đẹp)</span>
+              <span class="shrink-0">Tải về ↓</span>
+            </button>
             <button type="button" id="ex-out-info" class="w-full p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold text-left flex items-center justify-between">
               <span>Xuất Excel gọn để bổ sung thông tin HS (${esc(groupCode)})</span>
               <span class="shrink-0">Tải về ↓</span>
@@ -5438,7 +5822,7 @@
               Xuất Excel đầy đủ (kèm học phí) nhóm ${esc(groupCode)}
             </button>
             <button type="button" id="ex-out-all" class="w-full p-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold">
-              Xuất Excel toàn bộ các nhóm
+              Xuất Excel toàn bộ (mỗi nhóm 1 sheet riêng)
             </button>
           </div>
         </div>
@@ -5458,6 +5842,10 @@
               close();
             }
           });
+        });
+        root.querySelector('#ex-out-parent')?.addEventListener('click', () => {
+          global.ExcelIO.exportGroupParentExcel(groupCode);
+          close();
         });
         root.querySelector('#ex-out-info')?.addEventListener('click', () => {
           global.ExcelIO.exportStudentInfoSheet(groupCode);
@@ -6100,7 +6488,9 @@
       `,
       footerHtml: `
         <button type="button" id="ps-close" class="btn-secondary">Đóng</button>
-        <button type="button" id="ps-download-img" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Tải ảnh (.png)</button>
+        <button type="button" id="ps-excel-parent" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Excel PHHS</button>
+        <button type="button" id="ps-pdf" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
+        <button type="button" id="ps-download-img" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">Tải ảnh (.png)</button>
         <button type="button" id="ps-copy-img" class="hidden btn-primary">Copy ảnh PNG</button>
         <button type="button" id="ps-copy-text" class="btn-primary">Copy tin nhắn gửi PHHS</button>
       `,
@@ -6138,6 +6528,36 @@
         root.querySelector('#ps-tab-text')?.addEventListener('click', () => { viewTab = 'text'; refresh(); });
         root.querySelector('#ps-tab-img')?.addEventListener('click', () => { viewTab = 'image'; refresh(); });
         root.querySelector('#ps-close')?.addEventListener('click', close);
+        root.querySelector('#ps-excel-parent')?.addEventListener('click', () => {
+          global.ExcelIO.exportGroupParentExcel(groupCode);
+        });
+        root.querySelector('#ps-pdf')?.addEventListener('click', () => {
+          const chosen = selectedId === 'all' ? buckets : buckets.filter((b) => b.id === selectedId);
+          const html = `
+            <div class="doc-head">
+              <h1>THỐNG KÊ CÁC BUỔI HỌC — ${esc(grp.name.toUpperCase())}</h1>
+              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Lịch: ${esc(grp.scheduleLabel || '—')} · Cập nhật: ${esc(isoToVN(isoToday(0)))}</p>
+            </div>
+            <p style="margin:0 0 12px;font-size:13px"><b>Tổng quan:</b> Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi · Còn lại: ${totalLeft} buổi</p>
+            ${chosen.map((bk) => `
+              <h2 style="font-size:14px;margin:14px 0 6px;color:#1e3a8a">${esc(bk.name)} — Đã dạy ${bk.taughtSessions}/${bk.plannedSessions || '?'} buổi</h2>
+              <table>
+                <thead><tr><th style="width:70px">Buổi</th><th style="width:110px">Ngày học</th><th style="width:130px">Khung giờ</th><th style="text-align:left">Nội dung bài dạy</th></tr></thead>
+                <tbody>
+                  ${bk.sessions.length === 0 ? '<tr><td colspan="4" style="text-align:center;color:#94a3b8">Chưa có buổi học nào trong đợt này.</td></tr>' : bk.sessions.map((s) => `
+                    <tr>
+                      <td style="text-align:center"><b>Buổi ${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}</b></td>
+                      <td style="text-align:center">${esc(s.dateStr)}</td>
+                      <td style="text-align:center">${esc(shiftLabel(s.timeSlot || s.shift))}</td>
+                      <td>${esc(s.lessonTopic || '—')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `).join('')}
+          `;
+          openA4PrintWindow(`Thống kê buổi học ${grp.name}`, html, false);
+        });
 
         btnCopyText?.addEventListener('click', () => {
           copyText(ta.value).then(() => showToast('Đã copy tin nhắn thống kê các buổi! Dán gửi ngay vào nhóm Zalo PHHS.'));
@@ -7527,6 +7947,7 @@
       session_notice: global.Store.getMessageTemplate('session_notice'),
       cancel_group: global.Store.getMessageTemplate('cancel_group'),
       reschedule_group: global.Store.getMessageTemplate('reschedule_group'),
+      schedule_remind: global.Store.getMessageTemplate('schedule_remind'),
       absent: global.Store.getMessageTemplate('absent'),
       tuition_remind: global.Store.getMessageTemplate('tuition_remind'),
       makeup: global.Store.getMessageTemplate('makeup')
@@ -7600,6 +8021,29 @@
           NgayMoi: '20/12/2026',
           KhungGioMoiText: ' (14:15 - 16:15)',
           LyDoText: ' do trùng lịch thi trường'
+        }
+      },
+      {
+        key: 'schedule_remind',
+        title: 'Nhắc lịch học (nhóm)',
+        desc: 'Dùng khi bấm "🔔 Nhắc lịch" trong nhóm hoặc thẻ Ngày mai để nhắc lớp thời gian học & dặn dò mang tài liệu.',
+        vars: [
+          ['{TenNhom}', 'Tên nhóm'],
+          ['{TenNhomHoa}', 'Tên nhóm IN HOA'],
+          ['{Thu}', 'Thứ trong tuần'],
+          ['{Ngay}', 'Ngày học'],
+          ['{KhungGioText}', 'Khung giờ học'],
+          ['{DanDoText}', 'Dặn dò chuẩn bị (nếu có)'],
+          ['{TaiLieuText}', 'Link tài liệu (nếu có)']
+        ],
+        sample: {
+          TenNhom: 'Toán 10.3',
+          TenNhomHoa: 'TOÁN 10.3',
+          Thu: 'Chủ nhật',
+          Ngay: '20/12/2026',
+          KhungGioText: ' (07:00 - 09:00)',
+          DanDoText: '\n- Dặn dò: Mang theo đề cương Chương 3 và máy tính cầm tay.',
+          TaiLieuText: ''
         }
       },
       {
@@ -8246,7 +8690,11 @@
             <select id="mr-month" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800">
               ${months.map((m) => `<option value="${esc(m.key)}" ${m.key === selectedMonth ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
             </select>
-            <button type="button" id="mr-copy" class="btn-primary px-3.5 py-2 text-xs">Copy báo cáo tháng</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="mr-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
+              <button type="button" id="mr-pdf" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
+              <button type="button" id="mr-copy" class="btn-primary px-3.5 py-2 text-xs">Copy báo cáo</button>
+            </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500">Buổi đã dạy</div><div class="text-lg font-extrabold text-slate-900 mt-0.5">${rep.sessionsCount}</div></div>
@@ -8284,8 +8732,344 @@
             const rep = global.Store.getMonthlyReport(selectedMonth);
             copyText(buildText(rep, mObj.label)).then(() => showToast(`Đã copy báo cáo ${mObj.label}!`));
           });
+          root.querySelector('#mr-png')?.addEventListener('click', () => {
+            const mObj = months.find((m) => m.key === selectedMonth) || months[0];
+            const rep = global.Store.getMonthlyReport(selectedMonth);
+            openPngExportPreviewModal({
+              title: `Ảnh Báo cáo tổng kết ${mObj.label}`,
+              filename: `BaoCaoThang_${selectedMonth}.png`,
+              draw: (canvas) => {
+                const W = 800;
+                const H = canRev && rep.revenueTotal !== null ? 490 : 340;
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, W, H);
+
+                const grad = ctx.createLinearGradient(0, 0, W, 120);
+                grad.addColorStop(0, '#1e3a8a');
+                grad.addColorStop(1, '#4f46e5');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, 120);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 26px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`BÁO CÁO TỔNG KẾT ${mObj.label.toUpperCase()}`, 36, 52);
+                ctx.fillStyle = '#dbeafe';
+                ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`, 36, 88);
+
+                const cards = [
+                  { label: 'Buổi đã dạy', val: String(rep.sessionsCount), bg: '#f8fafc', fg: '#0f172a', bd: '#cbd5e1' },
+                  { label: 'Chuyên cần TB', val: `${rep.attendanceRate}%`, bg: '#ecfdf5', fg: '#047857', bd: '#a7f3d0' },
+                  { label: 'HS mới vào', val: `+${rep.newStudentsCount}`, bg: '#eff6ff', fg: '#1d4ed8', bd: '#bfdbfe' },
+                  { label: 'HS nghỉ học', val: String(rep.droppedStudentsCount), bg: '#fff1f2', fg: '#be123c', bd: '#fecdd3' }
+                ];
+                const bw = (W - 72 - 36) / 4;
+                cards.forEach((c, i) => {
+                  const bx = 36 + i * (bw + 12);
+                  ctx.fillStyle = c.bg;
+                  ctx.strokeStyle = c.bd;
+                  ctx.lineWidth = 1.5;
+                  ctx.fillRect(bx, 144, bw, 88);
+                  ctx.strokeRect(bx, 144, bw, 88);
+                  ctx.fillStyle = '#64748b';
+                  ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.fillText(c.label, bx + 14, 172);
+                  ctx.fillStyle = c.fg;
+                  ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.fillText(c.val, bx + 14, 212);
+                });
+
+                if (canRev && rep.revenueTotal !== null) {
+                  ctx.fillStyle = '#eef2ff';
+                  ctx.strokeStyle = '#c7d2fe';
+                  ctx.fillRect(36, 254, W - 72, 162);
+                  ctx.strokeRect(36, 254, W - 72, 162);
+                  ctx.fillStyle = '#312e81';
+                  ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.fillText(`TỔNG HỢP TÀI CHÍNH ${mObj.label.toUpperCase()}`, 54, 286);
+
+                  const lines = [
+                    [`Thực thu (${rep.paymentCount} giao dịch):`, global.Store.formatMoney(rep.revenueTotal), '#047857'],
+                    [`   · Tiền mặt / Chuyển khoản:`, `${global.Store.formatMoney(rep.revenueCash)}  /  ${global.Store.formatMoney(rep.revenueTransfer)}`, '#475569'],
+                    [`Tổng chi phí lớp học:`, global.Store.formatMoney(rep.expenseTotal), '#be123c'],
+                    [`Thực lãi tháng:`, global.Store.formatMoney(rep.netProfit), '#1e3a8a']
+                  ];
+                  lines.forEach(([k, v, col], idx) => {
+                    const ly = 320 + idx * 26;
+                    ctx.fillStyle = '#334155';
+                    ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.fillText(k, 54, ly);
+                    ctx.fillStyle = col;
+                    ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.fillText(v, 360, ly);
+                  });
+                }
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText('Báo cáo nội bộ — Toán Thầy Việt', 36, H - 22);
+              }
+            });
+          });
+          root.querySelector('#mr-pdf')?.addEventListener('click', () => {
+            const mObj = months.find((m) => m.key === selectedMonth) || months[0];
+            const rep = global.Store.getMonthlyReport(selectedMonth);
+            const html = `
+              <div class="doc-head">
+                <h1>BÁO CÁO TỔNG KẾT ${esc(mObj.label.toUpperCase())}</h1>
+                <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Ngày xuất: ${esc(isoToVN(isoToday(0)))}</p>
+              </div>
+              <table>
+                <thead><tr><th style="text-align:left">Chỉ tiêu</th><th style="text-align:right">Kết quả</th></tr></thead>
+                <tbody>
+                  <tr><td>Số buổi đã dạy trong tháng</td><td style="text-align:right"><b>${rep.sessionsCount} buổi</b></td></tr>
+                  <tr><td>Tỷ lệ chuyên cần trung bình</td><td style="text-align:right"><b>${rep.attendanceRate}%</b></td></tr>
+                  <tr><td>Học sinh nhập học mới</td><td style="text-align:right"><b>+${rep.newStudentsCount} em</b></td></tr>
+                  <tr><td>Học sinh nghỉ học</td><td style="text-align:right"><b>${rep.droppedStudentsCount} em</b></td></tr>
+                  ${canRev && rep.revenueTotal !== null ? `
+                    <tr><td>Tổng thực thu (${rep.paymentCount} giao dịch)</td><td style="text-align:right;color:#047857"><b>${esc(global.Store.formatMoney(rep.revenueTotal))}</b></td></tr>
+                    <tr><td>— Trong đó Tiền mặt / Chuyển khoản</td><td style="text-align:right">${esc(global.Store.formatMoney(rep.revenueCash))} / ${esc(global.Store.formatMoney(rep.revenueTransfer))}</td></tr>
+                    <tr><td>Tổng chi phí lớp học</td><td style="text-align:right;color:#be123c"><b>${esc(global.Store.formatMoney(rep.expenseTotal))}</b></td></tr>
+                    <tr><td><b>Thực lãi tháng</b></td><td style="text-align:right;color:#1e3a8a"><b>${esc(global.Store.formatMoney(rep.netProfit))}</b></td></tr>
+                  ` : ''}
+                </tbody>
+              </table>
+            `;
+            openA4PrintWindow(`Báo cáo ${mObj.label}`, html, false);
+          });
         };
         bind();
+      }
+    });
+  }
+
+  // ===== POPUP THÔNG BÁO / NHẮC LỊCH HỌC CỦA NHÓM (BUỔI SẮP TỚI HOẶC LỊCH CỐ ĐỊNH CẢ TUẦN) =====
+  function openScheduleReminderModal(groupCode, presetDateIso = '', presetSlot = '') {
+    const grp = global.Store.getGroup(groupCode);
+    if (!grp) return;
+    const slots = global.Store.data.timeSlots || [];
+    let targetIso = presetDateIso || isoToday(0);
+    let targetSlot = presetSlot || grp.defaultSlot || slots[0] || '';
+    if (!presetDateIso) {
+      for (let off = 0; off <= 14; off++) {
+        const sc = global.Store.getScheduledGroupsForOffset(off);
+        const found = (sc.items || []).find((it) => it.group.code === groupCode && !it.offRecord);
+        if (found) {
+          targetIso = isoToday(off);
+          targetSlot = found.defaultSlot || targetSlot;
+          break;
+        }
+      }
+    }
+    const dayNames = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    const getDayLabel = (iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+      if (!m) return 'Hôm nay';
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return dayNames[dt.getDay()] || '';
+    };
+    const fullTkb = (global.Store.formatWeeklyScheduleLabel && grp.weeklySchedule && grp.weeklySchedule.length > 0)
+      ? global.Store.formatWeeklyScheduleLabel(grp.weeklySchedule)
+      : (grp.scheduleLabel || targetSlot || 'theo lịch lớp');
+
+    let mode = 'next'; // 'next' | 'weekly'
+    const buildMsg = (dIso, sl, noteTxt, linkTxt) => {
+      if (mode === 'weekly') {
+        const lines = [
+          `THÔNG BÁO LỊCH HỌC CỐ ĐỊNH — ${grp.name.toUpperCase()}`,
+          `Thầy gửi lại lịch học hàng tuần của ${grp.name} để các em và phụ huynh tiện theo dõi:`,
+          `- Lịch học cố định: ${fullTkb}`
+        ];
+        if (noteTxt) lines.push(`- Lưu ý / Dặn dò: ${noteTxt}`);
+        if (linkTxt) lines.push(`- Tài liệu học tập: ${linkTxt}`);
+        lines.push('', 'Các em chú ý sắp xếp thời gian tham gia đầy đủ và đúng giờ nhé!');
+        return lines.join('\n');
+      }
+      return global.Store.renderMessageTemplate('schedule_remind', {
+        TenNhom: grp.name,
+        TenNhomHoa: grp.name.toUpperCase(),
+        Thu: getDayLabel(dIso),
+        Ngay: isoToVN(dIso),
+        KhungGioText: sl ? ` (${sl})` : '',
+        DanDoText: noteTxt ? `\n- Dặn dò: ${noteTxt}` : '',
+        TaiLieuText: linkTxt ? `\n- Tài liệu chuẩn bị: ${linkTxt}` : ''
+      });
+    };
+
+    openModal({
+      title: `Thông báo / Nhắc lịch học — ${grp.name}`,
+      size: 'md',
+      bodyHtml: `
+        <div class="space-y-3 text-xs">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-extrabold w-full sm:w-auto">
+            <button type="button" data-sr-mode="next" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-xs">Nhắc buổi sắp tới</button>
+            <button type="button" data-sr-mode="weekly" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600">Lịch cố định cả tuần</button>
+          </div>
+
+          <div id="sr-next-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ngày học</label>
+              <input id="sr-date" type="date" value="${esc(targetIso)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Khung giờ</label>
+              <select id="sr-slot" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                ${[...new Set([targetSlot, ...slots].filter(Boolean))].map((sl) => `<option value="${esc(sl)}" ${sl === targetSlot ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Dặn dò chuẩn bị (tùy chọn)</label>
+              <input id="sr-note" placeholder="VD: Mang đề cương Chương 3, máy tính..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Link tài liệu (tùy chọn)</label>
+              <input id="sr-link" placeholder="Link Google Drive / PDF..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-600">Nội dung tin nhắn gửi nhóm Zalo:</label>
+              ${global.Store.isAdmin() ? `<button type="button" id="sr-edit-tpl" class="text-[11px] font-bold text-indigo-600 hover:underline">⚙ Sửa mẫu tin</button>` : ''}
+            </div>
+            <textarea id="sr-msg" rows="7" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 text-xs leading-relaxed font-medium text-slate-800"></textarea>
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" id="sr-close" class="btn-secondary">Đóng</button>
+        <button type="button" id="sr-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG Lịch học</button>
+        <button type="button" id="sr-copy" class="${grp.zaloGroupUrl ? 'btn-soft' : 'btn-primary'}">Copy tin nhắc</button>
+        ${grp.zaloGroupUrl ? `<button type="button" id="sr-copy-zalo" class="btn-primary">Copy & Mở nhóm Zalo</button>` : ''}
+      `,
+      onMount: (root, close) => {
+        const refresh = () => {
+          const dIso = root.querySelector('#sr-date')?.value || targetIso;
+          const sl = root.querySelector('#sr-slot')?.value || targetSlot;
+          const noteTxt = (root.querySelector('#sr-note')?.value || '').trim();
+          const linkTxt = (root.querySelector('#sr-link')?.value || '').trim();
+          root.querySelector('#sr-next-fields')?.classList.toggle('hidden', mode !== 'next');
+          root.querySelectorAll('[data-sr-mode]').forEach((b) => {
+            const on = b.dataset.srMode === mode;
+            b.className = on
+              ? 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-xs'
+              : 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-slate-600';
+          });
+          root.querySelector('#sr-msg').value = buildMsg(dIso, sl, noteTxt, linkTxt);
+        };
+        root.querySelectorAll('[data-sr-mode]').forEach((b) => b.addEventListener('click', () => {
+          mode = b.dataset.srMode;
+          refresh();
+        }));
+        ['#sr-date', '#sr-slot', '#sr-note', '#sr-link'].forEach((id) => {
+          root.querySelector(id)?.addEventListener('input', refresh);
+          root.querySelector(id)?.addEventListener('change', refresh);
+        });
+        refresh();
+        root.querySelector('#sr-edit-tpl')?.addEventListener('click', () => {
+          close();
+          openMessageTemplatesModal('schedule_remind');
+        });
+        root.querySelector('#sr-close')?.addEventListener('click', close);
+        root.querySelector('#sr-png')?.addEventListener('click', () => {
+          const dIso = root.querySelector('#sr-date')?.value || targetIso;
+          const sl = root.querySelector('#sr-slot')?.value || targetSlot;
+          const noteTxt = (root.querySelector('#sr-note')?.value || '').trim();
+          const linkTxt = (root.querySelector('#sr-link')?.value || '').trim();
+          openPngExportPreviewModal({
+            title: `Ảnh Thông báo lịch học — ${grp.name}`,
+            filename: `LichHoc_${removeDiacritics(grp.code)}_${dIso}.png`,
+            zaloGroupUrl: grp.zaloGroupUrl || '',
+            draw: (canvas) => {
+              const W = 800;
+              const H = 370 + (noteTxt ? 44 : 0) + (linkTxt ? 38 : 0);
+              canvas.width = W;
+              canvas.height = H;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, W, H);
+
+              const grad = ctx.createLinearGradient(0, 0, W, 130);
+              grad.addColorStop(0, '#1e3a8a');
+              grad.addColorStop(1, '#4f46e5');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, W, 130);
+
+              ctx.fillStyle = '#fef08a';
+              ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC', 36, 40);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(grp.name.toUpperCase(), 36, 82);
+              ctx.fillStyle = '#dbeafe';
+              ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(`Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}`, 36, 110);
+
+              let y = 152;
+              ctx.fillStyle = '#eef2ff';
+              ctx.strokeStyle = '#c7d2fe';
+              ctx.lineWidth = 2;
+              ctx.fillRect(36, y, W - 72, 102);
+              ctx.strokeRect(36, y, W - 72, 102);
+
+              ctx.fillStyle = '#4338ca';
+              ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText(mode === 'weekly' ? 'THỜI KHÓA BIỂU CỐ ĐỊNH:' : 'THỜI GIAN BUỔI HỌC SẮP TỚI:', 56, y + 32);
+
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
+              const mainLine = mode === 'weekly'
+                ? fullTkb.slice(0, 48)
+                : `${getDayLabel(dIso)}, ngày ${isoToVN(dIso)}  ·  ${sl || ''}`;
+              ctx.fillText(mainLine, 56, y + 72);
+              y += 120;
+
+              if (noteTxt) {
+                ctx.fillStyle = '#fffbeb';
+                ctx.strokeStyle = '#fde68a';
+                ctx.fillRect(36, y, W - 72, 36);
+                ctx.strokeRect(36, y, W - 72, 36);
+                ctx.fillStyle = '#92400e';
+                ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`Dặn dò: ${noteTxt.slice(0, 70)}`, 52, y + 23);
+                y += 46;
+              }
+              if (linkTxt) {
+                ctx.fillStyle = '#f8fafc';
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.fillRect(36, y, W - 72, 34);
+                ctx.strokeRect(36, y, W - 72, 34);
+                ctx.fillStyle = '#1d4ed8';
+                ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(`Tài liệu: ${linkTxt.slice(0, 74)}`, 52, y + 22);
+                y += 42;
+              }
+
+              ctx.fillStyle = '#475569';
+              ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText('Các em chú ý mang đầy đủ vở, tài liệu và đến đúng giờ nhé!', 36, H - 30);
+            }
+          });
+        });
+        root.querySelector('#sr-copy')?.addEventListener('click', () => {
+          copyText(root.querySelector('#sr-msg').value).then(() => {
+            showToast(`Đã copy tin nhắc lịch học ${grp.name}!`);
+            close();
+          });
+        });
+        root.querySelector('#sr-copy-zalo')?.addEventListener('click', () => {
+          copyText(root.querySelector('#sr-msg').value).then(() => {
+            showToast(`Đã copy tin nhắc lịch & mở nhóm Zalo ${grp.name}!`);
+            window.open(grp.zaloGroupUrl, '_blank', 'noopener');
+            close();
+          });
+        });
       }
     });
   }
@@ -8332,6 +9116,112 @@
     });
   }
 
+  // ===== HELPER CHUNG: XEM TRƯỚC & COPY/TẢI ẢNH PNG + IN/XUẤT PDF A4 =====
+  function openPngExportPreviewModal({ title, filename, draw, zaloGroupUrl = '', onCopied = null }) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-backdrop';
+    overlay.dataset.topOverlay = 'true';
+    overlay.style.zIndex = '86';
+    const closeOv = () => overlay.remove();
+
+    overlay.innerHTML = `
+      <div class="modal-box modal-lg" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h3>${esc(title || 'Xuất ảnh PNG')}</h3>
+          <button type="button" id="png-ex-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+        </div>
+        <div class="modal-body space-y-2.5 text-center">
+          <div class="max-h-[480px] overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50 p-2">
+            <canvas id="png-ex-canvas" class="w-full max-w-2xl mx-auto rounded-xl shadow-xs"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500">Bấm <b>Copy ảnh (dán Zalo)</b> rồi nhấn <b>Ctrl+V</b> trong Zalo, hoặc bấm <b>Tải ảnh (.png)</b> để lưu về máy / iPhone.</p>
+        </div>
+        <div class="modal-footer flex-wrap">
+          <button type="button" id="png-ex-close" class="btn-secondary">Đóng</button>
+          <button type="button" id="png-ex-dl" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Tải ảnh (.png)</button>
+          <button type="button" id="png-ex-copy" class="${zaloGroupUrl ? 'btn-soft' : 'btn-primary'}">Copy ảnh (dán Zalo)</button>
+          ${zaloGroupUrl ? `<button type="button" id="png-ex-copy-zalo" class="btn-primary">Copy ảnh & Mở nhóm Zalo</button>` : ''}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const canvas = overlay.querySelector('#png-ex-canvas');
+    try { draw(canvas); } catch (e) { console.error(e); }
+
+    const dlImage = () => {
+      const a = document.createElement('a');
+      a.download = filename || `ToanThayViet_${isoToday(0)}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    const copyImage = (openZalo = false) => {
+      canvas.toBlob(async (blob) => {
+        let copied = false;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copied = true;
+        } catch {}
+        if (typeof onCopied === 'function') onCopied();
+        if (copied) {
+          showToast(openZalo ? 'Đã copy ảnh & mở nhóm Zalo! Nhấn Ctrl+V để gửi.' : 'Đã copy ảnh! Mở Zalo và nhấn Ctrl+V để gửi.');
+        } else {
+          dlImage();
+          showToast('Trình duyệt không hỗ trợ copy ảnh trực tiếp — đã tự động tải ảnh về máy!', 'info');
+        }
+        if (openZalo && zaloGroupUrl) window.open(zaloGroupUrl, '_blank', 'noopener');
+      });
+    };
+
+    overlay.querySelector('#png-ex-x')?.addEventListener('click', closeOv);
+    overlay.querySelector('#png-ex-close')?.addEventListener('click', closeOv);
+    overlay.querySelector('#png-ex-dl')?.addEventListener('click', () => {
+      dlImage();
+      if (typeof onCopied === 'function') onCopied();
+      showToast('Đã tải ảnh PNG về máy!');
+    });
+    overlay.querySelector('#png-ex-copy')?.addEventListener('click', () => copyImage(false));
+    overlay.querySelector('#png-ex-copy-zalo')?.addEventListener('click', () => copyImage(true));
+  }
+
+  function openA4PrintWindow(title, bodyHtml, landscape = true) {
+    const win = window.open('', '_blank', 'width=1024,height=760');
+    if (!win) return showToast('Trình duyệt đang chặn cửa sổ in PDF. Vui lòng cho phép popup rồi thử lại!', 'warning');
+    const html = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>${esc(title)}</title>
+  <style>
+    @page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; background: #fff; }
+    .no-print { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; }
+    .no-print button { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; background: #fff; }
+    .no-print button.primary { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .doc-head { margin-bottom: 14px; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; }
+    .doc-head h1 { margin: 0 0 4px; font-size: 18px; color: #1e3a8a; }
+    .doc-head p { margin: 0; font-size: 12px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+    th { background: #1e3a8a; color: #fff; font-weight: 700; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    @media print { .no-print { display: none !important; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button type="button" onclick="window.close()">Đóng</button>
+    <button type="button" class="primary" onclick="window.print()">In / Lưu PDF (A4)</button>
+  </div>
+  ${bodyHtml}
+  <script>setTimeout(function(){ window.print(); }, 250);</script>
+</body>
+</html>`;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
@@ -8346,6 +9236,7 @@
     openBatchCustomFeeModal,
     openMessageTemplatesModal,
     openRescheduleGroupModal,
+    openScheduleReminderModal,
     openCurriculumProgressModal,
     openTrialStudentsModal,
     openMonthlyReportModal,
