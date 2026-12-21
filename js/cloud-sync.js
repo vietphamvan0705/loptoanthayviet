@@ -49,7 +49,7 @@
 
   function buildPushSetupSql(workspaceId) {
     const ws = String(workspaceId || 'lop-toan-thay-viet').replace(/'/g, "''");
-    return `-- Chạy 1 lần trong Supabase -> SQL Editor -> Run (để lưu thiết bị iPhone nhận thông báo màn hình khóa)
+    return `-- Chạy 1 lần trong Supabase -> SQL Editor -> Run (tạo bảng thiết bị + chống gửi trùng + cấp quyền service_role)
 create table if not exists public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   workspace_id text not null default '${ws}',
@@ -60,41 +60,223 @@ create table if not exists public.push_subscriptions (
   updated_at timestamptz not null default now()
 );
 
-grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on table public.push_subscriptions to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.push_subscriptions to anon, authenticated, service_role;
+grant select on table public.app_workspaces to service_role;
 alter table public.push_subscriptions enable row level security;
 
 drop policy if exists "Allow push_sub all" on public.push_subscriptions;
-create policy "Allow push_sub all" on public.push_subscriptions for all using (true) with check (true);`;
+create policy "Allow push_sub all" on public.push_subscriptions for all using (true) with check (true);
+
+create table if not exists public.push_sent_log (
+  dedup_key text primary key,
+  created_at timestamptz not null default now()
+);
+grant select, insert, delete on table public.push_sent_log to service_role;`;
   }
 
   function buildPushEdgeFunctionCode() {
-    return `// Supabase Edge Function: send-class-push (Deploy trên Supabase -> Edge Functions)
+    return `// Supabase Edge Function: send-class-push (Hỗ trợ cả gửi tay Test & tự động 24/7 qua pg_cron)
 // Đặt Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT="mailto:admin@loptoanthayviet.vn"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-Deno.serve(async (req) => {
-  const { workspace_id, title, body, url } = await req.json();
-  webpush.setVapidDetails(
-    Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com",
-    Deno.env.get("VAPID_PUBLIC_KEY")!,
-    Deno.env.get("VAPID_PRIVATE_KEY")!
-  );
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: subs } = await sb.from("push_subscriptions").select("endpoint, subscription").eq("workspace_id", workspace_id);
-  let sent = 0;
-  for (const row of subs || []) {
-    try {
-      await webpush.sendNotification(row.subscription, JSON.stringify({ title, body, url: url || "./" }));
-      sent++;
-    } catch (e) {
-      if (e?.statusCode === 410 || e?.statusCode === 404) {
-        await sb.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
-      }
+function getVNNow(offsetDays = 0) {
+  const now = new Date(Date.now() + 7 * 3600 * 1000 + offsetDays * 86400 * 1000);
+  const dow = now.getUTCDay();
+  const vnDay = dow === 0 ? "Chủ nhật" : \`Thứ \${dow + 1}\`;
+  const d = now.getUTCDate();
+  const m = now.getUTCMonth() + 1;
+  const y = now.getUTCFullYear();
+  return {
+    dow,
+    vnDay,
+    dateVN: \`\${d}/\${m}/\${y}\`,
+    dateVNPad: \`\${String(d).padStart(2, "0")}/\${String(m).padStart(2, "0")}/\${y}\`,
+    nowMin: now.getUTCHours() * 60 + now.getUTCMinutes(),
+  };
+}
+
+function parseStartMin(slotStr: string): number | null {
+  const m = String(slotStr || "").match(/(\\d{1,2})\\s*[:hH]\\s*(\\d{2})?/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2] || 0);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return hh * 60 + mm;
+}
+
+function parseDowsFromLabel(label: string): number[] {
+  const txt = String(label || "").toLowerCase();
+  const out: number[] = [];
+  if (txt.includes("chủ nhật") || /\\bcn\\b/.test(txt)) out.push(0);
+  for (let d = 2; d <= 7; d++) {
+    if (new RegExp(\`(thứ|t)\\\\s*\${d}\\\\b\`).test(txt)) out.push(d - 1);
+  }
+  return out;
+}
+
+function getScheduledForDay(data: any, dayInfo: ReturnType<typeof getVNNow>) {
+  const groups = Array.isArray(data?.groups) ? data.groups : [];
+  const students = Array.isArray(data?.students) ? data.students : [];
+  const cancelled = Array.isArray(data?.cancelledSessions) ? data.cancelledSessions : [];
+  const items: { code: string; name: string; slot: string; activeCount: number }[] = [];
+
+  for (const g of groups) {
+    const isOff = cancelled.some(
+      (c: any) => c.groupCode === g.code && (c.dateStr === dayInfo.dateVN || c.dateStr === dayInfo.dateVNPad)
+    );
+    if (isOff) continue;
+
+    let slots: string[] = [];
+    if (Array.isArray(g.weeklySchedule) && g.weeklySchedule.length > 0) {
+      slots = g.weeklySchedule
+        .filter((ws: any) => Number(ws.day) === dayInfo.dow)
+        .map((ws: any) => String(ws.slot || g.defaultSlot || "17:00 - 19:00").trim());
+    } else if (parseDowsFromLabel(g.scheduleLabel).includes(dayInfo.dow)) {
+      slots = [String(g.defaultSlot || "17:00 - 19:00").trim()];
+    }
+    if (slots.length === 0) continue;
+
+    const activeCount = students.filter((s: any) => s.groupCode === g.code && s.status === "active").length;
+    for (const slot of slots) {
+      items.push({ code: g.code, name: g.name || g.code, slot, activeCount });
     }
   }
-  return new Response(JSON.stringify({ ok: true, sent }), { headers: { "Content-Type": "application/json" } });
+  return items;
+}
+
+Deno.serve(async (req) => {
+  try {
+    const bodyJson = await req.json().catch(() => ({}));
+    const subject = (Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com").trim();
+    const pubKey = (Deno.env.get("VAPID_PUBLIC_KEY") || "").trim();
+    const privKey = (Deno.env.get("VAPID_PRIVATE_KEY") || "").trim();
+    webpush.setVapidDetails(subject, pubKey, privKey);
+
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    // Chế độ 1: Gửi trực tiếp (Test hoặc Webhook gọi)
+    if (bodyJson?.title && bodyJson?.body && bodyJson?.mode !== "cron") {
+      const wsId = bodyJson.workspace_id || "toan-viet-2026";
+      const { data: subs, error: dbErr } = await sb
+        .from("push_subscriptions")
+        .select("endpoint, subscription")
+        .eq("workspace_id", wsId);
+      if (dbErr) {
+        return new Response(JSON.stringify({ ok: false, step: "db", dbErr }), {
+          status: 500, headers: { "Content-Type": "application/json" },
+        });
+      }
+      let sent = 0;
+      const errors: unknown[] = [];
+      for (const row of subs || []) {
+        try {
+          await webpush.sendNotification(
+            row.subscription,
+            JSON.stringify({ title: bodyJson.title, body: bodyJson.body, url: bodyJson.url || "./", tag: bodyJson.tag })
+          );
+          sent++;
+        } catch (e: any) {
+          errors.push({ statusCode: e?.statusCode, message: e?.message || String(e), body: e?.body });
+          if (e?.statusCode === 410 || e?.statusCode === 404) {
+            await sb.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
+          }
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, total: (subs || []).length, sent, errors }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // Chế độ 2: Chạy tự động 24/7 theo lịch (pg_cron mỗi 5 phút)
+    const { data: subs, error: subErr } = await sb
+      .from("push_subscriptions")
+      .select("workspace_id, device_id, endpoint, subscription, settings");
+    if (subErr) {
+      return new Response(JSON.stringify({ ok: false, step: "subs", subErr }), {
+        status: 500, headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const today = getVNNow(0);
+    const tomorrow = getVNNow(1);
+    const wsCache = new Map<string, any>();
+    let sent = 0;
+    const errors: unknown[] = [];
+
+    const trySendOnce = async (row: any, dedupKey: string, payload: Record<string, any>) => {
+      const { error: insErr } = await sb.from("push_sent_log").insert({ dedup_key: dedupKey });
+      if (insErr) return; // Đã gửi trước đó hoặc lỗi trùng khóa -> bỏ qua
+      try {
+        await webpush.sendNotification(row.subscription, JSON.stringify(payload));
+        sent++;
+      } catch (e: any) {
+        errors.push({ statusCode: e?.statusCode, message: e?.message || String(e) });
+        if (e?.statusCode === 410 || e?.statusCode === 404) {
+          await sb.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
+        }
+      }
+    };
+
+    for (const row of subs || []) {
+      const wsId = row.workspace_id || "toan-viet-2026";
+      if (!wsCache.has(wsId)) {
+        const { data: wsRow } = await sb.from("app_workspaces").select("data").eq("workspace_id", wsId).maybeSingle();
+        wsCache.set(wsId, wsRow?.data || null);
+      }
+      const wsData = wsCache.get(wsId);
+      if (!wsData) continue;
+
+      const cfg = row.settings || {};
+      const devKey = row.device_id || row.endpoint.slice(-16);
+
+      // 1) Nhắc trước giờ dạy ~15 phút (cửa sổ 10..20 phút trước giờ bắt đầu)
+      if (cfg.beforeClass15m !== false) {
+        const todayItems = getScheduledForDay(wsData, today);
+        for (const it of todayItems) {
+          const startMin = parseStartMin(it.slot);
+          if (startMin === null) continue;
+          const diff = startMin - today.nowMin;
+          if (diff >= 10 && diff <= 20) {
+            const key = \`\${wsId}:\${devKey}:\${today.dateVN}:\${it.code}:\${it.slot}:15m\`;
+            await trySendOnce(row, key, {
+              title: \`⏰ Sắp đến giờ dạy (\${it.slot})\`,
+              body: \`Nhóm \${it.name} (\${it.activeCount} HS) bắt đầu sau \${diff} phút. Chạm để mở điểm danh!\`,
+              tag: \`class-15m-\${it.code}-\${today.dateVN}\`,
+              url: "./",
+            });
+          }
+        }
+      }
+
+      // 2) Nhắc lịch dạy ngày mai vào buổi tối
+      if (cfg.eveningTomorrow !== false) {
+        const targetMin = parseStartMin(cfg.eveningTime || "20:30") ?? (20 * 60 + 30);
+        if (today.nowMin >= targetMin && today.nowMin <= targetMin + 15) {
+          const tmrItems = getScheduledForDay(wsData, tomorrow);
+          if (tmrItems.length > 0) {
+            const key = \`\${wsId}:\${devKey}:\${tomorrow.dateVN}:evening\`;
+            const summary = tmrItems.map((x) => \`\${x.slot} · \${x.name} (\${x.activeCount} HS)\`).join(" | ");
+            await trySendOnce(row, key, {
+              title: \`📅 Lịch dạy ngày mai (\${tomorrow.vnDay}, \${tomorrow.dateVN})\`,
+              body: summary,
+              tag: \`evening-\${tomorrow.dateVN}\`,
+              url: "./",
+            });
+          }
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({ ok: true, mode: "cron", vnNow: today, sent, errors }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err: any) {
+    return new Response(JSON.stringify({ ok: false, fatal: err?.message || String(err) }), {
+      status: 500, headers: { "Content-Type": "application/json" },
+    });
+  }
 });`;
   }
 
@@ -468,7 +650,21 @@ end $$;`;
 
     // ===== THÔNG BÁO MÀN HÌNH KHÓA iPHONE (WEB PUSH + TEST NHANH) =====
     getPushSettings,
-    savePushSettings,
+    savePushSettings(patch) {
+      const next = savePushSettings(patch);
+      try {
+        const cfg = loadConfig();
+        if (cfg && this.client && this.deviceId) {
+          this.client
+            .from(PUSH_TABLE)
+            .update({ settings: next, updated_at: new Date().toISOString() })
+            .eq('workspace_id', cfg.workspaceId)
+            .eq('device_id', this.deviceId)
+            .then(() => {}, () => {});
+        }
+      } catch {}
+      return next;
+    },
     getVapidPublicKey,
     setVapidPublicKey,
     buildPushSetupSql,
