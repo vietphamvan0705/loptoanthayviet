@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ql-lop-hoc-them-v52';
+const CACHE_NAME = 'ql-lop-hoc-them-v53';
 const ASSETS = [
   './',
   './index.html',
@@ -48,5 +48,45 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+// ===== NHẬN THÔNG BÁO ĐẨY HIỆN LÊN MÀN HÌNH KHÓA iPHONE / ANDROID / PC =====
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Toán Thầy Việt', body: 'Bạn có thông báo lịch dạy / học phí mới.', url: './' };
+  try {
+    if (event.data) {
+      const txt = event.data.text();
+      try {
+        const obj = JSON.parse(txt);
+        payload = { ...payload, ...obj };
+      } catch {
+        if (txt) payload.body = txt;
+      }
+    }
+  } catch {}
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title || 'Toán Thầy Việt', {
+      body: payload.body || '',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: payload.tag || 'toan-thay-viet-notice',
+      renotify: true,
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
   );
 });

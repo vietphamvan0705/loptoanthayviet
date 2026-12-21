@@ -7,6 +7,96 @@
   const SEPAY_SECRET_KEY = 'ql_sepay_secret_v1';
   const SEPAY_AUTO_KEY = 'ql_sepay_auto_v1';
   const LOCAL_TX_KEY = 'ql_local_bank_tx_v1';
+  const PUSH_TABLE = 'push_subscriptions';
+  const PUSH_CFG_KEY = 'ql_push_cfg_v1';
+  const VAPID_PUB_KEY = 'ql_vapid_pub_v1';
+
+  function getPushSettings() {
+    const def = { beforeClass15m: true, eveningTomorrow: true, sepayPaid: true, eveningTime: '20:30' };
+    try {
+      const raw = localStorage.getItem(PUSH_CFG_KEY);
+      return raw ? { ...def, ...JSON.parse(raw) } : def;
+    } catch { return def; }
+  }
+
+  function savePushSettings(patch) {
+    const next = { ...getPushSettings(), ...(patch || {}) };
+    try { localStorage.setItem(PUSH_CFG_KEY, JSON.stringify(next)); } catch {}
+    return next;
+  }
+
+  function getVapidPublicKey() {
+    try { return localStorage.getItem(VAPID_PUB_KEY) || ''; } catch { return ''; }
+  }
+
+  function setVapidPublicKey(val) {
+    const clean = String(val || '').trim();
+    try {
+      if (clean) localStorage.setItem(VAPID_PUB_KEY, clean);
+      else localStorage.removeItem(VAPID_PUB_KEY);
+    } catch {}
+    return clean;
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  function buildPushSetupSql(workspaceId) {
+    const ws = String(workspaceId || 'lop-toan-thay-viet').replace(/'/g, "''");
+    return `-- Chạy 1 lần trong Supabase -> SQL Editor -> Run (để lưu thiết bị iPhone nhận thông báo màn hình khóa)
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id text not null default '${ws}',
+  device_id text not null,
+  endpoint text not null unique,
+  subscription jsonb not null,
+  settings jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.push_subscriptions to anon, authenticated;
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "Allow push_sub all" on public.push_subscriptions;
+create policy "Allow push_sub all" on public.push_subscriptions for all using (true) with check (true);`;
+  }
+
+  function buildPushEdgeFunctionCode() {
+    return `// Supabase Edge Function: send-class-push (Deploy trên Supabase -> Edge Functions)
+// Đặt Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT="mailto:admin@loptoanthayviet.vn"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+
+Deno.serve(async (req) => {
+  const { workspace_id, title, body, url } = await req.json();
+  webpush.setVapidDetails(
+    Deno.env.get("VAPID_SUBJECT") || "mailto:admin@example.com",
+    Deno.env.get("VAPID_PUBLIC_KEY")!,
+    Deno.env.get("VAPID_PRIVATE_KEY")!
+  );
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: subs } = await sb.from("push_subscriptions").select("endpoint, subscription").eq("workspace_id", workspace_id);
+  let sent = 0;
+  for (const row of subs || []) {
+    try {
+      await webpush.sendNotification(row.subscription, JSON.stringify({ title, body, url: url || "./" }));
+      sent++;
+    } catch (e) {
+      if (e?.statusCode === 410 || e?.statusCode === 404) {
+        await sb.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
+      }
+    }
+  }
+  return new Response(JSON.stringify({ ok: true, sent }), { headers: { "Content-Type": "application/json" } });
+});`;
+  }
 
   function getSepaySecret() {
     let s = '';
@@ -375,6 +465,93 @@ end $$;`;
     isAutoApplyEnabled,
     setAutoApplyEnabled,
     buildSepaySetupSql,
+
+    // ===== THÔNG BÁO MÀN HÌNH KHÓA iPHONE (WEB PUSH + TEST NHANH) =====
+    getPushSettings,
+    savePushSettings,
+    getVapidPublicKey,
+    setVapidPublicKey,
+    buildPushSetupSql,
+    buildPushEdgeFunctionCode,
+
+    getPushPermissionStatus() {
+      if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+      return Notification.permission; // 'default' | 'granted' | 'denied'
+    },
+
+    async subscribeWebPush() {
+      if (typeof window === 'undefined' || !('Notification' in window)) {
+        return { ok: false, message: 'Trên iPhone, bạn cần bấm Chia sẻ → "Thêm vào MH chính" rồi mở app từ biểu tượng mới bật được thông báo.' };
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        return { ok: false, message: 'Bạn chưa cấp quyền Thông báo. Vào Cài đặt iPhone → Thông báo → Toán Thầy Việt để bật.' };
+      }
+      const vapidPub = getVapidPublicKey();
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        return { ok: true, localOnly: true, message: 'Đã cấp quyền thông báo trên máy!' };
+      }
+      if (!vapidPub) {
+        return { ok: true, localOnly: true, message: 'Đã cấp quyền thông báo! (Có thể test hẹn 5 giây ngay; muốn tự động 24/7 khi tắt app thì điền VAPID Public Key từ Supabase).' };
+      }
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidPub)
+          });
+        }
+        const cfg = loadConfig();
+        if (cfg && this.client && sub) {
+          const subJson = sub.toJSON ? sub.toJSON() : JSON.parse(JSON.stringify(sub));
+          await this.client.from(PUSH_TABLE).upsert({
+            workspace_id: cfg.workspaceId,
+            device_id: this.deviceId,
+            endpoint: subJson.endpoint,
+            subscription: subJson,
+            settings: getPushSettings(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'endpoint' });
+        }
+        return { ok: true, localOnly: false, message: 'Đã bật & đồng bộ thiết bị nhận thông báo màn hình khóa 24/7!' };
+      } catch (err) {
+        return { ok: true, localOnly: true, message: 'Đã bật thông báo trên máy (Push server chưa cấu hình: ' + ((err && err.message) || '') + ').' };
+      }
+    },
+
+    async sendTestLockScreenNotification(delayMs = 5000, title = 'Toán Thầy Việt — Lịch dạy sắp tới', body = '17:00 - 19:00 · Nhóm 10.1 (30 HS). Chạm để mở điểm danh ngay!') {
+      if (typeof window === 'undefined' || !('Notification' in window)) {
+        return { ok: false, message: 'Trình duyệt này chưa hỗ trợ Notification API.' };
+      }
+      if (Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') return { ok: false, message: 'Chưa được cấp quyền Thông báo.' };
+      }
+      const fire = async () => {
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title, {
+                body,
+                icon: './icon-192.png',
+                badge: './icon-192.png',
+                tag: 'toan-thay-viet-test',
+                renotify: true,
+                data: { url: './' }
+              });
+              return;
+            }
+          }
+          new Notification(title, { body, icon: './icon-192.png' });
+        } catch (e) { console.warn(e); }
+      };
+      if (delayMs > 0) setTimeout(fire, delayMs);
+      else await fire();
+      return { ok: true };
+    },
 
     buildSepayWebhookUrl() {
       const cfg = loadConfig();

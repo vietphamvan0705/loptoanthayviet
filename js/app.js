@@ -584,6 +584,8 @@
       global.Views.openCloudSyncModal();
     } else if (act === 'open-auto-qr') {
       global.Views.openAutoQrReconcileModal();
+    } else if (act === 'open-lock-push') {
+      global.Views.openLockScreenPushModal();
     } else if (act === 'batch-remind') {
       global.Views.openBatchRemindModal(btn.dataset.group);
     } else if (act === 'open-payment-logs') {

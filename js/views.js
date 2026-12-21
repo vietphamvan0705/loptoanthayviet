@@ -1507,6 +1507,9 @@
                   <i data-lucide="qr-code" class="w-3.5 h-3.5 text-indigo-600"></i> Tự động gạch nợ QR (SePay)
                 </button>
               ` : ''}
+              <button data-action="open-lock-push" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 border-blue-200 bg-blue-50/70 text-blue-800">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-blue-600"></i> Thông báo màn hình khóa iPhone
+              </button>
               <button data-action="download-template" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
                 <i data-lucide="file-down" class="w-3.5 h-3.5 text-blue-600"></i> Tải file Excel mẫu
               </button>
@@ -9869,6 +9872,159 @@
     });
   }
 
+  // ===== THÔNG BÁO MÀN HÌNH KHÓA iPHONE (WEB PUSH + TEST HẸN 5 GIÂY + CẤU HÌNH SUPABASE 24/7) =====
+  function openLockScreenPushModal() {
+    const cs = global.CloudSync;
+    if (!cs) return;
+    let activeTab = 'device'; // 'device' | 'server'
+
+    const renderBody = () => {
+      const perm = cs.getPushPermissionStatus();
+      const cfg = cs.getPushSettings();
+      const vapid = cs.getVapidPublicKey();
+      const wsId = (cs.state && cs.state.workspaceId) || 'lop-toan-thay-viet';
+      const permBadge = perm === 'granted'
+        ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold">✓ Đã bật quyền thông báo</span>'
+        : perm === 'denied'
+          ? '<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold">✕ Đang bị chặn (vào Cài đặt iPhone để mở)</span>'
+          : perm === 'unsupported'
+            ? '<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-extrabold">Cần mở từ icon ngoài Màn hình chính iPhone</span>'
+            : '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Chưa bật</span>';
+
+      const todaySched = global.Store.getScheduledGroupsForOffset(0);
+      const nextIt = (todaySched.items || []).find((it) => !it.offRecord);
+      const sampleBody = nextIt
+        ? `Hôm nay ${nextIt.defaultSlot || ''} · ${nextIt.group.name} (${nextIt.activeCount} HS). Chạm để mở điểm danh!`
+        : 'Hôm nay chưa có ca dạy cố định · Chạm để mở Toán Thầy Việt.';
+
+      return `
+        <div class="space-y-3.5 text-xs">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-extrabold gap-1">
+            <button type="button" data-lp-tab="device" class="px-3 py-1.5 rounded-lg ${activeTab === 'device' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">📱 Bật &amp; Test trên iPhone</button>
+            <button type="button" data-lp-tab="server" class="px-3 py-1.5 rounded-lg ${activeTab === 'server' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">☁ Chạy tự động 24/7 (Supabase)</button>
+          </div>
+
+          ${activeTab === 'device' ? `
+            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-blue-950">Trạng thái trên thiết bị này:</span>
+                ${permBadge}
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                Trên iPhone (iOS 16.4+), bạn phải mở app từ biểu tượng <b>Toán Thầy Việt</b> đã thêm ra <b>Màn hình chính</b> thì thông báo mới hiện lên màn hình khóa.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" id="lp-enable" class="btn-primary text-xs">🔔 Bật thông báo màn hình khóa</button>
+                <button type="button" id="lp-test-5s" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">⏱ Test sau 5 giây (khóa máy xem thử)</button>
+              </div>
+              <div class="text-[11px] text-slate-500">Nội dung test mẫu: <i>"${esc(sampleBody)}"</i></div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="font-extrabold text-slate-800">Chọn loại thông báo muốn nhận:</div>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span><b>Nhắc trước giờ dạy 15 phút</b> (VD: 16:45 nhắc ca 17:00)</span>
+                <input type="checkbox" data-lp-opt="beforeClass15m" class="accent-blue-600 w-4 h-4" ${cfg.beforeClass15m ? 'checked' : ''} />
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span><b>Nhắc lịch dạy ngày mai</b> mỗi tối lúc <input id="lp-evening-time" type="time" value="${esc(cfg.eveningTime || '20:30')}" class="px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-xs font-bold ml-1" /></span>
+                <input type="checkbox" data-lp-opt="eveningTomorrow" class="accent-blue-600 w-4 h-4" ${cfg.eveningTomorrow ? 'checked' : ''} />
+              </label>
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span><b>Báo tiền học phí vào</b> khi có giao dịch SePay mới</span>
+                <input type="checkbox" data-lp-opt="sepayPaid" class="accent-blue-600 w-4 h-4" ${cfg.sepayPaid ? 'checked' : ''} />
+              </label>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="font-extrabold text-slate-800">Bước 1: Điền VAPID Public Key (tạo miễn phí 1 lần trên web hoặc npx web-push)</div>
+                <div class="flex flex-wrap gap-2">
+                  <input id="lp-vapid" value="${esc(vapid)}" placeholder="Dán VAPID Public Key..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-xs" />
+                  <button type="button" id="lp-save-vapid" class="btn-primary text-xs">Lưu &amp; Đăng ký iPhone</button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-slate-800">Bước 2: Chạy SQL tạo bảng lưu thiết bị trên Supabase</span>
+                  <button type="button" id="lp-copy-sql" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">Copy SQL</button>
+                </div>
+                <textarea readonly rows="4" class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-[11px]">${esc(cs.buildPushSetupSql(wsId))}</textarea>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-slate-800">Bước 3: Tạo Edge Function "send-class-push" trên Supabase</span>
+                  <button type="button" id="lp-copy-fn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Copy Code</button>
+                </div>
+                <textarea readonly rows="5" class="w-full p-2 rounded-lg border border-slate-200 bg-white font-mono text-[11px]">${esc(cs.buildPushEdgeFunctionCode())}</textarea>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    };
+
+    openModal({
+      title: 'Thông báo màn hình khóa iPhone',
+      size: 'lg',
+      bodyHtml: `<div id="lp-root">${renderBody()}</div>`,
+      footerHtml: `<button type="button" id="lp-close" class="btn-secondary">Đóng</button>`,
+      onMount: (root, close) => {
+        const rerender = () => {
+          root.querySelector('#lp-root').innerHTML = renderBody();
+          bind();
+        };
+        const bind = () => {
+          root.querySelectorAll('[data-lp-tab]').forEach((b) => b.addEventListener('click', () => {
+            activeTab = b.dataset.lpTab;
+            rerender();
+          }));
+          root.querySelector('#lp-enable')?.addEventListener('click', async () => {
+            const res = await cs.subscribeWebPush();
+            showToast(res.message, res.ok ? 'success' : 'warning');
+            rerender();
+          });
+          root.querySelector('#lp-test-5s')?.addEventListener('click', async () => {
+            const todaySched = global.Store.getScheduledGroupsForOffset(0);
+            const nextIt = (todaySched.items || []).find((it) => !it.offRecord);
+            const body = nextIt
+              ? `Hôm nay ${nextIt.defaultSlot || ''} · ${nextIt.group.name} (${nextIt.activeCount} HS). Chạm để mở điểm danh!`
+              : 'Hôm nay chưa có ca dạy cố định · Chạm để mở Toán Thầy Việt.';
+            const res = await cs.sendTestLockScreenNotification(5000, 'Toán Thầy Việt — Nhắc lịch dạy', body);
+            if (!res.ok) return showToast(res.message, 'warning');
+            showToast('Đã hẹn! Hãy khóa màn hình iPhone ngay — thông báo sẽ hiện sau 5 giây.');
+          });
+          root.querySelectorAll('[data-lp-opt]').forEach((chk) => chk.addEventListener('change', (e) => {
+            cs.savePushSettings({ [chk.dataset.lpOpt]: e.target.checked });
+            showToast('Đã lưu tùy chọn thông báo!');
+          }));
+          root.querySelector('#lp-evening-time')?.addEventListener('change', (e) => {
+            cs.savePushSettings({ eveningTime: e.target.value || '20:30' });
+            showToast('Đã lưu giờ nhắc buổi tối!');
+          });
+          root.querySelector('#lp-save-vapid')?.addEventListener('click', async () => {
+            const val = root.querySelector('#lp-vapid')?.value || '';
+            cs.setVapidPublicKey(val);
+            const res = await cs.subscribeWebPush();
+            showToast(res.message, res.ok ? 'success' : 'warning');
+            rerender();
+          });
+          root.querySelector('#lp-copy-sql')?.addEventListener('click', () => {
+            const wsId = (cs.state && cs.state.workspaceId) || 'lop-toan-thay-viet';
+            copyText(cs.buildPushSetupSql(wsId)).then(() => showToast('Đã copy SQL! Dán vào Supabase → SQL Editor → Run.'));
+          });
+          root.querySelector('#lp-copy-fn')?.addEventListener('click', () => {
+            copyText(cs.buildPushEdgeFunctionCode()).then(() => showToast('Đã copy code Edge Function!'));
+          });
+        };
+        root.querySelector('#lp-close')?.addEventListener('click', close);
+        bind();
+      }
+    });
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
@@ -9897,6 +10053,7 @@
     openCancelledSessionDetailModal,
     openCloudSyncModal,
     openAutoQrReconcileModal,
+    openLockScreenPushModal,
     openDropStudentModal,
     openNewTermModal,
     openNewSessionModal,
