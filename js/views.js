@@ -444,42 +444,44 @@
         </div>
 
         <!-- Hàng 2: Thanh nút chức năng đồng đều -->
-        <div class="pt-2.5 border-t border-zinc-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div class="grid grid-cols-3 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
-            <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Xuất thống kê các buổi từng đợt (Tin nhắn & Ảnh PNG) gửi PHHS">
-              <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Thống kê đợt</span>
-            </button>
-            <button data-action="print-group-list" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="In nhanh danh sách nhóm khổ A4">
-              <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">In DS</span>
-            </button>
-            <button data-action="open-excel-modal" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Nhập / Xuất danh sách học sinh bằng file Excel">
-              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Excel</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
-            ${isAdmin ? `
-              <button data-action="open-batch-custom-fee" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100/80" title="Tích chọn nhiều học sinh để cài đặt mức tính tiền riêng (đơn giá riêng, trọn gói, miễn phí, ngày vào học)">
-                <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Tính tiền riêng</span>
+        ${(() => {
+          const totalStuBtns = 5 + (isAdmin ? 2 : 0) + (canHideCompleted ? 1 : 0);
+          const spanLast = totalStuBtns % 2 === 1 ? 'col-span-2 sm:col-span-1' : '';
+          return `
+            <div class="pt-2.5 border-t border-zinc-100 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+              <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Xuất thống kê các buổi từng đợt (Tin nhắn & Ảnh PNG) gửi PHHS">
+                <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Thống kê đợt</span>
               </button>
-            ` : ''}
-            <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
-              <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
-            </button>
-            <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
-            </button>
-            ${canHideCompleted ? `
-              <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
-                <i data-lucide="${hideCompleted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${hideCompleted ? `Hiện ${completedPeriodIds.size} đợt cũ` : 'Ẩn đợt đã xong'}</span>
+              <button data-action="print-group-list" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="In nhanh danh sách nhóm khổ A4">
+                <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">In DS</span>
               </button>
-            ` : ''}
-            ${isAdmin ? `
-              <button data-action="manage-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Đợt nộp (${periods.length})</span>
+              <button data-action="open-excel-modal" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Nhập / Xuất danh sách học sinh bằng file Excel">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Excel</span>
               </button>
-            ` : ''}
-          </div>
-        </div>
+              ${isAdmin ? `
+                <button data-action="open-batch-custom-fee" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100/80" title="Tích chọn nhiều học sinh để cài đặt mức tính tiền riêng (đơn giá riêng, trọn gói, miễn phí, ngày vào học)">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Tính tiền riêng</span>
+                </button>
+              ` : ''}
+              <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+                <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
+              </button>
+              <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${(!canHideCompleted && !isAdmin) ? spanLast : ''}">
+                <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
+              </button>
+              ${canHideCompleted ? `
+                <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${!isAdmin ? spanLast : ''} ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
+                  <i data-lucide="${hideCompleted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${hideCompleted ? `Hiện ${completedPeriodIds.size} đợt cũ` : 'Ẩn đợt đã xong'}</span>
+                </button>
+              ` : ''}
+              ${isAdmin ? `
+                <button data-action="manage-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${spanLast}">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Đợt nộp (${periods.length})</span>
+                </button>
+              ` : ''}
+            </div>
+          `;
+        })()}
       </div>
 
       <!-- BẢNG HỌC SINH SANG TRỌNG, THOÁNG MẮT -->
@@ -1499,27 +1501,27 @@
                 <p class="text-xs text-slate-500">Nhập/xuất Excel, sao lưu file .json và đồng bộ PC ↔ iPhone</p>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${cloudSynced ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : ''}">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
+              <button data-action="open-cloud-sync" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${cloudSynced ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : ''}">
                 <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${cloudSynced ? 'text-emerald-600' : 'text-indigo-600'}"></i>
-                <span class="truncate">${cloudSynced ? 'Cloud: Đã đồng bộ' : 'Cài đặt đồng bộ Cloud'}</span>
+                <span class="truncate">${cloudSynced ? 'Cloud: Đã đồng bộ' : 'Cài đặt Cloud'}</span>
               </button>
               ${isAdmin ? `
-                <button data-action="open-auto-qr" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-indigo-200 bg-indigo-50/70 text-indigo-800">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tự động gạch nợ QR (SePay)</span>
+                <button data-action="open-auto-qr" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-indigo-200 bg-indigo-50/70 text-indigo-800">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tự động QR (SePay)</span>
                 </button>
               ` : ''}
-              <button data-action="open-lock-push" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-blue-200 bg-blue-50/70 text-blue-800">
-                <i data-lucide="bell-ring" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">Thông báo màn hình khóa iPhone</span>
+              <button data-action="open-lock-push" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-blue-200 bg-blue-50/70 text-blue-800">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">Thông báo iPhone</span>
               </button>
-              <button data-action="download-template" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="file-down" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">Tải file Excel mẫu</span>
+              <button data-action="download-template" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">File Excel mẫu</span>
               </button>
-              <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/60 text-emerald-800">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập HS từ Excel (.xlsx)</span>
+              <label class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/60 text-emerald-800">
+                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập Excel (.xlsx)</span>
                 <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
               </label>
-              <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+              <button data-action="export-excel" class="btn-primary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${!isAdmin ? 'col-span-2 lg:col-span-1' : ''}">
                 <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
               </button>
             </div>
