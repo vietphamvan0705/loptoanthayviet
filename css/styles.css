@@ -408,7 +408,8 @@ button.card-pro:active { transform: scale(0.985); }
   background: linear-gradient(180deg, var(--accent), var(--accent-2));
 }
 .page-heading {
-  font-size: 1.58rem;
+  font-size: clamp(1.08rem, 4.5vw, 1.58rem);
+  line-height: 1.25;
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.03em;
@@ -525,10 +526,43 @@ button.card-pro:active { transform: scale(0.985); }
   justify-content: flex-end;
   gap: 0.5rem;
 }
+.modal-footer button,
+.modal-footer a,
+.modal-footer label {
+  height: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 @media (max-width: 639px) {
   .modal-header { padding: 0.85rem 1rem; }
   .modal-body { padding: 0.9rem 1rem; }
-  .modal-footer { padding: 0.75rem 1rem; }
+  .modal-footer {
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .modal-footer > div { display: contents; }
+  .modal-footer button,
+  .modal-footer a,
+  .modal-footer label {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    min-width: 0;
+    padding: 0 0.45rem !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 /* Chống iPhone/iOS tự phóng to màn hình khi bấm vào ô nhập liệu, ô chọn hoặc khung soạn tin */
 @media (max-width: 767px) {
@@ -536,6 +570,9 @@ button.card-pro:active { transform: scale(0.985); }
   select,
   textarea {
     font-size: 16px !important;
+  }
+  input[type="date"] {
+    min-height: 42px;
   }
 }
 

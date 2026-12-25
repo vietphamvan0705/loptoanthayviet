@@ -131,7 +131,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+            <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
               ${grp.zaloGroupUrl ? `
                 <a href="${esc(grp.zaloGroupUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="Mở nhóm Zalo lớp ${esc(grp.code)}">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Nhóm Zalo</span>
@@ -445,36 +445,36 @@
 
         <!-- Hàng 2: Thanh nút chức năng đồng đều -->
         <div class="pt-2.5 border-t border-zinc-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
-            <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="Xuất thống kê các buổi từng đợt (Tin nhắn & Ảnh PNG) gửi PHHS">
+          <div class="grid grid-cols-3 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
+            <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Xuất thống kê các buổi từng đợt (Tin nhắn & Ảnh PNG) gửi PHHS">
               <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Thống kê đợt</span>
             </button>
-            <button data-action="print-group-list" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="In nhanh danh sách nhóm khổ A4">
+            <button data-action="print-group-list" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="In nhanh danh sách nhóm khổ A4">
               <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">In DS</span>
             </button>
-            <button data-action="open-excel-modal" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="Nhập / Xuất danh sách học sinh bằng file Excel">
+            <button data-action="open-excel-modal" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Nhập / Xuất danh sách học sinh bằng file Excel">
               <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Excel</span>
             </button>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
             ${isAdmin ? `
-              <button data-action="open-batch-custom-fee" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100/80" title="Tích chọn nhiều học sinh để cài đặt mức tính tiền riêng (đơn giá riêng, trọn gói, miễn phí, ngày vào học)">
+              <button data-action="open-batch-custom-fee" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100/80" title="Tích chọn nhiều học sinh để cài đặt mức tính tiền riêng (đơn giá riêng, trọn gói, miễn phí, ngày vào học)">
                 <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Tính tiền riêng</span>
               </button>
             ` : ''}
-            <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+            <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
               <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
             </button>
-            <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
+            <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
               <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
             </button>
             ${canHideCompleted ? `
-              <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
+              <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
                 <i data-lucide="${hideCompleted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${hideCompleted ? `Hiện ${completedPeriodIds.size} đợt cũ` : 'Ẩn đợt đã xong'}</span>
               </button>
             ` : ''}
             ${isAdmin ? `
-              <button data-action="manage-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
+              <button data-action="manage-periods" class="btn-secondary !h-8 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
                 <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Đợt nộp (${periods.length})</span>
               </button>
             ` : ''}
@@ -702,11 +702,11 @@
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-sm font-extrabold text-slate-800">Danh sách buổi dạy nhóm ${esc(grp.code)} (${list.length} buổi)</div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
-            <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 text-center w-full sm:w-auto truncate">Xuất thống kê đợt (PHHS)</button>
-            <button data-action="reschedule-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 text-center w-full sm:w-auto truncate">Đổi giờ / Dạy bù</button>
-            <button data-action="cancel-next-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 text-center w-full sm:w-auto truncate">Báo nghỉ sớm</button>
-            <button data-action="manage-slots" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 text-center w-full sm:w-auto truncate">⚙ Quản lý khung giờ</button>
+          <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-2 w-full sm:w-auto">
+            <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100 text-center w-full truncate">Xuất thống kê đợt (PHHS)</button>
+            <button data-action="reschedule-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-100 text-center w-full truncate">Đổi giờ / Dạy bù</button>
+            <button data-action="cancel-next-group-session" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 text-center w-full truncate">Báo nghỉ sớm</button>
+            <button data-action="manage-slots" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 text-center w-full truncate">⚙ Quản lý khung giờ</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -763,10 +763,10 @@
             <div class="text-sm font-extrabold text-slate-800">Bảng điểm nhóm ${esc(grp.code)} (${allScores.length} HS)</div>
             <div class="text-[11px] text-slate-500 mt-0.5">Điểm TB L1: <b class="text-indigo-700">${avgL1}</b>${lowCount > 0 ? ` · <span class="text-rose-600 font-bold">Cần kèm (&lt;5.0): ${lowCount} HS</span>` : ''}</div>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${lowCount > 0 ? `<button type="button" onclick="const box=this.closest('.bg-white');const on=this.dataset.on!=='1';this.dataset.on=on?'1':'0';this.className=on?'px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold':'px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold';box.querySelectorAll('[data-score-card]').forEach(c=>{c.style.display=(!on||c.dataset.low==='1')?'':'none';});" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Lọc dưới TB (${lowCount})</button>` : ''}
-            <button data-action="batch-add-score" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⚡ Nhập điểm cả lớp</button>
-            <button data-action="add-score" data-grade="${grp.grade}" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">+ Thêm 1 HS</button>
+          <div class="grid ${lowCount > 0 ? 'grid-cols-2' : 'grid-cols-2'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
+            ${lowCount > 0 ? `<button type="button" onclick="const box=this.closest('.bg-white');const on=this.dataset.on!=='1';this.dataset.on=on?'1':'0';this.className=on?'col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold inline-flex items-center justify-center text-center w-full':'col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center text-center w-full';box.querySelectorAll('[data-score-card]').forEach(c=>{c.style.display=(!on||c.dataset.low==='1')?'':'none';});" class="col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center text-center w-full">Lọc dưới TB (${lowCount})</button>` : ''}
+            <button data-action="batch-add-score" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center justify-center text-center w-full truncate">⚡ Nhập điểm cả lớp</button>
+            <button data-action="add-score" data-grade="${grp.grade}" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold inline-flex items-center justify-center text-center w-full truncate">+ Thêm 1 HS</button>
           </div>
         </div>
         ${allScores.length === 0 ? '<p class="text-sm text-slate-400 py-6 text-center">Nhóm này chưa có dữ liệu điểm.</p>' : `
@@ -880,17 +880,17 @@
         <!-- ĐẦU TRANG GỌN: TIÊU ĐỀ + 4 LỐI TẮT HAY DÙNG NHẤT -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 class="page-heading">Tổng hợp — Năm học ${esc(global.Store.data.termName)}</h1>
+            <div class="min-w-0">
+              <h1 class="page-heading whitespace-nowrap truncate">Tổng hợp — Năm học ${esc(global.Store.data.termName)}</h1>
               <p class="text-xs text-zinc-500 mt-0.5">${canRevenue ? 'Chế độ Giáo viên' : 'Chế độ Trợ giảng (ẩn tổng doanh thu)'}</p>
             </div>
             ${isAdmin ? `
-              <div class="flex items-center gap-2 shrink-0">
-                <button data-action="open-payment-logs" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5" title="Mở Sổ Thu–Chi">
-                  <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i> Sổ Thu–Chi
+              <div class="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
+                <button data-action="open-payment-logs" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Sổ Thu–Chi</span>
                 </button>
-                <button data-action="open-auto-qr" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5" title="Tự động gạch nợ QR (SePay)">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5 text-indigo-600"></i> Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}
+                <button data-action="open-auto-qr" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tự động gạch nợ QR (SePay)">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
                 </button>
               </div>
             ` : ''}
@@ -946,14 +946,14 @@
                 <div class="text-xs text-indigo-200 mt-0.5">${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm dạy hôm nay · Bấm Điểm danh để bắt đầu ngay` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</div>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
               ${isAdmin ? `
-                <button data-action="edit-all-weekly-schedules" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-xs font-bold text-amber-100 transition inline-flex items-center gap-1.5">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa TKB
+                <button data-action="edit-all-weekly-schedules" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-xs font-bold text-amber-100 transition inline-flex items-center justify-center gap-1.5 w-full">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Sửa TKB</span>
                 </button>
               ` : ''}
-              <button data-action="open-weekly-schedule" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition inline-flex items-center gap-1.5">
-                <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Thời khóa biểu tuần →
+              <button data-action="open-weekly-schedule" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Thời khóa biểu tuần →</span>
               </button>
             </div>
           </div>
@@ -1011,7 +1011,7 @@
               </div>
             </div>
             ${sortedTomorrow.length > 0 ? `
-              <div class="flex flex-wrap gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 ${sortedTomorrow.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
                   const shiftTag = stM < 12 * 60
@@ -1022,19 +1022,21 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 hover:bg-white border-white/80'} text-slate-900 shadow-sm border transition inline-flex items-center gap-2 text-xs">
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="inline-flex items-center gap-1.5 text-left">
+                    <div class="p-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 hover:bg-white border-white/80'} text-slate-900 shadow-sm border transition flex items-center justify-between gap-2 text-xs">
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex flex-wrap items-center gap-1.5 text-left">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                        <span class="font-extrabold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${shiftTag.cls}">${shiftTag.lbl}</span>
-                        <span class="font-bold text-indigo-700 tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
-                        <span class="text-slate-500 font-semibold">(${it.activeCount} HS)</span>
+                        <span class="font-extrabold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
+                        <span class="font-bold text-indigo-700 tabular-nums shrink-0">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
+                        <span class="text-slate-500 font-semibold shrink-0">(${it.activeCount} HS)</span>
                       </button>
                       ${it.offRecord
-                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">Đã báo nghỉ</button>`
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">Đã báo nghỉ</button>`
                         : `
-                          <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] shrink-0" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
-                          <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] shrink-0" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                          <div class="grid grid-cols-2 gap-1 shrink-0 min-w-[92px]">
+                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] text-center w-full" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
+                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] text-center w-full" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                          </div>
                         `}
                     </div>
                   `;
@@ -1522,10 +1524,10 @@
                 <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
               </button>
             </div>
-            <div class="pt-2.5 border-t border-slate-100 grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-              <button data-action="backup-json" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 text-center w-full sm:w-auto truncate">Sao lưu toàn bộ (.json)</button>
+            <div class="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
+              <button data-action="backup-json" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 text-center w-full truncate">Sao lưu toàn bộ (.json)</button>
               ${isAdmin ? `
-                <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer text-center w-full sm:w-auto truncate">
+                <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer text-center w-full truncate">
                   Khôi phục từ file (.json)
                   <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
                 </label>
@@ -1543,12 +1545,16 @@
                 <p class="text-xs text-slate-500">Chuyển xem lại khóa cũ hoặc mở năm học mới</p>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="ov-term-select" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <select id="ov-term-select" class="w-full sm:w-auto h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
                 ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
               </select>
-              ${isAdmin ? `<button data-action="rename-term" class="btn-secondary px-3 py-2 text-xs">Đổi tên</button>` : ''}
-              ${isAdmin ? `<button data-action="create-new-term" class="btn-primary px-3.5 py-2 text-xs">+ Tạo năm học mới</button>` : ''}
+              ${isAdmin ? `
+                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
+                  <button data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center">Đổi tên</button>
+                  <button data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center">+ Tạo năm học mới</button>
+                </div>
+              ` : ''}
             </div>
             <p class="text-xs text-slate-500">Khi tạo năm học mới (VD: <b>2027–2028</b>), toàn bộ dữ liệu <b>Năm học ${esc(global.Store.data.termName)}</b> được lưu riêng để xem lại bất cứ lúc nào.</p>
           </div>
@@ -1592,11 +1598,13 @@
                 <p class="text-xs text-slate-500">Đổi mã PIN truy cập cho Giáo viên / Trợ giảng (tự đồng bộ lên Cloud)</p>
               </div>
             </div>
-            <form id="pins-form" class="flex flex-wrap items-end gap-3">
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Lưu PIN</button>
-              <button type="button" data-action="reset-seed" class="ml-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Khôi phục dữ liệu gốc</button>
+            <form id="pins-form" class="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
+              <div class="col-span-2 grid grid-cols-2 gap-2 sm:flex-1 sm:max-w-[340px] sm:ml-auto">
+                <button type="submit" class="h-[38px] px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full">Lưu PIN</button>
+                <button type="button" data-action="reset-seed" class="h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center w-full truncate">Khôi phục dữ liệu gốc</button>
+              </div>
             </form>
           </div>
         ` : ''}
@@ -2499,9 +2507,9 @@
         box.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số & ý thức tốt (${students.length}/${students.length} HS). Tích Vắng / Có phép bên dưới để báo Zalo.</div>
-            <div class="grid ${global.Store.isAdmin() ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto shrink-0">
-              ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full sm:w-auto">⚙ Sửa mẫu tin</button>` : ''}
-              <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full sm:w-auto">Xuất tin nhắn lớp</button>
+            <div class="grid ${global.Store.isAdmin() ? 'grid-cols-2' : 'grid-cols-1'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto shrink-0">
+              ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full">⚙ Sửa mẫu tin</button>` : ''}
+              <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full">Xuất tin nhắn lớp</button>
             </div>
           </div>
         `;
@@ -2512,11 +2520,11 @@
       box.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) <span class="font-semibold text-rose-600/80">(bấm tên để sửa nhanh)</span>:</div>
-          <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
-            ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold text-center">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
-            ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full sm:w-auto truncate">⚙ Sửa mẫu tin</button>` : ''}
-            <button type="button" id="btn-export-abs-msg" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold text-center w-full sm:w-auto truncate">Xuất tin nhắn lớp</button>
-            <button type="button" id="btn-copy-abs-list" class="px-2 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold text-center w-full sm:w-auto truncate">Copy nhanh</button>
+          <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
+            ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold text-center w-full">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
+            ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full truncate">⚙ Sửa mẫu tin</button>` : ''}
+            <button type="button" id="btn-export-abs-msg" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold text-center w-full truncate">Xuất tin nhắn lớp</button>
+            <button type="button" id="btn-copy-abs-list" class="px-2 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold text-center w-full truncate">Copy nhanh</button>
           </div>
         </div>
         <div class="space-y-1.5">
@@ -6971,11 +6979,11 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Ngày nghỉ</label>
-              <input id="off-date" type="date" value="${esc(initDateIso)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="off-date" type="date" value="${esc(initDateIso)}" class="w-full h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Khung giờ buổi nghỉ</label>
-              <input id="off-slot" value="${esc(defSlot)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="off-slot" value="${esc(defSlot)}" class="w-full h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
             </div>
           </div>
           <div>
