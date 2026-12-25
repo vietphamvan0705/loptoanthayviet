@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ql-lop-hoc-them-v67';
+const CACHE_NAME = 'ql-lop-hoc-them-v69';
 const ASSETS = [
   './',
   './index.html',
@@ -84,7 +84,10 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          try { client.postMessage({ type: 'OPEN_PUSH_TARGET', url: targetUrl }); } catch {}
+          return client.focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })

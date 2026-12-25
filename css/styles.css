@@ -76,6 +76,8 @@
 html, body {
   max-width: 100%;
   overflow-x: clip;
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
@@ -515,7 +517,7 @@ button.card-pro:active { transform: scale(0.985); }
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-.modal-body { padding: 1.15rem 1.3rem; overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; }
+.modal-body { padding: 1.15rem 1.3rem; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; flex: 1 1 auto; }
 .modal-footer {
   padding: 0.9rem 1.3rem;
   background: var(--surface-2);
@@ -618,6 +620,14 @@ button.card-pro:active { transform: scale(0.985); }
 [data-theme="twilight"] .border-zinc-100, [data-theme="twilight"] .divide-slate-100 > * + * { border-color: var(--border) !important; }
 [data-theme="twilight"] input, [data-theme="twilight"] select, [data-theme="twilight"] textarea {
   background-color: #111827 !important; color: #f8fafc !important; border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+@media (max-width: 1023px) {
+  .mobile-glass-bar,
+  .ios-tab-bar {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
 }
 
 .login-bg {

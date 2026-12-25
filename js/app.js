@@ -316,6 +316,18 @@
       render();
     });
 
+    document.getElementById('grp-quick-switch')?.addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      uiState.mode = 'group';
+      uiState.activeGroup = e.target.value;
+      uiState.groupSubMode = 'students';
+      uiState.groupSearch = '';
+      uiState.groupPayFilter = 'all';
+      uiState.showDropped = false;
+      window.scrollTo(0, 0);
+      render();
+    });
+
     document.getElementById('grp-filter-select')?.addEventListener('change', (e) => {
       uiState.groupPayFilter = e.target.value;
       render();
@@ -771,6 +783,39 @@
     });
   }
 
+  function applyPushDeepLink(rawUrl) {
+    try {
+      const u = new URL(rawUrl || window.location.href, window.location.origin);
+      const grp = u.searchParams.get('group');
+      const wantAttend = u.searchParams.get('attend') === '1';
+      if (!grp) return;
+      const exists = (global.Store.data.groups || []).some((g) => g.code === grp);
+      if (!exists) return;
+      uiState.mode = 'group';
+      uiState.activeGroup = grp;
+      uiState.groupSubMode = 'students';
+      uiState.groupSearch = '';
+      uiState.groupPayFilter = 'all';
+      render();
+      if (wantAttend && global.Store.isAuthenticated()) {
+        setTimeout(() => {
+          global.Views.quickAttendGroupToday(grp, '');
+        }, 250);
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch {}
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'OPEN_PUSH_TARGET') {
+        applyPushDeepLink(ev.data.url);
+      }
+    });
+  }
+
   applyTheme(uiState.theme);
   global.Store.init();
   global.Store.subscribe(render);
@@ -778,5 +823,6 @@
     global.CloudSync.subscribe(render);
     global.CloudSync.init();
   }
+  applyPushDeepLink(window.location.href);
   render();
 })(window);

@@ -189,6 +189,47 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Chế độ 1B: Webhook báo tiền SePay từ bảng bank_transactions (Database Webhook INSERT)
+    if (bodyJson?.record && Number(bodyJson.record.amount) > 0) {
+      const rec = bodyJson.record;
+      const wsId = rec.workspace_id || "toan-viet-2026";
+      const amt = Number(rec.amount || 0);
+      const amtTxt = amt.toLocaleString("vi-VN") + " đ";
+      let who = "";
+      if (rec.matched_student_id) {
+        const { data: wsRow } = await sb.from("app_workspaces").select("data").eq("workspace_id", wsId).maybeSingle();
+        const st = (wsRow?.data?.students || []).find((s: any) => s.id === rec.matched_student_id);
+        if (st) who = \` — \${st.fullName} (\${st.groupCode})\`;
+      }
+      const { data: subs } = await sb
+        .from("push_subscriptions")
+        .select("endpoint, subscription, settings")
+        .eq("workspace_id", wsId);
+      let sent = 0;
+      for (const row of subs || []) {
+        if (row?.settings?.sepayPaid === false) continue;
+        try {
+          await webpush.sendNotification(
+            row.subscription,
+            JSON.stringify({
+              title: \`💰 +\${amtTxt}\${who}\`,
+              body: rec.content ? \`Nội dung CK: \${String(rec.content).slice(0, 90)}\` : "Giao dịch học phí mới qua VietQR.",
+              tag: \`sepay-\${rec.id || Date.now()}\`,
+              url: "./",
+            })
+          );
+          sent++;
+        } catch (e: any) {
+          if (e?.statusCode === 410 || e?.statusCode === 404) {
+            await sb.from("push_subscriptions").delete().eq("endpoint", row.endpoint);
+          }
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, mode: "sepay_tx", sent }), {
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     // Chế độ 2: Chạy tự động 24/7 theo lịch (pg_cron mỗi 5 phút)
     const { data: subs, error: subErr } = await sb
       .from("push_subscriptions")
@@ -244,7 +285,7 @@ Deno.serve(async (req) => {
               title: \`⏰ Sắp đến giờ dạy (\${it.slot})\`,
               body: \`Nhóm \${it.name} (\${it.activeCount} HS) bắt đầu sau \${diff} phút. Chạm để mở điểm danh!\`,
               tag: \`class-15m-\${it.code}-\${today.dateVN}\`,
-              url: "./",
+              url: \`./?group=\${encodeURIComponent(it.code)}&attend=1\`,
             });
           }
         }
@@ -266,6 +307,31 @@ Deno.serve(async (req) => {
             });
           }
         }
+      }
+
+      // 3) Tổng kết cuối tuần vào tối Chủ nhật 21:00
+      if (today.dow === 0 && today.nowMin >= 21 * 60 && today.nowMin <= 21 * 60 + 15) {
+        const weekKey = \`\${wsId}:\${devKey}:\${today.dateVN}:weekly_summary\`;
+        const weekDateSet = new Set<string>();
+        for (let off = 0; off >= -6; off--) {
+          const dInfo = getVNNow(off);
+          weekDateSet.add(dInfo.dateVN);
+          weekDateSet.add(dInfo.dateVNPad);
+        }
+        const weekSessions = (wsData.sessions || []).filter((s: any) => weekDateSet.has(String(s.dateStr || "")));
+        let absCnt = 0;
+        for (const s of weekSessions) {
+          absCnt += Object.values(s.attendance || {}).filter((v) => v === "absent").length;
+        }
+        const weekRev = (wsData.paymentLogs || [])
+          .filter((p: any) => weekDateSet.has(String(p.dateStr || "")))
+          .reduce((sum: number, p: any) => sum + (Number(p.amount) || 0), 0);
+        await trySendOnce(row, weekKey, {
+          title: \`📊 Tổng kết tuần (\${today.dateVN})\`,
+          body: \`Đã dạy \${weekSessions.length} buổi · Vắng KP: \${absCnt} lượt · Học phí thu tuần: \${weekRev.toLocaleString("vi-VN")} đ\`,
+          tag: \`weekly-\${today.dateVN}\`,
+          url: "./",
+        });
       }
     }
 

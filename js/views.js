@@ -107,11 +107,16 @@
         <!-- HEADER NHÓM CHUẨN SAAS HIỆN ĐẠI -->
         <div class="card-pro overflow-hidden">
           <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" data-action="open-groups-picker" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1 shrink-0" title="Chọn nhóm lớp khác">
-                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Các nhóm
+            <div class="min-w-0 w-full lg:w-auto">
+              <div class="grid grid-cols-2 gap-2 w-full lg:hidden mb-2.5">
+                <button type="button" data-action="open-groups-picker" class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1 w-full truncate" title="Chọn nhóm lớp khác">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Các nhóm</span>
                 </button>
+                <select id="grp-quick-switch" class="h-8 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 w-full" title="Chuyển nhanh sang nhóm khác">
+                  ${(global.Store.data.groups || []).map((g) => `<option value="${esc(g.code)}" ${g.code === grp.code ? 'selected' : ''}>Đổi: ${esc(g.code)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${grp.color}"></span>
                 <h1 class="text-xl font-extrabold text-zinc-950 tracking-tight">${esc(grp.name)}</h1>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-700 tabular-nums">
@@ -10048,6 +10053,11 @@
     const canRevenue = global.Store.canViewRevenue();
     const isAdmin = global.Store.isAdmin();
     const byGroup = stats.byGroup || [];
+    const todaySched = global.Store.getScheduledGroupsForOffset(0);
+    const todayMap = new Map();
+    (todaySched.items || []).forEach((it) => {
+      if (!todayMap.has(it.group.code)) todayMap.set(it.group.code, it);
+    });
     return `
       <div class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -10063,18 +10073,37 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
-          ${byGroup.map((row) => `
+          ${byGroup.map((row) => {
+            const tInfo = todayMap.get(row.group.code);
+            const ov = global.Store.getGroupOverflowStatus ? global.Store.getGroupOverflowStatus(row.group.code) : { overflowSessions: 0 };
+            let statusBadge = '';
+            if (tInfo) {
+              if (tInfo.todaySession) {
+                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">✓ Đã điểm danh</span>`;
+              } else if (tInfo.offRecord) {
+                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">Nghỉ hôm nay</span>`;
+              } else {
+                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold shrink-0">● Hôm nay (${esc(tInfo.defaultSlot)})</span>`;
+              }
+            }
+            const warnBadge = ov.overflowSessions > 0
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Vượt +${ov.overflowSessions}b</span>`
+              : '';
+            return `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
-              class="card-pro p-4 text-left hover:border-indigo-300 hover:shadow-md active:scale-[0.99] transition space-y-2.5 w-full">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
-                  <span class="font-extrabold text-base text-slate-900 truncate">${esc(row.group.name)}</span>
+              class="card-pro p-4 text-left hover:border-indigo-300 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between gap-2.5 w-full h-full ${tInfo && !tInfo.todaySession && !tInfo.offRecord ? 'border-indigo-200 bg-indigo-50/20' : ''}">
+              <div class="space-y-1.5 w-full">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                    <span class="font-extrabold text-base text-slate-900 truncate">${esc(row.group.name)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0">${row.activeCount} HS</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0">${row.activeCount} HS</span>
+                <div class="text-xs text-slate-500 font-medium truncate">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
+                ${(statusBadge || warnBadge) ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${statusBadge}${warnBadge}</div>` : ''}
               </div>
-              <div class="text-xs text-slate-500 font-medium truncate">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
-              <div class="pt-2 border-t border-slate-100 grid grid-cols-12 gap-2 items-center">
+              <div class="pt-2 border-t border-slate-100 grid grid-cols-12 gap-2 items-center w-full">
                 <div class="col-span-7">
                   <div class="flex items-center justify-between text-[11px] mb-1">
                     <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
@@ -10092,7 +10121,8 @@
                 </div>
               </div>
             </button>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
     `;
