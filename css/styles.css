@@ -73,6 +73,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg);
@@ -510,15 +514,21 @@ button.card-pro:active { transform: scale(0.985); }
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-.modal-body { padding: 1.15rem 1.3rem; overflow-y: auto; flex: 1 1 auto; }
+.modal-body { padding: 1.15rem 1.3rem; overflow-y: auto; overflow-x: hidden; flex: 1 1 auto; }
 .modal-footer {
   padding: 0.9rem 1.3rem;
   background: var(--surface-2);
   border-top: 1px solid var(--border);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+@media (max-width: 639px) {
+  .modal-header { padding: 0.85rem 1rem; }
+  .modal-body { padding: 0.9rem 1rem; }
+  .modal-footer { padding: 0.75rem 1rem; }
 }
 
 /* ===== ĐỒNG BỘ MÀU JEWEL-TONE KHI CHUYỂN SANG XANH ĐÊM DỊU (TWILIGHT) ===== */
