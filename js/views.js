@@ -109,6 +109,9 @@
           <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-action="open-groups-picker" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1 shrink-0" title="Chọn nhóm lớp khác">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Các nhóm
+                </button>
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${grp.color}"></span>
                 <h1 class="text-xl font-extrabold text-zinc-950 tracking-tight">${esc(grp.name)}</h1>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-zinc-100 text-zinc-700 tabular-nums">
@@ -10039,10 +10042,67 @@
     });
   }
 
+  // ===== MÀN HÌNH CHỌN NHÓM LỚP (KHI BẤM TAB NHÓM TRÊN ĐIỆN THOẠI) =====
+  function renderGroupDirectory() {
+    const stats = global.Store.getStats();
+    const canRevenue = global.Store.canViewRevenue();
+    const isAdmin = global.Store.isAdmin();
+    const byGroup = stats.byGroup || [];
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h1 class="page-heading whitespace-nowrap truncate">Chọn nhóm lớp (${byGroup.length})</h1>
+            <p class="text-xs text-zinc-500 mt-0.5">Chạm vào một nhóm để xem danh sách học sinh, điểm danh và học phí</p>
+          </div>
+          ${isAdmin ? `
+            <button data-action="add-group" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> Thêm nhóm mới
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
+          ${byGroup.map((row) => `
+            <button data-action="select-group" data-group="${esc(row.group.code)}"
+              class="card-pro p-4 text-left hover:border-indigo-300 hover:shadow-md active:scale-[0.99] transition space-y-2.5 w-full">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                  <span class="font-extrabold text-base text-slate-900 truncate">${esc(row.group.name)}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0">${row.activeCount} HS</span>
+              </div>
+              <div class="text-xs text-slate-500 font-medium truncate">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
+              <div class="pt-2 border-t border-slate-100 grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-7">
+                  <div class="flex items-center justify-between text-[11px] mb-1">
+                    <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
+                    ${row.periodPlanned > 0 ? `<span class="font-bold ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ'}</span>` : ''}
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div class="h-full rounded-full ${row.periodPct >= 90 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width:${row.periodPct}%"></div>
+                  </div>
+                </div>
+                <div class="col-span-5 text-right">
+                  ${row.unpaidCount > 0 ? `
+                    <div class="text-xs font-extrabold text-rose-600">Thiếu ${row.unpaidCount} HS</div>
+                    ${canRevenue ? `<div class="text-[11px] text-slate-500 font-semibold truncate">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}
+                  ` : `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[11px]">✓ Đủ HP</span>`}
+                </div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
     vnToIso,
+    renderGroupDirectory,
     renderGroupWorkspace,
     renderOverview,
     renderSettings,

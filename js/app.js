@@ -190,30 +190,11 @@
               </button>
             </div>
           </div>
-          <div class="px-3 pb-2.5 grid grid-cols-4 gap-1.5">
-            ${groups.map((g) => {
-              const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
-              const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
-              return `
-                <button data-action="select-group" data-group="${esc(g.code)}"
-                  class="px-1.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 min-w-0 active:scale-95 ${isAct ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100/90 text-slate-800 border border-slate-200/70'}">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${isAct ? 'bg-white' : ''}" style="${isAct ? '' : `background:${g.color}`}"></span>
-                  <span class="truncate">${esc(g.code)}</span>
-                  <span class="text-[10px] tabular-nums shrink-0 ${isAct ? 'text-blue-100' : 'text-slate-500'}">${cnt}</span>
-                </button>
-              `;
-            }).join('')}
-            ${isAdmin ? `
-              <button data-action="add-group" class="px-1.5 py-1.5 rounded-xl border border-dashed border-slate-300 text-[11px] font-bold text-slate-600 flex items-center justify-center whitespace-nowrap min-w-0 active:scale-95">
-                + Nhóm
-              </button>
-            ` : ''}
-          </div>
         </header>
 
         <!-- NỘI DUNG CHÍNH -->
         <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-6 pb-32 lg:pb-12 max-w-6xl w-full mx-auto">
-          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState) : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
+          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState) : uiState.mode === 'groups' ? global.Views.renderGroupDirectory() : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (NỔI TRÊN BOTTOM TAB BAR) -->
@@ -237,9 +218,9 @@
             <span class="ios-tab-icon-wrap"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i></span>
             <span>Lịch dạy</span>
           </button>
-          <button type="button" data-action="select-group" data-group="${esc(uiState.activeGroup || (groups[0] && groups[0].code) || '12.1')}" class="ios-tab-btn ${uiState.mode === 'group' ? 'active' : ''}">
+          <button type="button" data-action="open-groups-picker" class="ios-tab-btn ${(uiState.mode === 'groups' || uiState.mode === 'group') ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="users" class="w-[18px] h-[18px]"></i></span>
-            <span>Nhóm ${esc(uiState.activeGroup || '')}</span>
+            <span>Nhóm lớp</span>
           </button>
           <button type="button" data-action="open-global-search" class="ios-tab-btn">
             <span class="ios-tab-icon-wrap"><i data-lucide="search" class="w-[18px] h-[18px]"></i></span>
@@ -490,6 +471,10 @@
       render();
     } else if (act === 'open-overview') {
       uiState.mode = 'overview';
+      window.scrollTo(0, 0);
+      render();
+    } else if (act === 'open-groups-picker') {
+      uiState.mode = 'groups';
       window.scrollTo(0, 0);
       render();
     } else if (act === 'open-settings') {
