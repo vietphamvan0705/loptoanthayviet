@@ -145,6 +145,9 @@
           </div>
 
           <div class="p-3 border-t sidebar-divider space-y-2">
+            <button data-action="hard-refresh" class="nav-item !py-2" title="Tải lại dữ liệu &amp; giao diện mới nhất (F5)">
+              <span class="inline-flex items-center gap-2 text-xs"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm mới (F5)</span>
+            </button>
             <button data-action="open-cloud-sync" class="nav-item !py-2">
               <span class="inline-flex items-center gap-2 text-xs">
                 <span class="w-2 h-2 rounded-full ${cloudDot}"></span>
@@ -178,6 +181,9 @@
               </div>
             </button>
             <div class="flex items-center gap-1 shrink-0">
+              <button data-action="hard-refresh" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center active:scale-95 transition" title="Làm mới dữ liệu &amp; giao diện (F5)">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
               <button data-action="open-cloud-sync" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center relative active:scale-95 transition" title="${cloudLabel}">
                 <i data-lucide="cloud" class="w-4 h-4"></i>
                 <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1 ring-2 ring-white"></span>
@@ -493,6 +499,20 @@
       uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'hard-refresh') {
+      showToast('Đang làm mới dữ liệu & giao diện...', 'info');
+      (async () => {
+        try {
+          if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.enabled && global.CloudSync.pullFromCloud) {
+            await global.CloudSync.pullFromCloud(true).catch(() => {});
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+            await Promise.all(regs.map((r) => r.update().catch(() => {})));
+          }
+        } catch {}
+        window.location.reload();
+      })();
     } else if (act === 'open-activity-logs') {
       global.Views.openActivityLogsModal();
     } else if (act === 'care-absent-student') {
