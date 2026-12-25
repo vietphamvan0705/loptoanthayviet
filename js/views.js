@@ -876,32 +876,29 @@
     const hasAlerts = (alerts.overflowGroups && alerts.overflowGroups.length > 0) || alerts.endingGroups.length > 0 || alerts.highAbsenceStudents.length > 0 || (isAdmin && alerts.backupReminder && alerts.backupReminder.needed);
 
     return `
-      <div class="space-y-5">
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
+      <div class="space-y-4 sm:space-y-5">
+        <!-- ĐẦU TRANG GỌN: TIÊU ĐỀ + 4 LỐI TẮT HAY DÙNG NHẤT -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 class="page-heading">Tổng hợp — Năm học ${esc(global.Store.data.termName)}</h1>
               <p class="text-xs text-zinc-500 mt-0.5">${canRevenue ? 'Chế độ Giáo viên' : 'Chế độ Trợ giảng (ẩn tổng doanh thu)'}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Nhập thêm hoặc cập nhật thông tin HS từ file Excel (.xlsx)">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 text-emerald-600"></i> Nhập Excel
-                <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
-              </label>
-              <button data-action="export-excel" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Excel</button>
-            </div>
+            ${isAdmin ? `
+              <div class="flex items-center gap-2 shrink-0">
+                <button data-action="open-payment-logs" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5" title="Mở Sổ Thu–Chi">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600"></i> Sổ Thu–Chi
+                </button>
+                <button data-action="open-auto-qr" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center gap-1.5" title="Tự động gạch nợ QR (SePay)">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 text-indigo-600"></i> Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}
+                </button>
+              </div>
+            ` : ''}
           </div>
 
-          <div class="grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-2">
-            <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Đồng bộ dữ liệu thời gian thực giữa Máy tính và Điện thoại iPhone">
-              <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'text-emerald-600' : 'text-indigo-600'}"></i>
-              <span class="truncate">${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
-            </button>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button data-action="open-global-search" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
               <i data-lucide="search" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Tìm HS nhanh</span>
-            </button>
-            <button data-action="open-weekly-schedule" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i><span class="truncate">Thời khóa biểu</span>
             </button>
             <button data-action="open-curriculum" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
               <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
@@ -909,29 +906,13 @@
             <button data-action="open-trial-students" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
               <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
             </button>
-            ${isAdmin ? `
-              <button data-action="open-payment-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
-              </button>
-            ` : ''}
             <button data-action="open-monthly-report" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
               <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
             </button>
-            ${isAdmin ? `
-              <button data-action="open-auto-qr" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full relative" title="Tự động gạch nợ khi phụ huynh quét mã VietQR (SePay + Supabase) hoặc dán tin nhắn biến động số dư">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i>
-                <span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
-              </button>
-            ` : ''}
-            ${isAdmin ? `
-              <button data-action="open-settings" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i><span class="truncate">Cài đặt</span>
-              </button>
-            ` : ''}
           </div>
         </div>
 
-        <!-- KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NỔI BẬT ĐẦU TRANG -->
+        <!-- TẦNG 1: KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NỔI BẬT NGAY ĐẦU TRANG -->
         ${(() => {
           const now = new Date();
           const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -1110,26 +1091,8 @@
         </div>`;
         })()}
 
-        <!-- NHẮC SINH NHẬT HỌC SINH TRONG 7 NGÀY TỚI (CHỈ HIỆN KHI CÓ) -->
-        ${(() => {
-          const bdays = global.Store.getUpcomingBirthdays ? global.Store.getUpcomingBirthdays(7) : [];
-          if (!bdays.length) return '';
-          return `
-            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 via-amber-50/70 to-indigo-50 border border-pink-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="font-extrabold text-pink-900">🎂 Sinh nhật trong 7 ngày tới (${bdays.length} em):</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${bdays.map((b) => `
-                  <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-2.5 py-1 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 text-pink-900 font-bold inline-flex items-center gap-1.5 transition" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
-                    <span>${esc(b.student.fullName)} (${esc(b.student.groupCode)}) · <b>${b.diffDays === 0 ? 'Hôm nay!' : b.dateLabel}</b></span>
-                    <span class="text-blue-600 font-extrabold">Chúc Zalo</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        })()}
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
+        <!-- TẦNG 2: 4 THẺ CHỈ SỐ TỔNG QUAN (KPI) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
           <div class="card-pro p-4">
             <div class="text-xs font-medium text-zinc-500">Học sinh đang học</div>
             <div class="text-2xl font-extrabold text-zinc-950 mt-1.5">${stats.activeStudents}</div>
@@ -1140,7 +1103,7 @@
             <div class="text-2xl font-extrabold text-zinc-950 mt-1.5">${stats.totalSessions}</div>
             <div class="text-[11px] text-zinc-400 mt-0.5">Trên ${global.Store.data.groups.length} nhóm lớp</div>
           </div>
-  ${canRevenue ? `
+          ${canRevenue ? `
             <button data-action="open-all-debt-modal" class="card-pro p-4 text-left hover:border-rose-300 hover:shadow-md transition group">
               <div class="flex items-center justify-between gap-1 text-xs font-medium text-zinc-500">
                 <span>HS còn thiếu học phí</span>
@@ -1165,6 +1128,25 @@
             </button>
           `}
         </div>
+
+        <!-- TẦNG 3: CẦN CHÚ Ý & SINH NHẬT TRONG TUẦN (CHỈ HIỆN KHI CÓ) -->
+        ${(() => {
+          const bdays = global.Store.getUpcomingBirthdays ? global.Store.getUpcomingBirthdays(7) : [];
+          if (!bdays.length) return '';
+          return `
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 via-amber-50/70 to-indigo-50 border border-pink-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-extrabold text-pink-900">🎂 Sinh nhật trong 7 ngày tới (${bdays.length} em):</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${bdays.map((b) => `
+                  <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-2.5 py-1 rounded-xl bg-white hover:bg-pink-100 border border-pink-200 text-pink-900 font-bold inline-flex items-center gap-1.5 transition" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
+                    <span>${esc(b.student.fullName)} (${esc(b.student.groupCode)}) · <b>${b.diffDays === 0 ? 'Hôm nay!' : b.dateLabel}</b></span>
+                    <span class="text-blue-600 font-extrabold">Chúc Zalo</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        })()}
 
         <!-- CẢNH BÁO THÔNG MINH -->
         ${hasAlerts ? `
@@ -1227,16 +1209,9 @@
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
         <div class="card-pro p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-sm font-extrabold text-slate-900">Tình hình nhanh các nhóm lớp</div>
-              <div class="text-[11px] text-slate-500">Lịch cố định, sĩ số, tiến độ buổi đợt hiện tại và số HS còn thiếu học phí</div>
-            </div>
-            ${isAdmin ? `
-              <button data-action="edit-all-weekly-schedules" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold inline-flex items-center gap-1.5">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa TKB tất cả nhóm
-              </button>
-            ` : ''}
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">Tình hình nhanh các nhóm lớp</div>
+            <div class="text-[11px] text-slate-500">Lịch cố định, sĩ số, tiến độ buổi đợt hiện tại và số HS còn thiếu học phí</div>
           </div>
           <!-- Máy tính: Bảng chi tiết -->
           <div class="hidden md:block overflow-x-auto">
@@ -1422,6 +1397,32 @@
             })()}
           </div>
         ` : ''}
+
+        <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
+        <details class="card-pro p-3.5">
+          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-extrabold text-slate-700">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Tiện ích dữ liệu &amp; Đồng bộ (Excel, Cloud, Cài đặt)</span>
+            <span class="text-[11px] font-semibold text-slate-400">Bấm để mở ▾</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'text-emerald-600' : 'text-indigo-600'}"></i>
+              <span class="truncate">${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
+            </button>
+            <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80">
+              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập Excel</span>
+              <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
+            </label>
+            <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+              <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
+            </button>
+            ${isAdmin ? `
+              <button data-action="open-settings" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+                <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">Cài đặt</span>
+              </button>
+            ` : ''}
+          </div>
+        </details>
       </div>
     `;
   }

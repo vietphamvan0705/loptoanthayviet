@@ -530,6 +530,14 @@ button.card-pro:active { transform: scale(0.985); }
   .modal-body { padding: 0.9rem 1rem; }
   .modal-footer { padding: 0.75rem 1rem; }
 }
+/* Chống iPhone/iOS tự phóng to màn hình khi bấm vào ô nhập liệu, ô chọn hoặc khung soạn tin */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
 
 /* ===== ĐỒNG BỘ MÀU JEWEL-TONE KHI CHUYỂN SANG XANH ĐÊM DỊU (TWILIGHT) ===== */
 [data-theme="twilight"] .bg-white,
