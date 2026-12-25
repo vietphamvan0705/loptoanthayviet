@@ -3717,20 +3717,22 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" id="wk-prev" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">← Tuần trước</button>
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">Sáng (&lt;12h)</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">Chiều (12h–17h)</span>
-              <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-200">Tối (17h–19h15)</span>
-              <span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 border border-violet-200">Ca muộn (≥19h15)</span>
+          <div class="space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="wk-prev" class="h-9 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold hover:bg-slate-50 inline-flex items-center justify-center w-full truncate">← Tuần trước</button>
+              <button type="button" id="wk-cur" class="h-9 px-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-xs font-bold inline-flex items-center justify-center w-full truncate">Tuần hiện tại</button>
+              <button type="button" id="wk-next" class="h-9 px-2 rounded-xl border border-slate-200 bg-white text-xs font-bold hover:bg-slate-50 inline-flex items-center justify-center w-full truncate">Tuần sau →</button>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="wk-png" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
-              <button type="button" id="wk-pdf" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
-              ${global.Store.isAdmin() ? `<button type="button" id="wk-edit-all" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs">✎ Sửa TKB cố định</button>` : ''}
-              <button type="button" id="wk-cur" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Tuần hiện tại</button>
-              <button type="button" id="wk-next" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">Tuần sau →</button>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-center truncate">Sáng (&lt;12h)</span>
+              <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-center truncate">Chiều (12h–17h)</span>
+              <span class="px-2 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200 text-center truncate">Tối (17h–19h15)</span>
+              <span class="px-2 py-1 rounded-lg bg-violet-100 text-violet-800 border border-violet-200 text-center truncate">Ca muộn (≥19h15)</span>
+            </div>
+            <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+              <button type="button" id="wk-png" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
+              <button type="button" id="wk-pdf" class="h-9 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
+              ${global.Store.isAdmin() ? `<button type="button" id="wk-edit-all" class="h-9 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs inline-flex items-center justify-center w-full truncate">✎ Sửa TKB</button>` : ''}
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -5429,14 +5431,16 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
-            <div id="bs-summary" class="font-bold text-indigo-950">Đang tính...</div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input id="bs-title" placeholder="Tên bài KT (VD: KT Chương 2)..." class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs w-44" />
-              <button type="button" id="bs-png" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold">Ảnh PNG</button>
-              <button type="button" id="bs-pdf" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">PDF / In A4</button>
-              <button type="button" id="bs-copy-zalo" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 font-bold">Copy bảng điểm</button>
-              ${grp.zaloGroupUrl ? `<button type="button" id="bs-copy-open-zalo" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Copy & Mở nhóm Zalo</button>` : ''}
+          <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div id="bs-summary" class="font-bold text-indigo-950">Đang tính...</div>
+              <input id="bs-title" placeholder="Tên bài KT (VD: KT Chương 2)..." class="w-full sm:w-52 h-9 px-2.5 rounded-lg border border-indigo-200 bg-white text-xs" />
+            </div>
+            <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-1.5">
+              <button type="button" id="bs-png" class="h-9 px-2 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
+              <button type="button" id="bs-pdf" class="h-9 px-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
+              <button type="button" id="bs-copy-zalo" class="h-9 px-2 rounded-lg bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-100 font-bold inline-flex items-center justify-center w-full truncate">Copy bảng điểm</button>
+              ${grp.zaloGroupUrl ? `<button type="button" id="bs-copy-open-zalo" class="h-9 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold inline-flex items-center justify-center w-full truncate">Copy &amp; Mở Zalo</button>` : ''}
             </div>
           </div>
 
@@ -8588,12 +8592,12 @@
                     <div class="font-extrabold text-sm text-slate-900">${i + 1}. ${esc(t.fullName)} ${t.phone ? `<span class="text-xs font-normal text-blue-600">(${esc(t.phone)})</span>` : ''}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">Ngày thử: <b>${esc(t.trialDate)}</b> · Nhóm dự kiến: <b>${esc(t.targetGroup || '—')}</b>${t.note ? ` · ${esc(t.note)}` : ''}</div>
                   </div>
-                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <select data-tr-grp="${esc(t.id)}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                  <div class="grid grid-cols-3 sm:flex sm:items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    <select data-tr-grp="${esc(t.id)}" class="h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold w-full sm:w-auto">
                       ${groups.map((g) => `<option value="${esc(g.code)}" ${g.code === t.targetGroup ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
                     </select>
-                    <button type="button" data-tr-convert="${esc(t.id)}" data-tr-name="${esc(t.fullName)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✓ Vào chính thức</button>
-                    <button type="button" data-tr-del="${esc(t.id)}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold">Xóa</button>
+                    <button type="button" data-tr-convert="${esc(t.id)}" data-tr-name="${esc(t.fullName)}" class="h-9 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full sm:w-auto truncate">✓ Vào chính thức</button>
+                    <button type="button" data-tr-del="${esc(t.id)}" class="h-9 px-2 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 text-xs font-bold inline-flex items-center justify-center w-full sm:w-auto">Xóa</button>
                   </div>
                 </div>
               `).join('')}
@@ -8689,14 +8693,14 @@
       const rep = global.Store.getMonthlyReport(selectedMonth);
       return `
         <div class="space-y-3.5 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <select id="mr-month" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <select id="mr-month" class="w-full sm:w-auto h-[38px] px-3 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800">
               ${months.map((m) => `<option value="${esc(m.key)}" ${m.key === selectedMonth ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
             </select>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="mr-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
-              <button type="button" id="mr-pdf" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
-              <button type="button" id="mr-copy" class="btn-primary px-3.5 py-2 text-xs">Copy báo cáo</button>
+            <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+              <button type="button" id="mr-png" class="h-[38px] px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
+              <button type="button" id="mr-pdf" class="h-[38px] px-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
+              <button type="button" id="mr-copy" class="btn-primary px-2.5 text-xs w-full justify-center truncate">Copy báo cáo</button>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
@@ -9608,15 +9612,15 @@
       const setupSql = global.CloudSync ? global.CloudSync.buildSepaySetupSql(wsId, secret) : '';
 
       const tabsHtml = `
-        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-extrabold gap-1">
-          <button type="button" data-aqr-tab="live" class="px-3 py-1.5 rounded-lg ${activeTab === 'live' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
-            ⚡ Giao dịch tự động ${pending.length > 0 ? `(${pending.length} chờ)` : ''}
+        <div class="grid grid-cols-3 rounded-xl bg-slate-100 p-1 text-xs font-extrabold gap-1 w-full">
+          <button type="button" data-aqr-tab="live" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'live' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            ⚡ Tự động ${pending.length > 0 ? `(${pending.length})` : ''}
           </button>
-          <button type="button" data-aqr-tab="sms" class="px-3 py-1.5 rounded-lg ${activeTab === 'sms' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
-            📋 Dán biến động số dư
+          <button type="button" data-aqr-tab="sms" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'sms' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            📋 Dán tin nhắn
           </button>
-          <button type="button" data-aqr-tab="setup" class="px-3 py-1.5 rounded-lg ${activeTab === 'setup' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
-            ⚙ Cài đặt SePay (3 phút)
+          <button type="button" data-aqr-tab="setup" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'setup' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'}">
+            ⚙ Cài đặt SePay
           </button>
         </div>
       `;
