@@ -1424,6 +1424,7 @@
           method: clean.method || 'Tiền mặt',
           prevPayment: prevPay
         });
+        this.logActivity('payment', `Thu ${this.formatMoney(clean.amount)} — ${st.fullName}`, `${st.groupCode} · ${periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId} (${clean.method || 'Tiền mặt'})`, false);
       }
       if (periodId === 'p1') {
         st.fee1Amount = clean.amount;
@@ -2353,6 +2354,10 @@
       sess.attendance = { ...attendanceMap };
       if (zaloNotifiedMap) sess.zaloNotified = { ...zaloNotifiedMap };
       if (flagsMap) sess.flags = { ...flagsMap };
+      const vals = Object.values(sess.attendance || {});
+      const p = vals.filter((v) => v === 'present').length;
+      const a = vals.filter((v) => v === 'absent').length;
+      this.logActivity('attendance', `Điểm danh ${sess.groupCode} · Buổi ${sess.sessionNumber}`, `Có mặt ${p}/${vals.length}${a > 0 ? ` · Vắng ${a}` : ''} (${sess.dateStr})`, false);
       this.save();
       return sess;
     },
@@ -2600,8 +2605,45 @@
       return items.sort((a, b) => (b.grade - a.grade) || (b.absences.length - a.absences.length) || a.student.fullName.localeCompare(b.student.fullName, 'vi'));
     },
 
+    logActivity(category, title, detail = '', shouldSave = true) {
+      try {
+        if (!Array.isArray(this.data.activityLogs)) this.data.activityLogs = [];
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+        const device = /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Android/i.test(ua) ? 'Android' : 'PC';
+        this.data.activityLogs.unshift({
+          id: 'ACT-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 4),
+          category: category || 'other',
+          title: String(title || '').trim(),
+          detail: String(detail || '').trim(),
+          timeStr: `${pad2(now.getHours())}:${pad2(now.getMinutes())}`,
+          dateStr: formatVNDate(now),
+          actor: (this.user && this.user.name) ? this.user.name : 'Giáo viên',
+          device
+        });
+        if (this.data.activityLogs.length > 50) {
+          this.data.activityLogs = this.data.activityLogs.slice(0, 50);
+        }
+        if (shouldSave) this.save();
+      } catch {}
+    },
+
     markStudentReminded(studentId) {
       return this.updateStudent(studentId, { lastRemindedAt: formatVNDate(new Date()) });
+    },
+
+    clearGroupRemindedToday(groupCode) {
+      const todayVN = formatVNDate(new Date());
+      let changed = 0;
+      (this.data.students || []).forEach((s) => {
+        if (s.groupCode === groupCode && s.lastRemindedAt === todayVN) {
+          s.lastRemindedAt = '';
+          changed++;
+        }
+      });
+      if (changed > 0) this.save();
+      return changed;
     },
 
     // ===== BẢNG ĐIỂM =====

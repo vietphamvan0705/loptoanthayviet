@@ -1207,9 +1207,12 @@
                     <span class="font-bold text-slate-800">HS vắng nhiều (≥ 2 buổi · ${alerts.highAbsenceStudents.length} em):</span>
                   </div>
                   ${alerts.highAbsenceStudents.slice(0, 6).map((x) => `
-                    <div class="flex items-center justify-between">
-                      <button data-action="view-student" data-id="${esc(x.student.id)}" class="font-semibold text-blue-700 hover:underline">${esc(x.student.fullName)} (${esc(x.student.groupCode)})</button>
-                      <span class="font-bold text-rose-600">Vắng ${x.count}b</span>
+                    <div class="flex items-center justify-between gap-2">
+                      <button data-action="view-student" data-id="${esc(x.student.id)}" class="font-semibold text-blue-700 hover:underline text-left truncate">${esc(x.student.fullName)} (${esc(x.student.groupCode)})</button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-bold text-rose-600">Vắng ${x.count}b</span>
+                        <button type="button" data-action="care-absent-student" data-id="${esc(x.student.id)}" data-count="${x.count}" class="w-[76px] h-7 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0" title="Gửi tin nhắn Zalo hỏi thăm phụ huynh">Hỏi thăm</button>
+                      </div>
                     </div>
                   `).join('')}
                 </div>
@@ -1420,6 +1423,9 @@
               <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'text-emerald-600' : 'text-indigo-600'}"></i>
               <span class="truncate">${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
             </button>
+            <button data-action="open-activity-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+              <i data-lucide="history" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Nhật ký thao tác</span>
+            </button>
             <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80">
               <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập Excel</span>
               <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
@@ -1427,11 +1433,6 @@
             <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
               <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
             </button>
-            ${isAdmin ? `
-              <button data-action="open-settings" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">Cài đặt</span>
-              </button>
-            ` : ''}
           </div>
         </details>
       </div>
@@ -2902,6 +2903,8 @@
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const defaultBank = banks[0] || null;
     let remindMode = initialMode; // 'periods' | 'sessions'
+    let onlyUnremindedToday = false;
+    const todayVN = isoToVN(isoToday(0));
 
     const getOwingList = () => global.Store.data.students
       .filter((s) => s.groupCode === groupCode && s.status === 'active')
@@ -2919,15 +2922,16 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-600">Tính theo:</span>
-              <button type="button" data-br-mode="periods" class="px-3 py-1.5 rounded-lg font-extrabold transition"></button>
-              <button type="button" data-br-mode="sessions" class="px-3 py-1.5 rounded-lg font-extrabold transition"></button>
+          <div class="space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-br-mode="periods" class="h-9 px-2 rounded-lg font-extrabold transition truncate"></button>
+              <button type="button" data-br-mode="sessions" class="h-9 px-2 rounded-lg font-extrabold transition truncate"></button>
             </div>
-            <div class="flex items-center gap-1.5">
-              ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">⚡ Gửi hàng loạt Zalo PC</button>` : ''}
-              <button type="button" id="br-copy-all" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">Copy DS chưa đóng</button>
+            <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-1.5">
+              <button type="button" id="br-filter-today" class="h-8 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 truncate">Chỉ chưa nhắc hôm nay</button>
+              <button type="button" id="br-copy-all" class="h-8 px-2 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 truncate">Copy DS chưa đóng</button>
+              <button type="button" id="br-reset-today" class="${isMobileDevice() ? 'col-span-2 sm:col-span-1 ' : ''}h-8 px-2 rounded-lg bg-white border border-slate-200 font-semibold text-slate-500 hover:text-rose-600 truncate">Xóa dấu hôm nay</button>
+              ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden h-8 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold truncate">⚡ Gửi Zalo PC</button>` : ''}
             </div>
           </div>
           <div id="br-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
@@ -2936,31 +2940,41 @@
       onMount: (root) => {
         let bridgeReady = null;
         const renderBatch = () => {
-          const owing = getOwingList();
+          const allOwing = getOwingList();
+          const owing = onlyUnremindedToday ? allOwing.filter((x) => x.st.lastRemindedAt !== todayVN) : allOwing;
+          const unremindedCnt = allOwing.filter((x) => x.st.lastRemindedAt !== todayVN).length;
           root.querySelectorAll('[data-br-mode]').forEach((b) => {
             const on = b.dataset.brMode === remindMode;
             const lbl = b.dataset.brMode === 'periods' ? 'Theo từng đợt' : 'Theo buổi thực học';
             b.textContent = (on ? '✓ ' : '') + lbl;
             b.className = on
-              ? 'px-3 py-1.5 rounded-lg font-extrabold transition bg-indigo-600 text-white shadow-xs'
-              : 'px-3 py-1.5 rounded-lg font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+              ? 'h-9 px-2 rounded-lg font-extrabold transition bg-indigo-600 text-white shadow-xs truncate'
+              : 'h-9 px-2 rounded-lg font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 truncate';
           });
+          const fBtn = root.querySelector('#br-filter-today');
+          if (fBtn) {
+            fBtn.textContent = onlyUnremindedToday ? `✓ Chưa nhắc hôm nay (${unremindedCnt})` : `Chưa nhắc hôm nay (${unremindedCnt})`;
+            fBtn.className = onlyUnremindedToday
+              ? 'h-8 px-2 rounded-lg bg-emerald-600 text-white font-bold truncate'
+              : 'h-8 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 truncate';
+          }
           const listEl = root.querySelector('#br-list');
           if (owing.length === 0) {
-            listEl.innerHTML = '<p class="text-sm text-emerald-700 font-semibold py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-200">Tuyệt vời! Tất cả học sinh đang học trong nhóm đã đóng đủ học phí.</p>';
+            listEl.innerHTML = `<p class="text-sm text-emerald-700 font-semibold py-6 text-center bg-emerald-50/50 rounded-xl border border-emerald-200">${allOwing.length === 0 ? 'Tuyệt vời! Tất cả học sinh đang học trong nhóm đã đóng đủ học phí.' : 'Đã nhắc hết tất cả học sinh còn thiếu trong hôm nay!'}</p>`;
           } else {
             listEl.innerHTML = owing.map(({ st, sum, unpaidPeriods, amt }, i) => {
               const subDesc = remindMode === 'periods'
                 ? unpaidPeriods.map((up) => `${up.name} (${up.plannedSessions}b)`).join(' + ')
                 : `Thực học ${sum.attendedSessions}b từ ${sum.startDate || '—'}`;
+              const isToday = st.lastRemindedAt === todayVN;
               return `
-                <div class="p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="p-2.5 rounded-xl border ${isToday ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200'} flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)}</div>
-                    <div class="text-slate-500 mt-0.5">${esc(subDesc)} · Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b> ${st.lastRemindedAt ? `· <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
+                    <div class="font-bold text-slate-900">${i + 1}. ${esc(st.fullName)} ${isToday ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ Đã nhắc hôm nay</span>' : ''}</div>
+                    <div class="text-slate-500 mt-0.5">${esc(subDesc)} · Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b> ${st.lastRemindedAt && !isToday ? `· <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
                   </div>
-                  <button type="button" data-br-send="${esc(st.id)}" class="px-3 py-1.5 rounded-lg font-bold ${st.lastRemindedAt ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
-                    ${st.lastRemindedAt ? '✓ Nhắc lại Zalo' : 'Gửi Zalo'}
+                  <button type="button" data-br-send="${esc(st.id)}" class="w-[92px] h-8 rounded-lg font-bold inline-flex items-center justify-center shrink-0 ${isToday ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                    ${isToday ? '✓ Nhắc lại' : 'Gửi Zalo'}
                   </button>
                 </div>
               `;
@@ -2988,6 +3002,17 @@
             remindMode = b.dataset.brMode;
             renderBatch();
           });
+        });
+
+        root.querySelector('#br-filter-today')?.addEventListener('click', () => {
+          onlyUnremindedToday = !onlyUnremindedToday;
+          renderBatch();
+        });
+
+        root.querySelector('#br-reset-today')?.addEventListener('click', () => {
+          const cnt = global.Store.clearGroupRemindedToday ? global.Store.clearGroupRemindedToday(groupCode) : 0;
+          showToast(cnt > 0 ? `Đã xóa dấu đã nhắc hôm nay của ${cnt} HS.` : 'Chưa có HS nào được đánh dấu hôm nay.', 'info');
+          renderBatch();
         });
 
         root.querySelector('#br-copy-all')?.addEventListener('click', () => {
@@ -10128,11 +10153,72 @@
     `;
   }
 
+  // ===== NHẬT KÝ THAO TÁC GẦN ĐÂY (ĐỒNG BỘ PC <-> IPHONE <-> TRỢ GIẢNG) =====
+  function openActivityLogsModal() {
+    let filterCat = 'all';
+    const renderList = () => {
+      const logs = (global.Store.data.activityLogs || []).filter((l) => filterCat === 'all' || l.category === filterCat);
+      if (logs.length === 0) {
+        return '<p class="text-sm text-slate-400 py-8 text-center">Chưa có nhật ký thao tác nào trong mục này.</p>';
+      }
+      const badge = (cat) => {
+        if (cat === 'attendance') return '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">Điểm danh</span>';
+        if (cat === 'payment') return '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">Học phí</span>';
+        return '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">Khác</span>';
+      };
+      return logs.map((l) => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${badge(l.category)}
+              <span class="font-extrabold text-slate-900">${esc(l.title)}</span>
+            </div>
+            ${l.detail ? `<div class="text-[11px] text-slate-500 mt-0.5">${esc(l.detail)}</div>` : ''}
+          </div>
+          <div class="text-right shrink-0 text-[11px] text-slate-400 tabular-nums">
+            <div class="font-bold text-slate-700">${esc(l.timeStr)} · ${esc(l.dateStr)}</div>
+            <div>${esc(l.actor)} · ${esc(l.device)}</div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    openModal({
+      title: 'Nhật ký thao tác gần đây (50 mục mới nhất)',
+      size: 'lg',
+      bodyHtml: `
+        <div class="space-y-3">
+          <div class="grid grid-cols-3 gap-1.5 text-xs font-extrabold">
+            <button type="button" data-log-cat="all" class="h-9 rounded-xl bg-indigo-600 text-white">Tất cả</button>
+            <button type="button" data-log-cat="attendance" class="h-9 rounded-xl bg-slate-100 text-slate-700">Điểm danh</button>
+            <button type="button" data-log-cat="payment" class="h-9 rounded-xl bg-slate-100 text-slate-700">Học phí</button>
+          </div>
+          <div id="act-logs-list" class="space-y-1.5 max-h-[58vh] overflow-y-auto pr-1">${renderList()}</div>
+        </div>
+      `,
+      footerHtml: `<button type="button" id="act-logs-close" class="btn-secondary w-full sm:w-auto">Đóng</button>`,
+      onMount: (root, close) => {
+        root.querySelector('#act-logs-close')?.addEventListener('click', close);
+        root.querySelectorAll('[data-log-cat]').forEach((b) => {
+          b.addEventListener('click', () => {
+            filterCat = b.dataset.logCat;
+            root.querySelectorAll('[data-log-cat]').forEach((x) => {
+              const on = x.dataset.logCat === filterCat;
+              x.className = on ? 'h-9 rounded-xl bg-indigo-600 text-white' : 'h-9 rounded-xl bg-slate-100 text-slate-700';
+            });
+            root.querySelector('#act-logs-list').innerHTML = renderList();
+          });
+        });
+      }
+    });
+  }
+
   global.Views = {
     isoToday,
     isoToVN,
     vnToIso,
     renderGroupDirectory,
+    openActivityLogsModal,
     renderGroupWorkspace,
     renderOverview,
     renderSettings,

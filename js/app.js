@@ -493,6 +493,14 @@
       uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'open-activity-logs') {
+      global.Views.openActivityLogsModal();
+    } else if (act === 'care-absent-student') {
+      const st = global.Store.data.students.find((s) => s.id === btn.dataset.id);
+      if (!st) return;
+      const cnt = btn.dataset.count || 'nhiều';
+      const msg = `Kính chào Quý phụ huynh em ${st.fullName},\n\nThầy nhận thấy thời gian gần đây em đã nghỉ ${cnt} buổi học Toán (Nhóm ${st.groupCode}). Thầy nhắn tin hỏi thăm tình hình sức khỏe/lịch học của em xem có gặp khó khăn gì không ạ?\n\nNếu cần thầy sắp xếp học bù hoặc hỗ trợ lại phần kiến thức đã lỡ, Quý phụ huynh cứ nhắn lại cho thầy nhé.\nTrân trọng cảm ơn Quý phụ huynh!`;
+      openZaloRecipientPicker(st, msg, `Hỏi thăm PH — ${st.fullName}`);
     } else if (act === 'group-sub') {
       uiState.groupSubMode = btn.dataset.sub;
       render();
