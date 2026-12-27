@@ -815,6 +815,17 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
 
+.sticky-search-bar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 53px);
+  z-index: 20;
+}
+@media (min-width: 1024px) {
+  .sticky-search-bar {
+    top: 12px;
+  }
+}
+
 .toast-container {
   position: fixed; top: 1rem; right: 1rem; z-index: 90;
   display: flex; flex-direction: column; gap: 0.5rem; max-width: calc(100vw - 2rem);
