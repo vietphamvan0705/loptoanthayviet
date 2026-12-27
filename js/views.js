@@ -922,17 +922,17 @@
     return `
       <div class="space-y-4 sm:space-y-5">
         <!-- TIÊU ĐỀ ĐẦU TRANG -->
-        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-white">
+        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1e3a5f] to-[#2b548a] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
               <i data-lucide="layout-grid" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight truncate">Tổng hợp</h1>
-              <p class="text-xs text-slate-500 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Tổng hợp</h1>
+              <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#1e3a5f]/10 text-[#1e3a5f] border border-[#1e3a5f]/20' : 'bg-amber-50 text-amber-800 border border-amber-200'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
         </div>
 
         <!-- TẦNG 1: KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NGAY DƯỚI TIÊU ĐỀ -->
@@ -1293,7 +1293,7 @@
         ` : ''}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
-        <details open class="card-pro overflow-hidden group">
+        <details class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
