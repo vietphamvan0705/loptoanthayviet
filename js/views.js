@@ -106,7 +106,7 @@
       <div class="space-y-5">
         <!-- HEADER NHÓM CHUẨN SAAS HIỆN ĐẠI -->
         <div class="card-pro overflow-hidden">
-          <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="card-head-soft p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 w-full lg:w-auto">
               <div class="grid grid-cols-2 gap-2 w-full lg:hidden mb-2.5">
                 <button type="button" data-action="open-groups-picker" class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1 w-full truncate" title="Chọn nhóm lớp khác">
@@ -161,7 +161,7 @@
 
           <!-- LỊCH HÔM NAY & BUỔI SẮP TỚI CỦA RIÊNG NHÓM -->
           ${(todayItem || todayExistingSess || todayOffRec || nextUpcoming) ? `
-            <div class="px-4 sm:px-5 pb-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="px-4 sm:px-5 pt-3.5 pb-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${(todayItem || todayExistingSess || todayOffRec) ? `
                 <div class="p-2.5 rounded-xl border ${todayOffRec ? 'border-rose-200 bg-rose-50/70' : todayExistingSess ? 'border-emerald-200 bg-emerald-50/60' : 'border-indigo-200 bg-indigo-50/70'} flex items-center justify-between gap-2 text-xs">
                   <div class="min-w-0">
@@ -236,12 +236,12 @@
             const totalCollected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.actualCollected) || 0), 0) : null;
             const totalExpected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.expectedGroupRev) || 0), 0) : null;
             return `
-          <div class="px-4 sm:px-5 pb-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <div class="px-4 sm:px-5 pt-1 pb-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             ${periodProgress.map((pp) => {
               const pct = pp.plannedSessions > 0 ? Math.min(100, Math.round((pp.taughtSessions / pp.plannedSessions) * 100)) : 0;
               const done = pp.plannedSessions > 0 && pp.remainingSessions === 0;
               return `
-                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-2.5 sm:p-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 hover:bg-white hover:border-zinc-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
+                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-2.5 sm:p-3 rounded-xl border-[1.5px] border-slate-300 bg-slate-50/80 hover:bg-white hover:border-indigo-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
                   <div class="flex items-center justify-between gap-1 text-xs">
                     <span class="font-bold text-zinc-800 truncate">${esc(pp.name)}</span>
                     <span class="tabular-nums font-semibold shrink-0 ${done ? 'text-emerald-700' : 'text-zinc-600'}">${pp.taughtSessions}/${pp.plannedSessions || '?'}b</span>
@@ -273,7 +273,7 @@
           })()}
 
           <!-- TAB ĐIỀU HƯỚNG SẠCH -->
-          <div class="px-5 border-t border-zinc-100 flex items-center gap-6 overflow-x-auto text-xs sm:text-sm">
+          <div class="px-5 bg-slate-50 border-t border-slate-200 flex items-center gap-6 overflow-x-auto text-xs sm:text-sm">
             ${[
               ['students', `Học sinh (${activeAll.length})`],
               ['sessions', `Buổi dạy (${sessions.length})`],
@@ -660,15 +660,15 @@
 
       <!-- HỌC SINH ĐÃ NGHỈ (THU GỌN) -->
       ${droppedAll.length > 0 ? `
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-          <button data-action="toggle-dropped" class="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-600 hover:bg-slate-50">
+        <div class="card-pro overflow-hidden">
+          <button data-action="toggle-dropped" class="card-head-soft w-full flex items-center justify-between text-xs font-bold text-slate-700 hover:brightness-95 transition">
             <span>Học sinh đã nghỉ (${droppedAll.length})</span>
-            <span class="text-blue-600">${uiState.showDropped ? 'Thu gọn ▲' : 'Xem ▼'}</span>
+            <span class="text-blue-700">${uiState.showDropped ? 'Thu gọn ▲' : 'Xem ▼'}</span>
           </button>
           ${uiState.showDropped ? `
-            <div class="border-t border-slate-100 divide-y divide-slate-100">
+            <div class="p-2.5 bg-slate-100/70 space-y-2">
               ${droppedAll.map((s) => `
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs bg-slate-50/50">
+                <div class="list-card px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div>
                     <span class="font-bold text-slate-500 line-through">${esc(s.fullName)}</span>
                     <span class="text-slate-400 ml-2">${esc(s.note || '')}</span>
@@ -1176,11 +1176,13 @@
 
         <!-- CẢNH BÁO THÔNG MINH -->
         ${hasAlerts ? `
-          <div class="card-pro p-4 space-y-2.5 border-amber-200 bg-amber-50/40">
-            <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Cần chú ý trong tuần
+          <div class="card-pro overflow-hidden">
+            <div class="card-head-amber flex items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wide text-amber-950 flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Cần chú ý trong tuần
+              </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3.5 sm:p-4 bg-amber-50/25 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
               ${isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? `
                 <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2 text-slate-700">
@@ -1234,6 +1236,7 @@
               ` : ''}
             </div>
           </div>
+        </div>
         ` : ''}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
@@ -1440,12 +1443,12 @@
         ` : ''}
 
         <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
-        <details class="card-pro p-3.5">
-          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-extrabold text-slate-700">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Tiện ích dữ liệu &amp; Đồng bộ (Excel, Cloud, Cài đặt)</span>
-            <span class="text-[11px] font-semibold text-slate-400">Bấm để mở ▾</span>
+        <details class="card-pro overflow-hidden">
+          <summary class="card-head-soft cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Tiện ích dữ liệu &amp; Đồng bộ (Excel, Cloud, Nhật ký)</span>
+            <span class="text-[11px] font-semibold text-indigo-700">Bấm để mở ▾</span>
           </summary>
-          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-3.5 bg-white grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
               <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'text-emerald-600' : 'text-indigo-600'}"></i>
               <span class="truncate">${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
@@ -1651,11 +1654,16 @@
         ` : ''}
 
         ${driveLinks.length > 0 ? `
-          <div class="card-pro p-4 sm:p-5 space-y-3">
-            <h2 class="text-base font-extrabold text-slate-900">Thư mục Google Drive</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="card-pro overflow-hidden">
+            <div class="card-head-soft flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+              </span>
+              <h2 class="text-base font-bold text-slate-900">Thư mục Google Drive (${driveLinks.length})</h2>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
               ${driveLinks.map((l) => `
-                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
+                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border-[1.5px] border-slate-300 bg-slate-50/50 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span class="truncate">${esc(l.label)}</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
                 </a>
