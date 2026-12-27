@@ -1271,9 +1271,9 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-slate-900">Tình hình nhanh các nhóm lớp (${(stats.byGroup || []).length} nhóm)</span>
+                <span class="text-sm font-bold text-slate-900">Tình hình các nhóm lớp (${(stats.byGroup || []).length} nhóm)</span>
               </div>
-              <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch cố định, sĩ số, tiến độ buổi đợt hiện tại và số HS còn thiếu học phí</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch học, sĩ số, tiến độ buổi &amp; học phí từng nhóm</div>
             </div>
           </div>
           <div class="p-3 sm:p-4">
@@ -1526,7 +1526,7 @@
             </span>
             <div>
               <h2 class="text-base font-bold text-indigo-950">Cấu hình lớp học &amp; Nhắn tin Zalo</h2>
-              <p class="text-xs text-slate-600">Chỉnh sửa khung giờ dạy, đợt học phí chung, TKB cố định và 5 mẫu tin nhắn gửi nhóm / cá nhân HS</p>
+              <p class="text-xs text-slate-600">Khung giờ, đợt học phí, TKB và mẫu tin nhắn Zalo</p>
             </div>
           </div>
           <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1641,7 +1641,7 @@
               </span>
               <div>
                 <h2 class="text-base font-bold text-blue-950">Tài khoản ngân hàng VietQR</h2>
-                <p class="text-xs text-slate-600">Dùng để tự động tạo mã QR chuyển khoản học phí và chèn vào tin nhắn nhắc học phí</p>
+                <p class="text-xs text-slate-600">Tạo mã VietQR và chèn vào tin nhắn nhắc học phí</p>
               </div>
             </div>
             <form id="banks-form" class="p-4 sm:p-5 space-y-2.5">
@@ -2598,7 +2598,7 @@
       if (notifyList.length === 0) {
         box.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số & ý thức tốt (${students.length}/${students.length} HS). Tích Vắng / Có phép bên dưới để báo Zalo.</div>
+            <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số (${students.length}/${students.length} HS). Tích Vắng / Phép bên dưới để báo Zalo.</div>
             <div class="grid ${global.Store.isAdmin() ? 'grid-cols-2' : 'grid-cols-1'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto shrink-0">
               ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full">⚙ Sửa mẫu tin</button>` : ''}
               <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full">Xuất tin nhắn lớp</button>
@@ -2611,7 +2611,7 @@
       }
       box.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
-          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS) <span class="font-semibold text-rose-600/80">(bấm tên để sửa nhanh)</span>:</div>
+          <div class="text-xs font-extrabold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS):</div>
           <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
             ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold text-center w-full">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
             ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full truncate">⚙ Sửa mẫu tin</button>` : ''}
@@ -10258,7 +10258,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="min-w-0">
             <h1 class="page-heading whitespace-nowrap truncate">Chọn nhóm lớp (${byGroup.length})</h1>
-            <p class="text-xs text-zinc-500 mt-0.5">Chạm vào một nhóm để xem danh sách học sinh, điểm danh và học phí</p>
+            <p class="text-xs text-zinc-500 mt-0.5">Chạm vào nhóm để xem DS học sinh, điểm danh &amp; học phí</p>
           </div>
           ${isAdmin ? `
             <button data-action="add-group" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">

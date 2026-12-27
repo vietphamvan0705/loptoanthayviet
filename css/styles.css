@@ -290,8 +290,12 @@ button.card-pro:active { transform: scale(0.985); }
 }
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
 .card-head-emerald h2, .card-head-emerald p,
-.card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3 {
+.card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3,
+h1, h2, h3, h4 {
   text-wrap: balance;
+}
+p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head-rose div {
+  text-wrap: pretty;
 }
 .card-head-soft h1, .card-head-soft h2, .card-head-soft > span,
 .card-head-soft > div > span, .card-head-soft .text-slate-900, .card-head-soft .text-indigo-950, .card-head-soft .text-blue-950, .card-head-soft .text-zinc-950, .card-head-soft .text-slate-800,
