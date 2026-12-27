@@ -1178,12 +1178,12 @@
                 <div class="text-[11px] text-rose-600 font-semibold mt-0.5">Còn thu: ${global.Store.formatMoney(stats.totalRemainingDebt)}</div>
               </div>
             </button>
-            <div class="rounded-[18px] overflow-hidden flex flex-col bg-gradient-to-br from-[#0b1f2a] via-[#0f2938] to-[#0b3b36] text-white shadow-xl border border-emerald-400/35">
-              <div class="px-3.5 py-2 bg-[#134e4a] border-b border-white/15 text-xs font-bold text-emerald-100">Tổng doanh thu</div>
-              <div class="p-3.5 flex-1">
-                <div class="text-[19px] sm:text-2xl font-bold tracking-tight text-white whitespace-nowrap">${global.Store.formatMoney(stats.grandTotal)}</div>
-                <div class="text-[11px] text-emerald-300 mt-1">Thu nhập T${esc(stats.monthLabel)} (${stats.monthSessionsCount || 0}b): <b>${global.Store.formatMoney(stats.monthEarned)}</b></div>
-                <div class="text-[10px] text-slate-300/80 mt-0.5">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</div>
+            <div class="card-pro overflow-hidden flex flex-col border-emerald-300/80">
+              <div class="px-3.5 py-2 bg-[#0f6e56] border-b border-[#0c5a46] text-xs font-bold text-white">Tổng doanh thu</div>
+              <div class="p-3.5 flex-1 bg-emerald-50/45">
+                <div class="text-[19px] sm:text-2xl font-bold tracking-tight text-[#065f46] whitespace-nowrap">${global.Store.formatMoney(stats.grandTotal)}</div>
+                <div class="text-[11px] text-emerald-800 mt-1">Thu nhập T${esc(stats.monthLabel)} (${stats.monthSessionsCount || 0}b): <b>${global.Store.formatMoney(stats.monthEarned)}</b></div>
+                <div class="text-[10px] text-slate-600 mt-0.5">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</div>
               </div>
             </div>
           ` : `
