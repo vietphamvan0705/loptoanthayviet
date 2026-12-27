@@ -298,14 +298,14 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   text-wrap: pretty;
 }
 .card-head-soft h1, .card-head-soft h2, .card-head-soft > span,
-.card-head-soft > div > span, .card-head-soft .text-slate-900, .card-head-soft .text-indigo-950, .card-head-soft .text-blue-950, .card-head-soft .text-zinc-950, .card-head-soft .text-slate-800,
-.card-head-emerald h2, .card-head-emerald .text-emerald-950, .card-head-emerald .text-slate-900,
-.card-head-rose h2, .card-head-rose .text-rose-950, .card-head-rose .text-slate-900 {
+.card-head-soft > div > span:not([class*="bg-"]), .card-head-soft .text-slate-900:not([class*="bg-"]), .card-head-soft .text-indigo-950:not([class*="bg-"]), .card-head-soft .text-blue-950:not([class*="bg-"]), .card-head-soft .text-zinc-950:not([class*="bg-"]), .card-head-soft .text-slate-800:not([class*="bg-"]),
+.card-head-emerald h2, .card-head-emerald .text-emerald-950:not([class*="bg-"]), .card-head-emerald .text-slate-900:not([class*="bg-"]),
+.card-head-rose h2, .card-head-rose .text-rose-950:not([class*="bg-"]), .card-head-rose .text-slate-900:not([class*="bg-"]) {
   color: #ffffff !important;
 }
-.card-head-soft .text-slate-600, .card-head-soft .text-slate-500, .card-head-soft .text-zinc-500, .card-head-soft .text-indigo-700, .card-head-soft .text-blue-700,
-.card-head-emerald .text-slate-600, .card-head-emerald .text-slate-500,
-.card-head-rose .text-slate-600, .card-head-rose .text-slate-500 {
+.card-head-soft .text-slate-600:not([class*="bg-"]), .card-head-soft .text-slate-500:not([class*="bg-"]), .card-head-soft .text-zinc-500:not([class*="bg-"]), .card-head-soft .text-indigo-700:not([class*="bg-"]), .card-head-soft .text-blue-700:not([class*="bg-"]),
+.card-head-emerald .text-slate-600:not([class*="bg-"]), .card-head-emerald .text-slate-500:not([class*="bg-"]),
+.card-head-rose .text-slate-600:not([class*="bg-"]), .card-head-rose .text-slate-500:not([class*="bg-"]) {
   color: #dbeafe !important;
 }
 .card-head-soft .section-title-accent,
@@ -349,8 +349,6 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-bottom: 1px solid #1b3658;
   color: #ffffff;
 }
-.stu-card-head .text-slate-900, .stu-card-head .text-slate-800 { color: #ffffff !important; }
-.stu-card-head .text-slate-600, .stu-card-head .text-slate-500 { color: #dbeafe !important; }
 [data-theme="twilight"] .stu-card-head {
   background: rgba(56, 189, 248, 0.18);
   border-bottom-color: rgba(148, 163, 184, 0.28);
