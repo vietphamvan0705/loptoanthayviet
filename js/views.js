@@ -960,34 +960,32 @@
 
           return `
         <div class="rounded-[20px] overflow-hidden border border-[#155e75]/45 shadow-lg shadow-[#164e63]/20 bg-gradient-to-br from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white">
-          <div class="p-3.5 sm:p-4 border-b border-white/15">
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</div>
-                  <div class="text-xs text-cyan-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold text-white tabular-nums">${nowClock}</span>
-                    <span>${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</span>
-                  </div>
+          <div class="px-3.5 py-3 sm:px-4 bg-black/15 border-b border-white/25">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</div>
+                <div class="text-xs text-cyan-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold text-white tabular-nums">${nowClock}</span>
+                  <span>${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</span>
                 </div>
-              </div>
-              <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
-                ${isAdmin ? `
-                  <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white text-xs font-bold text-[#155e75] transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
-                  </button>
-                ` : ''}
-                <button data-action="open-weekly-schedule" class="h-9 px-3 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
-                  <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
-                </button>
               </div>
             </div>
           </div>
 
-          <div class="p-2.5 sm:p-4 space-y-3">
+          <div class="p-2.5 sm:p-4 space-y-2.5">
+            <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full">
+              ${isAdmin ? `
+                <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white text-xs font-bold text-[#155e75] transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
+                </button>
+              ` : ''}
+              <button data-action="open-weekly-schedule" class="h-9 px-3 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
+              </button>
+            </div>
           ${sortedToday.length > 0 ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedToday.map((it) => {
