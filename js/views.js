@@ -1293,12 +1293,12 @@
         ` : ''}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
-        <details class="card-pro overflow-hidden group">
+        <details data-details-key="ov-groups" class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
                 <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-slate-900">Tình hình các nhóm lớp (${(stats.byGroup || []).length} nhóm)</span>
+                <span class="text-sm font-bold text-slate-900">Tình hình các nhóm lớp (${(stats.byGroup || []).length} nhóm · ${stats.activeStudents} HS)</span>
               </div>
               <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch học, sĩ số, tiến độ buổi &amp; học phí từng nhóm</div>
             </div>
@@ -1395,11 +1395,11 @@
         </details>
 
         ${canRevenue ? `
-          <details class="card-pro overflow-hidden group">
+          <details data-details-key="ov-rev-periods" class="card-pro overflow-hidden group">
             <summary class="card-head-emerald cursor-pointer select-none list-none flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-emerald-950">Doanh thu theo đợt nộp (${(global.Store.data.periods || []).length} đợt)</span>
+                <span class="text-sm font-bold text-emerald-950 truncate">Doanh thu đợt nộp (${(global.Store.data.periods || []).length} đợt · ${global.Store.formatMoney(stats.grandTotal)})</span>
               </div>
               <span class="text-[11px] font-bold text-emerald-100 shrink-0 group-open:hidden">Mở ↓</span>
               <span class="text-[11px] font-bold text-emerald-100 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
@@ -1506,7 +1506,7 @@
         ` : ''}
 
         <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
-        <details class="card-pro overflow-hidden">
+        <details data-details-key="ov-tools" class="card-pro overflow-hidden">
           <summary class="card-head-soft cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
             <span class="inline-flex items-center gap-1.5 min-w-0 truncate"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tiện ích dữ liệu (Excel, Cloud, Nhật ký)</span></span>
             <span class="text-[11px] font-semibold text-indigo-700 shrink-0">Mở ▾</span>
@@ -1640,7 +1640,7 @@
             </div>
           </div>
 
-          <details class="card-pro overflow-hidden group">
+          <details data-details-key="set-terms" class="card-pro overflow-hidden group">
             <summary class="card-head-amber cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-white border border-amber-200 text-amber-700 inline-flex items-center justify-center shrink-0">
@@ -1673,7 +1673,7 @@
 
         ${isAdmin ? `
           <!-- 3. TÀI KHOẢN NGÂN HÀNG VIETQR -->
-          <details class="card-pro overflow-hidden group">
+          <details data-details-key="set-vietqr" class="card-pro overflow-hidden group">
             <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
@@ -1703,7 +1703,7 @@
           </details>
 
           <!-- 4. MÃ PIN & DỮ LIỆU GỐC -->
-          <details class="card-pro overflow-hidden group">
+          <details data-details-key="set-pins" class="card-pro overflow-hidden group">
             <summary class="card-head-rose cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-700 inline-flex items-center justify-center shrink-0">
@@ -1729,7 +1729,7 @@
         ` : ''}
 
         ${driveLinks.length > 0 ? `
-          <details class="card-pro overflow-hidden group">
+          <details data-details-key="set-drive" class="card-pro overflow-hidden group">
             <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
@@ -4121,7 +4121,8 @@
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
-                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
+                  class="w-full pl-9 pr-9 py-2 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
+                <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 text-sm font-bold" title="Xóa nhanh">✕</button>
               </div>
               <div class="grid grid-cols-3 gap-1.5" id="gsp-filters">
                 <button type="button" data-gsp-filter="all" class="h-8 px-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white w-full whitespace-nowrap">Tất cả</button>
@@ -4142,6 +4143,7 @@
 
   function bindGlobalSearchPage(root, uiState, onJumpGroup) {
     const inp = root?.querySelector('#gsp-input');
+    const clearBtn = root?.querySelector('#gsp-clear');
     const resBox = root?.querySelector('#gsp-results');
     const metaEl = root?.querySelector('#gsp-meta');
     const filterWrap = root?.querySelector('#gsp-filters');
@@ -4160,6 +4162,7 @@
     };
 
     const renderResults = () => {
+      if (clearBtn) clearBtn.classList.toggle('hidden', !(inp.value || '').length);
       const rawQ = (inp.value || '').trim();
       if (uiState) {
         uiState.globalSearchQuery = inp.value || '';
@@ -4249,6 +4252,11 @@
       }
     });
 
+    clearBtn?.addEventListener('click', () => {
+      inp.value = '';
+      renderResults();
+      inp.focus();
+    });
     filterWrap?.addEventListener('click', (e) => {
       const fb = e.target.closest('[data-gsp-filter]');
       if (!fb) return;

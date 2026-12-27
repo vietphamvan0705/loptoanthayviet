@@ -86,6 +86,12 @@
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'Đang đồng bộ...'
       : csState.status === 'offline' ? 'Cloud: Ngoại tuyến'
       : csState.status === 'error' ? 'Cloud: Lỗi kết nối' : 'Đồng bộ iPhone';
+    const todayPendingCount = (() => {
+      try {
+        const sc = global.Store.getScheduledGroupsForOffset(0);
+        return (sc && Array.isArray(sc.items)) ? sc.items.filter((it) => !it.todaySession && !it.offRecord).length : 0;
+      } catch { return 0; }
+    })();
 
     return `
       <div class="min-h-dvh flex flex-col lg:flex-row">
@@ -110,6 +116,7 @@
               </button>
               <button data-action="open-weekly-schedule" class="nav-item ${uiState.mode === 'schedule' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-days" class="w-4 h-4"></i> Lịch dạy tuần</span>
+                ${todayPendingCount > 0 ? `<span class="nav-count !bg-rose-500 !text-white">${todayPendingCount}</span>` : ''}
               </button>
               <button data-action="open-settings" class="nav-item ${uiState.mode === 'settings' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Cài đặt hệ thống</span>
@@ -231,7 +238,7 @@
             <span>Tổng hợp</span>
           </button>
           <button type="button" data-action="open-weekly-schedule" class="ios-tab-btn ${uiState.mode === 'schedule' ? 'active' : ''}">
-            <span class="ios-tab-icon-wrap"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i></span>
+            <span class="ios-tab-icon-wrap relative"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i>${todayPendingCount > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-4 text-center ring-2 ring-white">${todayPendingCount}</span>` : ''}</span>
             <span>Lịch dạy</span>
           </button>
           <button type="button" data-action="open-groups-picker" class="ios-tab-btn ${(uiState.mode === 'groups' || uiState.mode === 'group') ? 'active' : ''}">
@@ -261,6 +268,23 @@
     app.innerHTML = global.Store.user ? renderShell() : renderLogin();
     if (global.lucide) global.lucide.createIcons();
     bindForms();
+    // Khôi phục trạng thái mở/đóng đã lưu cho các mục thu gọn (<details data-details-key="...">)
+    try {
+      const savedMap = JSON.parse(localStorage.getItem('ql_details_open_v1') || '{}');
+      app.querySelectorAll('details[data-details-key]').forEach((el) => {
+        const k = el.getAttribute('data-details-key');
+        if (Object.prototype.hasOwnProperty.call(savedMap, k)) {
+          el.open = !!savedMap[k];
+        }
+        el.addEventListener('toggle', () => {
+          try {
+            const cur = JSON.parse(localStorage.getItem('ql_details_open_v1') || '{}');
+            cur[k] = el.open;
+            localStorage.setItem('ql_details_open_v1', JSON.stringify(cur));
+          } catch {}
+        });
+      });
+    } catch {}
 
     if (activeId) {
       const el = document.getElementById(activeId);
