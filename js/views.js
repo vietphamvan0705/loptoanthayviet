@@ -1034,9 +1034,9 @@
             </div>
           ` : ''}
 
-          <!-- Khối nhắc lịch dạy ngày mai (kính xanh dịu tách bạch trên nền xanh ngọc biển) -->
-          <div class="rounded-xl bg-white/12 border border-white/25 overflow-hidden">
-            <div class="px-3 py-2 bg-[#fef3c7] border-b border-amber-200/90 flex flex-wrap items-center justify-between gap-2">
+          <!-- Khối nhắc lịch dạy ngày mai (thẳng mép 100% với các thẻ Hôm nay ở trên) -->
+          <div class="pt-3 border-t border-white/20 space-y-2.5">
+            <div class="px-3 py-2 rounded-xl bg-[#fef3c7] border border-amber-200/90 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 text-amber-900 font-bold text-xs">
                 <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
                 <span>Ngày mai · ${esc(tomorrowSched.dayLabel)} (${esc(tomorrowSched.dateVN)})</span>
@@ -1044,7 +1044,7 @@
               <span class="text-xs font-bold text-amber-800">${sortedTomorrow.length > 0 ? `Có ${sortedTomorrow.length} ca dạy` : 'Trống lịch cố định'}</span>
             </div>
             ${sortedTomorrow.length > 0 ? `
-              <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 ${sortedTomorrow.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
                   const shiftTag = stM < 12 * 60
@@ -1055,7 +1055,7 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-indigo-300 border-[#cbd8ea]'} text-slate-900 shadow-xs border transition flex items-center justify-between gap-2 text-xs">
+                    <div class="px-3 py-2.5 rounded-2xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-indigo-300 border-white/90'} text-slate-900 shadow-sm border transition flex items-center justify-between gap-2 text-xs">
                       <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
                         <div class="flex items-center gap-1.5 min-w-0">
                           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
