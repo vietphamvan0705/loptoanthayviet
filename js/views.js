@@ -3884,6 +3884,7 @@
   function renderWeeklySchedulePage(weekOffset = 0) {
     const { days, getSlotTheme, wkRange } = buildWeeklyScheduleData(weekOffset);
     const isAdmin = global.Store.isAdmin();
+    const getGroupActiveCount = (gc) => (global.Store.data.students || []).filter((s) => s.groupCode === gc && s.status === 'active').length;
     return `
       <div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
@@ -3913,7 +3914,7 @@
             </div>
             <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
               <button type="button" id="wkp-pdf" class="h-9 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
-              <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Xuất ảnh PNG</button>
+              <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
               ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full truncate">✎ Sửa TKB</button>` : ''}
             </div>
           </div>
@@ -3933,13 +3934,14 @@
                       const th = getSlotTheme(item.slotTxt);
                       if (item.kind === 'actual') {
                         const s = item.session;
+                        const hsCnt = getGroupActiveCount(s.groupCode);
                         return `
                           <button type="button" data-wkp-att="${esc(s.id)}" class="w-full text-left p-2 rounded-lg border transition text-xs ${th.cardCls}">
                             <div class="flex items-center justify-between gap-1">
                               <span class="font-bold ${th.titleCls}">✓ Nhóm ${esc(s.groupCode)} · B${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}</span>
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
                             </div>
-                            <div class="text-[11px] text-slate-600 mt-0.5 font-medium">${esc(item.slotTxt)}</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5 font-medium">${esc(item.slotTxt)} · <b>${hsCnt} HS</b></div>
                           </button>
                         `;
                       }
@@ -3955,6 +3957,7 @@
                           </button>
                         `;
                       }
+                      const hsCntP = getGroupActiveCount(item.groupCode);
                       return `
                         <div class="p-2 rounded-lg border border-dashed transition text-xs ${th.cardCls}">
                           <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="w-full text-left">
@@ -3962,7 +3965,7 @@
                               <span class="font-bold ${th.titleCls}">${esc(item.group.name)}</span>
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
                             </div>
-                            <div class="text-[11px] text-slate-600 font-medium mt-0.5">${esc(item.slotTxt)}</div>
+                            <div class="text-[11px] text-slate-600 font-medium mt-0.5">${esc(item.slotTxt)} · <b>${hsCntP} HS</b></div>
                           </button>
                           <div class="flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-slate-200/60">
                             <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="text-[10px] font-bold text-indigo-700 hover:underline">+ Điểm danh</button>
@@ -3977,7 +3980,10 @@
             </div>
           `).join('')}
         </div>
-        <p class="text-[11px] text-slate-500">Viền liền có dấu <b>✓</b> là buổi đã mở (bấm xem/sửa điểm danh). Viền nét đứt là <b>lịch dự kiến</b> (bấm để điểm danh hoặc báo nghỉ).</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <p class="text-[11px] text-slate-500">Viền liền có dấu <b>✓</b> là buổi đã mở (bấm xem/sửa điểm danh). Viền nét đứt là <b>lịch dự kiến</b> (bấm để điểm danh hoặc báo nghỉ).</p>
+          ${isAdmin ? `<button type="button" id="wkp-reinfer" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold shrink-0">↻ Tự suy TKB từ buổi gần nhất</button>` : ''}
+        </div>
       </div>
     `;
   }
@@ -3987,7 +3993,80 @@
     root.querySelector('#wkp-prev')?.addEventListener('click', () => onChangeOffset(weekOffset - 1));
     root.querySelector('#wkp-now')?.addEventListener('click', () => onChangeOffset(0));
     root.querySelector('#wkp-next')?.addEventListener('click', () => onChangeOffset(weekOffset + 1));
-    root.querySelector('#wkp-open-modal')?.addEventListener('click', () => openWeeklyScheduleModal(weekOffset));
+    root.querySelector('#wkp-open-modal')?.addEventListener('click', () => {
+      const { mon, days, wkRange } = buildWeeklyScheduleData(weekOffset);
+      openPngExportPreviewModal({
+        title: `Ảnh Thời khóa biểu tuần (${wkRange})`,
+        filename: `TKB_Tuan_${days[0].dateText.replace('/', '-')}_${mon.getFullYear()}.png`,
+        draw: (canvas, th) => {
+          const W = 960;
+          const colW = (W - 72 - 36) / 4;
+          const calcRowH = (slice) => 52 + Math.max(1, ...slice.map((d) => d.list.length)) * 56 + 14;
+          const r1H = calcRowH(days.slice(0, 4));
+          const r2H = calcRowH(days.slice(4, 7));
+          const H = Math.max(480, 148 + r1H + 16 + r2H + 56);
+          const ctx = initHiDpiCanvas(canvas, W, H);
+          drawPosterHeader(ctx, W, th, {
+            badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
+            title: 'THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT',
+            subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
+            height: 126
+          });
+          const drawDayCard = (d, bx, by, bw, bh) => {
+            drawRoundedBox(ctx, bx, by, bw, bh, 14, d.isToday ? th.softBg : '#f8fafc', d.isToday ? th.accent : '#e2e8f0', d.isToday ? 2 : 1.5, true);
+            ctx.fillStyle = d.isToday ? th.accentDark : '#0f172a';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(`${d.label}`, bx + 14, by + 27);
+            ctx.fillStyle = d.isToday ? th.accent : '#64748b';
+            ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
+            const dtW = ctx.measureText(d.dateText).width;
+            ctx.fillText(d.dateText, bx + bw - 14 - dtW, by + 27);
+            ctx.strokeStyle = d.isToday ? th.softBd : '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bx + 12, by + 38);
+            ctx.lineTo(bx + bw - 12, by + 38);
+            ctx.stroke();
+            if (d.list.length === 0) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '500 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.fillText('Trống lịch', bx + 14, by + 64);
+            } else {
+              d.list.forEach((it, idx) => {
+                const iy = by + 48 + idx * 56;
+                const isOff = it.kind === 'cancelled';
+                const bg = isOff ? '#fff1f2' : (it.kind === 'actual' ? '#ecfdf5' : '#ffffff');
+                const bd = isOff ? '#fecdd3' : (it.kind === 'actual' ? '#a7f3d0' : '#cbd5e1');
+                drawRoundedBox(ctx, bx + 10, iy, bw - 20, 48, 10, bg, bd, 1.2);
+                ctx.fillStyle = isOff ? '#be123c' : (it.kind === 'actual' ? '#047857' : '#0f172a');
+                ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
+                const headTxt = isOff ? `Nghỉ: Nhóm ${it.groupCode}` : (it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} · B${it.session.sessionNumber}` : `Nhóm ${it.groupCode}`);
+                ctx.fillText(headTxt, bx + 18, iy + 20);
+                ctx.fillStyle = isOff ? '#9f1239' : '#475569';
+                ctx.font = '600 12px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(isOff ? (it.off.reason || it.slotTxt).slice(0, 24) : it.slotTxt, bx + 18, iy + 39);
+              });
+            }
+          };
+          days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
+          days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
+          drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`);
+        }
+      });
+    });
+    root.querySelector('#wkp-reinfer')?.addEventListener('click', () => {
+      confirmModal({
+        title: 'Tự suy lại TKB từ các buổi gần nhất?',
+        message: 'Hệ thống sẽ đọc 10 buổi dạy chính gần nhất của từng nhóm để cập nhật lại Thứ & Khung giờ cố định cho cả 7 nhóm.',
+        confirmText: 'Cập nhật TKB',
+        danger: false,
+        onConfirm: () => {
+          const cnt = global.Store.reInferAllWeeklySchedules(10);
+          showToast(`Đã suy luận và cập nhật TKB cho ${cnt} nhóm từ dữ liệu thực tế.`);
+          onChangeOffset(weekOffset);
+        }
+      });
+    });
     root.querySelector('#wkp-edit-all')?.addEventListener('click', () => openEditAllWeeklySchedulesModal(() => onChangeOffset(weekOffset)));
     root.querySelector('#wkp-pdf')?.addEventListener('click', () => {
       const { days, wkRange } = buildWeeklyScheduleData(weekOffset);
@@ -4038,6 +4117,11 @@
               <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
                 class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
             </div>
+            <div class="grid grid-cols-3 gap-1.5" id="gsp-filters">
+              <button type="button" data-gsp-filter="all" class="h-8 px-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white w-full whitespace-nowrap">Tất cả</button>
+              <button type="button" data-gsp-filter="active" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Đang học</button>
+              <button type="button" data-gsp-filter="owing" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Thiếu HP</button>
+            </div>
             <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500"></div>
           </div>
           <div id="gsp-results" class="list-zone p-2 rounded-t-none space-y-2"></div>
@@ -4050,25 +4134,48 @@
     const inp = root?.querySelector('#gsp-input');
     const resBox = root?.querySelector('#gsp-results');
     const metaEl = root?.querySelector('#gsp-meta');
+    const filterWrap = root?.querySelector('#gsp-filters');
     if (!inp || !resBox || !metaEl) return;
     const allStudents = global.Store.data.students || [];
+    let filterMode = (uiState && uiState.globalSearchFilter) || 'all';
+
+    const syncFilterBtns = () => {
+      if (!filterWrap) return;
+      filterWrap.querySelectorAll('[data-gsp-filter]').forEach((b) => {
+        const on = b.dataset.gspFilter === filterMode;
+        b.className = on
+          ? 'h-8 px-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white w-full whitespace-nowrap'
+          : 'h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap';
+      });
+    };
 
     const renderResults = () => {
       const rawQ = (inp.value || '').trim();
-      if (uiState) uiState.globalSearchQuery = inp.value || '';
+      if (uiState) {
+        uiState.globalSearchQuery = inp.value || '';
+        uiState.globalSearchFilter = filterMode;
+      }
       const q = rawQ.toLowerCase();
       const qNorm = removeDiacritics(rawQ).toLowerCase();
+      const byStatus = allStudents.filter((s) => {
+        if (filterMode === 'active') return s.status === 'active';
+        if (filterMode === 'owing') return s.status === 'active' && global.Store.getStudentTuitionSummary(s).remaining > 0;
+        return true;
+      });
       const matched = !q
-        ? allStudents.slice(0, 20)
-        : allStudents.filter((s) => {
+        ? (filterMode === 'all' ? byStatus.slice(0, 20) : byStatus)
+        : byStatus.filter((s) => {
             const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
             return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
           });
+      const modeLbl = filterMode === 'active' ? ' (đang học)' : filterMode === 'owing' ? ' (thiếu học phí)' : '';
       metaEl.textContent = q
-        ? `Tìm thấy ${matched.length} học sinh khớp "${rawQ}"${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`
-        : `Gợi ý nhanh (gõ tên hoặc SĐT để lọc trên toàn bộ ${allStudents.length} học sinh):`;
+        ? `Tìm thấy ${matched.length} học sinh${modeLbl} khớp "${rawQ}"${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`
+        : filterMode === 'all'
+          ? `Gợi ý nhanh (gõ tên hoặc SĐT để lọc trên toàn bộ ${allStudents.length} học sinh):`
+          : `Đang lọc: ${matched.length} học sinh${modeLbl}${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`;
       if (matched.length === 0) {
-        resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào khớp "${esc(rawQ)}".</div>`;
+        resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
         return;
       }
       resBox.innerHTML = matched.slice(0, 50).map((s) => {
@@ -4132,7 +4239,15 @@
       }
     });
 
+    filterWrap?.addEventListener('click', (e) => {
+      const fb = e.target.closest('[data-gsp-filter]');
+      if (!fb) return;
+      filterMode = fb.dataset.gspFilter || 'all';
+      syncFilterBtns();
+      renderResults();
+    });
     inp.addEventListener('input', renderResults);
+    syncFilterBtns();
     renderResults();
   }
 
