@@ -1231,12 +1231,12 @@
         <!-- CẢNH BÁO THÔNG MINH -->
         ${hasAlerts ? `
           <div class="card-pro overflow-hidden">
-            <div class="card-head-amber flex items-center justify-between gap-2">
-              <div class="text-xs font-bold uppercase tracking-wide text-amber-950 flex items-center gap-1.5">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Cần chú ý trong tuần
+            <div class="card-head-rose flex items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wide text-white flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-100"></i> Cần chú ý trong tuần
               </div>
             </div>
-            <div class="p-2.5 sm:p-4 bg-amber-50/25 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 sm:p-4 bg-rose-50/20 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
               ${isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? `
                 <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2 text-slate-700">
@@ -1643,18 +1643,18 @@
           </div>
 
           <details data-details-key="set-terms" class="card-pro overflow-hidden group">
-            <summary class="card-head-amber cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
+            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-white border border-amber-200 text-amber-700 inline-flex items-center justify-center shrink-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
                   <i data-lucide="calendar-range" class="w-4 h-4"></i>
                 </span>
                 <div class="min-w-0">
-                  <h2 class="text-base font-bold text-amber-950 truncate">Năm học</h2>
-                  <p class="text-xs text-slate-600 truncate">Lưu &amp; chuyển khóa học cũ</p>
+                  <h2 class="text-base font-bold text-white truncate">Năm học</h2>
+                  <p class="text-xs text-sky-100 truncate">Lưu &amp; chuyển khóa học cũ</p>
                 </div>
               </div>
-              <span class="text-[11px] font-bold text-amber-900 shrink-0 group-open:hidden">Mở ▾</span>
-              <span class="text-[11px] font-bold text-amber-900 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <div class="p-2.5 sm:p-4 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
