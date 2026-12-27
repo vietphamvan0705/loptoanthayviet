@@ -2668,7 +2668,7 @@
           <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
             ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold text-center w-full">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
             ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2 py-1.5 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold text-center w-full truncate">⚙ Sửa mẫu tin</button>` : ''}
-            <button type="button" id="btn-export-abs-msg" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold text-center w-full truncate">Xuất tin nhắn lớp</button>
+            <button type="button" id="btn-export-abs-msg" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold text-center w-full whitespace-nowrap">Xuất tin lớp</button>
             <button type="button" id="btn-copy-abs-list" class="px-2 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold text-center w-full truncate">Copy nhanh</button>
           </div>
         </div>
@@ -2793,11 +2793,11 @@
               <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-lg bg-white text-indigo-800 text-[11px] font-bold hover:bg-blue-50 shrink-0">+ Khung giờ</button>
             </div>
             <div class="p-3 bg-white space-y-2">
-              <div class="grid grid-cols-2 gap-2">
-                <select id="att-slot-sel" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="att-slot-sel" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
                   ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
                 </select>
-                <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
+                <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
               </div>
               ${prevTopicSess ? `
                 <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900 flex flex-wrap items-center justify-between gap-2">
