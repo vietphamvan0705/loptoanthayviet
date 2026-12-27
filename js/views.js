@@ -1301,7 +1301,7 @@
               <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch học, sĩ số, tiến độ buổi &amp; học phí từng nhóm</div>
             </div>
           </div>
-          <div class="p-3 sm:p-4">
+          <div class="p-0 md:p-4">
           <!-- Máy tính: Bảng chi tiết -->
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs tabular-nums">
@@ -1352,7 +1352,7 @@
           </div>
 
           <!-- Điện thoại (iPhone): Từng thẻ tách bạch, đầu thẻ Navy Sáng -->
-          <div class="md:hidden p-2 list-zone space-y-2.5 tabular-nums">
+          <div class="md:hidden p-2 list-zone rounded-t-none space-y-2 tabular-nums">
             ${(stats.byGroup || []).map((row) => `
               <button data-action="select-group" data-group="${esc(row.group.code)}"
                 class="list-card overflow-hidden ${row.unpaidCount > 0 ? 'status-bar-owing' : 'status-bar-paid'} w-full text-left active:scale-[0.99] transition">
