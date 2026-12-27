@@ -163,7 +163,7 @@
           ${(todayItem || todayExistingSess || todayOffRec || nextUpcoming) ? `
             <div class="px-4 sm:px-5 pt-3.5 pb-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${(todayItem || todayExistingSess || todayOffRec) ? `
-                <div class="p-3 rounded-xl border-[1.5px] ${todayOffRec ? 'border-rose-300 bg-rose-50/80' : todayExistingSess ? 'border-emerald-300 bg-emerald-50/70' : 'border-indigo-300 bg-indigo-50/80'} flex flex-col gap-2 text-xs">
+                <div class="p-3 rounded-xl border ${todayOffRec ? 'border-rose-300 bg-rose-50/80' : todayExistingSess ? 'border-emerald-300 bg-emerald-50/70' : 'border-indigo-300 bg-indigo-50/80'} flex flex-col gap-2 text-xs">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold shrink-0">Hôm nay</span>
@@ -186,7 +186,7 @@
                 </div>
               ` : ''}
               ${nextUpcoming ? `
-                <div class="p-3 rounded-xl border-[1.5px] ${nextUpcoming.offRecord ? 'border-rose-300 bg-rose-50/80' : 'border-amber-300 bg-amber-50/70'} flex flex-col justify-between gap-2 text-xs ${!(todayItem || todayExistingSess || todayOffRec) ? 'md:col-span-2' : ''}">
+                <div class="p-3 rounded-xl border ${nextUpcoming.offRecord ? 'border-rose-300 bg-rose-50/80' : 'border-amber-300 bg-amber-50/70'} flex flex-col justify-between gap-2 text-xs ${!(todayItem || todayExistingSess || todayOffRec) ? 'md:col-span-2' : ''}">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-bold shrink-0">${nextUpcoming.offset === 1 ? 'Ngày mai' : 'Buổi sắp tới'}</span>
@@ -241,7 +241,7 @@
               const pct = pp.plannedSessions > 0 ? Math.min(100, Math.round((pp.taughtSessions / pp.plannedSessions) * 100)) : 0;
               const done = pp.plannedSessions > 0 && pp.remainingSessions === 0;
               return `
-                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-2.5 sm:p-3 rounded-xl border-[1.5px] border-slate-300 bg-slate-50/80 hover:bg-white hover:border-indigo-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
+                <button data-action="${isAdmin ? 'edit-group' : ''}" data-group="${esc(grp.code)}" class="p-2.5 sm:p-3 rounded-xl border border-slate-300 bg-slate-50/80 hover:bg-white hover:border-indigo-300 text-left transition space-y-1.5" title="Bấm để chỉnh số buổi & mức thu riêng của nhóm ${esc(grp.code)}">
                   <div class="flex items-center justify-between gap-1 text-xs">
                     <span class="font-bold text-zinc-800 truncate">${esc(pp.name)}</span>
                     <span class="tabular-nums font-semibold shrink-0 ${done ? 'text-emerald-700' : 'text-zinc-600'}">${pp.taughtSessions}/${pp.plannedSessions || '?'}b</span>
@@ -1208,7 +1208,7 @@
               </div>
               <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-pink-50/25">
                 ${bdays.map((b) => `
-                  <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-3 py-2 rounded-xl bg-white hover:bg-pink-50 border-[1.5px] border-pink-300 text-pink-900 font-bold flex items-center justify-between gap-2 transition w-full" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
+                  <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-3 py-2 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 text-pink-900 font-bold flex items-center justify-between gap-2 transition w-full" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
                     <span class="truncate">${esc(b.student.fullName)} (${esc(b.student.groupCode)}) · <b>${b.diffDays === 0 ? 'Hôm nay!' : b.dateLabel}</b></span>
                     <span class="text-blue-600 font-bold shrink-0">Chúc Zalo</span>
                   </button>
@@ -1441,7 +1441,7 @@
               const maxVal = Math.max(1, ...series.map((m) => (isEarned ? m.earnedTotal : m.total)));
               const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
               return `
-                <div class="mt-3.5 rounded-2xl border-[1.5px] border-slate-300 overflow-hidden tabular-nums">
+                <div class="mt-3.5 rounded-2xl border border-slate-300 overflow-hidden tabular-nums">
                   <div class="px-3.5 py-2.5 bg-[#234570] border-b border-[#1b3658] flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-white">${isEarned ? 'Thu nhập 6 tháng (theo buổi dạy)' : 'Thực thu 6 tháng (theo Sổ thu tiền)'}</span>
                     <div class="flex flex-wrap items-center gap-2">
@@ -1712,7 +1712,7 @@
             </div>
             <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
               ${driveLinks.map((l) => `
-                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border-[1.5px] border-slate-300 bg-slate-50/50 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
+                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-300 bg-slate-50/50 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span class="truncate">${esc(l.label)}</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
                 </a>
@@ -2780,7 +2780,7 @@
             </div>
           </div>
 
-          <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50 border-[1.5px] border-rose-300"></div>
+          <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50 border border-rose-300"></div>
           <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-[#eaf0f8] border-y border-slate-300 shadow-xs space-y-1.5">
             <div id="att-sticky-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <div class="flex items-center gap-1.5">
@@ -3915,11 +3915,12 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             ${days.map((d) => `
-              <div class="p-3 rounded-xl border ${d.isToday ? 'border-indigo-400 bg-indigo-50/40 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/40'}">
-                <div class="flex items-center justify-between pb-1.5 mb-2 border-b ${d.isToday ? 'border-indigo-200' : 'border-slate-200'} text-xs">
-                  <span class="font-extrabold ${d.isToday ? 'text-indigo-800' : 'text-slate-800'}">${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
-                  <span class="${d.isToday ? 'text-indigo-600 font-bold' : 'text-slate-400 font-semibold'}">${d.dateText}</span>
+              <div class="rounded-xl border overflow-hidden ${d.isToday ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-300' : 'border-slate-200 bg-white'}">
+                <div class="px-3 py-2 flex items-center justify-between border-b ${d.isToday ? 'bg-indigo-100/90 border-indigo-200' : 'bg-slate-100/90 border-slate-200'} text-xs">
+                  <span class="font-bold ${d.isToday ? 'text-indigo-900' : 'text-slate-800'}">${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
+                  <span class="${d.isToday ? 'text-indigo-700 font-bold' : 'text-slate-500 font-semibold'}">${d.dateText}</span>
                 </div>
+                <div class="p-2.5">
                 ${d.list.length === 0 ? '<div class="text-[11px] text-slate-400">Trống lịch</div>' : `
                   <div class="space-y-1.5">
                     ${d.list.map((item) => {
@@ -3966,6 +3967,7 @@
                     }).join('')}
                   </div>
                 `}
+                </div>
               </div>
             `).join('')}
           </div>
@@ -7068,7 +7070,7 @@
               class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
           </div>
           <div id="gs-meta" class="text-[11px] font-semibold text-slate-500"></div>
-          <div id="gs-results" class="list-zone max-h-96 overflow-y-auto space-y-2"></div>
+          <div id="gs-results" class="list-zone p-2 max-h-96 overflow-y-auto space-y-2"></div>
         </div>
       `,
       footerHtml: `<button type="button" id="gs-close" class="btn-secondary">Đóng</button>`,
@@ -7104,14 +7106,14 @@
             const zaloCnt = global.Store.getStudentZaloContacts(s).length;
             return `
               <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
-                <div class="stu-card-head flex flex-wrap items-center justify-between gap-1.5">
+                <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="font-bold text-slate-900">${esc(s.fullName)}</span>
-                    ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
-                    <span class="px-1.5 py-0.5 rounded-md bg-indigo-100/90 text-indigo-800 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
+                    <span class="font-bold text-white">${esc(s.fullName)}</span>
+                    ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
+                    <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                     ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
                   </div>
-                  <span class="text-[10px] font-mono text-slate-600 shrink-0">${esc(s.studentCode || '')}</span>
+                  <span class="text-[10px] font-mono text-blue-100 shrink-0">${esc(s.studentCode || '')}</span>
                 </div>
                 <div class="p-2.5 space-y-2 bg-white">
                   <div class="text-[11px] text-slate-600 tabular-nums">

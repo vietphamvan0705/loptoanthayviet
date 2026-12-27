@@ -246,7 +246,7 @@ body {
 /* ===== THẺ BỀ MẶT SÁNG NGỌC ===== */
 .card-pro {
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
@@ -262,30 +262,30 @@ button.card-pro:active { transform: scale(0.985); }
 /* Đầu khung phủ nền Xanh Navy Sáng dịu / Ngọc dịu tách bạch tiêu đề & nội dung */
 .card-head-soft {
   background: linear-gradient(135deg, #1e3a5f 0%, #2b548a 100%);
-  border-bottom: 1.5px solid #193252;
+  border-bottom: 1px solid #193252;
   padding: 0.78rem 1rem;
-  border-radius: 16.5px 16.5px 0 0;
+  border-radius: 17px 17px 0 0;
   color: #ffffff;
 }
 .card-head-emerald {
   background: linear-gradient(135deg, #134e4a 0%, #1d6b66 100%);
-  border-bottom: 1.5px solid #0f3f3c;
+  border-bottom: 1px solid #0f3f3c;
   padding: 0.78rem 1rem;
-  border-radius: 16.5px 16.5px 0 0;
+  border-radius: 17px 17px 0 0;
   color: #ffffff;
 }
 .card-head-amber {
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  border-bottom: 1.5px solid #eab308;
+  border-bottom: 1px solid #eab308;
   padding: 0.78rem 1rem;
-  border-radius: 16.5px 16.5px 0 0;
+  border-radius: 17px 17px 0 0;
   color: #78350f;
 }
 .card-head-rose {
   background: linear-gradient(135deg, #881337 0%, #ad224b 100%);
-  border-bottom: 1.5px solid #72102e;
+  border-bottom: 1px solid #72102e;
   padding: 0.78rem 1rem;
-  border-radius: 16.5px 16.5px 0 0;
+  border-radius: 17px 17px 0 0;
   color: #ffffff;
 }
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
@@ -340,29 +340,31 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 .list-card {
   background: var(--surface);
-  border: 1.5px solid #9db2ce;
+  border: 1px solid #9db2ce;
   border-radius: 14px;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.065);
 }
 .stu-card-head {
   background: linear-gradient(135deg, #234674 0%, #2f5c96 100%);
-  border-bottom: 1.5px solid #1b3658;
+  border-bottom: 1px solid #1b3658;
   color: #ffffff;
 }
+.stu-card-head .text-slate-900, .stu-card-head .text-slate-800 { color: #ffffff !important; }
+.stu-card-head .text-slate-600, .stu-card-head .text-slate-500 { color: #dbeafe !important; }
 [data-theme="twilight"] .stu-card-head {
   background: rgba(56, 189, 248, 0.18);
   border-bottom-color: rgba(148, 163, 184, 0.28);
 }
 .att-card {
   background: var(--surface);
-  border: 1.5px solid #9db2ce;
+  border: 1px solid #9db2ce;
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .att-card-head {
   background: linear-gradient(135deg, #234674 0%, #2f5c96 100%);
-  border-bottom: 1.5px solid #1b3658;
+  border-bottom: 1px solid #1b3658;
   color: #ffffff;
 }
 [data-theme="twilight"] .att-card-head {
@@ -543,7 +545,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   background: var(--surface-2);
-  border-bottom: 1.5px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
 }
 .data-table td { vertical-align: middle; }
 .data-table tbody tr {
@@ -619,7 +621,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .modal-header {
   padding: 0.95rem 1.25rem;
   background: linear-gradient(135deg, #1e3a5f 0%, #2b548a 100%);
-  border-bottom: 1.5px solid #18304f;
+  border-bottom: 1px solid #18304f;
   display: flex;
   align-items: center;
   justify-content: space-between;
