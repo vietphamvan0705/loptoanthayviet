@@ -1098,8 +1098,8 @@
                   <span class="section-title-accent"></span>
                   <span class="text-sm font-bold text-white truncate">Lịch 7 ngày tới (${totalUpcoming} ca)</span>
                 </div>
-                <span class="text-[11px] text-sky-200 font-bold shrink-0 group-open:hidden">Mở ↓</span>
-                <span class="text-[11px] text-sky-200 font-bold shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+                <span class="text-[11px] text-sky-200 font-bold shrink-0 group-open:hidden">Mở ▾</span>
+                <span class="text-[11px] text-sky-200 font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
               </summary>
               <div class="p-2.5 sm:p-4 bg-white space-y-2.5">
                 ${upcomingDays.map((ud) => `
@@ -1297,15 +1297,15 @@
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
         <details data-details-key="ov-groups" class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-slate-900">Tình hình các nhóm lớp (${(stats.byGroup || []).length} nhóm · ${stats.activeStudents} HS)</span>
+                <span class="text-sm font-bold text-slate-900 truncate">Nhóm lớp (${(stats.byGroup || []).length} nhóm · ${stats.activeStudents} HS)</span>
               </div>
-              <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch học, sĩ số, tiến độ buổi &amp; học phí từng nhóm</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 pl-3 truncate">Lịch học, sĩ số &amp; học phí</div>
             </div>
-            <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
-            <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
           </summary>
           <div class="p-0 md:p-4">
           <!-- Máy tính: Bảng chi tiết -->
@@ -1401,10 +1401,10 @@
             <summary class="card-head-emerald cursor-pointer select-none list-none flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-emerald-950 truncate">Doanh thu đợt nộp (${(global.Store.data.periods || []).length} đợt · ${global.Store.formatMoney(stats.grandTotal)})</span>
+                <span class="text-sm font-bold text-emerald-950 truncate">Doanh thu (${(global.Store.data.periods || []).length} đợt · ${global.Store.formatMoney(stats.grandTotal)})</span>
               </div>
-              <span class="text-[11px] font-bold text-emerald-100 shrink-0 group-open:hidden">Mở ↓</span>
-              <span class="text-[11px] font-bold text-emerald-100 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+              <span class="text-[11px] font-bold text-emerald-100 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-emerald-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <div class="p-2.5 sm:p-4 space-y-2.5">
             <div class="flex justify-end">
@@ -1649,12 +1649,12 @@
                   <i data-lucide="calendar-range" class="w-4 h-4"></i>
                 </span>
                 <div class="min-w-0">
-                  <h2 class="text-base font-bold text-amber-950">Năm học (Lưu trọn lịch sử)</h2>
-                  <p class="text-xs text-slate-600">Chuyển xem lại khóa cũ hoặc mở năm học mới</p>
+                  <h2 class="text-base font-bold text-amber-950 truncate">Năm học</h2>
+                  <p class="text-xs text-slate-600 truncate">Lưu &amp; chuyển khóa học cũ</p>
                 </div>
               </div>
-              <span class="text-[11px] font-bold text-amber-900 shrink-0 group-open:hidden">Mở ↓</span>
-              <span class="text-[11px] font-bold text-amber-900 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+              <span class="text-[11px] font-bold text-amber-900 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-amber-900 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <div class="p-2.5 sm:p-4 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -1682,12 +1682,12 @@
                   <i data-lucide="qr-code" class="w-4 h-4"></i>
                 </span>
                 <div class="min-w-0">
-                  <h2 class="text-base font-bold text-blue-950">Tài khoản ngân hàng VietQR</h2>
-                  <p class="text-xs text-slate-600">Tạo mã VietQR và chèn vào tin nhắn nhắc học phí</p>
+                  <h2 class="text-base font-bold text-blue-950 truncate">Tài khoản VietQR</h2>
+                  <p class="text-xs text-slate-600 truncate">Tạo mã &amp; chèn vào tin nhắc</p>
                 </div>
               </div>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <form id="banks-form" class="p-2.5 sm:p-4 space-y-2.5">
               ${banks.map((b, i) => `
@@ -1712,12 +1712,12 @@
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
                 </span>
                 <div class="min-w-0">
-                  <h2 class="text-base font-bold text-rose-950">Mã PIN đăng nhập &amp; Dữ liệu gốc</h2>
-                  <p class="text-xs text-slate-600">Đổi mã PIN truy cập cho Giáo viên / Trợ giảng (tự đồng bộ lên Cloud)</p>
+                  <h2 class="text-base font-bold text-rose-950 truncate">Mã PIN &amp; Dữ liệu gốc</h2>
+                  <p class="text-xs text-slate-600 truncate">PIN Giáo viên / Trợ giảng</p>
                 </div>
               </div>
-              <span class="text-[11px] font-bold text-rose-100 shrink-0 group-open:hidden">Mở ↓</span>
-              <span class="text-[11px] font-bold text-rose-100 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+              <span class="text-[11px] font-bold text-rose-100 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-rose-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <form id="pins-form" class="p-2.5 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5">
               <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
@@ -1737,10 +1737,10 @@
                 <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
                   <i data-lucide="folder-open" class="w-4 h-4"></i>
                 </span>
-                <h2 class="text-base font-bold text-slate-900">Thư mục Google Drive (${driveLinks.length})</h2>
+                <h2 class="text-base font-bold text-slate-900 truncate">Google Drive (${driveLinks.length})</h2>
               </div>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
               ${driveLinks.map((l) => `
