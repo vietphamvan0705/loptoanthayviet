@@ -1355,7 +1355,7 @@
           <div class="md:hidden p-2 list-zone rounded-t-none space-y-2 tabular-nums">
             ${(stats.byGroup || []).map((row) => `
               <button data-action="select-group" data-group="${esc(row.group.code)}"
-                class="list-card overflow-hidden ${row.unpaidCount > 0 ? 'status-bar-owing' : 'status-bar-paid'} w-full text-left active:scale-[0.99] transition">
+                class="list-card overflow-hidden w-full text-left active:scale-[0.99] transition">
                 <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/40" style="background:${row.group.color}"></span>
@@ -10330,7 +10330,7 @@
               : '';
             const dirBarCls = (tInfo && !tInfo.todaySession && !tInfo.offRecord)
               ? 'status-bar-today'
-              : (row.unpaidCount > 0 ? 'status-bar-owing' : 'status-bar-paid');
+              : '';
             return `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
               class="card-pro overflow-hidden ${dirBarCls} text-left hover:border-indigo-400 hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between w-full h-full">
