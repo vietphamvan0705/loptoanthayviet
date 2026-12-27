@@ -724,7 +724,7 @@
         <div class="card-head-soft flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="section-title-accent"></span>
-            <span class="text-sm font-bold text-slate-900">Danh sách buổi dạy nhóm ${esc(grp.code)} (${list.length} buổi)</span>
+            <span class="text-sm font-bold text-slate-900">Buổi dạy nhóm ${esc(grp.code)} (${list.length} buổi)</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-2 w-full sm:w-auto">
             <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-50 text-center w-full truncate">Xuất thống kê đợt (PHHS)</button>
@@ -957,7 +957,7 @@
                   <span class="text-base sm:text-lg font-extrabold tracking-tight">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</span>
                   <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-indigo-100 tabular-nums">${nowClock}</span>
                 </div>
-                <div class="text-xs text-indigo-200 mt-0.5">${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm dạy hôm nay · Bấm Điểm danh để bắt đầu ngay` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</div>
+                <div class="text-xs text-indigo-200 mt-0.5">${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm dạy hôm nay · Bấm Điểm danh để bắt đầu` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</div>
               </div>
             </div>
             <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
@@ -1077,7 +1077,7 @@
                 <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-indigo-100 hover:bg-white/5 transition">
                   <span class="inline-flex items-center gap-1.5">
                     <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span>Các buổi sắp tới (7 ngày tới · ${totalUpcoming} ca) — Xem &amp; Báo nghỉ sớm</span>
+                    <span>Lịch 7 ngày tới (${totalUpcoming} ca) · Báo nghỉ sớm</span>
                   </span>
                   <span class="text-[11px] text-amber-200 font-extrabold group-open:hidden">Mở ↓</span>
                   <span class="text-[11px] text-amber-200 font-extrabold hidden group-open:inline">Thu gọn ↑</span>
@@ -1422,7 +1422,7 @@
               return `
                 <div class="mt-3.5 rounded-2xl border-[1.5px] border-slate-300 overflow-hidden tabular-nums">
                   <div class="px-3.5 py-2.5 bg-[#234570] border-b border-[#1b3658] flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-white">${isEarned ? 'Thu nhập 6 tháng gần nhất (theo số buổi dạy)' : 'Thực thu 6 tháng gần nhất (theo Sổ thu tiền)'}</span>
+                    <span class="font-bold text-white">${isEarned ? 'Thu nhập 6 tháng (theo buổi dạy)' : 'Thực thu 6 tháng (theo Sổ thu tiền)'}</span>
                     <div class="flex flex-wrap items-center gap-2">
                       <div class="inline-flex rounded-lg bg-white/15 p-0.5 text-[11px] font-bold">
                         <button type="button" data-action="toggle-rev-chart-mode" data-mode="earned" class="px-2 py-0.5 rounded-md ${isEarned ? 'bg-white text-indigo-800 shadow-xs' : 'text-blue-100'}">Theo buổi dạy</button>
@@ -1473,8 +1473,8 @@
         <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
         <details class="card-pro overflow-hidden">
           <summary class="card-head-soft cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-600"></i> Tiện ích dữ liệu &amp; Đồng bộ (Excel, Cloud, Nhật ký)</span>
-            <span class="text-[11px] font-semibold text-indigo-700">Bấm để mở ▾</span>
+            <span class="inline-flex items-center gap-1.5 min-w-0 truncate"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tiện ích dữ liệu (Excel, Cloud, Nhật ký)</span></span>
+            <span class="text-[11px] font-semibold text-indigo-700 shrink-0">Mở ▾</span>
           </summary>
           <div class="p-3.5 bg-white grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
@@ -6658,7 +6658,7 @@
     }
 
     openModal({
-      title: `Xuất thống kê các buổi từng đợt — ${grp.name}`,
+      title: `Thống kê đợt — ${grp.name}`,
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
@@ -10357,7 +10357,7 @@
     };
 
     openModal({
-      title: 'Nhật ký thao tác gần đây (50 mục mới nhất)',
+      title: 'Nhật ký thao tác (50 mục)',
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
