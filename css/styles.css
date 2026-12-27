@@ -322,11 +322,42 @@ button.card-pro:active { transform: scale(0.985); }
 }
 
 /* Thẻ danh sách tách bạch từng đối tượng & vạch nhấn trạng thái */
+.list-zone {
+  background: #dce5f2;
+  border-radius: 14px;
+}
+[data-theme="twilight"] .list-zone {
+  background: rgba(15, 23, 42, 0.45);
+}
 .list-card {
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid #9db2ce;
   border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.065);
+}
+.stu-card-head {
+  background: linear-gradient(135deg, #234674 0%, #2f5c96 100%);
+  border-bottom: 1.5px solid #1b3658;
+  color: #ffffff;
+}
+[data-theme="twilight"] .stu-card-head {
+  background: rgba(56, 189, 248, 0.18);
+  border-bottom-color: rgba(148, 163, 184, 0.28);
+}
+.att-card {
+  background: var(--surface);
+  border: 1.5px solid #9db2ce;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+.att-card-head {
+  background: #dbe7f8;
+  border-bottom: 1.5px solid #b5cae6;
+}
+[data-theme="twilight"] .att-card-head {
+  background: rgba(56, 189, 248, 0.14);
+  border-bottom-color: rgba(148, 163, 184, 0.24);
 }
 .status-bar-owing { border-left: 4px solid #e11d48 !important; }
 .status-bar-paid { border-left: 4px solid #059669 !important; }
@@ -576,9 +607,9 @@ button.card-pro:active { transform: scale(0.985); }
 .modal-box.modal-lg { max-width: 780px; }
 .modal-box.modal-sm { max-width: 430px; }
 .modal-header {
-  padding: 1rem 1.3rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  padding: 0.95rem 1.25rem;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2b548a 100%);
+  border-bottom: 1.5px solid #18304f;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -586,10 +617,22 @@ button.card-pro:active { transform: scale(0.985); }
 }
 .modal-header h3 {
   margin: 0;
-  font-size: 1.08rem;
-  font-weight: 800;
+  font-size: 1.04rem;
+  font-weight: 700;
   letter-spacing: -0.015em;
-  color: var(--ink);
+  color: #ffffff;
+}
+.modal-header button {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+.modal-header button:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+[data-theme="twilight"] .modal-header {
+  background: linear-gradient(135deg, #1b2a47 0%, #253a61 100%);
+  border-bottom-color: rgba(148, 163, 184, 0.28);
 }
 .modal-body { padding: 1.15rem 1.3rem; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; flex: 1 1 auto; }
 .modal-footer {

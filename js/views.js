@@ -584,9 +584,9 @@
           </table>
         </div>
 
-        <!-- Điện thoại: Từng thẻ tách bạch, có vạch nhấn trạng thái -->
-        <div class="md:hidden p-2.5 bg-slate-200/75 space-y-2.5">
-          ${filtered.length === 0 ? `<div class="p-8 text-center text-sm text-slate-400">Không có học sinh nào.</div>` : filtered.map((s, idx) => {
+        <!-- Điện thoại: Từng thẻ tách bạch, đầu thẻ tên HS phủ Navy Sáng -->
+        <div class="md:hidden p-2.5 list-zone space-y-2.5">
+          ${filtered.length === 0 ? `<div class="p-8 text-center text-sm text-slate-500 bg-white rounded-xl">Không có học sinh nào.</div>` : filtered.map((s, idx) => {
             const phone = s.fatherPhone || s.motherPhone || s.studentPhone || s.phone1 || s.phone2;
             const absences = global.Store.getStudentAbsences(s.id);
             const sum = global.Store.getStudentTuitionSummary(s);
@@ -596,23 +596,23 @@
               : (sum.remaining > 0 ? 'status-bar-owing' : 'status-bar-paid');
             return `
               <div class="list-card overflow-hidden ${statusBarCls} ${customRowCls(s)}">
-                <div class="px-3.5 py-2.5 bg-[#e8f0fb] border-b border-[#c3d4ec] flex items-start justify-between gap-2">
+                <div class="stu-card-head px-3.5 py-2.5 flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <button data-action="view-student" data-id="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:text-blue-700 text-left leading-snug">
+                      <button data-action="view-student" data-id="${esc(s.id)}" class="font-bold text-sm text-white hover:text-sky-200 text-left leading-snug">
                         ${idx + 1}. ${esc(s.fullName)}
                       </button>
-                      ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 text-[10px] font-bold shrink-0">${esc(s.schoolClass)}</span>` : ''}
+                      ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/25 text-white text-[10px] font-bold shrink-0">${esc(s.schoolClass)}</span>` : ''}
                       ${renderPriorityBadge(s.priorityTag)}
                       ${renderCustomFeeBadge(s)}
                     </div>
-                    <div class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
-                      <button data-action="config-student-fee" data-id="${esc(s.id)}" class="text-blue-700 font-semibold">Từ ${esc(sum.startDate)} · ${sum.attendedSessions}b</button>
-                      <button data-action="quick-note" data-id="${esc(s.id)}" class="${s.note ? 'px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[150px] truncate' : 'px-1 py-0.5 rounded text-slate-400 hover:text-amber-600 text-[10px]'}" title="Ghi chú nhanh">${s.note ? `📝 ${esc(s.note)}` : '📝'}</button>
-                      ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-rose-600 font-bold bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-md">Vắng ${absences.length}b</button>` : ''}
+                    <div class="text-xs text-blue-100 mt-1 flex flex-wrap items-center gap-2">
+                      <button data-action="config-student-fee" data-id="${esc(s.id)}" class="text-sky-200 font-semibold hover:underline">Từ ${esc(sum.startDate)} · ${sum.attendedSessions}b</button>
+                      <button data-action="quick-note" data-id="${esc(s.id)}" class="${s.note ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold max-w-[150px] truncate' : 'px-1.5 py-0.5 rounded bg-white/15 text-blue-100 hover:bg-white/25 text-[10px]'}" title="Ghi chú nhanh">${s.note ? `📝 ${esc(s.note)}` : '📝'}</button>
+                      ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-rose-800 font-bold bg-rose-100 border border-rose-300 px-1.5 py-0.5 rounded-md">Vắng ${absences.length}b</button>` : ''}
                     </div>
                   </div>
-                  <span class="text-[11px] font-mono font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-md shrink-0">${esc(s.studentCode || '')}</span>
+                  <span class="text-[11px] font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md shrink-0 shadow-xs">${esc(s.studentCode || '')}</span>
                 </div>
 
                 <div class="p-3.5 space-y-2.5">
@@ -737,18 +737,20 @@
             const slotTxt = shiftLabel(b.timeSlot || b.shift);
             return `
               <button data-action="open-attendance" data-id="${esc(b.id)}"
-                class="p-3 rounded-xl border text-left transition ${abs > 0 ? 'border-rose-200 bg-rose-50/40' : vals.length ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 hover:border-blue-400'}">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-extrabold text-slate-900">Buổi ${b.sessionNumber}${b.isMakeup ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">Dạy bù</span>' : ''}</span>
-                  <span class="text-[11px] font-semibold text-slate-500">${esc(b.dateStr)}</span>
+                class="list-card overflow-hidden text-left transition hover:border-indigo-400">
+                <div class="px-3 py-1.5 flex items-center justify-between gap-1 border-b ${abs > 0 ? 'bg-rose-100/80 border-rose-200' : vals.length ? 'bg-emerald-100/75 border-emerald-200' : 'bg-[#dbe7f8] border-[#b5cae6]'}">
+                  <span class="text-xs font-bold text-slate-900">Buổi ${b.sessionNumber}${b.isMakeup ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 text-[10px] font-bold">Dạy bù</span>' : ''}</span>
+                  <span class="text-[11px] font-semibold text-slate-600">${esc(b.dateStr)}</span>
                 </div>
-                <div class="text-xs font-semibold text-blue-700 mt-1">${esc(slotTxt)}</div>
-                ${b.lessonTopic ? `<div class="text-[11px] text-slate-700 font-medium mt-0.5 truncate" title="${esc(b.lessonTopic)}">📝 ${esc(b.lessonTopic)}</div>` : ''}
-                <div class="flex items-center justify-between gap-1 mt-1">
-                  <span class="text-[11px] ${abs > 0 ? 'text-rose-600 font-bold' : vals.length ? 'text-emerald-700' : 'text-slate-400'}">
-                    ${vals.length ? (abs > 0 ? `Vắng ${abs}${exc ? ` · Phép ${exc}` : ''}` : exc > 0 ? `Phép ${exc}` : 'Đủ sĩ số') : 'Bấm để điểm danh'}
-                  </span>
-                  ${b.groupNotified ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">✓ Đã báo nhóm</span>' : ''}
+                <div class="p-2.5 bg-white">
+                  <div class="text-xs font-semibold text-blue-700">${esc(slotTxt)}</div>
+                  ${b.lessonTopic ? `<div class="text-[11px] text-slate-700 font-medium mt-0.5 truncate" title="${esc(b.lessonTopic)}">📝 ${esc(b.lessonTopic)}</div>` : ''}
+                  <div class="flex items-center justify-between gap-1 mt-1">
+                    <span class="text-[11px] ${abs > 0 ? 'text-rose-600 font-bold' : vals.length ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                      ${vals.length ? (abs > 0 ? `Vắng ${abs}${exc ? ` · Phép ${exc}` : ''}` : exc > 0 ? `Phép ${exc}` : 'Đủ sĩ số') : 'Bấm để điểm danh'}
+                    </span>
+                    ${b.groupNotified ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">✓ Đã báo nhóm</span>' : ''}
+                  </div>
                 </div>
               </button>
             `;
@@ -808,7 +810,7 @@
                 else if (diff < 0) trendBadge = `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-extrabold">↓ ${diff}</span>`;
               }
               return `
-                <div data-score-card="1" data-low="${isLow ? '1' : '0'}" class="p-3 rounded-xl border ${isLow ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200'} flex items-center justify-between gap-2">
+                <div data-score-card="1" data-low="${isLow ? '1' : '0'}" class="list-card ${isLow ? 'status-bar-owing' : 'status-bar-paid'} p-3 flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="font-bold text-sm text-slate-900 truncate">${i + 1}. ${esc(r.studentName)}</span>
@@ -1377,13 +1379,15 @@
                 const expectedTotal = autoExpected;
                 const pct = expectedTotal > 0 ? Math.min(100, Math.round((actual / expectedTotal) * 100)) : 0;
                 return `
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="font-bold text-slate-700">${esc(p.name)}</span>
-                      <span class="text-[11px] text-slate-500">Dự kiến ${p.plannedSessions || 0} buổi</span>
+                  <div class="list-card overflow-hidden">
+                    <div class="px-3 py-1.5 bg-[#e6f7f0] border-b border-[#bce8d5] flex items-center justify-between text-xs">
+                      <span class="font-bold text-emerald-950">${esc(p.name)}</span>
+                      <span class="text-[11px] font-semibold text-emerald-800">Dự kiến ${p.plannedSessions || 0} buổi</span>
                     </div>
-                    <div class="text-base font-extrabold text-emerald-700">${global.Store.formatMoney(actual)}</div>
-                    <div class="text-[11px] text-slate-500">Dự thu: <b>${global.Store.formatMoney(expectedTotal)}</b> (${pct}%)</div>
+                    <div class="p-3 bg-white space-y-1">
+                      <div class="text-base font-bold text-emerald-700">${global.Store.formatMoney(actual)}</div>
+                      <div class="text-[11px] text-slate-600">Dự thu: <b>${global.Store.formatMoney(expectedTotal)}</b> (${pct}%)</div>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -2724,36 +2728,40 @@
       bodyHtml: `
         <div class="space-y-3">
           <!-- Giờ, ngày, nội dung bài dạy & link tài liệu -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-slate-600">Buổi ${sess.sessionNumber}:</span>
-              <select id="att-slot-sel" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
-                ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
-              </select>
-              <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
-              <button type="button" id="att-edit-slots" class="ml-auto text-indigo-600 font-bold hover:underline">+ Khung giờ</button>
+          <div class="card-pro overflow-hidden text-xs">
+            <div class="px-3.5 py-2 bg-[#234570] border-b border-[#1b3658] flex items-center justify-between gap-2">
+              <span class="font-bold text-white">Thông tin Buổi ${sess.sessionNumber} &amp; Nội dung bài dạy</span>
+              <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-lg bg-white text-indigo-800 text-[11px] font-bold hover:bg-blue-50 shrink-0">+ Khung giờ</button>
             </div>
-            ${prevTopicSess ? `
-              <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50/80 border border-indigo-200/80 text-[11px] text-indigo-900 flex flex-wrap items-center justify-between gap-2">
-                <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
-                ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-extrabold text-indigo-700 hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
+            <div class="p-3 bg-white space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="att-slot-sel" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                  ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
+                </select>
+                <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
               </div>
-            ` : ''}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
-              <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+              ${prevTopicSess ? `
+                <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+                  <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
+                  ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-bold text-indigo-700 hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
+                </div>
+              ` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+              </div>
             </div>
           </div>
 
-          <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50/70 border border-rose-200"></div>
-          <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2 bg-white border-b border-slate-200 shadow-xs space-y-1.5">
+          <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50 border-[1.5px] border-rose-300"></div>
+          <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-[#eaf0f8] border-y border-slate-300 shadow-xs space-y-1.5">
             <div id="att-sticky-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
             <div class="flex items-center gap-1.5">
-              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs" />
-              <button type="button" id="att-filter-issue" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 text-slate-600 text-[11px] font-bold whitespace-nowrap shrink-0">Chỉ Vắng / Muộn</button>
+              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
+              <button type="button" id="att-filter-issue" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0">Chỉ Vắng / Muộn</button>
             </div>
           </div>
-          <div id="att-list" class="space-y-1.5">
+          <div id="att-list" class="p-2 list-zone space-y-2">
             ${students.map((st, i) => {
               const cur = att[st.id];
               const fl = flags[st.id] || {};
@@ -2761,22 +2769,24 @@
               const sum = canRev ? global.Store.getStudentTuitionSummary(st) : null;
               const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
               return `
-                <div class="att-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-2.5 rounded-xl border border-slate-200 transition-all" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
-                  <div class="min-w-0 flex flex-wrap items-center gap-1.5">
-                    <span class="font-extrabold text-[15px] text-slate-900 truncate">${i + 1}. ${esc(st.fullName)}</span>
-                    ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
-                    ${renderPriorityBadge(st.priorityTag)}
-                    ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
-                    ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
+                <div class="att-row att-card flex flex-col transition-all" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
+                  <div class="att-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-[15px] text-slate-950 truncate">${i + 1}. ${esc(st.fullName)}</span>
+                      ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
+                      ${renderPriorityBadge(st.priorityTag)}
+                      ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
+                    </div>
+                    ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-bold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                   </div>
-                  <div class="grid grid-cols-6 sm:flex sm:items-center gap-1.5 w-full sm:w-auto sm:shrink-0">
-                    <button type="button" data-v="present" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">Có mặt</button>
-                    <button type="button" data-v="absent" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'}">Vắng</button>
-                    <button type="button" data-v="excused" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">Có phép</button>
-                    <span class="hidden sm:inline-block w-px h-5 bg-slate-200 mx-0.5"></span>
-                    <button type="button" data-flag="late" class="fb col-span-2 h-9 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full sm:w-auto ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-500 border-slate-200'}">Đi muộn</button>
-                    <button type="button" data-flag="noHw" class="fb col-span-2 h-9 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full sm:w-auto ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-500 border-slate-200'}">Thiếu BTVN</button>
-                    <select data-makeup-sel class="col-span-2 h-9 px-1.5 rounded-lg text-[11px] font-bold border text-center w-full sm:w-auto ${fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-500 border-slate-200'}" title="Học bù tại nhóm khác">
+                  <div class="p-2.5 bg-white grid grid-cols-6 sm:flex sm:items-center gap-1.5 w-full">
+                    <button type="button" data-v="present" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">Có mặt</button>
+                    <button type="button" data-v="absent" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300'}">Vắng</button>
+                    <button type="button" data-v="excused" class="ab col-span-2 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold border text-center w-full sm:w-auto ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'}">Có phép</button>
+                    <span class="hidden sm:inline-block w-px h-5 bg-slate-300 mx-0.5"></span>
+                    <button type="button" data-flag="late" class="fb col-span-2 h-9 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full sm:w-auto ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-300'}">Đi muộn</button>
+                    <button type="button" data-flag="noHw" class="fb col-span-2 h-9 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full sm:w-auto ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-600 border-slate-300'}">Thiếu BTVN</button>
+                    <select data-makeup-sel class="col-span-2 h-9 px-1.5 rounded-lg text-[11px] font-bold border text-center w-full sm:w-auto ${fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300'}" title="Học bù tại nhóm khác">
                       <option value="">Bù nhóm...</option>
                       ${(global.Store.data.groups || []).filter((g) => g.code !== sess.groupCode).map((g) => `<option value="${esc(g.code)}" ${fl.makeupGroup === g.code ? 'selected' : ''}>Bù ${esc(g.code)}</option>`).join('')}
                     </select>
