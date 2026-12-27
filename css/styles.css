@@ -816,13 +816,28 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
 
 .sticky-search-bar {
-  position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 53px);
-  z-index: 20;
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 52px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  padding: 6px 14px 8px;
+  background: var(--bg);
+}
+.gsp-results-spacer {
+  padding-top: 196px;
 }
 @media (min-width: 1024px) {
   .sticky-search-bar {
+    position: sticky;
     top: 12px;
+    left: auto;
+    right: auto;
+    padding: 0;
+    background: transparent;
+  }
+  .gsp-results-spacer {
+    padding-top: 0;
   }
 }
 
