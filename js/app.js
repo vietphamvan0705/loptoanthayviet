@@ -2,11 +2,13 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
+  const APP_VERSION = 'v124';
   const uiState = {
     mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
     scheduleWeekOffset: 0,
     globalSearchQuery: '',
+    compactStudents: localStorage.getItem('ql_compact_stu_v1') === '1',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
     groupPayFilter: 'all',
     groupSort: localStorage.getItem('ql_group_sort_v2') || 'name',
@@ -230,6 +232,13 @@
             </button>
           </div>
         ` : ''}
+
+        <!-- NÚT LÊN ĐẦU TRANG (TỰ HIỆN KHI CUỘN SÂU) -->
+        <button type="button" id="btn-scroll-top" data-action="scroll-top" aria-label="Lên đầu trang"
+          class="hidden fixed left-4 lg:left-auto lg:right-6 z-30 w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg border border-white/20 items-center justify-center active:scale-95 transition"
+          style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
 
         <!-- THANH ĐIỀU HƯỚNG ĐÁY CHUẨN iOS (BOTTOM TAB BAR) -->
         <nav class="lg:hidden ios-tab-bar" aria-label="Điều hướng chính">
@@ -551,19 +560,36 @@
       uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'toggle-compact-students') {
+      uiState.compactStudents = !uiState.compactStudents;
+      try { localStorage.setItem('ql_compact_stu_v1', uiState.compactStudents ? '1' : '0'); } catch {}
+      render();
+    } else if (act === 'scroll-top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act === 'hard-refresh') {
-      showToast('Đang làm mới dữ liệu & giao diện...', 'info');
+      showToast('🔄 Đang kiểm tra bản cập nhật & đồng bộ dữ liệu...', 'info');
       (async () => {
+        let hasNewSw = false;
+        let pulledOk = false;
         try {
           if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.enabled && global.CloudSync.pullFromCloud) {
-            await global.CloudSync.pullFromCloud(true).catch(() => {});
+            await global.CloudSync.pullFromCloud(true).then(() => { pulledOk = true; }).catch(() => {});
           }
           if ('serviceWorker' in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
-            await Promise.all(regs.map((r) => r.update().catch(() => {})));
+            await Promise.all(regs.map(async (r) => {
+              await r.update().catch(() => {});
+              if (r.waiting || r.installing) hasNewSw = true;
+            }));
           }
         } catch {}
-        window.location.reload();
+        if (hasNewSw) {
+          showToast('✨ Phát hiện bản cập nhật mới — đang tải lại...', 'success');
+          setTimeout(() => window.location.reload(), 650);
+        } else {
+          render();
+          showToast(`✓ Đã là bản mới nhất (${APP_VERSION})${pulledOk ? ' · Dữ liệu Cloud đã đồng bộ!' : ' · Dữ liệu hiện hành mới nhất!'}`, 'success');
+        }
       })();
     } else if (act === 'open-activity-logs') {
       global.Views.openActivityLogsModal();
@@ -816,6 +842,14 @@
       });
     }
   });
+
+  window.addEventListener('scroll', () => {
+    const b = document.getElementById('btn-scroll-top');
+    if (!b) return;
+    const show = window.scrollY > 360;
+    b.classList.toggle('hidden', !show);
+    b.classList.toggle('inline-flex', show);
+  }, { passive: true });
 
   function showPwaUpdateBanner() {
     if (document.getElementById('pwa-update-banner')) return;

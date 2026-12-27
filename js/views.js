@@ -432,9 +432,13 @@
               class="w-full h-9 pl-9 pr-3 rounded-xl border border-zinc-200 bg-slate-50/50 focus:bg-white text-sm focus:border-indigo-500 outline-none transition" />
           </div>
           <div class="md:col-span-3">
+            ${(() => {
+              const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
+              const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
+              return `
             <select id="grp-filter-select" class="w-full h-9 px-3 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm font-medium text-zinc-700 outline-none focus:border-indigo-500">
               <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả đang học (${activeAll.length})</option>
-              <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Đang còn thiếu tiền</option>
+              <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
               <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ HS tính tiền riêng (${customFeeCount})</option>
               ${periods.map((p) => {
                 if (p.id === 'p1' && grp.code === '10.3') return '';
@@ -442,7 +446,8 @@
                 const pName = global.Store.getGroupPeriodName(grp.code, p);
                 return `<option value="${esc(key)}" ${filterVal === key ? 'selected' : ''}>Chưa nộp ${esc(pName)}</option>`;
               }).join('')}
-            </select>
+            </select>`;
+            })()}
           </div>
           <div class="md:col-span-4">
             <select id="grp-sort-select" class="w-full h-9 px-3 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm font-medium text-zinc-700 outline-none focus:border-indigo-500" title="Sắp xếp danh sách học sinh">
@@ -504,10 +509,13 @@
                 </button>
               ` : ''}
               ${isAdmin ? `
-                <button data-action="manage-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${spanLast}">
+                <button data-action="manage-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
                   <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Đợt nộp (${periods.length})</span>
                 </button>
               ` : ''}
+              <button type="button" data-action="toggle-compact-students" class="md:hidden btn-secondary !h-9 px-2.5 text-xs inline-flex items-center justify-center gap-1.5 w-full ${uiState.compactStudents ? 'border-indigo-400 bg-indigo-50 text-indigo-800' : ''}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
+                <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
+              </button>
             </div>
           `;
         })()}
@@ -636,7 +644,16 @@
                   <span class="text-[11px] font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md shrink-0 shadow-xs">${esc(s.studentCode || '')}</span>
                 </div>
 
-                <div class="p-3.5 space-y-2.5">
+                <div class="${uiState.compactStudents ? 'px-3 py-2 flex items-center justify-between gap-2' : 'hidden'}">
+                  <div class="min-w-0 text-[11px] text-slate-600 tabular-nums truncate">
+                    Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-600 font-bold">✓ Đủ HP</span>`}
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-action="open-qr" data-id="${esc(s.id)}" class="h-7 px-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold">QR</button>
+                    <button data-action="edit-student" data-id="${esc(s.id)}" class="h-7 px-2 rounded-lg bg-slate-100 border border-slate-300/80 text-slate-700 text-[11px] font-bold">Sửa</button>
+                  </div>
+                </div>
+                <div class="${uiState.compactStudents ? 'hidden' : 'p-3.5 space-y-2.5'}">
                   <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
                     <button data-action="config-student-fee" data-id="${esc(s.id)}" class="p-2.5 rounded-xl bg-slate-50 border border-slate-300/80 text-left">
                       <div class="text-[10px] text-slate-500 font-semibold">HP theo buổi (${sum.attendedSessions}b)</div>
