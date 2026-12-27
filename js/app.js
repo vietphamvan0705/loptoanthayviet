@@ -3,8 +3,10 @@
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
   const uiState = {
-    mode: 'overview', // 'overview' | 'group'
+    mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
+    scheduleWeekOffset: 0,
+    globalSearchQuery: '',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
     groupPayFilter: 'all',
     groupSort: localStorage.getItem('ql_group_sort_v2') || 'name',
@@ -106,6 +108,9 @@
               <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
               </button>
+              <button data-action="open-weekly-schedule" class="nav-item ${uiState.mode === 'schedule' ? 'active' : ''}">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-days" class="w-4 h-4"></i> Lịch dạy tuần</span>
+              </button>
               <button data-action="open-settings" class="nav-item ${uiState.mode === 'settings' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Cài đặt hệ thống</span>
               </button>
@@ -200,7 +205,12 @@
 
         <!-- NỘI DUNG CHÍNH -->
         <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-6 pb-32 lg:pb-12 max-w-6xl w-full mx-auto">
-          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState) : uiState.mode === 'groups' ? global.Views.renderGroupDirectory() : uiState.mode === 'settings' ? global.Views.renderSettings() : global.Views.renderGroupWorkspace(uiState)}
+          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
+            : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
+            : uiState.mode === 'search' ? global.Views.renderGlobalSearchPage(uiState.globalSearchQuery)
+            : uiState.mode === 'groups' ? global.Views.renderGroupDirectory()
+            : uiState.mode === 'settings' ? global.Views.renderSettings()
+            : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (NỔI TRÊN BOTTOM TAB BAR) -->
@@ -220,7 +230,7 @@
             <span class="ios-tab-icon-wrap"><i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i></span>
             <span>Tổng hợp</span>
           </button>
-          <button type="button" data-action="open-weekly-schedule" class="ios-tab-btn">
+          <button type="button" data-action="open-weekly-schedule" class="ios-tab-btn ${uiState.mode === 'schedule' ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i></span>
             <span>Lịch dạy</span>
           </button>
@@ -228,7 +238,7 @@
             <span class="ios-tab-icon-wrap"><i data-lucide="users" class="w-[18px] h-[18px]"></i></span>
             <span>Nhóm lớp</span>
           </button>
-          <button type="button" data-action="open-global-search" class="ios-tab-btn">
+          <button type="button" data-action="open-global-search" class="ios-tab-btn ${uiState.mode === 'search' ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="search" class="w-[18px] h-[18px]"></i></span>
             <span>Tìm HS</span>
           </button>
@@ -263,6 +273,24 @@
   }
 
   function bindForms() {
+    if (uiState.mode === 'schedule') {
+      global.Views.bindWeeklySchedulePage(document.querySelector('main'), uiState.scheduleWeekOffset, (nextOff) => {
+        uiState.scheduleWeekOffset = nextOff;
+        render();
+        window.scrollTo(0, 0);
+      });
+    } else if (uiState.mode === 'search') {
+      global.Views.bindGlobalSearchPage(document.querySelector('main'), uiState, (groupCode, studentName) => {
+        uiState.mode = 'group';
+        uiState.activeGroup = groupCode;
+        uiState.groupSubMode = 'students';
+        uiState.groupSearch = studentName || '';
+        uiState.groupPayFilter = 'all';
+        render();
+        window.scrollTo(0, 0);
+      });
+    }
+
     document.getElementById('login-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const pin = document.getElementById('login-pin')?.value || '';
@@ -563,14 +591,9 @@
     } else if (act === 'open-batch-collect') {
       global.Views.openBatchCollectModal(btn.dataset.group);
     } else if (act === 'open-global-search') {
-      global.Views.openGlobalSearchModal((groupCode, studentName) => {
-        uiState.mode = 'group';
-        uiState.activeGroup = groupCode;
-        uiState.groupSubMode = 'students';
-        uiState.groupSearch = studentName || '';
-        uiState.groupPayFilter = 'all';
-        render();
-      });
+      uiState.mode = 'search';
+      render();
+      window.scrollTo(0, 0);
     } else if (act === 'quick-attend-today') {
       global.Views.quickAttendToday(btn.dataset.group, btn.dataset.slot || '');
     } else if (act === 'cancel-session-today') {
@@ -616,7 +639,9 @@
     } else if (act === 'open-payment-logs') {
       global.Views.openPaymentLogModal();
     } else if (act === 'open-weekly-schedule') {
-      global.Views.openWeeklyScheduleModal(0);
+      uiState.mode = 'schedule';
+      render();
+      window.scrollTo(0, 0);
     } else if (act === 'edit-all-weekly-schedules') {
       global.Views.openEditAllWeeklySchedulesModal();
     } else if (act === 'open-all-debt-modal') {

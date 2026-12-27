@@ -3822,6 +3822,320 @@
     });
   }
 
+  // ===== TRANG TOÀN MÀN HÌNH: THỜI KHÓA BIỂU TUẦN (TAB LỊCH DẠY) =====
+  function buildWeeklyScheduleData(weekOffset = 0) {
+    const parseStartMin = (slotStr) => {
+      const m = /(\d{1,2})\s*[hH:]\s*(\d{0,2})/.exec(String(slotStr || ''));
+      if (!m) return 18 * 60;
+      return Number(m[1]) * 60 + Number(m[2] || 0);
+    };
+    const getSlotTheme = (slotStr) => {
+      const min = parseStartMin(slotStr);
+      if (min < 12 * 60) {
+        return { min, label: 'Sáng', cardCls: 'bg-amber-50/85 border-amber-300 hover:border-amber-500', titleCls: 'text-amber-900', badgeCls: 'bg-amber-100 text-amber-800' };
+      }
+      if (min < 17 * 60) {
+        return { min, label: 'Chiều', cardCls: 'bg-emerald-50/85 border-emerald-300 hover:border-emerald-500', titleCls: 'text-emerald-900', badgeCls: 'bg-emerald-100 text-emerald-800' };
+      }
+      if (min < 19 * 60 + 15) {
+        return { min, label: 'Tối', cardCls: 'bg-blue-50/85 border-blue-300 hover:border-blue-500', titleCls: 'text-blue-900', badgeCls: 'bg-blue-100 text-blue-800' };
+      }
+      return { min, label: 'Ca muộn', cardCls: 'bg-violet-50/85 border-violet-300 hover:border-violet-500', titleCls: 'text-violet-900', badgeCls: 'bg-violet-100 text-violet-800' };
+    };
+    const dated = (global.Store.data.sessions || [])
+      .map((s) => ({ ...s, dt: global.Store.parseVNDate(s.dateStr) }))
+      .filter((s) => s.dt);
+    const todayNow = new Date();
+    const todayKey = `${todayNow.getFullYear()}-${todayNow.getMonth()}-${todayNow.getDate()}`;
+    const anchor = new Date(todayNow.getFullYear(), todayNow.getMonth(), todayNow.getDate());
+    const day = anchor.getDay();
+    const diffToMon = (day === 0 ? -6 : 1 - day) + weekOffset * 7;
+    const mon = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + diffToMon);
+    const labels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      const dateIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const isToday = `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}` === todayKey;
+      const actuals = dated
+        .filter((s) => s.dt.getFullYear() === dt.getFullYear() && s.dt.getMonth() === dt.getMonth() && s.dt.getDate() === dt.getDate())
+        .map((s) => ({ kind: 'actual', session: s, groupCode: s.groupCode, slotTxt: shiftLabel(s.timeSlot || s.shift) }));
+      const actualGroupSet = new Set(actuals.map((x) => x.groupCode));
+      const cancelledList = (global.Store.data.cancelledSessions || [])
+        .filter((c) => {
+          const cDt = global.Store.parseVNDate(c.dateStr);
+          return cDt && cDt.getFullYear() === dt.getFullYear() && cDt.getMonth() === dt.getMonth() && cDt.getDate() === dt.getDate();
+        })
+        .map((c) => ({ kind: 'cancelled', off: c, groupCode: c.groupCode, slotTxt: c.timeSlot || '17:00 - 19:00' }));
+      const cancelledGroupSet = new Set(cancelledList.map((x) => x.groupCode));
+      const planned = [];
+      (global.Store.data.groups || []).forEach((g) => {
+        if (actualGroupSet.has(g.code) || cancelledGroupSet.has(g.code)) return;
+        const daySlots = global.Store.getGroupSlotsForDow(g.code, dt.getDay());
+        daySlots.forEach((sl) => {
+          planned.push({ kind: 'planned', group: g, groupCode: g.code, slotTxt: sl });
+        });
+      });
+      const list = [...actuals, ...cancelledList, ...planned].sort((a, b) => parseStartMin(a.slotTxt) - parseStartMin(b.slotTxt));
+      return { label: labels[i], dateText: `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`, dateIso, isToday, list };
+    });
+    return { mon, days, getSlotTheme, wkRange: `${days[0].dateText} — ${days[6].dateText}/${mon.getFullYear()}` };
+  }
+
+  function renderWeeklySchedulePage(weekOffset = 0) {
+    const { days, getSlotTheme, wkRange } = buildWeeklyScheduleData(weekOffset);
+    const isAdmin = global.Store.isAdmin();
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Lịch dạy tuần</h1>
+            <p class="text-xs text-slate-500 mt-0.5">${esc(wkRange)} · Bấm vào buổi học để điểm danh hoặc báo nghỉ</p>
+          </div>
+          <button type="button" data-action="open-overview" class="btn-secondary px-3 text-xs">← Về Tổng hợp</button>
+        </div>
+
+        <div class="card-pro overflow-hidden">
+          <div class="card-head-soft flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">Điều hướng &amp; Công cụ</span>
+            <span class="text-[11px] font-bold text-sky-200">${esc(wkRange)}</span>
+          </div>
+          <div class="p-2.5 sm:p-4 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="wkp-prev" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">← Tuần trước</button>
+              <button type="button" id="wkp-now" class="h-9 px-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Tuần này</button>
+              <button type="button" id="wkp-next" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">Tuần sau →</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-center truncate">Sáng (&lt;12h)</span>
+              <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-center truncate">Chiều (12h–17h)</span>
+              <span class="px-2 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200 text-center truncate">Tối (17h–19h15)</span>
+              <span class="px-2 py-1 rounded-lg bg-violet-100 text-violet-800 border border-violet-200 text-center truncate">Ca muộn (≥19h15)</span>
+            </div>
+            <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+              <button type="button" id="wkp-pdf" class="h-9 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
+              <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Xuất ảnh PNG</button>
+              ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full truncate">✎ Sửa TKB</button>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          ${days.map((d) => `
+            <div class="rounded-xl border overflow-hidden ${d.isToday ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-300' : 'border-slate-200 bg-white'}">
+              <div class="px-3 py-2 flex items-center justify-between border-b ${d.isToday ? 'bg-indigo-100/90 border-indigo-200' : 'bg-slate-100/90 border-slate-200'} text-xs">
+                <span class="font-bold ${d.isToday ? 'text-indigo-900' : 'text-slate-800'}">${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
+                <span class="${d.isToday ? 'text-indigo-700 font-bold' : 'text-slate-500 font-semibold'}">${d.dateText}</span>
+              </div>
+              <div class="p-2.5">
+                ${d.list.length === 0 ? '<div class="text-[11px] text-slate-400">Trống lịch</div>' : `
+                  <div class="space-y-1.5">
+                    ${d.list.map((item) => {
+                      const th = getSlotTheme(item.slotTxt);
+                      if (item.kind === 'actual') {
+                        const s = item.session;
+                        return `
+                          <button type="button" data-wkp-att="${esc(s.id)}" class="w-full text-left p-2 rounded-lg border transition text-xs ${th.cardCls}">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="font-bold ${th.titleCls}">✓ Nhóm ${esc(s.groupCode)} · B${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}</span>
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600 mt-0.5 font-medium">${esc(item.slotTxt)}</div>
+                          </button>
+                        `;
+                      }
+                      if (item.kind === 'cancelled') {
+                        const c = item.off;
+                        return `
+                          <button type="button" data-wkp-off="${esc(c.id)}" class="w-full text-left p-2 rounded-lg border border-rose-200 bg-rose-50/70 hover:border-rose-400 transition text-xs">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="font-bold text-rose-800 line-through">Nhóm ${esc(c.groupCode)}</span>
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0">Nghỉ nhóm</span>
+                            </div>
+                            <div class="text-[11px] text-rose-700/80 mt-0.5 truncate">${esc(c.reason || item.slotTxt)}</div>
+                          </button>
+                        `;
+                      }
+                      return `
+                        <div class="p-2 rounded-lg border border-dashed transition text-xs ${th.cardCls}">
+                          <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="w-full text-left">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="font-bold ${th.titleCls}">${esc(item.group.name)}</span>
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-600 font-medium mt-0.5">${esc(item.slotTxt)}</div>
+                          </button>
+                          <div class="flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-slate-200/60">
+                            <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="text-[10px] font-bold text-indigo-700 hover:underline">+ Điểm danh</button>
+                            <button type="button" data-wkp-cancel-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="px-1.5 py-0.5 rounded bg-white/80 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">Báo nghỉ</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <p class="text-[11px] text-slate-500">Viền liền có dấu <b>✓</b> là buổi đã mở (bấm xem/sửa điểm danh). Viền nét đứt là <b>lịch dự kiến</b> (bấm để điểm danh hoặc báo nghỉ).</p>
+      </div>
+    `;
+  }
+
+  function bindWeeklySchedulePage(root, weekOffset, onChangeOffset) {
+    if (!root) return;
+    root.querySelector('#wkp-prev')?.addEventListener('click', () => onChangeOffset(weekOffset - 1));
+    root.querySelector('#wkp-now')?.addEventListener('click', () => onChangeOffset(0));
+    root.querySelector('#wkp-next')?.addEventListener('click', () => onChangeOffset(weekOffset + 1));
+    root.querySelector('#wkp-open-modal')?.addEventListener('click', () => openWeeklyScheduleModal(weekOffset));
+    root.querySelector('#wkp-edit-all')?.addEventListener('click', () => openEditAllWeeklySchedulesModal(() => onChangeOffset(weekOffset)));
+    root.querySelector('#wkp-pdf')?.addEventListener('click', () => {
+      const { days, wkRange } = buildWeeklyScheduleData(weekOffset);
+      const html = `
+        <div class="doc-head">
+          <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
+          <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+        </div>
+        <table>
+          <thead><tr>${days.map((d) => `<th style="width:14.28%">${esc(d.label)}<br><small>${esc(d.dateText)}</small></th>`).join('')}</tr></thead>
+          <tbody><tr>
+            ${days.map((d) => `<td style="vertical-align:top;padding:8px">${d.list.length === 0 ? '<span style="color:#94a3b8">Trống lịch</span>' : d.list.map((it) => {
+              if (it.kind === 'cancelled') return `<div style="margin-bottom:6px;padding:6px;border:1px solid #fecdd3;background:#fff1f2;border-radius:6px"><b style="color:#be123c;text-decoration:line-through">Nhóm ${esc(it.groupCode)}</b><div style="font-size:11px;color:#9f1239">Nghỉ: ${esc(it.off.reason || it.slotTxt)}</div></div>`;
+              const head = it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} (B${it.session.sessionNumber})` : `Nhóm ${it.groupCode}`;
+              return `<div style="margin-bottom:6px;padding:6px;border:1px solid #cbd5e1;background:${it.kind === 'actual' ? '#ecfdf5' : '#f8fafc'};border-radius:6px"><b>${esc(head)}</b><div style="font-size:11px;color:#475569">${esc(it.slotTxt)}</div></div>`;
+            }).join('')}</td>`).join('')}
+          </tr></tbody>
+        </table>
+      `;
+      openA4PrintWindow(`Thời khóa biểu tuần ${wkRange}`, html, true);
+    });
+    root.querySelectorAll('[data-wkp-att]').forEach((b) => b.addEventListener('click', () => openAttendanceModal(b.dataset.wkpAtt)));
+    root.querySelectorAll('[data-wkp-off]').forEach((b) => b.addEventListener('click', () => openCancelledSessionDetailModal(b.dataset.wkpOff)));
+    root.querySelectorAll('[data-wkp-new-grp]').forEach((b) => b.addEventListener('click', () => openNewSessionModal(b.dataset.wkpNewGrp, b.dataset.wkpDate, b.dataset.wkpSlot)));
+    root.querySelectorAll('[data-wkp-cancel-grp]').forEach((b) => b.addEventListener('click', () => openCancelSessionModal(b.dataset.wkpCancelGrp, b.dataset.wkpDate, b.dataset.wkpSlot)));
+  }
+
+  // ===== TRANG TOÀN MÀN HÌNH: TÌM NHANH HỌC SINH (TAB TÌM HS) =====
+  function renderGlobalSearchPage(initialQuery = '') {
+    const total = (global.Store.data.students || []).length;
+    return `
+      <div class="space-y-3.5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Tìm học sinh</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Tra cứu nhanh trên toàn bộ ${total} học sinh của tất cả các nhóm</p>
+          </div>
+          <button type="button" data-action="open-overview" class="btn-secondary px-3 text-xs">← Về Tổng hợp</button>
+        </div>
+
+        <div class="card-pro overflow-hidden">
+          <div class="card-head-soft flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">Tìm kiếm toàn hệ thống (${total} HS)</span>
+          </div>
+          <div class="p-2.5 sm:p-4 space-y-2.5 bg-white">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
+            </div>
+            <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500"></div>
+          </div>
+          <div id="gsp-results" class="list-zone p-2 rounded-t-none space-y-2"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindGlobalSearchPage(root, uiState, onJumpGroup) {
+    const inp = root?.querySelector('#gsp-input');
+    const resBox = root?.querySelector('#gsp-results');
+    const metaEl = root?.querySelector('#gsp-meta');
+    if (!inp || !resBox || !metaEl) return;
+    const allStudents = global.Store.data.students || [];
+
+    const renderResults = () => {
+      const rawQ = (inp.value || '').trim();
+      if (uiState) uiState.globalSearchQuery = inp.value || '';
+      const q = rawQ.toLowerCase();
+      const qNorm = removeDiacritics(rawQ).toLowerCase();
+      const matched = !q
+        ? allStudents.slice(0, 20)
+        : allStudents.filter((s) => {
+            const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
+            return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
+          });
+      metaEl.textContent = q
+        ? `Tìm thấy ${matched.length} học sinh khớp "${rawQ}"${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`
+        : `Gợi ý nhanh (gõ tên hoặc SĐT để lọc trên toàn bộ ${allStudents.length} học sinh):`;
+      if (matched.length === 0) {
+        resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào khớp "${esc(rawQ)}".</div>`;
+        return;
+      }
+      resBox.innerHTML = matched.slice(0, 50).map((s) => {
+        const sum = global.Store.getStudentTuitionSummary(s);
+        const dropped = s.status === 'dropped';
+        const zaloCnt = global.Store.getStudentZaloContacts(s).length;
+        return `
+          <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
+            <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-white hover:underline text-left">${esc(s.fullName)}</button>
+                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
+                ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
+              </div>
+              <span class="text-[10px] font-mono text-blue-100 shrink-0">${esc(s.studentCode || '')}</span>
+            </div>
+            <div class="p-2.5 space-y-2 bg-white">
+              <div class="text-[11px] text-slate-600 tabular-nums">
+                Nhập học: <b>${esc(sum.startDate || '—')}</b> · Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-700 font-bold">Đủ HP buổi</span>`}
+              </div>
+              <div class="grid ${zaloCnt > 0 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5">
+                <button type="button" data-gs-pay="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thu HP</button>
+                <button type="button" data-gs-qr="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
+                ${zaloCnt > 0 ? `<button type="button" data-gs-zalo="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Zalo</button>` : ''}
+                <button type="button" data-gs-edit="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Sửa</button>
+                <button type="button" data-gs-jump="${esc(s.groupCode)}" data-gs-name="${esc(s.fullName)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Về nhóm</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    resBox.addEventListener('click', (e) => {
+      const jBtn = e.target.closest('[data-gs-jump]');
+      if (jBtn) {
+        if (typeof onJumpGroup === 'function') onJumpGroup(jBtn.dataset.gsJump, jBtn.dataset.gsName);
+        return;
+      }
+      const payBtn = e.target.closest('[data-gs-pay]');
+      if (payBtn) {
+        const st = allStudents.find((x) => x.id === payBtn.dataset.gsPay);
+        if (st) {
+          const periods = global.Store.getGroupPeriods(st.groupCode);
+          const targetP = periods[periods.length - 1] || (global.Store.data.periods || [])[0];
+          if (targetP) openQuickMoneyModal(st.id, targetP.id);
+        }
+        return;
+      }
+      const qrBtn = e.target.closest('[data-gs-qr]');
+      if (qrBtn) return openVietQrModal(qrBtn.dataset.gsQr);
+      const editBtn = e.target.closest('[data-gs-edit]');
+      if (editBtn) return openStudentModal(editBtn.dataset.gsEdit);
+      const vBtn = e.target.closest('[data-gs-view]');
+      if (vBtn) return openStudentDetailModal(vBtn.dataset.gsView, 'summary');
+      const zBtn = e.target.closest('[data-gs-zalo]');
+      if (zBtn) {
+        const st = allStudents.find((x) => x.id === zBtn.dataset.gsZalo);
+        if (st) openZaloRecipientPicker(st, '', `Nhắn tin Zalo — ${st.fullName}`);
+      }
+    });
+
+    inp.addEventListener('input', renderResults);
+    renderResults();
+  }
+
   // ===== 4. THỜI KHÓA BIỂU TUẦN (THỨ 2 -> CN, PHÂN 4 MÀU SÁNG / CHIỀU / TỐI / CA MUỘN) =====
   function openWeeklyScheduleModal(weekOffset = 0) {
     const parseStartMin = (slotStr) => {
@@ -10496,6 +10810,10 @@
     openReportCardModal,
     openPaymentLogModal,
     openWeeklyScheduleModal,
+    renderWeeklySchedulePage,
+    bindWeeklySchedulePage,
+    renderGlobalSearchPage,
+    bindGlobalSearchPage,
     openEditAllWeeklySchedulesModal,
     openStudentFeeConfigModal,
     openQuickMoneyModal,
