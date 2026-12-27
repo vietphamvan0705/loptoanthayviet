@@ -959,16 +959,16 @@
           const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
           return `
-        <div class="card-pro overflow-hidden border-[#c7d6ea]">
-          <div class="card-head-soft p-3.5 sm:p-4 space-y-3">
+        <div class="rounded-[20px] overflow-hidden border border-[#155e75]/45 shadow-lg shadow-[#164e63]/20 bg-gradient-to-br from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white">
+          <div class="p-3.5 sm:p-4 border-b border-white/15">
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
                   <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
                 </span>
                 <div class="min-w-0">
                   <div class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</div>
-                  <div class="text-xs text-blue-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <div class="text-xs text-cyan-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
                     <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold text-white tabular-nums">${nowClock}</span>
                     <span>${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</span>
                   </div>
@@ -976,7 +976,7 @@
               </div>
               <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
                 ${isAdmin ? `
-                  <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white/80 text-xs font-bold text-[#1e3a5f] transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
+                  <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white text-xs font-bold text-[#155e75] transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
                     <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
                   </button>
                 ` : ''}
@@ -987,7 +987,7 @@
             </div>
           </div>
 
-          <div class="p-3 sm:p-4 bg-[#eef3f9] space-y-3">
+          <div class="p-3 sm:p-4 space-y-3">
           ${sortedToday.length > 0 ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedToday.map((it) => {
@@ -1004,7 +1004,7 @@
                         ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-bold">Sắp vào ca</span>'
                         : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
                 return `
-                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-[#c7d6ea]'}">
+                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'}">
                     <div class="px-3.5 py-2 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1034,8 +1034,8 @@
             </div>
           ` : ''}
 
-          <!-- Khối nhắc lịch dạy ngày mai (dịu mắt, đồng bộ tông navy - sáng) -->
-          <div class="rounded-xl bg-[#e2eaf5] border border-[#c3d3e8] overflow-hidden">
+          <!-- Khối nhắc lịch dạy ngày mai (kính xanh dịu tách bạch trên nền xanh ngọc biển) -->
+          <div class="rounded-xl bg-white/12 border border-white/25 overflow-hidden">
             <div class="px-3 py-2 bg-[#fef3c7] border-b border-amber-200/90 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 text-amber-900 font-bold text-xs">
                 <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
@@ -1092,19 +1092,19 @@
             }
             if (totalUpcoming === 0) return '';
             return `
-              <details class="rounded-xl bg-white border border-[#c7d6ea] overflow-hidden group">
-                <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-slate-800 hover:bg-slate-50 transition">
+              <details class="rounded-xl bg-white/12 border border-white/25 overflow-hidden group">
+                <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-white hover:bg-white/10 transition">
                   <span class="inline-flex items-center gap-1.5">
-                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-[#234674]"></i>
+                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-200"></i>
                     <span>Lịch 7 ngày tới (${totalUpcoming} ca) · Báo nghỉ sớm</span>
                   </span>
-                  <span class="text-[11px] text-[#234674] font-bold group-open:hidden">Mở ↓</span>
-                  <span class="text-[11px] text-[#234674] font-bold hidden group-open:inline">Thu gọn ↑</span>
+                  <span class="text-[11px] text-amber-200 font-bold group-open:hidden">Mở ↓</span>
+                  <span class="text-[11px] text-amber-200 font-bold hidden group-open:inline">Thu gọn ↑</span>
                 </summary>
-                <div class="px-3 pb-3 pt-2 border-t border-slate-200 bg-slate-50/70 space-y-2">
+                <div class="px-3 pb-3 pt-2 border-t border-white/15 bg-black/10 space-y-2">
                   ${upcomingDays.map((ud) => `
                     <div class="space-y-1.5">
-                      <div class="text-[11px] font-bold text-[#1e3a5f]">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
+                      <div class="text-[11px] font-bold text-amber-200">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
                       <div class="flex flex-wrap gap-1.5">
                         ${ud.items.map((it) => `
                           <div class="px-2.5 py-1.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'} text-slate-900 border inline-flex items-center gap-1.5 text-[11px]">
