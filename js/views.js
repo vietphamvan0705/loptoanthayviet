@@ -7076,7 +7076,7 @@
               class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
           </div>
           <div id="gs-meta" class="text-[11px] font-semibold text-slate-500"></div>
-          <div id="gs-results" class="list-zone p-2 max-h-96 overflow-y-auto space-y-2"></div>
+          <div id="gs-results" class="list-zone p-2 min-h-[260px] max-h-[65dvh] overflow-y-auto space-y-2"></div>
         </div>
       `,
       footerHtml: `<button type="button" id="gs-close" class="btn-secondary">Đóng</button>`,
