@@ -1017,14 +1017,14 @@
                         <div>${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
                         ${it.offRecord && it.offRecord.reason ? `<div class="text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                       </div>
-                      <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[166px]">
+                      <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[172px]">
                         ${it.todaySession
                           ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
                           : it.offRecord
                             ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="col-span-2 h-8 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Chi tiết nghỉ</button>`
                             : `
-                              <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full truncate" title="Báo nghỉ nhóm buổi này (không tính tiền)">Nghỉ</button>
-                              <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full truncate">Điểm danh</button>
+                              <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này (không tính tiền)">Nghỉ</button>
+                              <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
                             `}
                       </div>
                     </div>
@@ -1055,20 +1055,24 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div class="p-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-indigo-300 border-[#cbd8ea]'} text-slate-900 shadow-xs border transition flex items-center justify-between gap-2 text-xs">
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex flex-wrap items-center gap-1.5 text-left">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                        <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
-                        <span class="font-bold text-indigo-700 tabular-nums shrink-0">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
-                        <span class="text-slate-500 font-semibold shrink-0">(${it.activeCount} HS)</span>
+                    <div class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-indigo-300 border-[#cbd8ea]'} text-slate-900 shadow-xs border transition flex items-center justify-between gap-2 text-xs">
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                          <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
+                          <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
+                        </div>
+                        <div class="text-[11px] whitespace-nowrap truncate pl-4">
+                          <span class="font-bold text-indigo-700 tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
+                          <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
+                        </div>
                       </button>
                       ${it.offRecord
-                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0">Đã báo nghỉ</button>`
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 whitespace-nowrap">Đã báo nghỉ</button>`
                         : `
-                          <div class="grid grid-cols-2 gap-1 shrink-0 min-w-[96px]">
-                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] inline-flex items-center justify-center w-full" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
-                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 px-2 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center w-full" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                          <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[116px]">
+                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
+                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
                           </div>
                         `}
                     </div>
