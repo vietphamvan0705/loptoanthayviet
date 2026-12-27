@@ -959,32 +959,35 @@
           const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
           return `
-        <div class="rounded-[22px] p-4 sm:p-5 bg-gradient-to-br from-[#0f172a] via-[#132145] to-[#1d4ed8] text-white border border-blue-400/25 shadow-2xl shadow-blue-950/50 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 text-white inline-flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-              </span>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-base sm:text-lg font-extrabold tracking-tight">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</span>
-                  <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-indigo-100 tabular-nums">${nowClock}</span>
+        <div class="card-pro overflow-hidden border-[#c7d6ea]">
+          <div class="card-head-soft p-3.5 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</div>
+                  <div class="text-xs text-blue-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold text-white tabular-nums">${nowClock}</span>
+                    <span>${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</span>
+                  </div>
                 </div>
-                <div class="text-xs text-indigo-200 mt-0.5">${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</div>
               </div>
-            </div>
-            <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
-              ${isAdmin ? `
-                <button data-action="edit-all-weekly-schedules" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-xs font-bold text-amber-100 transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
+              <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full sm:w-auto">
+                ${isAdmin ? `
+                  <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white/80 text-xs font-bold text-[#1e3a5f] transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
+                  </button>
+                ` : ''}
+                <button data-action="open-weekly-schedule" class="h-9 px-3 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
                 </button>
-              ` : ''}
-              <button data-action="open-weekly-schedule" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
-                <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
-              </button>
+              </div>
             </div>
           </div>
 
+          <div class="p-3 sm:p-4 bg-[#eef3f9] space-y-3">
           ${sortedToday.length > 0 ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedToday.map((it) => {
@@ -992,17 +995,17 @@
                 const isLive = nowMin >= stM - 15 && nowMin <= enM;
                 const isUpcoming = nowMin < stM - 15;
                 const statusBadge = it.todaySession
-                  ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ Đã điểm danh</span>'
+                  ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-[10px] font-bold">✓ Đã điểm danh</span>'
                   : it.offRecord
-                    ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">Nghỉ nhóm</span>'
+                    ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-bold">Nghỉ nhóm</span>'
                     : isLive
-                      ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">● Đang trong giờ</span>'
+                      ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-bold">● Đang trong giờ</span>'
                       : isUpcoming
-                        ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Sắp vào ca</span>'
-                        : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold">Chưa điểm danh</span>';
+                        ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-bold">Sắp vào ca</span>'
+                        : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
                 return `
-                  <div class="rounded-2xl bg-white/95 backdrop-blur text-slate-900 shadow-sm overflow-hidden border border-slate-200/80 ${isLive && !it.todaySession && !it.offRecord ? 'ring-2 ring-amber-300' : ''}">
-                    <div class="px-3.5 py-2 bg-slate-100/90 border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-[#c7d6ea]'}">
+                    <div class="px-3.5 py-2 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
                         <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 hover:text-indigo-600 truncate">${esc(it.group.name)}</button>
@@ -1031,19 +1034,17 @@
             </div>
           ` : ''}
 
-          <!-- Khối nhắc lịch dạy ngày mai (nổi bật, tương phản cao) -->
-          <div class="mt-1 p-3 rounded-xl bg-white/10 border border-amber-300/35 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs shadow-xs inline-flex items-center gap-1.5">
-                  <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                  Ngày mai · ${esc(tomorrowSched.dayLabel)} (${esc(tomorrowSched.dateVN)})
-                </span>
-                <span class="text-xs font-bold text-amber-100">${sortedTomorrow.length > 0 ? `Có ${sortedTomorrow.length} ca dạy` : 'Trống lịch cố định'}</span>
+          <!-- Khối nhắc lịch dạy ngày mai (dịu mắt, đồng bộ tông navy - sáng) -->
+          <div class="rounded-xl bg-[#e2eaf5] border border-[#c3d3e8] overflow-hidden">
+            <div class="px-3 py-2 bg-[#fef3c7] border-b border-amber-200/90 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-amber-900 font-bold text-xs">
+                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+                <span>Ngày mai · ${esc(tomorrowSched.dayLabel)} (${esc(tomorrowSched.dateVN)})</span>
               </div>
+              <span class="text-xs font-bold text-amber-800">${sortedTomorrow.length > 0 ? `Có ${sortedTomorrow.length} ca dạy` : 'Trống lịch cố định'}</span>
             </div>
             ${sortedTomorrow.length > 0 ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 ${sortedTomorrow.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
                   const shiftTag = stM < 12 * 60
@@ -1054,20 +1055,20 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div class="p-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 hover:bg-white border-white/80'} text-slate-900 shadow-sm border transition flex items-center justify-between gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-indigo-300 border-[#cbd8ea]'} text-slate-900 shadow-xs border transition flex items-center justify-between gap-2 text-xs">
                       <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex flex-wrap items-center gap-1.5 text-left">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                        <span class="font-extrabold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
+                        <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
                         <span class="font-bold text-indigo-700 tabular-nums shrink-0">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
                         <span class="text-slate-500 font-semibold shrink-0">(${it.activeCount} HS)</span>
                       </button>
                       ${it.offRecord
-                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[11px] shrink-0">Đã báo nghỉ</button>`
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0">Đã báo nghỉ</button>`
                         : `
-                          <div class="grid grid-cols-2 gap-1 shrink-0 min-w-[92px]">
-                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] text-center w-full" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
-                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[11px] text-center w-full" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                          <div class="grid grid-cols-2 gap-1 shrink-0 min-w-[96px]">
+                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold text-[11px] inline-flex items-center justify-center w-full" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
+                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 px-2 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center w-full" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
                           </div>
                         `}
                     </div>
@@ -1091,28 +1092,28 @@
             }
             if (totalUpcoming === 0) return '';
             return `
-              <details class="mt-2 rounded-xl bg-white/10 border border-white/15 overflow-hidden group">
-                <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-indigo-100 hover:bg-white/5 transition">
+              <details class="rounded-xl bg-white border border-[#c7d6ea] overflow-hidden group">
+                <summary class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none list-none text-xs font-bold text-slate-800 hover:bg-slate-50 transition">
                   <span class="inline-flex items-center gap-1.5">
-                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-[#234674]"></i>
                     <span>Lịch 7 ngày tới (${totalUpcoming} ca) · Báo nghỉ sớm</span>
                   </span>
-                  <span class="text-[11px] text-amber-200 font-extrabold group-open:hidden">Mở ↓</span>
-                  <span class="text-[11px] text-amber-200 font-extrabold hidden group-open:inline">Thu gọn ↑</span>
+                  <span class="text-[11px] text-[#234674] font-bold group-open:hidden">Mở ↓</span>
+                  <span class="text-[11px] text-[#234674] font-bold hidden group-open:inline">Thu gọn ↑</span>
                 </summary>
-                <div class="px-3 pb-3 pt-1.5 border-t border-white/10 space-y-2">
+                <div class="px-3 pb-3 pt-2 border-t border-slate-200 bg-slate-50/70 space-y-2">
                   ${upcomingDays.map((ud) => `
                     <div class="space-y-1.5">
-                      <div class="text-[11px] font-extrabold text-amber-200">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
+                      <div class="text-[11px] font-bold text-[#1e3a5f]">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
                       <div class="flex flex-wrap gap-1.5">
                         ${ud.items.map((it) => `
-                          <div class="px-2.5 py-1.5 rounded-xl ${it.offRecord ? 'bg-rose-50/95 border-rose-200' : 'bg-white/95 border-white/80'} text-slate-900 border inline-flex items-center gap-1.5 text-[11px]">
+                          <div class="px-2.5 py-1.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'} text-slate-900 border inline-flex items-center gap-1.5 text-[11px]">
                             <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-extrabold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
+                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
                             <span class="text-indigo-700 font-bold tabular-nums">${esc(it.defaultSlot || '')}</span>
                             ${it.offRecord
-                              ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[10px]">Đã nghỉ</button>`
-                              : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold text-[10px]">Nghỉ</button>`}
+                              ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[10px]">Đã nghỉ</button>`
+                              : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[10px]">Nghỉ</button>`}
                           </div>
                         `).join('')}
                       </div>
@@ -1122,6 +1123,7 @@
               </details>
             `;
           })()}
+          </div>
         </div>`;
         })()}
 
