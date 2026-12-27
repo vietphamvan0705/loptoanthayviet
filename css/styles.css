@@ -1,17 +1,17 @@
 /* ===== TOÁN THẦY VIỆT — LUXURY HYBRID LIGHT (SIDEBAR XANH NAVY TỐI + NỘI DUNG TRẮNG NGỌC) ===== */
 :root {
-  --bg: #f4f7fb;
+  --bg: #edf2f8;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass: rgba(255, 255, 255, 0.90);
   --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #162038 100%);
   --ink: #0b1220;
   --ink-2: #243247;
   --ink-soft: #334155;
   --muted: #475569;
-  --border: #dde5f0;
-  --border-strong: #c5d2e3;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
   --accent: #1d4ed8;
   --accent-2: #4338ca;
   --accent-hover: #1e40af;
@@ -19,8 +19,8 @@
   --accent-glow: rgba(29, 78, 216, 0.32);
   --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 3px 14px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme="warm"] {
@@ -246,7 +246,7 @@ body {
 /* ===== THẺ BỀ MẶT SÁNG NGỌC ===== */
 .card-pro {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 18px;
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
@@ -258,6 +258,51 @@ a.card-pro:hover {
   transform: translateY(-1px);
 }
 button.card-pro:active { transform: scale(0.985); }
+
+/* Đầu khung phủ nền màu dịu mắt tách bạch tiêu đề & nội dung */
+.card-head-soft {
+  background: linear-gradient(135deg, #eaf2ff 0%, #f3f7ff 100%);
+  border-bottom: 1.5px solid #cbdcf7;
+  padding: 0.78rem 1rem;
+  border-radius: 16.5px 16.5px 0 0;
+}
+.card-head-emerald {
+  background: linear-gradient(135deg, #e6f7f0 0%, #f2fbf7 100%);
+  border-bottom: 1.5px solid #bce8d5;
+  padding: 0.78rem 1rem;
+  border-radius: 16.5px 16.5px 0 0;
+}
+.card-head-amber {
+  background: linear-gradient(135deg, #fef5e2 0%, #fffaf0 100%);
+  border-bottom: 1.5px solid #f6dcab;
+  padding: 0.78rem 1rem;
+  border-radius: 16.5px 16.5px 0 0;
+}
+.card-head-rose {
+  background: linear-gradient(135deg, #fdecef 0%, #fff5f7 100%);
+  border-bottom: 1.5px solid #f7cad4;
+  padding: 0.78rem 1rem;
+  border-radius: 16.5px 16.5px 0 0;
+}
+[data-theme="twilight"] .card-head-soft,
+[data-theme="twilight"] .card-head-emerald,
+[data-theme="twilight"] .card-head-amber,
+[data-theme="twilight"] .card-head-rose {
+  background: rgba(56, 189, 248, 0.12);
+  border-bottom-color: rgba(148, 163, 184, 0.25);
+}
+
+/* Thẻ danh sách tách bạch từng đối tượng & vạch nhấn trạng thái */
+.list-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+}
+.status-bar-owing { border-left: 4px solid #e11d48 !important; }
+.status-bar-paid { border-left: 4px solid #059669 !important; }
+.status-bar-custom { border-left: 4px solid #7c3aed !important; }
+.status-bar-today { border-left: 4px solid #2563eb !important; }
 
 /* ===== HỆ THỐNG NÚT BẤM THANH LỊCH & RÕ NÉT ===== */
 .btn-primary {
@@ -412,9 +457,9 @@ button.card-pro:active { transform: scale(0.985); }
 .page-heading {
   font-size: clamp(1.08rem, 4.5vw, 1.58rem);
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 /* Bảng dữ liệu thoáng, sắc nét, dòng xen kẽ dễ đọc */
