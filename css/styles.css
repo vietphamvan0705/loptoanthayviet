@@ -740,6 +740,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .bg-emerald-50\/50, [data-theme="twilight"] .bg-emerald-50\/45,
 [data-theme="twilight"] .bg-green-50 { background-color: rgba(52, 211, 153, 0.16) !important; }
 [data-theme="twilight"] .bg-emerald-100 { background-color: rgba(52, 211, 153, 0.26) !important; }
+[data-theme="twilight"] .bg-\[\#e6f7f0\] { background-color: rgba(16, 185, 129, 0.22) !important; }
+[data-theme="twilight"] .border-\[\#bce8d5\] { border-color: rgba(52, 211, 153, 0.45) !important; }
 [data-theme="twilight"] .bg-amber-50, [data-theme="twilight"] .bg-amber-50\/85,
 [data-theme="twilight"] .bg-amber-50\/70, [data-theme="twilight"] .bg-amber-50\/40,
 [data-theme="twilight"] .bg-amber-50\/25, [data-theme="twilight"] .bg-amber-50\/20 { background-color: rgba(251, 191, 36, 0.15) !important; }
@@ -760,6 +762,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .text-slate-400, [data-theme="twilight"] .text-zinc-400 { color: #cbd5e1 !important; }
 [data-theme="twilight"] .text-indigo-950, [data-theme="twilight"] .text-indigo-900, [data-theme="twilight"] .text-indigo-800,
 [data-theme="twilight"] .text-indigo-700, [data-theme="twilight"] .text-indigo-600,
+[data-theme="twilight"] .text-indigo-700\/80,
 [data-theme="twilight"] .text-blue-950, [data-theme="twilight"] .text-blue-900, [data-theme="twilight"] .text-blue-800,
 [data-theme="twilight"] .text-blue-700, [data-theme="twilight"] .text-blue-600,
 [data-theme="twilight"] .text-\[\#1e3a5f\], [data-theme="twilight"] .text-\[\#155e75\] { color: #bfdbfe !important; }
@@ -770,17 +773,27 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .text-amber-800, [data-theme="twilight"] .text-amber-700 { color: #fef08a !important; }
 [data-theme="twilight"] .text-rose-950, [data-theme="twilight"] .text-rose-900,
 [data-theme="twilight"] .text-rose-800, [data-theme="twilight"] .text-rose-700,
-[data-theme="twilight"] .text-rose-600 { color: #fecdd3 !important; }
+[data-theme="twilight"] .text-rose-700\/80, [data-theme="twilight"] .text-rose-600 { color: #fecdd3 !important; }
 [data-theme="twilight"] .text-purple-800, [data-theme="twilight"] .text-violet-900,
 [data-theme="twilight"] .text-violet-800, [data-theme="twilight"] .text-violet-600 { color: #e9d5ff !important; }
 
-/* Nút nền trắng & badge kem trên tiêu đề tối giữ đúng tương phản cao */
+/* Nút nền trắng, ô icon & badge kem trên tiêu đề tối giữ đúng tương phản cao */
 [data-theme="twilight"] .card-head-soft button.bg-white,
 [data-theme="twilight"] .card-head-emerald button.bg-white,
-[data-theme="twilight"] .card-head-rose button.bg-white {
+[data-theme="twilight"] .card-head-rose button.bg-white,
+[data-theme="twilight"] .card-head-soft span.bg-white,
+[data-theme="twilight"] .card-head-emerald span.bg-white,
+[data-theme="twilight"] .card-head-rose span.bg-white {
   background-color: #f8fafc !important;
   color: #0f172a !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
 }
+[data-theme="twilight"] .card-head-soft span.bg-white i,
+[data-theme="twilight"] .card-head-soft span.bg-white svg { color: #1d4ed8 !important; }
+[data-theme="twilight"] .card-head-emerald span.bg-white i,
+[data-theme="twilight"] .card-head-emerald span.bg-white svg { color: #047857 !important; }
+[data-theme="twilight"] .card-head-rose span.bg-white i,
+[data-theme="twilight"] .card-head-rose span.bg-white svg { color: #be123c !important; }
 [data-theme="twilight"] .bg-\[\#fef3c7\] {
   background-color: #fef3c7 !important;
   color: #92400e !important;
