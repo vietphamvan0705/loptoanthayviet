@@ -1030,17 +1030,17 @@
           </div>
         </div>
 
-        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (ĐẦU VÀNG KEM DỊU, THẲNG MÉP) -->
+        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (XANH DƯƠNG DỊU, KHÔNG VÀNG CAM) -->
         <div class="card-pro overflow-hidden">
-          <div class="card-head-amber flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-amber-950 font-bold text-xs sm:text-sm min-w-0">
-              <i data-lucide="bell-ring" class="w-4 h-4 text-amber-700 shrink-0"></i>
+          <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#2c5282] to-[#3b6ca8] border-b border-[#25456d] flex items-center justify-between gap-2 text-white">
+            <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm min-w-0">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-sky-200 shrink-0"></i>
               <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${esc(tomorrowSched.dateVN)})</span>
             </div>
-            <span class="text-xs font-bold text-amber-900 shrink-0 whitespace-nowrap">${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca dạy` : 'Trống lịch'}</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/18 text-[11px] font-bold text-white shrink-0 whitespace-nowrap">${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca dạy` : 'Trống lịch'}</span>
           </div>
           ${sortedTomorrow.length > 0 ? `
-            <div class="p-2.5 sm:p-4 bg-amber-50/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="p-2.5 sm:p-4 bg-sky-50/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedTomorrow.map((it) => {
                 const [stM] = parseRangeMin(it.defaultSlot);
                 const shiftTag = stM < 12 * 60
@@ -1105,15 +1105,17 @@
                 ${upcomingDays.map((ud) => `
                   <div class="space-y-1.5">
                     <div class="text-xs font-bold text-[#1e3a5f]">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
-                    <div class="flex flex-wrap gap-1.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
                       ${ud.items.map((it) => `
-                        <div class="px-2.5 py-1.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} text-slate-900 border inline-flex items-center gap-1.5 text-[11px]">
-                          <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                          <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
-                          <span class="text-indigo-700 font-bold tabular-nums">${esc(it.defaultSlot || '')}</span>
+                        <div class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
+                            <span class="text-indigo-700 font-bold tabular-nums shrink-0 text-[11px]">${esc(it.defaultSlot || '')}</span>
+                          </div>
                           ${it.offRecord
-                            ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[10px]">Đã nghỉ</button>`
-                            : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[10px]">Nghỉ</button>`}
+                            ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-7 w-[72px] rounded-lg bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Đã nghỉ</button>`
+                            : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 w-[72px] rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Nghỉ</button>`}
                         </div>
                       `).join('')}
                     </div>
