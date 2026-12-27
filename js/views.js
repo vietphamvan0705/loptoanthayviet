@@ -106,7 +106,7 @@
       <div class="space-y-5">
         <!-- HEADER NHÓM CHUẨN SAAS HIỆN ĐẠI -->
         <div class="card-pro overflow-hidden">
-          <div class="card-head-soft p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="card-head-soft p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0 w-full lg:w-auto">
               <div class="grid grid-cols-2 gap-2 w-full lg:hidden mb-2.5">
                 <button type="button" data-action="open-groups-picker" class="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1 w-full truncate" title="Chọn nhóm lớp khác">
@@ -6905,7 +6905,7 @@
             </div>
           </div>
 
-          <div id="bc-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
+          <div id="bc-list" class="max-h-[55dvh] overflow-y-auto space-y-1.5 pr-1"></div>
         </div>
       `,
       footerHtml: `
