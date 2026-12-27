@@ -1289,8 +1289,8 @@
         ` : ''}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
-        <div class="card-pro overflow-hidden">
-          <div class="card-head-soft flex items-center justify-between gap-2">
+        <details open class="card-pro overflow-hidden group">
+          <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
                 <span class="section-title-accent"></span>
@@ -1298,7 +1298,9 @@
               </div>
               <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Lịch học, sĩ số, tiến độ buổi &amp; học phí từng nhóm</div>
             </div>
-          </div>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+          </summary>
           <div class="p-0 md:p-4">
           <!-- Máy tính: Bảng chi tiết -->
           <div class="hidden md:block overflow-x-auto">
@@ -1386,18 +1388,22 @@
             `).join('')}
           </div>
           </div>
-        </div>
+        </details>
 
         ${canRevenue ? `
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-emerald flex items-center justify-between gap-2">
+          <details class="card-pro overflow-hidden group">
+            <summary class="card-head-emerald cursor-pointer select-none list-none flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="section-title-accent"></span>
                 <span class="text-sm font-bold text-emerald-950">Doanh thu theo đợt nộp (${(global.Store.data.periods || []).length} đợt)</span>
               </div>
-              <button data-action="manage-periods" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Quản lý đợt</button>
+              <span class="text-[11px] font-bold text-emerald-100 shrink-0 group-open:hidden">Mở ↓</span>
+              <span class="text-[11px] font-bold text-emerald-100 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            </summary>
+            <div class="p-2.5 sm:p-4 space-y-2.5">
+            <div class="flex justify-end">
+              <button data-action="manage-periods" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Quản lý đợt</button>
             </div>
-            <div class="p-2.5 sm:p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               ${(global.Store.data.periods || []).map((p) => {
                 const actual = stats.revenueByPeriod[p.id] || 0;
@@ -1492,7 +1498,7 @@
               `;
             })()}
             </div>
-          </div>
+          </details>
         ` : ''}
 
         <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
@@ -1630,16 +1636,20 @@
             </div>
           </div>
 
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-amber flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-amber-200 text-amber-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-range" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <h2 class="text-base font-bold text-amber-950">Năm học (Lưu trọn lịch sử)</h2>
-                <p class="text-xs text-slate-600">Chuyển xem lại khóa cũ hoặc mở năm học mới</p>
+          <details class="card-pro overflow-hidden group">
+            <summary class="card-head-amber cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-amber-200 text-amber-700 inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-amber-950">Năm học (Lưu trọn lịch sử)</h2>
+                  <p class="text-xs text-slate-600">Chuyển xem lại khóa cũ hoặc mở năm học mới</p>
+                </div>
               </div>
-            </div>
+              <span class="text-[11px] font-bold text-amber-900 shrink-0 group-open:hidden">Mở ↓</span>
+              <span class="text-[11px] font-bold text-amber-900 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            </summary>
             <div class="p-2.5 sm:p-4 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
               <select id="ov-term-select" class="w-full sm:w-auto h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
@@ -1654,21 +1664,25 @@
             </div>
             <p class="text-xs text-slate-500">Khi tạo năm học mới (VD: <b>2027–2028</b>), toàn bộ dữ liệu <b>Năm học ${esc(global.Store.data.termName)}</b> được lưu riêng để xem lại bất cứ lúc nào.</p>
             </div>
-          </div>
+          </details>
         </div>
 
         ${isAdmin ? `
           <!-- 3. TÀI KHOẢN NGÂN HÀNG VIETQR -->
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-soft flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="qr-code" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <h2 class="text-base font-bold text-blue-950">Tài khoản ngân hàng VietQR</h2>
-                <p class="text-xs text-slate-600">Tạo mã VietQR và chèn vào tin nhắn nhắc học phí</p>
+          <details class="card-pro overflow-hidden group">
+            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-blue-950">Tài khoản ngân hàng VietQR</h2>
+                  <p class="text-xs text-slate-600">Tạo mã VietQR và chèn vào tin nhắn nhắc học phí</p>
+                </div>
               </div>
-            </div>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            </summary>
             <form id="banks-form" class="p-2.5 sm:p-4 space-y-2.5">
               ${banks.map((b, i) => `
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -1682,19 +1696,23 @@
               `).join('')}
               <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu tài khoản VietQR</button>
             </form>
-          </div>
+          </details>
 
           <!-- 4. MÃ PIN & DỮ LIỆU GỐC -->
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-rose flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <h2 class="text-base font-bold text-rose-950">Mã PIN đăng nhập &amp; Dữ liệu gốc</h2>
-                <p class="text-xs text-slate-600">Đổi mã PIN truy cập cho Giáo viên / Trợ giảng (tự đồng bộ lên Cloud)</p>
+          <details class="card-pro overflow-hidden group">
+            <summary class="card-head-rose cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-700 inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-base font-bold text-rose-950">Mã PIN đăng nhập &amp; Dữ liệu gốc</h2>
+                  <p class="text-xs text-slate-600">Đổi mã PIN truy cập cho Giáo viên / Trợ giảng (tự đồng bộ lên Cloud)</p>
+                </div>
               </div>
-            </div>
+              <span class="text-[11px] font-bold text-rose-100 shrink-0 group-open:hidden">Mở ↓</span>
+              <span class="text-[11px] font-bold text-rose-100 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            </summary>
             <form id="pins-form" class="p-2.5 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5">
               <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
               <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
@@ -1703,17 +1721,21 @@
                 <button type="button" data-action="reset-seed" class="h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center w-full truncate">Khôi phục dữ liệu gốc</button>
               </div>
             </form>
-          </div>
+          </details>
         ` : ''}
 
         ${driveLinks.length > 0 ? `
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-soft flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="folder-open" class="w-4 h-4"></i>
-              </span>
-              <h2 class="text-base font-bold text-slate-900">Thư mục Google Drive (${driveLinks.length})</h2>
-            </div>
+          <details class="card-pro overflow-hidden group">
+            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="folder-open" class="w-4 h-4"></i>
+                </span>
+                <h2 class="text-base font-bold text-slate-900">Thư mục Google Drive (${driveLinks.length})</h2>
+              </div>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ↓</span>
+              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Thu gọn ↑</span>
+            </summary>
             <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
               ${driveLinks.map((l) => `
                 <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-300 bg-slate-50/50 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
@@ -1722,7 +1744,7 @@
                 </a>
               `).join('')}
             </div>
-          </div>
+          </details>
         ` : ''}
       </div>
     `;
