@@ -297,7 +297,7 @@ h1, h2, h3, h4 {
 p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head-rose div {
   text-wrap: pretty;
 }
-.card-head-soft h1, .card-head-soft h2, .card-head-soft > span,
+.card-head-soft h1, .card-head-soft h2, .card-head-soft > span:not([class*="bg-"]),
 .card-head-soft > div > span:not([class*="bg-"]), .card-head-soft .text-slate-900:not([class*="bg-"]), .card-head-soft .text-indigo-950:not([class*="bg-"]), .card-head-soft .text-blue-950:not([class*="bg-"]), .card-head-soft .text-zinc-950:not([class*="bg-"]), .card-head-soft .text-slate-800:not([class*="bg-"]),
 .card-head-emerald h2, .card-head-emerald .text-emerald-950:not([class*="bg-"]), .card-head-emerald .text-slate-900:not([class*="bg-"]),
 .card-head-rose h2, .card-head-rose .text-rose-950:not([class*="bg-"]), .card-head-rose .text-slate-900:not([class*="bg-"]) {

@@ -795,7 +795,7 @@
               <span class="section-title-accent"></span>
               <span class="text-sm font-bold text-slate-900">Bảng điểm nhóm ${esc(grp.code)} (${allScores.length} HS)</span>
             </div>
-            <div class="text-[11px] text-slate-600 mt-0.5 pl-3">Điểm TB L1: <b class="text-indigo-700">${avgL1}</b>${lowCount > 0 ? ` · <span class="text-rose-600 font-bold">Cần kèm (&lt;5.0): ${lowCount} HS</span>` : ''}</div>
+            <div class="text-[11px] text-blue-100 mt-0.5 pl-3">Điểm TB L1: <b class="text-white">${avgL1}</b>${lowCount > 0 ? ` · <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Cần kèm (&lt;5.0): ${lowCount} HS</span>` : ''}</div>
           </div>
           <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
             ${lowCount > 0 ? `<button type="button" onclick="const box=this.closest('.card-pro');const on=this.dataset.on!=='1';this.dataset.on=on?'1':'0';this.className=on?'col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold inline-flex items-center justify-center text-center w-full':'col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-white text-rose-700 border border-rose-300 text-xs font-bold inline-flex items-center justify-center text-center w-full';box.querySelectorAll('[data-score-card]').forEach(c=>{c.style.display=(!on||c.dataset.low==='1')?'':'none';});" class="col-span-2 sm:col-span-1 h-9 px-2.5 rounded-xl bg-white text-rose-700 border border-rose-300 text-xs font-bold inline-flex items-center justify-center text-center w-full">Lọc dưới TB (${lowCount})</button>` : ''}
