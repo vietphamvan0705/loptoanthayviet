@@ -922,21 +922,17 @@
     return `
       <div class="space-y-4 sm:space-y-5">
         <!-- TIÊU ĐỀ ĐẦU TRANG -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h1 class="page-heading whitespace-nowrap truncate">Tổng hợp — Năm học ${esc(global.Store.data.termName)}</h1>
-            <p class="text-xs text-zinc-500 mt-0.5">${canRevenue ? 'Chế độ Giáo viên' : 'Chế độ Trợ giảng (ẩn tổng doanh thu)'}</p>
-          </div>
-          ${isAdmin ? `
-            <div class="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
-              <button data-action="open-payment-logs" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
-                <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Sổ Thu–Chi</span>
-              </button>
-              <button data-action="open-auto-qr" class="btn-secondary !h-8 px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tự động gạch nợ QR (SePay)">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
-              </button>
+        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-white">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1e3a5f] to-[#2b548a] text-white inline-flex items-center justify-center shrink-0 shadow-xs">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight truncate">Tổng hợp</h1>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
             </div>
-          ` : ''}
+          </div>
+          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#1e3a5f]/10 text-[#1e3a5f] border border-[#1e3a5f]/20' : 'bg-amber-50 text-amber-800 border border-amber-200'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
         </div>
 
         <!-- TẦNG 1: KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NGAY DƯỚI TIÊU ĐỀ -->
@@ -1129,7 +1125,7 @@
         </div>`;
         })()}
 
-        <!-- 4 LỐI TẮT HAY DÙNG NHẤT -->
+        <!-- LỐI TẮT HAY DÙNG NHẤT -->
         <div class="card-pro overflow-hidden">
           <div class="card-head-soft flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -1137,19 +1133,27 @@
               <span class="text-sm font-bold text-slate-900">Truy cập nhanh</span>
             </div>
           </div>
-          <div class="p-3 sm:p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button data-action="open-global-search" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+          <div class="p-2.5 sm:p-3.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-4'} gap-2">
+            <button data-action="open-global-search" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
               <i data-lucide="search" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Tìm HS nhanh</span>
             </button>
-            <button data-action="open-curriculum" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
+            <button data-action="open-curriculum" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
               <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
             </button>
-            <button data-action="open-trial-students" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
+            <button data-action="open-trial-students" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
               <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
             </button>
-            <button data-action="open-monthly-report" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
+            <button data-action="open-monthly-report" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
               <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
             </button>
+            ${isAdmin ? `
+              <button data-action="open-payment-logs" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
+              </button>
+              <button data-action="open-auto-qr" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tự động gạch nợ QR (SePay)">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
+              </button>
+            ` : ''}
           </div>
         </div>
 
