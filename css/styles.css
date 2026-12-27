@@ -1,16 +1,16 @@
 /* ===== TOÁN THẦY VIỆT — LUXURY HYBRID LIGHT (SIDEBAR XANH NAVY TỐI + NỘI DUNG TRẮNG NGỌC) ===== */
 :root {
-  --bg: #edf2f8;
+  --bg: #e6edf6;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.90);
+  --surface-glass: rgba(255, 255, 255, 0.92);
   --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #162038 100%);
   --ink: #0b1220;
   --ink-2: #243247;
   --ink-soft: #334155;
   --muted: #475569;
-  --border: #cbd5e1;
+  --border: #b8c7dc;
   --border-strong: #94a3b8;
   --accent: #1d4ed8;
   --accent-2: #4338ca;
@@ -19,8 +19,8 @@
   --accent-glow: rgba(29, 78, 216, 0.32);
   --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.05);
-  --shadow-card-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 [data-theme="warm"] {
@@ -259,37 +259,66 @@ a.card-pro:hover {
 }
 button.card-pro:active { transform: scale(0.985); }
 
-/* Đầu khung phủ nền màu dịu mắt tách bạch tiêu đề & nội dung */
+/* Đầu khung phủ nền Xanh Navy Sáng dịu / Ngọc dịu tách bạch tiêu đề & nội dung */
 .card-head-soft {
-  background: linear-gradient(135deg, #eaf2ff 0%, #f3f7ff 100%);
-  border-bottom: 1.5px solid #cbdcf7;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2b548a 100%);
+  border-bottom: 1.5px solid #193252;
   padding: 0.78rem 1rem;
   border-radius: 16.5px 16.5px 0 0;
+  color: #ffffff;
 }
 .card-head-emerald {
-  background: linear-gradient(135deg, #e6f7f0 0%, #f2fbf7 100%);
-  border-bottom: 1.5px solid #bce8d5;
+  background: linear-gradient(135deg, #134e4a 0%, #1d6b66 100%);
+  border-bottom: 1.5px solid #0f3f3c;
   padding: 0.78rem 1rem;
   border-radius: 16.5px 16.5px 0 0;
+  color: #ffffff;
 }
 .card-head-amber {
-  background: linear-gradient(135deg, #fef5e2 0%, #fffaf0 100%);
-  border-bottom: 1.5px solid #f6dcab;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-bottom: 1.5px solid #eab308;
   padding: 0.78rem 1rem;
   border-radius: 16.5px 16.5px 0 0;
+  color: #78350f;
 }
 .card-head-rose {
-  background: linear-gradient(135deg, #fdecef 0%, #fff5f7 100%);
-  border-bottom: 1.5px solid #f7cad4;
+  background: linear-gradient(135deg, #881337 0%, #ad224b 100%);
+  border-bottom: 1.5px solid #72102e;
   padding: 0.78rem 1rem;
   border-radius: 16.5px 16.5px 0 0;
+  color: #ffffff;
 }
+.card-head-soft h1, .card-head-soft h2, .card-head-soft > span,
+.card-head-soft > div > span, .card-head-soft .text-slate-900, .card-head-soft .text-indigo-950, .card-head-soft .text-blue-950, .card-head-soft .text-zinc-950, .card-head-soft .text-slate-800,
+.card-head-emerald h2, .card-head-emerald .text-emerald-950, .card-head-emerald .text-slate-900,
+.card-head-rose h2, .card-head-rose .text-rose-950, .card-head-rose .text-slate-900 {
+  color: #ffffff !important;
+}
+.card-head-soft .text-slate-600, .card-head-soft .text-slate-500, .card-head-soft .text-zinc-500, .card-head-soft .text-indigo-700, .card-head-soft .text-blue-700,
+.card-head-emerald .text-slate-600, .card-head-emerald .text-slate-500,
+.card-head-rose .text-slate-600, .card-head-rose .text-slate-500 {
+  color: #dbeafe !important;
+}
+.card-head-soft .section-title-accent,
+.card-head-emerald .section-title-accent,
+.card-head-rose .section-title-accent {
+  background: linear-gradient(180deg, #93c5fd, #ffffff);
+}
+.card-head-soft button.bg-white, .card-head-soft a.bg-white,
+.card-head-emerald button.bg-white, .card-head-rose button.bg-white {
+  color: #0f172a !important;
+}
+.card-head-soft button.bg-white.text-indigo-700 { color: #3730a3 !important; }
+.card-head-soft button.bg-white.text-amber-800 { color: #92400e !important; }
+.card-head-soft button.bg-white.text-rose-700 { color: #be123c !important; }
+.card-head-emerald button.bg-white.text-emerald-800 { color: #065f46 !important; }
 [data-theme="twilight"] .card-head-soft,
 [data-theme="twilight"] .card-head-emerald,
 [data-theme="twilight"] .card-head-amber,
 [data-theme="twilight"] .card-head-rose {
-  background: rgba(56, 189, 248, 0.12);
-  border-bottom-color: rgba(148, 163, 184, 0.25);
+  background: rgba(56, 189, 248, 0.16);
+  border-bottom-color: rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
 }
 
 /* Thẻ danh sách tách bạch từng đối tượng & vạch nhấn trạng thái */
