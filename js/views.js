@@ -2774,14 +2774,14 @@
               const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
               return `
                 <div class="att-row att-card flex flex-col transition-all" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
-                  <div class="att-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="att-card-head px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5">
                     <div class="min-w-0 flex flex-wrap items-center gap-1.5">
-                      <span class="font-bold text-[15px] text-slate-950 truncate">${i + 1}. ${esc(st.fullName)}</span>
-                      ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
+                      <span class="font-bold text-[15px] text-white truncate">${i + 1}. ${esc(st.fullName)}</span>
+                      ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
                       ${renderPriorityBadge(st.priorityTag)}
                       ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
                     </div>
-                    ${canRev && oweAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-bold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
+                    ${canRev && oweAmt > 0 ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold shrink-0 shadow-xs" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                   </div>
                   <div class="p-2.5 bg-white grid grid-cols-3 gap-1.5 w-full">
                     <button type="button" data-v="present" class="ab h-9 px-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center w-full truncate ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">Có mặt</button>

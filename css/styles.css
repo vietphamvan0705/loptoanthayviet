@@ -352,12 +352,13 @@ button.card-pro:active { transform: scale(0.985); }
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .att-card-head {
-  background: #dbe7f8;
-  border-bottom: 1.5px solid #b5cae6;
+  background: linear-gradient(135deg, #234674 0%, #2f5c96 100%);
+  border-bottom: 1.5px solid #1b3658;
+  color: #ffffff;
 }
 [data-theme="twilight"] .att-card-head {
-  background: rgba(56, 189, 248, 0.14);
-  border-bottom-color: rgba(148, 163, 184, 0.24);
+  background: rgba(56, 189, 248, 0.20);
+  border-bottom-color: rgba(148, 163, 184, 0.28);
 }
 .status-bar-owing { border-left: 4px solid #e11d48 !important; }
 .status-bar-paid { border-left: 4px solid #059669 !important; }
