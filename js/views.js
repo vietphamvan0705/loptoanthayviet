@@ -2634,11 +2634,11 @@
           }
         });
         stickyBar.innerHTML = `
-          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold">Có mặt: ${cntPresent}/${students.length}</span>
-          <span class="px-2 py-0.5 rounded-md ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 font-extrabold' : 'bg-slate-100 text-slate-500 font-semibold'}">Vắng: ${cntAbsent}</span>
-          <span class="px-2 py-0.5 rounded-md ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 font-extrabold' : 'bg-slate-100 text-slate-500 font-semibold'}">Phép: ${cntExcused}</span>
-          <span class="px-2 py-0.5 rounded-md ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'}">Muộn: ${cntLate}</span>
-          ${cntNoHw > 0 ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 font-bold">Thiếu BTVN: ${cntNoHw}</span>` : ''}
+          <span class="h-7 px-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mặt: ${cntPresent}/${students.length}</span>
+          <span class="h-7 px-1 rounded-lg ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200/80 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Vắng: ${cntAbsent}</span>
+          <span class="h-7 px-1 rounded-lg ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200/80 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Phép: ${cntExcused}</span>
+          <span class="h-7 px-1 rounded-lg ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Muộn: ${cntLate}</span>
+          ${cntNoHw > 0 ? `<span class="col-span-4 h-6 px-2 rounded-lg bg-purple-100 text-purple-800 border border-purple-200 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thiếu BTVN: ${cntNoHw}</span>` : ''}
         `;
       }
       const box = root.querySelector('#absent-zalo-panel');
@@ -2814,10 +2814,10 @@
 
           <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50 border border-rose-300"></div>
           <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-[#eaf0f8] border-y border-slate-300 shadow-xs space-y-1.5">
-            <div id="att-sticky-bar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+            <div id="att-sticky-bar" class="grid grid-cols-4 gap-1.5 text-[11px]"></div>
             <div class="flex items-center gap-1.5">
-              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" />
-              <button type="button" id="att-filter-issue" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0">Chỉ Vắng / Muộn</button>
+              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="h-9 flex-1 min-w-0 px-3 rounded-xl border border-slate-300 bg-white text-xs" />
+              <button type="button" id="att-filter-issue" class="h-9 px-2.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center">Chỉ Vắng / Muộn</button>
             </div>
           </div>
           <div id="att-list" class="p-2 list-zone space-y-2">

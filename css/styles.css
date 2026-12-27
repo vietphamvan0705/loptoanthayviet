@@ -740,6 +740,12 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .bg-emerald-50\/50, [data-theme="twilight"] .bg-emerald-50\/45,
 [data-theme="twilight"] .bg-green-50 { background-color: rgba(52, 211, 153, 0.16) !important; }
 [data-theme="twilight"] .bg-emerald-100 { background-color: rgba(52, 211, 153, 0.26) !important; }
+[data-theme="twilight"] .bg-\[\#eaf0f8\] { background-color: #0f172a !important; }
+[data-theme="twilight"] .btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border-color: #60a5fa !important;
+}
 [data-theme="twilight"] .bg-\[\#e6f7f0\] { background-color: rgba(16, 185, 129, 0.22) !important; }
 [data-theme="twilight"] .border-\[\#bce8d5\] { border-color: rgba(52, 211, 153, 0.45) !important; }
 [data-theme="twilight"] .bg-amber-50, [data-theme="twilight"] .bg-amber-50\/85,
