@@ -3895,7 +3895,7 @@
               </span>
               <div class="min-w-0">
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Lịch dạy tuần</h1>
-                <p class="text-[11px] text-sky-100 mt-0.5 truncate">${esc(wkRange)} · Bấm ca dạy để điểm danh hoặc báo nghỉ</p>
+                <p class="text-[11px] text-sky-100 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
               </div>
             </div>
             <button type="button" data-action="open-overview" class="hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Tổng hợp</button>
@@ -4099,33 +4099,32 @@
     const total = (global.Store.data.students || []).length;
     return `
       <div class="space-y-2.5">
-        <div class="card-pro overflow-hidden">
+        <div class="sticky-search-bar card-pro bg-white shadow-md">
           <div class="card-head-soft flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+              <span class="w-8 h-8 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
                 <i data-lucide="search" class="w-4 h-4"></i>
               </span>
               <div class="min-w-0">
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Tìm học sinh</h1>
-                <p class="text-[11px] text-sky-100 mt-0.5 truncate">Tra cứu nhanh trên toàn bộ ${total} học sinh</p>
+                <p class="text-[11px] text-sky-100 mt-0.5 truncate">Toàn bộ ${total} học sinh</p>
               </div>
             </div>
             <button type="button" data-action="open-overview" class="hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Tổng hợp</button>
           </div>
-        </div>
-
-        <div class="sticky-search-bar card-pro p-2.5 sm:p-3 space-y-2 bg-white/95 backdrop-blur-md shadow-md">
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
-              class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
+          <div class="p-2.5 sm:p-3 space-y-2 bg-white rounded-b-[17px]">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5" id="gsp-filters">
+              <button type="button" data-gsp-filter="all" class="h-8 px-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white w-full whitespace-nowrap">Tất cả</button>
+              <button type="button" data-gsp-filter="active" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Đang học</button>
+              <button type="button" data-gsp-filter="owing" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Thiếu HP</button>
+            </div>
+            <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500 truncate"></div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5" id="gsp-filters">
-            <button type="button" data-gsp-filter="all" class="h-8 px-2 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white w-full whitespace-nowrap">Tất cả</button>
-            <button type="button" data-gsp-filter="active" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Đang học</button>
-            <button type="button" data-gsp-filter="owing" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Thiếu HP</button>
-          </div>
-          <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500"></div>
         </div>
 
         <div id="gsp-results" class="list-zone p-2 space-y-2"></div>
@@ -4171,12 +4170,12 @@
             const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
             return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
           });
-      const modeLbl = filterMode === 'active' ? ' (đang học)' : filterMode === 'owing' ? ' (thiếu học phí)' : '';
+      const modeLbl = filterMode === 'active' ? 'đang học' : filterMode === 'owing' ? 'thiếu HP' : '';
       metaEl.textContent = q
-        ? `Tìm thấy ${matched.length} học sinh${modeLbl} khớp "${rawQ}"${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`
+        ? `Tìm thấy ${matched.length} HS${modeLbl ? ` (${modeLbl})` : ''} khớp "${rawQ}"`
         : filterMode === 'all'
-          ? `Gợi ý nhanh (gõ tên hoặc SĐT để lọc trên toàn bộ ${allStudents.length} học sinh):`
-          : `Đang lọc: ${matched.length} học sinh${modeLbl}${matched.length > 50 ? ' (hiện 50 kết quả đầu)' : ''}`;
+          ? `Hiện 20/${allStudents.length} HS · Gõ để tìm toàn bộ`
+          : `Đang lọc: ${matched.length} HS (${modeLbl})`;
       if (matched.length === 0) {
         resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
         return;
