@@ -4098,9 +4098,9 @@
   function renderGlobalSearchPage(initialQuery = '') {
     const total = (global.Store.data.students || []).length;
     return `
-      <div class="space-y-2.5">
-        <div class="sticky-search-bar">
-          <div class="card-pro bg-white shadow-md overflow-hidden">
+      <div class="gsp-mobile-shell">
+        <div class="gsp-fixed-head">
+          <div class="card-pro bg-white shadow-sm overflow-hidden">
             <div class="card-head-soft px-3 py-2 flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
@@ -4129,7 +4129,7 @@
           </div>
         </div>
 
-        <div class="gsp-results-spacer">
+        <div class="gsp-scroll-body">
           <div id="gsp-results" class="list-zone p-2 space-y-2"></div>
         </div>
       </div>
