@@ -2416,7 +2416,7 @@
               ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(st.label, bx + 14, y + 24);
               ctx.fillStyle = st.fg;
-              ctx.font = '800 24px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(st.val, bx + 14, y + 54);
             });
             y += 88;
@@ -2433,7 +2433,7 @@
             if (sections.length === 0) {
               drawRoundedBox(ctx, 36, y, W - 72, 68, 14, '#ecfdf5', '#a7f3d0', 1.5, true);
               ctx.fillStyle = '#047857';
-              ctx.font = '800 18px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText('✓ Lớp đi học đầy đủ, đúng giờ và hoàn thành tốt BTVN!', 56, y + 41);
             } else {
               sections.forEach((sec) => {
@@ -2441,7 +2441,7 @@
                 const sh = 46 + rows * 32 + 12;
                 drawRoundedBox(ctx, 36, y, W - 72, sh, 14, sec.bg, sec.bd, 1.5, true);
                 ctx.fillStyle = sec.color;
-                ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
                 ctx.fillText(sec.title, 54, y + 30);
                 ctx.fillStyle = '#1e293b';
                 ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
@@ -3370,7 +3370,7 @@
           // Student info
           let y = 180;
           ctx.fillStyle = '#0f172a';
-          ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.font = '700 30px "Be Vietnam Pro", system-ui, sans-serif';
           ctx.fillText(st.fullName, 38, y);
           y += 30;
           ctx.fillStyle = '#475569';
@@ -3383,7 +3383,7 @@
             const attBoxH = 92 + periodStats.length * 38;
             drawRoundedBox(ctx, 38, y, W - 76, attBoxH, 16, '#f8fafc', '#e2e8f0', 1.5, true);
             ctx.fillStyle = th.accentDark;
-            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('CHUYÊN CẦN & THỐNG KÊ TỪNG ĐỢT', 58, y + 32);
             ctx.fillStyle = '#0f172a';
             ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif';
@@ -3410,7 +3410,7 @@
             const sc = scores[0];
             drawRoundedBox(ctx, 38, y, W - 76, 86, 16, '#f0fdf4', '#bbf7d0', 1.5, true);
             ctx.fillStyle = '#166534';
-            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('KẾT QUẢ KIỂM TRA', 58, y + 30);
             ctx.fillStyle = '#0f172a';
             ctx.font = '700 19px "Be Vietnam Pro", system-ui, sans-serif';
@@ -3423,7 +3423,7 @@
             const noteH = 52 + noteLines.length * 25;
             drawRoundedBox(ctx, 38, y, W - 76, noteH, 16, '#fffbeb', '#fde68a', 1.5, true);
             ctx.fillStyle = '#92400e';
-            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('NHẬN XÉT CỦA THẦY', 58, y + 30);
             ctx.fillStyle = '#1e293b';
             ctx.font = '600 17px "Be Vietnam Pro", system-ui, sans-serif';
@@ -3439,7 +3439,7 @@
             const tuitionBoxH = hasDisc ? 178 : 148;
             drawRoundedBox(ctx, 38, y, W - 76, tuitionBoxH, 16, th.softBg, th.softBd, 1.5, true);
             ctx.fillStyle = th.accentDark;
-            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('TÌNH HÌNH HỌC PHÍ', 58, y + 32);
             let ty = y + 66;
             if (hasDisc) {
@@ -3454,7 +3454,7 @@
             ctx.fillStyle = '#047857';
             ctx.fillText(`HP đã nộp:  ${global.Store.formatMoney(sum.tuitionPaid)}${sum.extraPaid > 0 ? `  (+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)` : ''}`, 58, ty + 32);
             ctx.fillStyle = sum.remaining > 0 ? '#be123c' : '#047857';
-            ctx.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 21px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText(sum.remaining > 0 ? `Còn thiếu:  ${global.Store.formatMoney(sum.remaining)}` : 'Trạng thái:  ĐÃ ĐÓNG ĐỦ', 58, ty + 64);
             y += tuitionBoxH + 20;
           }
@@ -3463,7 +3463,7 @@
           if (showQrBlock) {
             drawRoundedBox(ctx, 38, y, W - 76, 174, 16, '#f8fafc', '#e2e8f0', 1.2);
             ctx.fillStyle = '#0f172a';
-            ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('THÔNG TIN CHUYỂN KHOẢN', 56, y + 32);
             ctx.fillStyle = '#334155';
             ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
@@ -4009,7 +4009,7 @@
               const drawDayCard = (d, bx, by, bw, bh) => {
                 drawRoundedBox(ctx, bx, by, bw, bh, 14, d.isToday ? th.softBg : '#f8fafc', d.isToday ? th.accent : '#e2e8f0', d.isToday ? 2 : 1.5, true);
                 ctx.fillStyle = d.isToday ? th.accentDark : '#0f172a';
-                ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
                 ctx.fillText(`${d.label}`, bx + 14, by + 27);
                 ctx.fillStyle = d.isToday ? th.accent : '#64748b';
                 ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
@@ -4036,7 +4036,7 @@
                     drawRoundedBox(ctx, bx + 10, iy, bw - 20, 48, 10, bg, bd, 1.2);
 
                     ctx.fillStyle = isOff ? '#be123c' : (it.kind === 'actual' ? '#047857' : '#0f172a');
-                    ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
                     const headTxt = isOff
                       ? `Nghỉ: Nhóm ${it.groupCode}`
                       : (it.kind === 'actual' ? `✓ Nhóm ${it.groupCode} · B${it.session.sessionNumber}` : `Nhóm ${it.groupCode}`);
@@ -4575,7 +4575,7 @@
 
           let y = 178;
           ctx.fillStyle = '#0f172a';
-          ctx.font = '800 28px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.font = '700 28px "Be Vietnam Pro", system-ui, sans-serif';
           ctx.fillText(st.fullName, 36, y);
           y += 30;
           ctx.fillStyle = '#64748b';
@@ -4585,16 +4585,16 @@
           y += 24;
           drawRoundedBox(ctx, 36, y, W - 72, 108, 16, th.softBg, th.softBd, 2, true);
           ctx.fillStyle = th.accentDark;
-          ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
           ctx.fillText(isCombined ? `TỔNG SỐ TIỀN ĐÃ NHẬN (${items.length} ĐỢT)` : 'SỐ TIỀN ĐÃ NHẬN', 58, y + 34);
           ctx.fillStyle = th.accent;
-          ctx.font = '800 38px "Be Vietnam Pro", system-ui, sans-serif';
+          ctx.font = '700 38px "Be Vietnam Pro", system-ui, sans-serif';
           ctx.fillText(allExempt ? 'MIỄN HỌC PHÍ' : global.Store.formatMoney(totalAmt), 58, y + 84);
 
           y += 138;
           ctx.fillStyle = '#334155';
           if (isCombined) {
-            ctx.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillStyle = '#0f172a';
             ctx.fillText('Chi tiết tách riêng từng đợt:', 36, y);
             y += 28;
@@ -4611,7 +4611,7 @@
               ctx.font = '600 16px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(`• ${it.name}${detStr}`, 44, y);
               ctx.fillStyle = th.accent;
-              ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
               const amtTxt = p.exempt ? 'Miễn phí' : global.Store.formatMoney(p.amount);
               const tw = ctx.measureText(amtTxt).width;
               ctx.fillText(amtTxt, W - 40 - tw, y);
@@ -5091,7 +5091,7 @@
             const chk = btn.querySelector('.qr-chk');
             if (chk) chk.textContent = on ? '✓' : '○';
             btn.className = on
-              ? `qr-mode-btn p-2 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}`
+              ? `qr-mode-btn p-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-sm text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}`
               : `qr-mode-btn p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}`;
           });
           const badge = root.querySelector('#qr-mode-badge');
@@ -5786,7 +5786,7 @@
               let y = 150;
               drawRoundedBox(ctx, 36, y, W - 72, 48, 12, th.softBg, th.softBd, 1.5, true);
               ctx.fillStyle = th.accentDark;
-              ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(`Số HS có điểm: ${entries.length}/${students.length}   ·   Điểm trung bình: ${avg1}   ·   Cao nhất: ${max1}`, 54, y + 30);
               y += 62;
 
@@ -5827,7 +5827,7 @@
                 const scStr = showL2 ? `${x.s1 ?? '—'} / ${x.s2 ?? '—'}` : `${x.s1 ?? '—'}`;
                 const hi = (x.s1 !== null && x.s1 >= 8) ? '#047857' : ((x.s1 !== null && x.s1 < 5) ? '#be123c' : th.accent);
                 ctx.fillStyle = hi;
-                ctx.font = '800 14px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
                 ctx.fillText(scStr, cx + colW - 70, ry + 22);
               });
 
@@ -6636,7 +6636,7 @@
       let y = 152;
       drawRoundedBox(ctx, 36, y, W - 72, 50, 14, th.softBg, th.softBd, 1.5, true);
       ctx.fillStyle = th.accentDark;
-      ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
       ctx.fillText(`TỔNG QUAN:   Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi   ·   Còn lại: ${totalLeft} buổi`, 54, y + 31);
       y += 68;
 
@@ -6646,7 +6646,7 @@
         drawRoundedBox(ctx, 36, y, W - 72, boxH, 14, '#f8fafc', '#e2e8f0', 1.5, true);
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
+        ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif';
         ctx.fillText(bk.name, 54, y + 32);
         ctx.fillStyle = bk.remainingSessions === 0 && bk.plannedSessions > 0 ? '#047857' : th.accent;
         ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
@@ -9019,14 +9019,14 @@
                   ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
                   ctx.fillText(c.label, bx + 16, 180);
                   ctx.fillStyle = c.fg;
-                  ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.font = '700 30px "Be Vietnam Pro", system-ui, sans-serif';
                   ctx.fillText(c.val, bx + 16, 222);
                 });
 
                 if (canRev && rep.revenueTotal !== null) {
                   drawRoundedBox(ctx, 36, 264, W - 72, 206, 16, th.softBg, th.softBd, 1.5, true);
                   ctx.fillStyle = th.accentDark;
-                  ctx.font = '800 17px "Be Vietnam Pro", system-ui, sans-serif';
+                  ctx.font = '700 17px "Be Vietnam Pro", system-ui, sans-serif';
                   ctx.fillText(`TỔNG HỢP TÀI CHÍNH ${mObj.label.toUpperCase()}`, 56, 298);
 
                   const lines = [
@@ -9042,7 +9042,7 @@
                     ctx.font = '600 15px "Be Vietnam Pro", system-ui, sans-serif';
                     ctx.fillText(k, 56, ly);
                     ctx.fillStyle = col;
-                    ctx.font = '800 16px "Be Vietnam Pro", system-ui, sans-serif';
+                    ctx.font = '700 16px "Be Vietnam Pro", system-ui, sans-serif';
                     ctx.fillText(v, 385, ly);
                   });
                 }
@@ -9227,7 +9227,7 @@
             draw: (canvas, th) => {
               const W = 820;
               const ctxTmp = canvas.getContext('2d');
-              ctxTmp.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+              ctxTmp.font = '700 21px "Be Vietnam Pro", system-ui, sans-serif';
               const mainRaw = mode === 'weekly' ? fullTkb : `${getDayLabel(dIso)}, ngày ${isoToVN(dIso)}  ·  ${sl || ''}`;
               const mainLines = wrapCanvasText(ctxTmp, mainRaw, W - 116, 2);
               ctxTmp.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
@@ -9248,11 +9248,11 @@
               let y = 156;
               drawRoundedBox(ctx, 36, y, W - 72, mainBoxH, 16, th.softBg, th.softBd, 2, true);
               ctx.fillStyle = th.accent;
-              ctx.font = '800 13px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 13px "Be Vietnam Pro", system-ui, sans-serif';
               ctx.fillText(mode === 'weekly' ? 'THỜI KHÓA BIỂU CỐ ĐỊNH:' : 'THỜI GIAN BUỔI HỌC SẮP TỚI:', 58, y + 32);
 
               ctx.fillStyle = '#0f172a';
-              ctx.font = '800 22px "Be Vietnam Pro", system-ui, sans-serif';
+              ctx.font = '700 22px "Be Vietnam Pro", system-ui, sans-serif';
               mainLines.forEach((ln, idx) => ctx.fillText(ln, 58, y + 66 + idx * 30));
               y += mainBoxH + 16;
 
@@ -9471,7 +9471,7 @@
     ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 21px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.font = '700 21px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('TV', bx, by + 1);
@@ -9480,7 +9480,7 @@
 
     // Nhãn badge trên tiêu đề
     if (badge) {
-      ctx.font = '800 11px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.font = '700 11px "Be Vietnam Pro", system-ui, sans-serif';
       const bw = ctx.measureText(badge).width + 20;
       drawRoundedBox(ctx, 36, 20, bw, 22, 11, th.badgeBg, null, 0);
       ctx.fillStyle = th.badgeText;
@@ -9490,10 +9490,10 @@
     // Tiêu đề chính (tự giảm cỡ nếu quá dài)
     const maxTitleW = W - 165;
     let tSize = 25;
-    ctx.font = `800 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+    ctx.font = `700 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
     while (tSize > 18 && ctx.measureText(title).width > maxTitleW) {
       tSize -= 1;
-      ctx.font = `800 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+      ctx.font = `700 ${tSize}px "Be Vietnam Pro", system-ui, sans-serif`;
     }
     ctx.fillStyle = '#ffffff';
     ctx.fillText(title, 36, badge ? 76 : 56);
