@@ -2,13 +2,13 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v130';
+  const APP_VERSION = 'v131';
   const uiState = {
     mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
     scheduleWeekOffset: 0,
     globalSearchQuery: '',
-    compactStudents: localStorage.getItem('ql_compact_stu_v1') === '1',
+    compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
     groupPayFilter: 'all',
     groupSort: localStorage.getItem('ql_group_sort_v2') || 'name',
@@ -604,8 +604,50 @@
       render();
     } else if (act === 'toggle-compact-students') {
       uiState.compactStudents = !uiState.compactStudents;
-      try { localStorage.setItem('ql_compact_stu_v1', uiState.compactStudents ? '1' : '0'); } catch {}
+      try { localStorage.setItem('ql_compact_stu_v2', uiState.compactStudents ? '1' : '0'); } catch {}
       render();
+    } else if (act === 'stu-more-actions') {
+      const st = (global.Store.data.students || []).find((s) => s.id === btn.dataset.id);
+      if (!st) return;
+      const phone = st.fatherPhone || st.motherPhone || st.studentPhone || st.phone1 || st.phone2 || '';
+      const periods = global.Store.getGroupPeriods(st.groupCode) || [];
+      const lastPeriod = periods[periods.length - 1] || (global.Store.data.periods || [])[0];
+      const zaloCnt = global.Store.getStudentZaloContacts(st).length;
+      global.UI.openModal({
+        title: `${st.fullName} · Nhóm ${st.groupCode}`,
+        size: 'sm',
+        bodyHtml: `
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" data-sm-act="view" class="btn-secondary !h-10 px-2 w-full justify-center">Xem chi tiết</button>
+            <button type="button" data-sm-act="pay" class="btn-secondary !h-10 px-2 w-full justify-center border-emerald-300 text-emerald-700">Thu học phí</button>
+            <button type="button" data-sm-act="fee" class="btn-secondary !h-10 px-2 w-full justify-center">Tính tiền riêng</button>
+            <button type="button" data-sm-act="report" class="btn-secondary !h-10 px-2 w-full justify-center">Phiếu báo HP</button>
+            ${phone ? `<a href="tel:${esc(phone)}" class="btn-secondary !h-10 px-2 w-full justify-center border-emerald-200 text-emerald-700">Gọi điện</a>` : ''}
+            ${zaloCnt > 0 ? `<button type="button" data-sm-act="zalo" class="btn-secondary !h-10 px-2 w-full justify-center border-sky-200 text-sky-700">Gửi Zalo (${zaloCnt})</button>` : ''}
+            <button type="button" data-sm-act="transfer" class="btn-secondary !h-10 px-2 w-full justify-center">Chuyển nhóm</button>
+            <button type="button" data-sm-act="edit" class="btn-secondary !h-10 px-2 w-full justify-center">Sửa thông tin</button>
+            <button type="button" data-sm-act="drop" class="col-span-2 btn-secondary !h-10 px-2 w-full justify-center border-rose-200 bg-rose-50 text-rose-700">Báo nghỉ học</button>
+          </div>
+        `,
+        footerHtml: `<button type="button" id="sm-close" class="btn-secondary">Đóng</button>`,
+        onMount: (root, close) => {
+          root.querySelector('#sm-close')?.addEventListener('click', close);
+          root.querySelectorAll('[data-sm-act]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const k = b.dataset.smAct;
+              close();
+              if (k === 'view') global.Views.openStudentDetailModal(st.id, 'summary');
+              else if (k === 'pay' && lastPeriod) global.Views.openQuickMoneyModal(st.id, lastPeriod.id);
+              else if (k === 'fee') global.Views.openStudentFeeConfigModal(st.id);
+              else if (k === 'report') global.Views.openReportCardModal(st.id);
+              else if (k === 'zalo') openZaloRecipientPicker(st, '', `Nhắn tin Zalo — ${st.fullName}`);
+              else if (k === 'transfer') global.Views.openTransferModal(st.id);
+              else if (k === 'edit') global.Views.openStudentModal(st.id);
+              else if (k === 'drop') global.Views.openDropStudentModal(st.id);
+            });
+          });
+        }
+      });
     } else if (act === 'scroll-top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act === 'hard-refresh') {

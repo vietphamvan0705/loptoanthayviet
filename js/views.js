@@ -644,13 +644,14 @@
                   <span class="text-[11px] font-mono font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md shrink-0 shadow-xs">${esc(s.studentCode || '')}</span>
                 </div>
 
-                <div class="${uiState.compactStudents ? 'px-3 py-2 flex items-center justify-between gap-2' : 'hidden'}">
-                  <div class="min-w-0 text-[11px] text-slate-600 tabular-nums truncate">
-                    Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-600 font-bold">✓ Đủ HP</span>`}
+                <div class="${uiState.compactStudents ? 'px-3 py-2.5 flex items-center justify-between gap-2 bg-white' : 'hidden'}">
+                  <div class="min-w-0 text-xs text-slate-600 tabular-nums truncate">
+                    <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-600 font-bold">✓ Đủ HP</span>`}
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button data-action="open-qr" data-id="${esc(s.id)}" class="h-7 px-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold">QR</button>
-                    <button data-action="edit-student" data-id="${esc(s.id)}" class="h-7 px-2 rounded-lg bg-slate-100 border border-slate-300/80 text-slate-700 text-[11px] font-bold">Sửa</button>
+                  <div class="grid ${zaloCnt > 0 ? 'grid-cols-3 w-[144px]' : 'grid-cols-2 w-[96px]'} gap-1.5 shrink-0">
+                    <button type="button" data-action="open-qr" data-id="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
+                    ${zaloCnt > 0 ? `<button type="button" data-action="zalo-student" data-id="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Zalo</button>` : ''}
+                    <button type="button" data-action="stu-more-actions" data-id="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300/80 text-slate-800 text-sm font-bold inline-flex items-center justify-center w-full" title="Thêm thao tác">⋯</button>
                   </div>
                 </div>
                 <div class="${uiState.compactStudents ? 'hidden' : 'p-3.5 space-y-2.5'}">
