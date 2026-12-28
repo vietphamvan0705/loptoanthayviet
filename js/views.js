@@ -477,48 +477,21 @@
           </div>
         </div>
 
-        <!-- Hàng 2: Thanh nút chức năng đồng đều -->
-        ${(() => {
-          const totalStuBtns = 5 + (isAdmin ? 2 : 0) + (canHideCompleted ? 1 : 0);
-          const spanLast = totalStuBtns % 2 === 1 ? 'col-span-2 sm:col-span-1' : '';
-          return `
-            <div class="pt-2.5 border-t border-zinc-100 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-              <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Xuất thống kê các buổi từng đợt (Tin nhắn & Ảnh PNG) gửi PHHS">
-                <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Thống kê đợt</span>
-              </button>
-              <button data-action="print-group-list" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="In nhanh danh sách nhóm khổ A4">
-                <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">In DS</span>
-              </button>
-              <button data-action="open-excel-modal" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Nhập / Xuất danh sách học sinh bằng file Excel">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Excel</span>
-              </button>
-              ${isAdmin ? `
-                <button data-action="open-batch-custom-fee" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100/80" title="Tích chọn nhiều học sinh để cài đặt mức tính tiền riêng (đơn giá riêng, trọn gói, miễn phí, ngày vào học)">
-                  <i data-lucide="sliders" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Tính tiền riêng</span>
-                </button>
-              ` : ''}
-              <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
-                <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
-              </button>
-              <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${(!canHideCompleted && !isAdmin) ? spanLast : ''}">
-                <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
-              </button>
-              ${canHideCompleted ? `
-                <button data-action="toggle-hide-completed-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full ${!isAdmin ? spanLast : ''} ${hideCompleted ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : ''}" title="Ẩn/hiện cột các đợt đã dạy đủ buổi cho bảng gọn mắt">
-                  <i data-lucide="${hideCompleted ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${hideCompleted ? `Hiện ${completedPeriodIds.size} đợt cũ` : 'Ẩn đợt đã xong'}</span>
-                </button>
-              ` : ''}
-              ${isAdmin ? `
-                <button data-action="manage-periods" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Đợt nộp (${periods.length})</span>
-                </button>
-              ` : ''}
-              <button type="button" data-action="toggle-compact-students" class="md:hidden btn-secondary !h-9 px-2.5 text-xs inline-flex items-center justify-center gap-1.5 w-full ${uiState.compactStudents ? 'border-indigo-400 bg-indigo-50 text-indigo-800' : ''}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
-                <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
-              </button>
-            </div>
-          `;
-        })()}
+        <!-- Hàng 2: Thanh nút chức năng tối giản & đồng đều -->
+        <div class="pt-2.5 border-t border-zinc-100 grid grid-cols-2 md:grid-cols-3 gap-2 w-full">
+          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
+          </button>
+          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
+            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
+          </button>
+          <button type="button" data-action="toggle-compact-students" class="md:hidden btn-secondary !h-9 px-2.5 text-xs inline-flex items-center justify-center gap-1.5 w-full ${uiState.compactStudents ? 'border-indigo-400 bg-indigo-50 text-indigo-800' : ''}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
+            <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
+          </button>
+          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
+            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">Công cụ khác</span>
+          </button>
+        </div>
       </div>
 
       <!-- BẢNG HỌC SINH SANG TRỌNG, THOÁNG MẮT -->
@@ -1166,7 +1139,7 @@
         })()}`;
         })()}
 
-        <!-- LỐI TẮT HAY DÙNG NHẤT -->
+        <!-- LỐI TẮT HAY DÙNG NHẤT (2×2 TỐI GIẢN) -->
         <div class="card-pro overflow-hidden">
           <div class="card-head-soft flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -1174,10 +1147,7 @@
               <span class="text-sm font-bold text-slate-900">Truy cập nhanh</span>
             </div>
           </div>
-          <div class="p-2.5 sm:p-3.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-3 lg:grid-cols-6' : 'sm:grid-cols-4'} gap-2">
-            <button data-action="open-global-search" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="search" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Tìm HS nhanh</span>
-            </button>
+          <div class="p-2.5 sm:p-3.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-2">
             <button data-action="open-curriculum" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
               <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
             </button>
@@ -1190,9 +1160,6 @@
             ${isAdmin ? `
               <button data-action="open-payment-logs" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
                 <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
-              </button>
-              <button data-action="open-auto-qr" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tự động gạch nợ QR (SePay)">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Tự động QR${(global.CloudSync && global.CloudSync.getPendingBankTxCount && global.CloudSync.getPendingBankTxCount() > 0) ? ` (${global.CloudSync.getPendingBankTxCount()})` : ''}</span>
               </button>
             ` : ''}
           </div>
@@ -1546,29 +1513,6 @@
           </details>
         ` : ''}
 
-        <!-- TIỆN ÍCH KHÁC (EXCEL, ĐỒNG BỘ CLOUD, CÀI ĐẶT) -->
-        <details data-details-key="ov-tools" class="card-pro overflow-hidden">
-          <summary class="card-head-soft cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
-            <span class="inline-flex items-center gap-1.5 min-w-0 truncate"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i> <span class="truncate">Tiện ích dữ liệu (Excel, Cloud, Nhật ký)</span></span>
-            <span class="text-[11px] font-semibold text-indigo-700 shrink-0">Mở ▾</span>
-          </summary>
-          <div class="p-3.5 bg-white grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button data-action="open-cloud-sync" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'text-emerald-600' : 'text-indigo-600'}"></i>
-              <span class="truncate">${global.CloudSync && global.CloudSync.state.status === 'synced' ? 'Cloud: Đã đồng bộ' : 'Đồng bộ iPhone'}</span>
-            </button>
-            <button data-action="open-activity-logs" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="history" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i> <span class="truncate">Nhật ký thao tác</span>
-            </button>
-            <label class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80">
-              <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập Excel</span>
-              <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
-            </label>
-            <button data-action="export-excel" class="btn-primary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-              <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
-            </button>
-          </div>
-        </details>
       </div>
     `;
   }
@@ -1585,10 +1529,7 @@
     return `
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="page-heading">Cài đặt hệ thống</h1>
-            <p class="text-xs text-zinc-500 mt-0.5">Quản lý khung giờ, mẫu tin nhắn Zalo, năm học, sao lưu dữ liệu, VietQR và bảo mật</p>
-          </div>
+          <h1 class="page-heading">Cài đặt hệ thống</h1>
           <button data-action="open-overview" class="btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Về Tổng hợp
           </button>
@@ -1600,33 +1541,25 @@
             <span class="w-8 h-8 rounded-xl bg-white border border-indigo-200 text-indigo-700 inline-flex items-center justify-center shrink-0">
               <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             </span>
-            <div>
-              <h2 class="text-base font-bold text-indigo-950">Cấu hình lớp học &amp; Nhắn tin Zalo</h2>
-              <p class="text-xs text-slate-600">Khung giờ, đợt học phí, TKB và mẫu tin nhắn Zalo</p>
-            </div>
+            <h2 class="text-base font-bold text-indigo-950 truncate">Cấu hình lớp học &amp; Nhắn tin Zalo</h2>
           </div>
-          <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="p-2.5 sm:p-4 grid grid-cols-2 lg:grid-cols-4 gap-2">
             ${isAdmin ? `
-              <button type="button" data-action="open-message-templates" class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-left transition space-y-1">
-                <div class="flex items-center gap-2 font-extrabold text-sm text-indigo-900"><i data-lucide="message-square-text" class="w-4 h-4 text-indigo-600"></i> Mẫu tin nhắn Zalo</div>
-                <div class="text-[11px] text-indigo-700/80">Sửa 5 mẫu gửi nhóm &amp; cá nhân, đổi văn phong 1 chạm</div>
+              <button type="button" data-action="open-message-templates" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-left transition">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-indigo-900"><i data-lucide="message-square-text" class="w-4 h-4 shrink-0 text-indigo-600"></i> <span class="truncate">Mẫu tin Zalo</span></div>
               </button>
-              <button type="button" data-action="manage-slots" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
-                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> Khung giờ dạy</div>
-                <div class="text-[11px] text-slate-500">Thêm / sửa khung giờ chuẩn HH:MM - HH:MM</div>
+              <button type="button" data-action="manage-slots" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 shrink-0 text-blue-600"></i> <span class="truncate">Khung giờ dạy</span></div>
               </button>
-              <button type="button" data-action="manage-periods" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
-                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i> Các đợt học phí</div>
-                <div class="text-[11px] text-slate-500">Quản lý Đợt 1, Đợt 2, Đợt 3... áp dụng toàn trung tâm</div>
+              <button type="button" data-action="manage-periods" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900"><i data-lucide="layers" class="w-4 h-4 shrink-0 text-emerald-600"></i> <span class="truncate">Các đợt học phí</span></div>
               </button>
-              <button type="button" data-action="edit-all-weekly-schedules" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
-                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="calendar-days" class="w-4 h-4 text-amber-600"></i> TKB tất cả nhóm</div>
-                <div class="text-[11px] text-slate-500">Chỉnh nhanh lịch cố định của cả 7 nhóm trên 1 màn hình</div>
+              <button type="button" data-action="edit-all-weekly-schedules" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900"><i data-lucide="calendar-days" class="w-4 h-4 shrink-0 text-amber-600"></i> <span class="truncate">TKB tất cả nhóm</span></div>
               </button>
             ` : `
-              <button type="button" data-action="manage-slots" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition space-y-1">
-                <div class="flex items-center gap-2 font-extrabold text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> Khung giờ dạy</div>
-                <div class="text-[11px] text-slate-500">Xem và quản lý khung giờ điểm danh</div>
+              <button type="button" data-action="manage-slots" class="col-span-2 lg:col-span-1 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900"><i data-lucide="clock" class="w-4 h-4 shrink-0 text-blue-600"></i> <span class="truncate">Khung giờ dạy</span></div>
               </button>
             `}
           </div>
@@ -1639,10 +1572,7 @@
               <span class="w-8 h-8 rounded-xl bg-white border border-emerald-200 text-emerald-700 inline-flex items-center justify-center shrink-0">
                 <i data-lucide="database" class="w-4 h-4"></i>
               </span>
-              <div>
-                <h2 class="text-base font-bold text-emerald-950">Dữ liệu, Excel &amp; Đồng bộ Cloud</h2>
-                <p class="text-xs text-slate-600">Nhập/xuất Excel, sao lưu file .json và đồng bộ PC ↔ iPhone</p>
-              </div>
+              <h2 class="text-base font-bold text-emerald-950 truncate">Dữ liệu, Excel &amp; Cloud</h2>
             </div>
             <div class="p-2.5 sm:p-4 space-y-3.5">
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
@@ -3955,12 +3885,6 @@
               <button type="button" id="wkp-now" class="h-9 px-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Tuần này</button>
               <button type="button" id="wkp-next" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">Tuần sau →</button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-bold">
-              <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-center truncate">Sáng (&lt;12h)</span>
-              <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-center truncate">Chiều (12h–17h)</span>
-              <span class="px-2 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200 text-center truncate">Tối (17h–19h15)</span>
-              <span class="px-2 py-1 rounded-lg bg-violet-100 text-violet-800 border border-violet-200 text-center truncate">Ca muộn (≥19h15)</span>
-            </div>
             <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
               <button type="button" id="wkp-pdf" class="h-9 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
               <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
@@ -4029,10 +3953,11 @@
             </div>
           `).join('')}
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <p class="text-[11px] text-slate-500">Viền liền có dấu <b>✓</b> là buổi đã mở (bấm xem/sửa điểm danh). Viền nét đứt là <b>lịch dự kiến</b> (bấm để điểm danh hoặc báo nghỉ).</p>
-          ${isAdmin ? `<button type="button" id="wkp-reinfer" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold shrink-0">↻ Tự suy TKB từ buổi gần nhất</button>` : ''}
-        </div>
+        ${isAdmin ? `
+          <div class="flex justify-end pt-1">
+            <button type="button" id="wkp-reinfer" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 text-[11px] font-bold shrink-0">↻ Tự suy TKB từ buổi gần nhất</button>
+          </div>
+        ` : ''}
       </div>
     `;
   }
@@ -4255,12 +4180,10 @@
               <div class="text-[11px] text-slate-600 tabular-nums">
                 Nhập học: <b>${esc(sum.startDate || '—')}</b> · Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-700 font-bold">Đủ HP buổi</span>`}
               </div>
-              <div class="grid ${zaloCnt > 0 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5">
-                <button type="button" data-gs-pay="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thu HP</button>
+              <div class="grid ${zaloCnt > 0 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
                 <button type="button" data-gs-qr="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
                 ${zaloCnt > 0 ? `<button type="button" data-gs-zalo="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Zalo</button>` : ''}
-                <button type="button" data-gs-edit="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Sửa</button>
-                <button type="button" data-gs-jump="${esc(s.groupCode)}" data-gs-name="${esc(s.fullName)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Về nhóm</button>
+                <button type="button" data-action="stu-more-actions" data-id="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap" aria-label="Thao tác khác">⋯</button>
               </div>
             </div>
           </div>

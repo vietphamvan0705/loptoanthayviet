@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v132';
+  const APP_VERSION = 'v133';
   const uiState = {
     mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -616,6 +616,46 @@
       uiState.compactStudents = !uiState.compactStudents;
       try { localStorage.setItem('ql_compact_stu_v2', uiState.compactStudents ? '1' : '0'); } catch {}
       render();
+    } else if (act === 'group-more-tools') {
+      const gc = btn.dataset.group || uiState.activeGroup;
+      const isAdmin = global.Store.isAdmin();
+      const periods = global.Store.getGroupPeriods(gc) || [];
+      const hideCompleted = !!uiState.hideCompletedPeriods;
+      global.UI.openModal({
+        title: `Công cụ khác · Nhóm ${gc}`,
+        size: 'sm',
+        bodyHtml: `
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" data-gt-act="stats" class="btn-secondary !h-10 px-2 w-full justify-center">Thống kê đợt</button>
+            <button type="button" data-gt-act="print" class="btn-secondary !h-10 px-2 w-full justify-center">In danh sách</button>
+            <button type="button" data-gt-act="excel" class="btn-secondary !h-10 px-2 w-full justify-center border-emerald-200 text-emerald-700">Excel nhóm</button>
+            <button type="button" data-gt-act="toggle-completed" class="btn-secondary !h-10 px-2 w-full justify-center">${hideCompleted ? 'Hiện đợt đã xong' : 'Ẩn đợt đã xong'}</button>
+            ${isAdmin ? `
+              <button type="button" data-gt-act="custom-fee" class="btn-secondary !h-10 px-2 w-full justify-center border-violet-200 text-violet-700">Tính tiền riêng</button>
+              <button type="button" data-gt-act="periods" class="btn-secondary !h-10 px-2 w-full justify-center border-indigo-200 text-indigo-700">Đợt nộp (${periods.length})</button>
+            ` : ''}
+          </div>
+        `,
+        footerHtml: `<button type="button" id="gt-close" class="btn-secondary">Đóng</button>`,
+        onMount: (root, close) => {
+          root.querySelector('#gt-close')?.addEventListener('click', close);
+          root.querySelectorAll('[data-gt-act]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const k = b.dataset.gtAct;
+              close();
+              if (k === 'stats') global.Views.openPeriodStatsModal(gc);
+              else if (k === 'print') global.Views.openPrintGroupListModal(gc);
+              else if (k === 'excel') global.Views.openExcelModal(gc);
+              else if (k === 'custom-fee') global.Views.openBatchCustomFeeModal(gc);
+              else if (k === 'periods') global.Views.openManagePeriodsModal();
+              else if (k === 'toggle-completed') {
+                uiState.hideCompletedPeriods = !uiState.hideCompletedPeriods;
+                render();
+              }
+            });
+          });
+        }
+      });
     } else if (act === 'stu-more-actions') {
       const st = (global.Store.data.students || []).find((s) => s.id === btn.dataset.id);
       if (!st) return;
