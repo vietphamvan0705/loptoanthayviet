@@ -932,7 +932,7 @@
     const hasAlerts = (alerts.overflowGroups && alerts.overflowGroups.length > 0) || alerts.endingGroups.length > 0 || alerts.highAbsenceStudents.length > 0 || (isAdmin && alerts.backupReminder && alerts.backupReminder.needed);
 
     return `
-      <div class="space-y-4 sm:space-y-5">
+      <div class="space-y-2.5 sm:space-y-3">
         <!-- TIÊU ĐỀ ĐẦU TRANG -->
         <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1042,15 +1042,16 @@
           </div>
         </div>
 
-        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (XANH DƯƠNG DỊU, KHÔNG VÀNG CAM) -->
-        <div class="card-pro overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#2c5282] to-[#3b6ca8] border-b border-[#25456d] flex items-center justify-between gap-2 text-white">
+        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (MẶC ĐỊNH THU GỌN 1 DÒNG) -->
+        <details data-details-key="ov-tomorrow" class="card-pro overflow-hidden group">
+          <summary class="px-3.5 py-2.5 bg-gradient-to-r from-[#2c5282] to-[#3b6ca8] border-b border-[#25456d] cursor-pointer select-none list-none flex items-center justify-between gap-2 text-white">
             <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm min-w-0">
               <i data-lucide="bell-ring" class="w-4 h-4 text-sky-200 shrink-0"></i>
-              <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${esc(tomorrowSched.dateVN)})</span>
+              <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca` : 'Trống lịch'})</span>
             </div>
-            <span class="px-2 py-0.5 rounded-md bg-white/18 text-[11px] font-bold text-white shrink-0 whitespace-nowrap">${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca dạy` : 'Trống lịch'}</span>
-          </div>
+            <span class="text-[11px] font-bold text-sky-100 shrink-0 group-open:hidden">Mở ▾</span>
+            <span class="text-[11px] font-bold text-sky-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+          </summary>
           ${sortedTomorrow.length > 0 ? `
             <div class="p-2.5 sm:p-4 bg-sky-50/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedTomorrow.map((it) => {
@@ -1088,7 +1089,7 @@
               }).join('')}
             </div>
           ` : `<div class="p-3 text-xs text-slate-500 bg-white">Ngày mai không có ca dạy nào theo lịch cố định.</div>`}
-        </div>
+        </details>
 
         <!-- KHUNG 3: LỊCH 7 NGÀY TỚI (MẶC ĐỊNH THU GỌN, TỰ NHỚ TRẠNG THÁI) -->
         ${(() => {
@@ -1139,24 +1140,6 @@
         })()}`;
         })()}
 
-        <!-- LỐI TẮT HAY DÙNG NHẤT (2×2 TỐI GIẢN) -->
-        <div class="card-pro p-2 sm:p-2.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5 sm:gap-2">
-          <button data-action="open-curriculum" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
-            <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
-          </button>
-          <button data-action="open-trial-students" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
-            <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
-          </button>
-          <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
-            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
-          </button>
-          ${isAdmin ? `
-            <button data-action="open-payment-logs" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
-              <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
-            </button>
-          ` : ''}
-        </div>
-
         <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (KPI GỌN 1 TẦNG) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 tabular-nums">
           <div class="card-pro px-3 py-2.5 border-l-4 border-l-[#234570] bg-white flex flex-col justify-between">
@@ -1202,92 +1185,117 @@
           `}
         </div>
 
-        <!-- TẦNG 3: CẦN CHÚ Ý & SINH NHẬT TRONG TUẦN (CHỈ HIỆN KHI CÓ) -->
+        <!-- LỐI TẮT HAY DÙNG NHẤT (2×2 TỐI GIẢN) -->
+        <div class="card-pro p-2 sm:p-2.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5 sm:gap-2">
+          <button data-action="open-curriculum" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
+            <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
+          </button>
+          <button data-action="open-trial-students" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
+            <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
+          </button>
+          <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
+          </button>
+          ${isAdmin ? `
+            <button data-action="open-payment-logs" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- TẦNG 3: GỘP CẦN CHÚ Ý & SINH NHẬT (MẶC ĐỊNH THU GỌN 1 DÒNG) -->
         ${(() => {
           const bdays = global.Store.getUpcomingBirthdays ? global.Store.getUpcomingBirthdays(7) : [];
-          if (!bdays.length) return '';
+          const alertCnt = (isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? 1 : 0)
+            + (alerts.overflowGroups ? alerts.overflowGroups.length : 0)
+            + (alerts.endingGroups ? alerts.endingGroups.length : 0)
+            + (alerts.highAbsenceStudents ? alerts.highAbsenceStudents.length : 0);
+          if (!bdays.length && !hasAlerts) return '';
+          const parts = [];
+          if (hasAlerts) parts.push(`Cần chú ý (${alertCnt})`);
+          if (bdays.length) parts.push(`Sinh nhật (${bdays.length})`);
           return `
-            <div class="card-pro overflow-hidden text-xs">
-              <div class="card-head-rose flex items-center justify-between gap-2">
-                <div class="font-bold text-rose-950">🎂 Sinh nhật trong 7 ngày tới (${bdays.length} em)</div>
-              </div>
-              <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 bg-pink-50/25">
-                ${bdays.map((b) => `
-                  <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-3 py-2 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 text-pink-900 font-bold flex items-center justify-between gap-2 transition w-full" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
-                    <span class="truncate">${esc(b.student.fullName)} (${esc(b.student.groupCode)}) · <b>${b.diffDays === 0 ? 'Hôm nay!' : b.dateLabel}</b></span>
-                    <span class="text-blue-600 font-bold shrink-0">Chúc Zalo</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        })()}
-
-        <!-- CẢNH BÁO THÔNG MINH -->
-        ${hasAlerts ? `
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-rose flex items-center justify-between gap-2">
-              <div class="text-xs font-bold uppercase tracking-wide text-white flex items-center gap-1.5">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-100"></i> Cần chú ý trong tuần
-              </div>
-            </div>
-            <div class="p-2.5 sm:p-4 bg-rose-50/20 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-              ${isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? `
-                <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 text-slate-700">
-                    <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold text-[11px]">Sao lưu</span>
-                    <span>${alerts.backupReminder.never ? 'Bạn chưa tải file sao lưu dữ liệu (.json) nào trên máy này.' : `Đã <b>${alerts.backupReminder.days} ngày</b> kể từ lần sao lưu dữ liệu gần nhất.`} Nên sao lưu định kỳ để tránh mất dữ liệu.</span>
-                  </div>
-                  <button data-action="backup-json" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">Sao lưu ngay</button>
+            <details data-details-key="ov-alerts-bdays" class="card-pro overflow-hidden group">
+              <summary class="card-head-rose cursor-pointer select-none list-none flex items-center justify-between gap-2 text-white">
+                <div class="text-xs font-bold flex items-center gap-1.5 min-w-0 truncate">
+                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-100 shrink-0"></i>
+                  <span class="truncate">${parts.join(' · ')}</span>
                 </div>
-              ` : ''}
-              ${alerts.overflowGroups && alerts.overflowGroups.length > 0 ? `
-                <div class="md:col-span-2 p-3 rounded-xl bg-white border border-amber-300 space-y-1.5">
-                  <div class="font-extrabold text-amber-900">Nhóm đã dạy vượt số buổi dự kiến — Gợi ý chuyển sang đợt mới:</div>
-                  ${alerts.overflowGroups.map((og) => `
-                    <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-t border-amber-100 first:border-0">
-                      <span>Nhóm <b>${esc(og.groupName)}</b>: đã dạy <b class="text-rose-600">${og.totalTaught}/${og.totalPlanned} buổi</b> (vượt <b>+${og.overflowSessions} buổi</b> sau ${esc(og.lastPeriodName)})</span>
-                      ${isAdmin ? `
-                        <button data-action="advance-group-period" data-group="${esc(og.groupCode)}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0">
-                          ${og.hasExistingNext ? `+ Bật ${esc(og.suggestedName)}` : `+ Tạo ${esc(og.suggestedName)}`}
-                        </button>
-                      ` : `<span class="text-[11px] font-bold text-amber-700">Cần chuyển sang ${esc(og.suggestedName)}</span>`}
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-              ${alerts.endingGroups.length > 0 ? `
-                <div class="rounded-xl bg-white border border-amber-200/90 overflow-hidden">
-                  <div class="px-3 py-2 bg-amber-50 border-b border-amber-200/80 font-bold text-amber-950">Nhóm sắp dạy hết buổi đợt (còn ≤ 2 buổi):</div>
-                  <div class="p-3 space-y-1">
-                    ${alerts.endingGroups.map((eg) => `
-                      <div class="flex items-center justify-between">
-                        <span>Nhóm <b>${esc(eg.groupCode)}</b> (${esc(eg.periodName)})</span>
-                        <span class="font-bold text-amber-700">${eg.taught}/${eg.planned}b · Còn ${eg.remaining}b</span>
-                      </div>
+                <span class="text-[11px] font-bold text-rose-100 shrink-0 group-open:hidden">Mở ▾</span>
+                <span class="text-[11px] font-bold text-rose-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+              </summary>
+              <div class="p-2.5 sm:p-3.5 bg-rose-50/20 space-y-2.5 text-xs">
+                ${bdays.length ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    ${bdays.map((b) => `
+                      <button data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-3 py-2 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 text-pink-900 font-bold flex items-center justify-between gap-2 transition w-full" title="Bấm để gửi lời chúc mừng sinh nhật qua Zalo">
+                        <span class="truncate">🎂 ${esc(b.student.fullName)} (${esc(b.student.groupCode)}) · <b>${b.diffDays === 0 ? 'Hôm nay!' : b.dateLabel}</b></span>
+                        <span class="text-blue-600 font-bold shrink-0">Chúc Zalo</span>
+                      </button>
                     `).join('')}
                   </div>
-                </div>
-              ` : ''}
-              ${alerts.highAbsenceStudents.length > 0 ? `
-                <div class="rounded-xl bg-white border border-rose-200/90 overflow-hidden">
-                  <div class="px-3 py-2 bg-rose-50 border-b border-rose-200/80 font-bold text-rose-950">HS vắng nhiều (≥ 2 buổi · ${alerts.highAbsenceStudents.length} em):</div>
-                  <div class="p-3 space-y-1.5">
-                    ${alerts.highAbsenceStudents.slice(0, 6).map((x) => `
-                    <div class="flex items-center justify-between gap-2">
-                      <button data-action="view-student" data-id="${esc(x.student.id)}" class="font-semibold text-blue-700 hover:underline text-left truncate">${esc(x.student.fullName)} (${esc(x.student.groupCode)})</button>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="font-bold text-rose-600">Vắng ${x.count}b</span>
-                        <button type="button" data-action="care-absent-student" data-id="${esc(x.student.id)}" data-count="${x.count}" class="w-[76px] h-7 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0" title="Gửi tin nhắn Zalo hỏi thăm phụ huynh">Hỏi thăm</button>
+                ` : ''}
+                ${hasAlerts ? `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    ${isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? `
+                      <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-slate-700">
+                          <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold text-[11px]">Sao lưu</span>
+                          <span>${alerts.backupReminder.never ? 'Bạn chưa tải file sao lưu dữ liệu (.json) nào trên máy này.' : `Đã <b>${alerts.backupReminder.days} ngày</b> kể từ lần sao lưu dữ liệu gần nhất.`} Nên sao lưu định kỳ để tránh mất dữ liệu.</span>
+                        </div>
+                        <button data-action="backup-json" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">Sao lưu ngay</button>
                       </div>
-                    </div>
-                  `).join('')}
+                    ` : ''}
+                    ${alerts.overflowGroups && alerts.overflowGroups.length > 0 ? `
+                      <div class="md:col-span-2 p-3 rounded-xl bg-white border border-amber-300 space-y-1.5">
+                        <div class="font-extrabold text-amber-900">Nhóm đã dạy vượt số buổi dự kiến — Gợi ý chuyển sang đợt mới:</div>
+                        ${alerts.overflowGroups.map((og) => `
+                          <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-t border-amber-100 first:border-0">
+                            <span>Nhóm <b>${esc(og.groupName)}</b>: đã dạy <b class="text-rose-600">${og.totalTaught}/${og.totalPlanned} buổi</b> (vượt <b>+${og.overflowSessions} buổi</b> sau ${esc(og.lastPeriodName)})</span>
+                            ${isAdmin ? `
+                              <button data-action="advance-group-period" data-group="${esc(og.groupCode)}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0">
+                                ${og.hasExistingNext ? `+ Bật ${esc(og.suggestedName)}` : `+ Tạo ${esc(og.suggestedName)}`}
+                              </button>
+                            ` : `<span class="text-[11px] font-bold text-amber-700">Cần chuyển sang ${esc(og.suggestedName)}</span>`}
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                    ${alerts.endingGroups.length > 0 ? `
+                      <div class="rounded-xl bg-white border border-amber-200/90 overflow-hidden">
+                        <div class="px-3 py-2 bg-amber-50 border-b border-amber-200/80 font-bold text-amber-950">Nhóm sắp dạy hết buổi đợt (còn ≤ 2 buổi):</div>
+                        <div class="p-3 space-y-1">
+                          ${alerts.endingGroups.map((eg) => `
+                            <div class="flex items-center justify-between">
+                              <span>Nhóm <b>${esc(eg.groupCode)}</b> (${esc(eg.periodName)})</span>
+                              <span class="font-bold text-amber-700">${eg.taught}/${eg.planned}b · Còn ${eg.remaining}b</span>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                    ${alerts.highAbsenceStudents.length > 0 ? `
+                      <div class="rounded-xl bg-white border border-rose-200/90 overflow-hidden">
+                        <div class="px-3 py-2 bg-rose-50 border-b border-rose-200/80 font-bold text-rose-950">HS vắng nhiều (≥ 2 buổi · ${alerts.highAbsenceStudents.length} em):</div>
+                        <div class="p-3 space-y-1.5">
+                          ${alerts.highAbsenceStudents.slice(0, 6).map((x) => `
+                          <div class="flex items-center justify-between gap-2">
+                            <button data-action="view-student" data-id="${esc(x.student.id)}" class="font-semibold text-blue-700 hover:underline text-left truncate">${esc(x.student.fullName)} (${esc(x.student.groupCode)})</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <span class="font-bold text-rose-600">Vắng ${x.count}b</span>
+                              <button type="button" data-action="care-absent-student" data-id="${esc(x.student.id)}" data-count="${x.count}" class="w-[76px] h-7 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0" title="Gửi tin nhắn Zalo hỏi thăm phụ huynh">Hỏi thăm</button>
+                            </div>
+                          </div>
+                        `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        ` : ''}
+                ` : ''}
+              </div>
+            </details>
+          `;
+        })()}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
         <details data-details-key="ov-groups" class="card-pro overflow-hidden group">
