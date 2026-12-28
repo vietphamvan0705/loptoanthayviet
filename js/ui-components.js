@@ -464,6 +464,163 @@
     return `<span class="badge bg-slate-100 text-slate-700 font-semibold">${esc(label)}</span>`;
   }
 
+  // ===== POPUP CHỌN GIAO DIỆN RIÊNG CHO TẤT CẢ <select> (KHÔNG DÙNG CON LĂN MẶC ĐỊNH CỦA MÁY) =====
+  function getSelectPickerTitle(sel) {
+    if (!sel) return 'Chọn tùy chọn';
+    const direct = sel.getAttribute('data-picker-title') || sel.getAttribute('aria-label') || sel.getAttribute('title');
+    if (direct && direct.trim()) return direct.trim();
+    if (sel.id) {
+      const lbl = document.querySelector(`label[for="${CSS.escape(sel.id)}"]`);
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    const prev = sel.previousElementSibling;
+    if (prev && prev.tagName === 'LABEL' && prev.textContent.trim()) return prev.textContent.trim();
+    const parentLbl = sel.closest('div')?.querySelector('label');
+    if (parentLbl && parentLbl.textContent.trim()) return parentLbl.textContent.trim();
+    return 'Chọn tùy chọn';
+  }
+
+  function openSelectPicker(sel) {
+    if (!sel || sel.disabled) return;
+    if (document.getElementById('custom-select-overlay')) return;
+
+    const groups = [];
+    let currentUnGrouped = null;
+    let totalOpts = 0;
+
+    Array.from(sel.children).forEach((child) => {
+      if (child.tagName === 'OPTGROUP') {
+        const opts = Array.from(child.children)
+          .filter((o) => o.tagName === 'OPTION')
+          .map((o) => ({ value: o.value, label: o.textContent.trim(), disabled: o.disabled, selected: o.value === sel.value }));
+        if (opts.length) {
+          groups.push({ label: child.label || '', opts });
+          totalOpts += opts.length;
+        }
+        currentUnGrouped = null;
+      } else if (child.tagName === 'OPTION') {
+        if (!currentUnGrouped) {
+          currentUnGrouped = { label: '', opts: [] };
+          groups.push(currentUnGrouped);
+        }
+        currentUnGrouped.opts.push({
+          value: child.value,
+          label: child.textContent.trim(),
+          disabled: child.disabled,
+          selected: child.value === sel.value
+        });
+        totalOpts++;
+      }
+    });
+
+    if (totalOpts === 0) return;
+    const title = getSelectPickerTitle(sel);
+    const showSearch = totalOpts >= 8;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'custom-select-overlay';
+    overlay.setAttribute('data-top-overlay', 'true');
+    overlay.className = 'custom-select-backdrop';
+
+    overlay.innerHTML = `
+      <div class="custom-select-sheet" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h3 class="truncate">${esc(title)}</h3>
+          <button type="button" id="csp-close" class="w-8 h-8 inline-flex items-center justify-center shrink-0" aria-label="Đóng">✕</button>
+        </div>
+        ${showSearch ? `
+          <div class="custom-select-search">
+            <input id="csp-search" type="text" placeholder="Gõ để tìm nhanh..." autocomplete="off" />
+          </div>
+        ` : ''}
+        <div class="custom-select-list" id="csp-list"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+    const listEl = overlay.querySelector('#csp-list');
+    const searchEl = overlay.querySelector('#csp-search');
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey);
+
+    const renderList = (query = '') => {
+      const q = String(query || '').trim().toLowerCase();
+      const qNorm = removeDiacritics(q).toLowerCase();
+      const chunks = [];
+      groups.forEach((g) => {
+        const matched = g.opts.filter((o) => {
+          if (!q) return true;
+          const lbl = o.label.toLowerCase();
+          return lbl.includes(q) || removeDiacritics(lbl).toLowerCase().includes(qNorm);
+        });
+        if (!matched.length) return;
+        if (g.label) {
+          chunks.push(`<div class="custom-select-group">${esc(g.label)}</div>`);
+        }
+        matched.forEach((o) => {
+          chunks.push(`
+            <button type="button" class="custom-select-item ${o.selected ? 'is-selected' : ''}" ${o.disabled ? 'disabled' : ''} data-csp-val="${esc(o.value)}">
+              <span class="custom-select-label">${esc(o.label)}</span>
+              ${o.selected ? '<span class="custom-select-check" aria-hidden="true">✓</span>' : ''}
+            </button>
+          `);
+        });
+      });
+      listEl.innerHTML = chunks.length
+        ? chunks.join('')
+        : '<div class="custom-select-empty">Không có mục nào phù hợp.</div>';
+    };
+
+    renderList('');
+    // Cuộn tới mục đang chọn để dễ nhìn ngay khi mở
+    const activeItem = listEl.querySelector('.custom-select-item.is-selected');
+    if (activeItem) {
+      requestAnimationFrame(() => activeItem.scrollIntoView({ block: 'center' }));
+    }
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-csp-val]');
+      if (!btn || btn.disabled) return;
+      const newVal = btn.dataset.cspVal;
+      const changed = sel.value !== newVal;
+      sel.value = newVal;
+      close();
+      if (changed) {
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    searchEl?.addEventListener('input', () => renderList(searchEl.value));
+    overlay.querySelector('#csp-close')?.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
+    });
+  }
+
+  // Tự động áp dụng popup chọn riêng cho mọi <select> trên toàn app
+  if (!window.__customSelectBound) {
+    window.__customSelectBound = true;
+    const interceptSelect = (e) => {
+      const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+      if (!sel || sel.disabled || sel.multiple || sel.hasAttribute('data-native-select')) return;
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { sel.blur(); } catch {}
+      openSelectPicker(sel);
+    };
+    document.addEventListener('mousedown', interceptSelect, true);
+    document.addEventListener('click', interceptSelect, true);
+    document.addEventListener('keydown', interceptSelect, true);
+  }
+
   global.UI = {
     esc,
     removeDiacritics,
@@ -474,6 +631,7 @@
     zaloBridge,
     openZaloWithMessage,
     openZaloRecipientPicker,
+    openSelectPicker,
     showToast,
     openModal,
     closeModal,
