@@ -1161,7 +1161,7 @@
         </div>
 
         <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (MẶC ĐỊNH THU GỌN) -->
-        <details data-details-key="ov-kpi" class="card-pro overflow-hidden group">
+        <details data-details-key="ov-kpi" open class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="section-title-accent"></span>
@@ -1216,7 +1216,7 @@
         </details>
 
         <!-- CÔNG CỤ & BÁO CÁO (MẶC ĐỊNH THU GỌN) -->
-        <details data-details-key="ov-quick-tools" class="card-pro overflow-hidden group">
+        <details data-details-key="ov-quick-tools" open class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="section-title-accent"></span>
@@ -1255,7 +1255,7 @@
           if (hasAlerts) parts.push(`Cần chú ý (${alertCnt})`);
           if (bdays.length) parts.push(`Sinh nhật (${bdays.length})`);
           return `
-            <details data-details-key="ov-alerts-bdays" class="card-pro overflow-hidden group">
+            <details data-details-key="ov-alerts-bdays" open class="card-pro overflow-hidden group">
               <summary class="card-head-rose cursor-pointer select-none list-none flex items-center justify-between gap-2 text-white">
                 <div class="text-xs font-bold flex items-center gap-1.5 min-w-0 truncate">
                   <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-100 shrink-0"></i>
@@ -1338,7 +1338,7 @@
         })()}
 
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
-        <details data-details-key="ov-groups" class="card-pro overflow-hidden group">
+        <details data-details-key="ov-groups" open class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -1440,7 +1440,7 @@
         </details>
 
         ${canRevenue ? `
-          <details data-details-key="ov-rev-periods" class="card-pro overflow-hidden group">
+          <details data-details-key="ov-rev-periods" open class="card-pro overflow-hidden group">
             <summary class="card-head-emerald cursor-pointer select-none list-none flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="section-title-accent"></span>

@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v137';
+  const APP_VERSION = 'v138';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -288,7 +288,7 @@
     bindForms();
     // Khôi phục trạng thái mở/đóng đã lưu cho các mục thu gọn (<details data-details-key="...">)
     try {
-      const savedMap = JSON.parse(localStorage.getItem('ql_details_open_v1') || '{}');
+      const savedMap = JSON.parse(localStorage.getItem('ql_details_open_v2') || '{}');
       app.querySelectorAll('details[data-details-key]').forEach((el) => {
         const k = el.getAttribute('data-details-key');
         if (Object.prototype.hasOwnProperty.call(savedMap, k)) {
@@ -296,9 +296,9 @@
         }
         el.addEventListener('toggle', () => {
           try {
-            const cur = JSON.parse(localStorage.getItem('ql_details_open_v1') || '{}');
+            const cur = JSON.parse(localStorage.getItem('ql_details_open_v2') || '{}');
             cur[k] = el.open;
-            localStorage.setItem('ql_details_open_v1', JSON.stringify(cur));
+            localStorage.setItem('ql_details_open_v2', JSON.stringify(cur));
           } catch {}
         });
       });
