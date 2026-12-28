@@ -2421,12 +2421,12 @@
             <p class="text-xs text-slate-500">Bạn có thể sửa nhanh nội dung bên dưới rồi bấm <b>Copy tin nhắn</b>${zaloGrpUrl ? ' hoặc <b>Copy & Mở nhóm Zalo</b>' : ' (có thể gắn Link nhóm Zalo trong Cài đặt nhóm để mở 1 chạm)'}.</p>
             <textarea id="np-text" rows="12" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed font-medium text-slate-800">${esc(msgText)}</textarea>
           </div>
-          <div class="modal-footer flex-wrap">
-            ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin nhóm</button>` : ''}
+          <div class="modal-footer">
+            ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin</button>` : ''}
             <button type="button" id="np-close" class="btn-secondary">Đóng</button>
             <button type="button" id="np-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
             <button type="button" id="np-copy" class="${zaloGrpUrl ? 'btn-soft' : 'btn-primary'}">Copy tin nhắn</button>
-            ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary">Copy & Mở nhóm Zalo</button>` : ''}
+            ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary">Copy & Mở Zalo</button>` : ''}
           </div>
         </div>
       `;

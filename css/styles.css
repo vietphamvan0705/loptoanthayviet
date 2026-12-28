@@ -684,8 +684,14 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   .modal-footer {
     padding: 0.75rem 1rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.45rem;
+  }
+  .modal-footer:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .modal-footer > :last-child:nth-child(odd):not(:nth-child(3)) {
+    grid-column: 1 / -1;
   }
   .modal-footer > div { display: contents; }
   .modal-footer button,
