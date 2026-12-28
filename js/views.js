@@ -917,19 +917,12 @@
     `;
   }
 
-  // ===== MÀN HÌNH TỔNG HỢP =====
-  function renderOverview(uiState = {}) {
-    const stats = global.Store.getStats();
+  // ===== MÀN HÌNH TRANG CHỦ (CHỈ LỊCH DẠY: HÔM NAY · NGÀY MAI · TUẦN) =====
+  function renderHome(uiState = {}) {
     const canRevenue = global.Store.canViewRevenue();
     const isAdmin = global.Store.isAdmin();
-    const pins = global.Store.getPins();
-    const banks = global.Store.data.bankAccounts || [];
-    const driveLinks = global.Store.data.driveLinks || [];
-    const alerts = global.Store.getSmartAlerts();
     const todaySched = global.Store.getScheduledGroupsForOffset(0);
     const tomorrowSched = global.Store.getScheduledGroupsForOffset(1);
-    const terms = global.Store.getTermList();
-    const hasAlerts = (alerts.overflowGroups && alerts.overflowGroups.length > 0) || alerts.endingGroups.length > 0 || alerts.highAbsenceStudents.length > 0 || (isAdmin && alerts.backupReminder && alerts.backupReminder.needed);
 
     return `
       <div class="space-y-2.5 sm:space-y-3">
@@ -937,11 +930,11 @@
         <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <i data-lucide="home" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Tổng hợp</h1>
-              <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Trang chủ</h1>
+              <p class="text-xs text-sky-100 mt-0.5 truncate">Lịch dạy · Năm học ${esc(global.Store.data.termName)}</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
@@ -1139,6 +1132,33 @@
           `;
         })()}`;
         })()}
+      </div>
+    `;
+  }
+
+  // ===== MÀN HÌNH TỔNG HỢP (KPI · CÔNG CỤ · CẦN CHÚ Ý · NHÓM LỚP · DOANH THU) =====
+  function renderOverview(uiState = {}) {
+    const stats = global.Store.getStats();
+    const canRevenue = global.Store.canViewRevenue();
+    const isAdmin = global.Store.isAdmin();
+    const alerts = global.Store.getSmartAlerts();
+    const hasAlerts = (alerts.overflowGroups && alerts.overflowGroups.length > 0) || alerts.endingGroups.length > 0 || alerts.highAbsenceStudents.length > 0 || (isAdmin && alerts.backupReminder && alerts.backupReminder.needed);
+
+    return `
+      <div class="space-y-2.5 sm:space-y-3">
+        <!-- TIÊU ĐỀ ĐẦU TRANG -->
+        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Tổng hợp</h1>
+              <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+        </div>
 
         <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (MẶC ĐỊNH THU GỌN) -->
         <details data-details-key="ov-kpi" class="card-pro overflow-hidden group">
@@ -10891,6 +10911,7 @@
     renderGroupDirectory,
     openActivityLogsModal,
     renderGroupWorkspace,
+    renderHome,
     renderOverview,
     renderSettings,
     openQuickNoteModal,

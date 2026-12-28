@@ -2,9 +2,9 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v136';
+  const APP_VERSION = 'v137';
   const uiState = {
-    mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
+    mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
     scheduleWeekOffset: 0,
     globalSearchQuery: '',
@@ -121,12 +121,12 @@
                 <span class="inline-flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm HS nhanh...</span>
                 <span class="text-[10px] font-mono sidebar-kbd px-1.5 py-0.5 rounded">Ctrl K</span>
               </button>
+              <button data-action="open-home" class="nav-item ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i> Trang chủ</span>
+                ${todayPendingCount > 0 ? `<span class="nav-count !bg-rose-500 !text-white">${todayPendingCount}</span>` : ''}
+              </button>
               <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
-              </button>
-              <button data-action="open-weekly-schedule" class="nav-item ${uiState.mode === 'schedule' ? 'active' : ''}">
-                <span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-days" class="w-4 h-4"></i> Lịch dạy tuần</span>
-                ${todayPendingCount > 0 ? `<span class="nav-count !bg-rose-500 !text-white">${todayPendingCount}</span>` : ''}
               </button>
               <button data-action="open-settings" class="nav-item ${uiState.mode === 'settings' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Cài đặt hệ thống</span>
@@ -222,7 +222,8 @@
 
         <!-- NỘI DUNG CHÍNH -->
         <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-6 pb-32 lg:pb-12 max-w-6xl w-full mx-auto">
-          ${uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
+          ${uiState.mode === 'home' ? global.Views.renderHome(uiState)
+            : uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
             : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
             : uiState.mode === 'search' ? global.Views.renderGlobalSearchPage(uiState.globalSearchQuery)
             : uiState.mode === 'groups' ? global.Views.renderGroupDirectory()
@@ -250,13 +251,13 @@
 
         <!-- THANH ĐIỀU HƯỚNG ĐÁY CHUẨN iOS (BOTTOM TAB BAR) -->
         <nav class="lg:hidden ios-tab-bar" aria-label="Điều hướng chính">
+          <button type="button" data-action="open-home" class="ios-tab-btn ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
+            <span class="ios-tab-icon-wrap relative"><i data-lucide="home" class="w-[18px] h-[18px]"></i>${todayPendingCount > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-4 text-center ring-2 ring-white">${todayPendingCount}</span>` : ''}</span>
+            <span>Trang chủ</span>
+          </button>
           <button type="button" data-action="open-overview" class="ios-tab-btn ${uiState.mode === 'overview' ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="layout-grid" class="w-[18px] h-[18px]"></i></span>
             <span>Tổng hợp</span>
-          </button>
-          <button type="button" data-action="open-weekly-schedule" class="ios-tab-btn ${uiState.mode === 'schedule' ? 'active' : ''}">
-            <span class="ios-tab-icon-wrap relative"><i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i>${todayPendingCount > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-4 text-center ring-2 ring-white">${todayPendingCount}</span>` : ''}</span>
-            <span>Lịch dạy</span>
           </button>
           <button type="button" data-action="open-groups-picker" class="ios-tab-btn ${(uiState.mode === 'groups' || uiState.mode === 'group') ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="users" class="w-[18px] h-[18px]"></i></span>
@@ -598,6 +599,10 @@
       uiState.groupSearch = '';
       uiState.groupPayFilter = 'all';
       uiState.showDropped = false;
+      window.scrollTo(0, 0);
+      render();
+    } else if (act === 'open-home') {
+      uiState.mode = 'home';
       window.scrollTo(0, 0);
       render();
     } else if (act === 'open-overview') {
