@@ -1115,87 +1115,89 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #f2f5f3;
+  --bg: #dde5e0;
   --surface: #ffffff;
-  --surface-2: #edf2ef;
+  --surface-2: #e3ebe6;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.90);
-  --sidebar-bg: linear-gradient(180deg, #0b2e26 0%, #103f34 100%);
-  --ink: #0f1f1b;
-  --ink-2: #223530;
-  --ink-soft: #3a4f49;
-  --muted: #60756e;
-  --border: #d7e2dc;
-  --border-strong: #b9cac1;
-  --accent: #0d7a5f;
-  --accent-2: #119676;
-  --accent-hover: #0a634d;
-  --accent-soft: rgba(13, 122, 95, 0.11);
-  --accent-glow: rgba(13, 122, 95, 0.24);
-  --success: #0d7a5f;
-  --danger: #c81e4a;
-  --shadow-card: 0 2px 12px rgba(15, 31, 27, 0.045), 0 1px 2px rgba(15, 31, 27, 0.03);
-  --shadow-card-hover: 0 10px 24px -6px rgba(15, 31, 27, 0.09);
+  --surface-glass: rgba(255, 255, 255, 0.94);
+  --sidebar-bg: linear-gradient(180deg, #06211b 0%, #0a332a 100%);
+  --ink: #06130f;
+  --ink-2: #122620;
+  --ink-soft: #263f38;
+  --muted: #3d544c;
+  --border: #9db3a8;
+  --border-strong: #7d998b;
+  --accent: #047857;
+  --accent-2: #059669;
+  --accent-hover: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.14);
+  --accent-glow: rgba(4, 120, 87, 0.30);
+  --success: #047857;
+  --danger: #be123c;
+  --shadow-card: 0 4px 14px rgba(6, 19, 15, 0.08), 0 1px 2px rgba(6, 19, 15, 0.06);
+  --shadow-card-hover: 0 10px 24px -6px rgba(6, 19, 15, 0.14);
 }
 
-/* Khung thẻ bo mềm hơn kiểu iOS hiện đại */
+/* Khung thẻ bo mềm hơn kiểu iOS hiện đại, viền rõ tách nền */
 [data-theme="minimal"] .card-pro {
   border-radius: 20px;
-  border-color: var(--border);
+  border-color: #9db3a8;
   box-shadow: var(--shadow-card);
 }
 [data-theme="minimal"] .list-zone {
-  background: #eaf0ec;
+  background: #cfdcd5;
   border-radius: 16px;
 }
 [data-theme="minimal"] .list-card,
 [data-theme="minimal"] .att-card {
   border-radius: 16px;
-  border-color: #d2dfd8;
-  box-shadow: 0 2px 8px rgba(15, 31, 27, 0.04);
+  border-color: #8ea89b;
+  box-shadow: 0 2px 8px rgba(6, 19, 15, 0.07);
 }
 
-/* Đầu thẻ tối giản: NỀN SÁNG SẠCH + vạch nhấn màu bên trái + chữ đậm sắc nét */
+/* Đầu thẻ tối giản tương phản cao: nền ngọc rõ + vạch nhấn đậm + viền dưới rõ */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
 [data-theme="minimal"] .att-card-head {
-  background: #f8fbf9 !important;
-  border-bottom: 1px solid #d9e5de !important;
-  border-left: 4px solid #0d7a5f;
-  color: #0f1f1b !important;
+  background: #e2eee8 !important;
+  border-bottom: 1px solid #9db8aa !important;
+  border-left: 4px solid #065f46;
+  color: #06130f !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: #f0f9f5 !important;
-  border-bottom: 1px solid #c2e5d6 !important;
-  border-left: 4px solid #0d7a5f;
-  color: #094a3a !important;
+  background: #d3ede2 !important;
+  border-bottom: 1px solid #82bda5 !important;
+  border-left: 4px solid #047857;
+  color: #053d2e !important;
 }
 [data-theme="minimal"] .card-head-rose {
-  background: #fff5f6 !important;
-  border-bottom: 1px solid #f5cdd4 !important;
-  border-left: 4px solid #c81e4a;
+  background: #fde2e6 !important;
+  border-bottom: 1px solid #e4a3ae !important;
+  border-left: 4px solid #be123c;
   color: #881337 !important;
 }
 [data-theme="minimal"] .card-head-amber {
-  background: #fffbf0 !important;
-  border-bottom: 1px solid #f1dfb2 !important;
+  background: #fdefc6 !important;
+  border-bottom: 1px solid #dcb865 !important;
   border-left: 4px solid #b45309;
-  color: #78350f !important;
+  color: #713f12 !important;
 }
 [data-theme="minimal"] .modal-header {
-  background: #ffffff !important;
-  border-bottom: 1px solid #d9e5de !important;
-  color: #0f1f1b !important;
+  background: #e2eee8 !important;
+  border-bottom: 1px solid #9db8aa !important;
+  border-left: 4px solid #065f46;
+  color: #06130f !important;
 }
 [data-theme="minimal"] .modal-header h3 {
-  color: #0f1f1b !important;
+  color: #06130f !important;
 }
 [data-theme="minimal"] .modal-header button {
-  color: #3a4f49 !important;
-  background: #edf2ef !important;
+  color: #122620 !important;
+  background: #ffffff !important;
+  border: 1px solid #9db3a8;
 }
 [data-theme="minimal"] .modal-header button:hover {
-  background: #dce5e0 !important;
+  background: #d3e3db !important;
 }
 
 /* Đảm bảo chữ trên đầu thẻ sáng của minimal luôn tối sắc nét */
