@@ -1140,68 +1140,88 @@
         })()}`;
         })()}
 
-        <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (KPI GỌN 1 TẦNG) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 tabular-nums">
-          <div class="card-pro px-3 py-2.5 border-l-4 border-l-[#234570] bg-white flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
-              <span class="truncate">HS đang học</span>
-              <span class="text-[10px] font-medium text-slate-400 shrink-0">Nghỉ: ${stats.droppedStudents}</span>
+        <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (MẶC ĐỊNH THU GỌN) -->
+        <details data-details-key="ov-kpi" class="card-pro overflow-hidden group">
+          <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="section-title-accent"></span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">Số liệu tổng quan (${stats.activeStudents} HS · Thiếu ${stats.unpaidActiveCount})</span>
             </div>
-            <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.activeStudents} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+          </summary>
+          <div class="p-2.5 sm:p-3 bg-white grid grid-cols-2 lg:grid-cols-4 gap-2 tabular-nums">
+            <div class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#234570] bg-white flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
+                <span class="truncate">HS đang học</span>
+                <span class="text-[10px] font-medium text-slate-400 shrink-0">Nghỉ: ${stats.droppedStudents}</span>
+              </div>
+              <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.activeStudents} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
+            </div>
+            <div class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#295285] bg-white flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
+                <span class="truncate">Buổi đã dạy</span>
+                <span class="text-[10px] font-medium text-slate-400 shrink-0">${global.Store.data.groups.length} nhóm</span>
+              </div>
+              <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.totalSessions} <span class="text-[11px] font-semibold text-slate-400">buổi</span></div>
+            </div>
+            ${canRevenue ? `
+              <button data-action="open-all-debt-modal" class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#9f1239] bg-white text-left hover:border-rose-400 hover:shadow-sm transition flex flex-col justify-between w-full">
+                <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-700 w-full">
+                  <span class="truncate">Thiếu HP</span>
+                  <span class="text-[10px] font-bold text-rose-600 shrink-0">DS →</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-1.5 mt-0.5 w-full">
+                  <span class="text-lg sm:text-xl font-bold text-rose-600 leading-tight shrink-0">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></span>
+                  <span class="text-[10px] font-semibold text-rose-600 truncate">${global.Store.formatMoney(stats.totalRemainingDebt)}</span>
+                </div>
+              </button>
+              <div class="rounded-xl border border-emerald-200 px-3 py-2.5 border-l-4 border-l-[#0f6e56] bg-emerald-50/40 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
+                  <span class="truncate">Doanh thu</span>
+                  <span class="text-[10px] font-medium text-emerald-700 shrink-0">T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthEarned)}</span>
+                </div>
+                <div class="text-base sm:text-lg font-bold tracking-tight text-[#065f46] leading-tight mt-0.5 truncate">${global.Store.formatMoney(stats.grandTotal)}</div>
+              </div>
+            ` : `
+              <button data-action="open-all-debt-modal" class="rounded-xl border border-slate-200 col-span-2 px-3 py-2.5 border-l-4 border-l-[#92400e] bg-white text-left hover:border-amber-400 hover:shadow-sm transition flex items-center justify-between gap-2 w-full">
+                <div>
+                  <div class="text-[11px] font-semibold text-amber-800">HS còn thiếu học phí</div>
+                  <div class="text-lg sm:text-xl font-bold text-amber-600 leading-tight mt-0.5">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
+                </div>
+                <span class="text-[11px] font-bold text-amber-700 shrink-0">Xem DS →</span>
+              </button>
+            `}
           </div>
-          <div class="card-pro px-3 py-2.5 border-l-4 border-l-[#295285] bg-white flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
-              <span class="truncate">Buổi đã dạy</span>
-              <span class="text-[10px] font-medium text-slate-400 shrink-0">${global.Store.data.groups.length} nhóm</span>
-            </div>
-            <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.totalSessions} <span class="text-[11px] font-semibold text-slate-400">buổi</span></div>
-          </div>
-          ${canRevenue ? `
-            <button data-action="open-all-debt-modal" class="card-pro px-3 py-2.5 border-l-4 border-l-[#9f1239] bg-white text-left hover:border-rose-400 hover:shadow-sm transition flex flex-col justify-between w-full">
-              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-700 w-full">
-                <span class="truncate">Thiếu HP</span>
-                <span class="text-[10px] font-bold text-rose-600 shrink-0">DS →</span>
-              </div>
-              <div class="flex items-baseline justify-between gap-1.5 mt-0.5 w-full">
-                <span class="text-lg sm:text-xl font-bold text-rose-600 leading-tight shrink-0">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></span>
-                <span class="text-[10px] font-semibold text-rose-600 truncate">${global.Store.formatMoney(stats.totalRemainingDebt)}</span>
-              </div>
-            </button>
-            <div class="card-pro px-3 py-2.5 border-l-4 border-l-[#0f6e56] bg-emerald-50/40 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
-                <span class="truncate">Doanh thu</span>
-                <span class="text-[10px] font-medium text-emerald-700 shrink-0">T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthEarned)}</span>
-              </div>
-              <div class="text-base sm:text-lg font-bold tracking-tight text-[#065f46] leading-tight mt-0.5 truncate">${global.Store.formatMoney(stats.grandTotal)}</div>
-            </div>
-          ` : `
-            <button data-action="open-all-debt-modal" class="card-pro col-span-2 px-3 py-2.5 border-l-4 border-l-[#92400e] bg-white text-left hover:border-amber-400 hover:shadow-sm transition flex items-center justify-between gap-2 w-full">
-              <div>
-                <div class="text-[11px] font-semibold text-amber-800">HS còn thiếu học phí</div>
-                <div class="text-lg sm:text-xl font-bold text-amber-600 leading-tight mt-0.5">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
-              </div>
-              <span class="text-[11px] font-bold text-amber-700 shrink-0">Xem DS →</span>
-            </button>
-          `}
-        </div>
+        </details>
 
-        <!-- LỐI TẮT HAY DÙNG NHẤT (2×2 TỐI GIẢN) -->
-        <div class="card-pro p-2 sm:p-2.5 grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5 sm:gap-2">
-          <button data-action="open-curriculum" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
-            <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
-          </button>
-          <button data-action="open-trial-students" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
-            <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
-          </button>
-          <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
-            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
-          </button>
-          ${isAdmin ? `
-            <button data-action="open-payment-logs" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
-              <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
+        <!-- CÔNG CỤ & BÁO CÁO (MẶC ĐỊNH THU GỌN) -->
+        <details data-details-key="ov-quick-tools" class="card-pro overflow-hidden group">
+          <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="section-title-accent"></span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">Công cụ &amp; Báo cáo</span>
+            </div>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
+            <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+          </summary>
+          <div class="p-2.5 sm:p-3 bg-white grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-2">
+            <button data-action="open-curriculum" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
+              <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
             </button>
-          ` : ''}
-        </div>
+            <button data-action="open-trial-students" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
+              <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
+            </button>
+            <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
+              <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
+            </button>
+            ${isAdmin ? `
+              <button data-action="open-payment-logs" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
+              </button>
+            ` : ''}
+          </div>
+        </details>
 
         <!-- TẦNG 3: GỘP CẦN CHÚ Ý & SINH NHẬT (MẶC ĐỊNH THU GỌN 1 DÒNG) -->
         ${(() => {
