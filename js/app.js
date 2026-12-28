@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v139';
+  const APP_VERSION = 'v140';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -32,7 +32,7 @@
   function renderLogin() {
     const role = uiState.loginRole;
     return `
-      <div class="min-h-dvh flex items-center justify-center p-5 login-bg">
+      <div class="app-shell-root flex items-center justify-center p-5 login-bg">
         <div class="w-full max-w-[390px] bg-white/90 backdrop-blur-xl rounded-[28px] border border-black/10 shadow-2xl shadow-black/10 p-7 space-y-6">
           <div class="text-center space-y-3">
             <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
@@ -104,7 +104,7 @@
     })();
 
     return `
-      <div class="min-h-dvh flex flex-col lg:flex-row">
+      <div class="app-shell-root flex flex-col lg:flex-row">
         <!-- SIDEBAR DESKTOP XANH NAVY SANG TRỌNG -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
           <button type="button" data-action="open-home" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về Trang chủ">
@@ -1064,6 +1064,31 @@
         applyPushDeepLink(ev.data.url);
       }
     });
+  }
+
+  // Nhận diện PWA màn hình chính iOS & chống hở chân trang khi đóng bàn phím / chuyển tab
+  try {
+    const isStandalone = (window.navigator && window.navigator.standalone === true)
+      || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (isStandalone) document.documentElement.classList.add('is-standalone');
+  } catch {}
+
+  let vpResetTimer = null;
+  function settleIosViewport() {
+    if (window.innerWidth >= 1024) return;
+    clearTimeout(vpResetTimer);
+    vpResetTimer = setTimeout(() => {
+      const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      window.scrollTo(0, Math.max(0, window.scrollY));
+    }, 120);
+  }
+  document.addEventListener('focusout', settleIosViewport);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') settleIosViewport();
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', settleIosViewport);
   }
 
   applyTheme(uiState.theme);
