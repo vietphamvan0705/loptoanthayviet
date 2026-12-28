@@ -1108,3 +1108,235 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+
+/* =====================================================================
+   GIAO DIỆN MỚI #4: NGỌC LỤC BẢO · TỐI GIẢN iOS ([data-theme="minimal"])
+   Sạch thoáng, đầu thẻ sáng viền mảnh + vạch nhấn xanh ngọc, không nặng mắt
+   Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
+   ===================================================================== */
+[data-theme="minimal"] {
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --surface-2: #edf2ef;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.90);
+  --sidebar-bg: linear-gradient(180deg, #0b2e26 0%, #103f34 100%);
+  --ink: #0f1f1b;
+  --ink-2: #223530;
+  --ink-soft: #3a4f49;
+  --muted: #60756e;
+  --border: #d7e2dc;
+  --border-strong: #b9cac1;
+  --accent: #0d7a5f;
+  --accent-2: #119676;
+  --accent-hover: #0a634d;
+  --accent-soft: rgba(13, 122, 95, 0.11);
+  --accent-glow: rgba(13, 122, 95, 0.24);
+  --success: #0d7a5f;
+  --danger: #c81e4a;
+  --shadow-card: 0 2px 12px rgba(15, 31, 27, 0.045), 0 1px 2px rgba(15, 31, 27, 0.03);
+  --shadow-card-hover: 0 10px 24px -6px rgba(15, 31, 27, 0.09);
+}
+
+/* Khung thẻ bo mềm hơn kiểu iOS hiện đại */
+[data-theme="minimal"] .card-pro {
+  border-radius: 20px;
+  border-color: var(--border);
+  box-shadow: var(--shadow-card);
+}
+[data-theme="minimal"] .list-zone {
+  background: #eaf0ec;
+  border-radius: 16px;
+}
+[data-theme="minimal"] .list-card,
+[data-theme="minimal"] .att-card {
+  border-radius: 16px;
+  border-color: #d2dfd8;
+  box-shadow: 0 2px 8px rgba(15, 31, 27, 0.04);
+}
+
+/* Đầu thẻ tối giản: NỀN SÁNG SẠCH + vạch nhấn màu bên trái + chữ đậm sắc nét */
+[data-theme="minimal"] .card-head-soft,
+[data-theme="minimal"] .stu-card-head,
+[data-theme="minimal"] .att-card-head {
+  background: #f8fbf9 !important;
+  border-bottom: 1px solid #d9e5de !important;
+  border-left: 4px solid #0d7a5f;
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .card-head-emerald {
+  background: #f0f9f5 !important;
+  border-bottom: 1px solid #c2e5d6 !important;
+  border-left: 4px solid #0d7a5f;
+  color: #094a3a !important;
+}
+[data-theme="minimal"] .card-head-rose {
+  background: #fff5f6 !important;
+  border-bottom: 1px solid #f5cdd4 !important;
+  border-left: 4px solid #c81e4a;
+  color: #881337 !important;
+}
+[data-theme="minimal"] .card-head-amber {
+  background: #fffbf0 !important;
+  border-bottom: 1px solid #f1dfb2 !important;
+  border-left: 4px solid #b45309;
+  color: #78350f !important;
+}
+[data-theme="minimal"] .modal-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid #d9e5de !important;
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .modal-header h3 {
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .modal-header button {
+  color: #3a4f49 !important;
+  background: #edf2ef !important;
+}
+[data-theme="minimal"] .modal-header button:hover {
+  background: #dce5e0 !important;
+}
+
+/* Đảm bảo chữ trên đầu thẻ sáng của minimal luôn tối sắc nét */
+[data-theme="minimal"] .card-head-soft h1,
+[data-theme="minimal"] .card-head-soft h2,
+[data-theme="minimal"] .card-head-soft > span:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft > div > span:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-white:not(button):not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-slate-900:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-indigo-950:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-blue-950:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-slate-800:not([class*="bg-"]),
+[data-theme="minimal"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
+[data-theme="minimal"] .stu-card-head button.text-white,
+[data-theme="minimal"] .att-card-head .text-white:not(button):not([class*="bg-"]) {
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .card-head-emerald h2,
+[data-theme="minimal"] .card-head-emerald .text-emerald-950:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-emerald .text-white:not(button):not([class*="bg-"]) {
+  color: #094a3a !important;
+}
+[data-theme="minimal"] .card-head-rose h2,
+[data-theme="minimal"] .card-head-rose .text-rose-950:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-rose .text-white:not(button):not([class*="bg-"]) {
+  color: #881337 !important;
+}
+[data-theme="minimal"] .card-head-soft .text-sky-100,
+[data-theme="minimal"] .card-head-soft .text-sky-200,
+[data-theme="minimal"] .card-head-soft .text-blue-100,
+[data-theme="minimal"] .card-head-soft .text-slate-600:not([class*="bg-"]),
+[data-theme="minimal"] .card-head-soft .text-slate-500:not([class*="bg-"]),
+[data-theme="minimal"] .stu-card-head .text-blue-100,
+[data-theme="minimal"] .stu-card-head .text-sky-200 {
+  color: #4f665e !important;
+}
+[data-theme="minimal"] .card-head-emerald .text-emerald-100 {
+  color: #0d7a5f !important;
+}
+[data-theme="minimal"] .card-head-rose .text-rose-100 {
+  color: #be123c !important;
+}
+[data-theme="minimal"] .card-head-soft .section-title-accent,
+[data-theme="minimal"] .card-head-emerald .section-title-accent {
+  background: linear-gradient(180deg, #0d7a5f, #18a581) !important;
+}
+[data-theme="minimal"] .card-head-rose .section-title-accent {
+  background: linear-gradient(180deg, #be123c, #e11d48) !important;
+}
+
+/* Ô icon & badge bên trong đầu thẻ sáng của minimal */
+[data-theme="minimal"] .card-head-soft > span.bg-white,
+[data-theme="minimal"] .card-head-soft span[class*="bg-white/"],
+[data-theme="minimal"] .card-head-emerald span.bg-white,
+[data-theme="minimal"] .card-head-rose span.bg-white {
+  background: #e9f3ee !important;
+  border-color: #c7dfd4 !important;
+  color: #0d7a5f !important;
+}
+[data-theme="minimal"] .card-head-rose span.bg-white {
+  background: #ffeef0 !important;
+  border-color: #f5cdd4 !important;
+  color: #c81e4a !important;
+}
+[data-theme="minimal"] .card-head-soft .bg-white\/12,
+[data-theme="minimal"] .card-head-soft .bg-white\/15,
+[data-theme="minimal"] .card-head-soft .bg-white\/20,
+[data-theme="minimal"] .stu-card-head .bg-white\/20,
+[data-theme="minimal"] .att-card-head .bg-white\/20 {
+  background: #edf4f0 !important;
+  border-color: #cfe0d7 !important;
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .card-head-soft .bg-emerald-500\/20 {
+  background: #e7f6f0 !important;
+  border-color: #b7dfd0 !important;
+}
+[data-theme="minimal"] .card-head-soft .text-emerald-100,
+[data-theme="minimal"] .card-head-soft .text-emerald-200 {
+  color: #095c47 !important;
+}
+
+/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo */
+[data-theme="minimal"] .btn-primary {
+  background: linear-gradient(135deg, #0d7a5f 0%, #119676 100%) !important;
+  border-color: #0b6b53 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(13, 122, 95, 0.28);
+}
+[data-theme="minimal"] .ios-header {
+  background: rgba(255, 255, 255, 0.90);
+  border-bottom-color: #d7e2dc;
+}
+[data-theme="minimal"] .ios-tab-bar {
+  background: rgba(255, 255, 255, 0.94);
+  border-top-color: #d7e2dc;
+}
+[data-theme="minimal"] .ios-tab-btn.active {
+  color: #0d7a5f !important;
+}
+[data-theme="minimal"] .ios-tab-btn.active .ios-tab-icon-wrap {
+  background: rgba(13, 122, 95, 0.12) !important;
+}
+[data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
+[data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
+  background: #f0f5f2 !important;
+  border-bottom: 1px solid #d5e2db !important;
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
+  background: #fff1f3 !important;
+  border-bottom: 1px solid #f5cdd4 !important;
+  color: #9f1239 !important;
+}
+[data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] span {
+  color: #9f1239 !important;
+}
+[data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#0f6e56\] {
+  background: #e8f5ef !important;
+  border-bottom: 1px solid #bce0d1 !important;
+  color: #094a3a !important;
+}
+/* Thẻ Hero Tổng hợp & Hôm nay sang trọng trên nền sáng Ngọc Lục Bảo */
+[data-theme="minimal"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
+  background: linear-gradient(135deg, #0b4f41 0%, #0d7a5f 100%) !important;
+  border-color: #0a463a !important;
+}
+[data-theme="minimal"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
+  background: linear-gradient(135deg, #0d5c4c 0%, #117a65 100%) !important;
+  border-color: #0b4d40 !important;
+}
+[data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
+  background: #f0f5f2 !important;
+  border-bottom-color: #d5e2db !important;
+  color: #0f1f1b !important;
+}
+[data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] svg,
+[data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] i {
+  color: #0d7a5f !important;
+}
+[data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] span.bg-white\/18 {
+  background: #e2eee8 !important;
+  color: #094a3a !important;
+}

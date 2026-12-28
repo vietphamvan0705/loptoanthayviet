@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v127';
+  const APP_VERSION = 'v128';
   const uiState = {
     mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -77,8 +77,8 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'twilight' ? 'Xanh đêm dịu' : uiState.theme === 'warm' ? 'Giao diện kem' : 'Sáng cao cấp';
-    const themeIcon = uiState.theme === 'twilight' ? 'moon' : uiState.theme === 'warm' ? 'palette' : 'sun';
+    const themeLabel = uiState.theme === 'minimal' ? 'Ngọc tối giản' : uiState.theme === 'twilight' ? 'Nền tối OLED' : uiState.theme === 'warm' ? 'Kem ấm' : 'Sáng cao cấp';
+    const themeIcon = uiState.theme === 'minimal' ? 'sparkles' : uiState.theme === 'twilight' ? 'moon' : uiState.theme === 'warm' ? 'palette' : 'sun';
     const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
     const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
@@ -534,10 +534,52 @@
       return;
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
-      const order = ['hybrid', 'twilight', 'warm'];
-      const next = order[(order.indexOf(uiState.theme) + 1) % order.length];
-      applyTheme(next);
-      render();
+      const themes = [
+        { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Trắng ngọc & Xanh Navy (mặc định)', swatch: ['#e6edf6', '#1e3a5f', '#1d4ed8'] },
+        { id: 'minimal', name: 'Ngọc Lục Bảo · Tối giản', desc: 'Sáng thoáng kiểu iOS, không nặng đầu thẻ', swatch: ['#f3f6f4', '#ffffff', '#0d7a5f'] },
+        { id: 'warm', name: 'Kem ấm', desc: 'Tông giấy kem dịu mắt, nhấn hổ phách', swatch: ['#f7f3ec', '#fffdf9', '#b45309'] },
+        { id: 'twilight', name: 'Nền tối OLED', desc: 'Tương phản cao cho ban đêm', swatch: ['#030712', '#172235', '#2563eb'] }
+      ];
+      global.UI.openModal({
+        title: 'Chọn giao diện hiển thị',
+        size: 'sm',
+        bodyHtml: `
+          <div class="grid grid-cols-1 gap-2.5">
+            ${themes.map((t) => {
+              const active = uiState.theme === t.id;
+              return `
+                <button type="button" data-pick-theme="${t.id}"
+                  class="w-full p-3 rounded-2xl border text-left flex items-center gap-3 transition ${active ? 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-400'}">
+                  <div class="w-12 h-10 rounded-xl overflow-hidden border border-black/10 grid grid-cols-3 shrink-0 shadow-xs">
+                    <span style="background:${t.swatch[0]}"></span>
+                    <span style="background:${t.swatch[1]}"></span>
+                    <span style="background:${t.swatch[2]}"></span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold text-slate-900 truncate">${esc(t.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${esc(t.desc)}</div>
+                  </div>
+                  <span class="text-base font-bold ${active ? 'text-emerald-600' : 'text-slate-300'} shrink-0">${active ? '✓' : '○'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `,
+        footerHtml: `<button type="button" id="tp-close" class="btn-secondary">Đóng</button>`,
+        onMount: (root, close) => {
+          root.querySelector('#tp-close')?.addEventListener('click', close);
+          root.querySelectorAll('[data-pick-theme]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const next = b.dataset.pickTheme;
+              applyTheme(next);
+              close();
+              render();
+              const label = (themes.find((x) => x.id === next) || {}).name || next;
+              showToast(`Đã chuyển sang giao diện: ${label}`);
+            });
+          });
+        }
+      });
     } else if (act === 'logout') { global.Store.logout(); showToast('Đã đăng xuất.', 'info'); }
     else if (act === 'select-group') {
       uiState.mode = 'group';
