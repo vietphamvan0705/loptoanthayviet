@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v131';
+  const APP_VERSION = 'v132';
   const uiState = {
     mode: 'overview', // 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -77,8 +77,16 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'minimal' ? 'Ngọc tối giản' : uiState.theme === 'twilight' ? 'Nền tối OLED' : uiState.theme === 'warm' ? 'Kem ấm' : 'Sáng cao cấp';
-    const themeIcon = uiState.theme === 'minimal' ? 'sparkles' : uiState.theme === 'twilight' ? 'moon' : uiState.theme === 'warm' ? 'palette' : 'sun';
+    const themeLabel = uiState.theme === 'ios' ? 'Tối giản iPhone'
+      : uiState.theme === 'bank' ? 'Ngân hàng số'
+      : uiState.theme === 'minimal' ? 'Ngọc tối giản'
+      : uiState.theme === 'twilight' ? 'Nền tối OLED'
+      : uiState.theme === 'warm' ? 'Kem ấm' : 'Sáng cao cấp';
+    const themeIcon = uiState.theme === 'ios' ? 'smartphone'
+      : uiState.theme === 'bank' ? 'landmark'
+      : uiState.theme === 'minimal' ? 'sparkles'
+      : uiState.theme === 'twilight' ? 'moon'
+      : uiState.theme === 'warm' ? 'palette' : 'sun';
     const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
     const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
@@ -536,7 +544,9 @@
     else if (act === 'cycle-theme') {
       const themes = [
         { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Trắng ngọc & Xanh Navy (mặc định)', swatch: ['#e6edf6', '#1e3a5f', '#1d4ed8'] },
-        { id: 'minimal', name: 'Ngọc Lục Bảo · Tối giản', desc: 'Sáng thoáng kiểu iOS, không nặng đầu thẻ', swatch: ['#f3f6f4', '#ffffff', '#0d7a5f'] },
+        { id: 'ios', name: 'Tối giản iPhone', desc: 'Phẳng sạch kiểu Cài đặt Apple, siêu rõ', swatch: ['#f2f2f7', '#ffffff', '#007aff'] },
+        { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
+        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Đầu thẻ ngọc đậm, tương phản rõ', swatch: ['#cddad3', '#0b5d47', '#047857'] },
         { id: 'warm', name: 'Kem ấm', desc: 'Tông giấy kem dịu mắt, nhấn hổ phách', swatch: ['#f7f3ec', '#fffdf9', '#b45309'] },
         { id: 'twilight', name: 'Nền tối OLED', desc: 'Tương phản cao cho ban đêm', swatch: ['#030712', '#172235', '#2563eb'] }
       ];
