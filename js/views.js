@@ -3016,8 +3016,12 @@
             onConfirm: () => {
               global.Store.updateSessionInfo(sess.id, slotText, currentDateStr, lessonTopic, materialLink);
               global.Store.updateAttendance(sess.id, att, notified, flags);
-              close();
+              renderAbsentPanel(root);
               showToast('Đã lưu điểm danh & bài dạy!');
+              const panel = root.querySelector('#absent-zalo-panel');
+              if (panel && panel.scrollIntoView) {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
             }
           });
         });
