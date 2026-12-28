@@ -1115,18 +1115,18 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #dde5e0;
+  --bg: #cddad3;
   --surface: #ffffff;
-  --surface-2: #e3ebe6;
+  --surface-2: #e6eee9;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.94);
+  --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #06211b 0%, #0a332a 100%);
   --ink: #06130f;
   --ink-2: #122620;
   --ink-soft: #263f38;
   --muted: #3d544c;
-  --border: #9db3a8;
-  --border-strong: #7d998b;
+  --border: #7d998b;
+  --border-strong: #5c7a6b;
   --accent: #047857;
   --accent-2: #059669;
   --accent-hover: #065f46;
@@ -1134,73 +1134,68 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --accent-glow: rgba(4, 120, 87, 0.30);
   --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 4px 14px rgba(6, 19, 15, 0.08), 0 1px 2px rgba(6, 19, 15, 0.06);
-  --shadow-card-hover: 0 10px 24px -6px rgba(6, 19, 15, 0.14);
+  --shadow-card: 0 5px 16px rgba(6, 19, 15, 0.12), 0 1px 3px rgba(6, 19, 15, 0.08);
+  --shadow-card-hover: 0 12px 26px -6px rgba(6, 19, 15, 0.18);
 }
 
-/* Khung thẻ bo mềm hơn kiểu iOS hiện đại, viền rõ tách nền */
+/* Khung thẻ bo mềm, viền & bóng rõ ràng để tách hẳn từng khối trên nền */
 [data-theme="minimal"] .card-pro {
-  border-radius: 20px;
-  border-color: #9db3a8;
+  border-radius: 18px;
+  border-color: #7d998b;
   box-shadow: var(--shadow-card);
 }
 [data-theme="minimal"] .list-zone {
-  background: #cfdcd5;
-  border-radius: 16px;
+  background: #bfcfc6;
+  border-radius: 14px;
 }
 [data-theme="minimal"] .list-card,
 [data-theme="minimal"] .att-card {
-  border-radius: 16px;
-  border-color: #8ea89b;
-  box-shadow: 0 2px 8px rgba(6, 19, 15, 0.07);
+  border-radius: 14px;
+  border-color: #6f8c7d;
+  box-shadow: 0 3px 10px rgba(6, 19, 15, 0.10);
 }
 
-/* Đầu thẻ tối giản tương phản cao: nền ngọc rõ + vạch nhấn đậm + viền dưới rõ */
+/* Đầu thẻ PHỦ NGỌC LỤC BẢO ĐẬM — phân tách rõ rệt giữa tiêu đề và thân trắng */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
-[data-theme="minimal"] .att-card-head {
-  background: #e2eee8 !important;
-  border-bottom: 1px solid #9db8aa !important;
-  border-left: 4px solid #065f46;
-  color: #06130f !important;
+[data-theme="minimal"] .att-card-head,
+[data-theme="minimal"] .modal-header {
+  background: linear-gradient(135deg, #0b5d47 0%, #0f7b5e 100%) !important;
+  border-bottom: 1px solid #084736 !important;
+  border-left: none;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: #d3ede2 !important;
-  border-bottom: 1px solid #82bda5 !important;
-  border-left: 4px solid #047857;
-  color: #053d2e !important;
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  border-bottom: 1px solid #054433 !important;
+  border-left: none;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-rose {
-  background: #fde2e6 !important;
-  border-bottom: 1px solid #e4a3ae !important;
-  border-left: 4px solid #be123c;
-  color: #881337 !important;
+  background: linear-gradient(135deg, #881337 0%, #ad224b 100%) !important;
+  border-bottom: 1px solid #72102e !important;
+  border-left: none;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-amber {
-  background: #fdefc6 !important;
-  border-bottom: 1px solid #dcb865 !important;
-  border-left: 4px solid #b45309;
-  color: #713f12 !important;
-}
-[data-theme="minimal"] .modal-header {
-  background: #e2eee8 !important;
-  border-bottom: 1px solid #9db8aa !important;
-  border-left: 4px solid #065f46;
-  color: #06130f !important;
+  background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
+  border-bottom: 1px solid #78350f !important;
+  border-left: none;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .modal-header h3 {
-  color: #06130f !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .modal-header button {
-  color: #122620 !important;
-  background: #ffffff !important;
-  border: 1px solid #9db3a8;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 [data-theme="minimal"] .modal-header button:hover {
-  background: #d3e3db !important;
+  background: rgba(255, 255, 255, 0.28) !important;
 }
 
-/* Đảm bảo chữ trên đầu thẻ sáng của minimal luôn tối sắc nét */
+/* Chữ trắng sắc nét trên đầu thẻ Ngọc Lục Bảo đậm */
 [data-theme="minimal"] .card-head-soft h1,
 [data-theme="minimal"] .card-head-soft h2,
 [data-theme="minimal"] .card-head-soft > span:not([class*="bg-"]),
@@ -1212,18 +1207,14 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="minimal"] .card-head-soft .text-slate-800:not([class*="bg-"]),
 [data-theme="minimal"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
 [data-theme="minimal"] .stu-card-head button.text-white,
-[data-theme="minimal"] .att-card-head .text-white:not(button):not([class*="bg-"]) {
-  color: #0f1f1b !important;
-}
+[data-theme="minimal"] .att-card-head .text-white:not(button):not([class*="bg-"]),
 [data-theme="minimal"] .card-head-emerald h2,
 [data-theme="minimal"] .card-head-emerald .text-emerald-950:not([class*="bg-"]),
-[data-theme="minimal"] .card-head-emerald .text-white:not(button):not([class*="bg-"]) {
-  color: #094a3a !important;
-}
+[data-theme="minimal"] .card-head-emerald .text-white:not(button):not([class*="bg-"]),
 [data-theme="minimal"] .card-head-rose h2,
 [data-theme="minimal"] .card-head-rose .text-rose-950:not([class*="bg-"]),
 [data-theme="minimal"] .card-head-rose .text-white:not(button):not([class*="bg-"]) {
-  color: #881337 !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-soft .text-sky-100,
 [data-theme="minimal"] .card-head-soft .text-sky-200,
@@ -1231,114 +1222,109 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="minimal"] .card-head-soft .text-slate-600:not([class*="bg-"]),
 [data-theme="minimal"] .card-head-soft .text-slate-500:not([class*="bg-"]),
 [data-theme="minimal"] .stu-card-head .text-blue-100,
-[data-theme="minimal"] .stu-card-head .text-sky-200 {
-  color: #4f665e !important;
-}
-[data-theme="minimal"] .card-head-emerald .text-emerald-100 {
-  color: #0d7a5f !important;
+[data-theme="minimal"] .stu-card-head .text-sky-200,
+[data-theme="minimal"] .card-head-emerald .text-emerald-100,
+[data-theme="minimal"] .card-head-rose .text-rose-100 {
+  color: #d1fae5 !important;
 }
 [data-theme="minimal"] .card-head-rose .text-rose-100 {
-  color: #be123c !important;
+  color: #ffe4e6 !important;
 }
 [data-theme="minimal"] .card-head-soft .section-title-accent,
-[data-theme="minimal"] .card-head-emerald .section-title-accent {
-  background: linear-gradient(180deg, #0d7a5f, #18a581) !important;
-}
+[data-theme="minimal"] .card-head-emerald .section-title-accent,
 [data-theme="minimal"] .card-head-rose .section-title-accent {
-  background: linear-gradient(180deg, #be123c, #e11d48) !important;
+  background: linear-gradient(180deg, #a7f3d0, #ffffff) !important;
 }
 
-/* Ô icon & badge bên trong đầu thẻ sáng của minimal */
+/* Ô icon & badge bên trong đầu thẻ Ngọc Lục Bảo đậm */
 [data-theme="minimal"] .card-head-soft > span.bg-white,
 [data-theme="minimal"] .card-head-soft span[class*="bg-white/"],
 [data-theme="minimal"] .card-head-emerald span.bg-white,
 [data-theme="minimal"] .card-head-rose span.bg-white {
-  background: #e9f3ee !important;
-  border-color: #c7dfd4 !important;
-  color: #0d7a5f !important;
+  background: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  color: #065f46 !important;
 }
 [data-theme="minimal"] .card-head-rose span.bg-white {
-  background: #ffeef0 !important;
-  border-color: #f5cdd4 !important;
-  color: #c81e4a !important;
+  color: #9f1239 !important;
 }
 [data-theme="minimal"] .card-head-soft .bg-white\/12,
 [data-theme="minimal"] .card-head-soft .bg-white\/15,
 [data-theme="minimal"] .card-head-soft .bg-white\/20,
 [data-theme="minimal"] .stu-card-head .bg-white\/20,
 [data-theme="minimal"] .att-card-head .bg-white\/20 {
-  background: #edf4f0 !important;
-  border-color: #cfe0d7 !important;
-  color: #0f1f1b !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-soft .bg-emerald-500\/20 {
-  background: #e7f6f0 !important;
-  border-color: #b7dfd0 !important;
+  background: rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(167, 243, 208, 0.45) !important;
 }
 [data-theme="minimal"] .card-head-soft .text-emerald-100,
 [data-theme="minimal"] .card-head-soft .text-emerald-200 {
-  color: #095c47 !important;
+  color: #d1fae5 !important;
 }
 
 /* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo */
 [data-theme="minimal"] .btn-primary {
-  background: linear-gradient(135deg, #0d7a5f 0%, #119676 100%) !important;
-  border-color: #0b6b53 !important;
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  border-color: #054433 !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -2px rgba(13, 122, 95, 0.28);
+  box-shadow: 0 4px 12px -2px rgba(4, 120, 87, 0.32);
 }
 [data-theme="minimal"] .ios-header {
-  background: rgba(255, 255, 255, 0.90);
-  border-bottom-color: #d7e2dc;
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: #9db3a8;
 }
 [data-theme="minimal"] .ios-tab-bar {
-  background: rgba(255, 255, 255, 0.94);
-  border-top-color: #d7e2dc;
+  background: rgba(255, 255, 255, 0.96);
+  border-top-color: #9db3a8;
 }
 [data-theme="minimal"] .ios-tab-btn.active {
-  color: #0d7a5f !important;
+  color: #047857 !important;
 }
 [data-theme="minimal"] .ios-tab-btn.active .ios-tab-icon-wrap {
-  background: rgba(13, 122, 95, 0.12) !important;
+  background: rgba(4, 120, 87, 0.14) !important;
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
-  background: #f0f5f2 !important;
-  border-bottom: 1px solid #d5e2db !important;
-  color: #0f1f1b !important;
+  background: linear-gradient(135deg, #0b5d47 0%, #0f7b5e 100%) !important;
+  border-bottom: 1px solid #084736 !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
-  background: #fff1f3 !important;
-  border-bottom: 1px solid #f5cdd4 !important;
-  color: #9f1239 !important;
+  background: linear-gradient(135deg, #881337 0%, #ad224b 100%) !important;
+  border-bottom: 1px solid #72102e !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] span {
-  color: #9f1239 !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#0f6e56\] {
-  background: #e8f5ef !important;
-  border-bottom: 1px solid #bce0d1 !important;
-  color: #094a3a !important;
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  border-bottom: 1px solid #054433 !important;
+  color: #ffffff !important;
 }
-/* Thẻ Hero Tổng hợp & Hôm nay sang trọng trên nền sáng Ngọc Lục Bảo */
+/* Thẻ Hero Tổng hợp, Hôm nay & Ngày mai phân tách rõ rệt */
 [data-theme="minimal"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
-  background: linear-gradient(135deg, #0b4f41 0%, #0d7a5f 100%) !important;
-  border-color: #0a463a !important;
+  background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+  border-color: #053e2f !important;
 }
 [data-theme="minimal"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
-  background: linear-gradient(135deg, #0d5c4c 0%, #117a65 100%) !important;
-  border-color: #0b4d40 !important;
+  background: linear-gradient(135deg, #0b5244 0%, #0e7463 100%) !important;
+  border-color: #084035 !important;
 }
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
-  background: #f0f5f2 !important;
-  border-bottom-color: #d5e2db !important;
-  color: #0f1f1b !important;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+  border-bottom-color: #0b5c56 !important;
+  color: #ffffff !important;
 }
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] svg,
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] i {
-  color: #0d7a5f !important;
+  color: #ccfbf1 !important;
 }
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] span.bg-white\/18 {
-  background: #e2eee8 !important;
-  color: #094a3a !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
 }
