@@ -1003,7 +1003,7 @@
                         ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-bold">Sắp vào ca</span>'
                         : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
                 return `
-                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'}">
+                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'} ${(it.todaySession || it.offRecord) ? 'opacity-75' : ''}">
                     <div class="px-3.5 py-2 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1340,12 +1340,9 @@
         <!-- TÌNH HÌNH NHANH CÁC NHÓM LỚP -->
         <details data-details-key="ov-groups" open class="card-pro overflow-hidden group">
           <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="section-title-accent"></span>
-                <span class="text-sm font-bold text-slate-900 truncate">Nhóm lớp (${(stats.byGroup || []).length} nhóm · ${stats.activeStudents} HS)</span>
-              </div>
-              <div class="text-[11px] text-slate-600 mt-0.5 pl-3 truncate">Lịch học, sĩ số &amp; học phí</div>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="section-title-accent"></span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate">Nhóm lớp (${(stats.byGroup || []).length} nhóm · ${stats.activeStudents} HS)</span>
             </div>
             <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
             <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
@@ -3914,7 +3911,7 @@
                 <p class="text-[11px] text-sky-100 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
               </div>
             </div>
-            <button type="button" data-action="open-overview" class="hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Tổng hợp</button>
+            <button type="button" data-action="open-home" class="inline-flex items-center gap-1 h-8 px-2.5 sm:px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap">← Trang chủ</button>
           </div>
           <div class="p-2.5 sm:p-4 space-y-2.5 bg-white">
             <div class="grid grid-cols-3 gap-2">

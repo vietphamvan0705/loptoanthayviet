@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v138';
+  const APP_VERSION = 'v139';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -107,7 +107,7 @@
       <div class="min-h-dvh flex flex-col lg:flex-row">
         <!-- SIDEBAR DESKTOP XANH NAVY SANG TRỌNG -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
-          <button type="button" data-action="open-overview" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về tab Tổng hợp">
+          <button type="button" data-action="open-home" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về Trang chủ">
             <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
             <div class="min-w-0">
               <div class="font-extrabold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
@@ -195,7 +195,7 @@
         <!-- HEADER KÍNH MỜ GỌN CHO iPHONE / TABLET (TỐI ƯU iOS) -->
         <header class="lg:hidden sticky top-0 z-30 ios-header safe-top">
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <button type="button" data-action="open-overview" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về tab Tổng hợp">
+            <button type="button" data-action="open-home" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về Trang chủ">
               <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
               <div class="min-w-0">
                 <div class="font-extrabold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
