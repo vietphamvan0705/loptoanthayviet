@@ -6,9 +6,9 @@
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.92);
   --sidebar-bg: linear-gradient(180deg, #1b2f4d 0%, #243e63 100%);
-  --ink: #0b1220;
-  --ink-2: #243247;
-  --ink-soft: #334155;
+  --ink: #163a63;
+  --ink-2: #244b75;
+  --ink-soft: #365980;
   --muted: #475569;
   --border: #cbd6e6;
   --border-strong: #a7b8d0;
@@ -349,6 +349,17 @@ button.card-pro:active { transform: scale(0.985); }
 }
 [data-theme="twilight"] .theme-accent-text {
   color: #93c5fd !important;
+}
+
+/* Đổi chữ đen mặc định sang màu trầm đồng tông với từng giao diện sáng */
+html:not([data-theme="twilight"]) .text-slate-900,
+html:not([data-theme="twilight"]) .text-zinc-950,
+html:not([data-theme="twilight"]) .text-zinc-900 {
+  color: var(--ink);
+}
+html:not([data-theme="twilight"]) .text-slate-800,
+html:not([data-theme="twilight"]) .text-zinc-800 {
+  color: var(--ink-2);
 }
 
 /* Thanh chọn nhóm lớp trên tab Nhóm lớp: nền chuyển sắc rõ màu tách hẳn khỏi Hero */
@@ -1277,9 +1288,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #123d32 0%, #1b5446 100%);
-  --ink: #081c16;
-  --ink-2: #16332a;
-  --ink-soft: #2a4a41;
+  --ink: #114f41;
+  --ink-2: #1c6353;
+  --ink-soft: #2e7363;
   --muted: #45635a;
   --border: #bdd1c8;
   --border-strong: #9bb8ac;
@@ -1498,9 +1509,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #521828 0%, #6b2236 100%);
-  --ink: #1f0e13;
-  --ink-2: #361922;
-  --ink-soft: #522d38;
+  --ink: #5a1d2e;
+  --ink-2: #6e2b3e;
+  --ink-soft: #824052;
   --muted: #704b56;
   --border: #dbc8ce;
   --border-strong: #c4a9b2;
@@ -1538,9 +1549,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #2d2966 0%, #3d3885 100%);
-  --ink: #121029;
-  --ink-2: #24204d;
-  --ink-soft: #3d386e;
+  --ink: #2c2770;
+  --ink-2: #3c3685;
+  --ink-soft: #4f4a94;
   --muted: #5a5487;
   --border: #cecae6;
   --border-strong: #b1abd6;
@@ -1578,9 +1589,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #273242 0%, #374559 100%);
-  --ink: #0f172a;
-  --ink-2: #1e293b;
-  --ink-soft: #334155;
+  --ink: #253447;
+  --ink-2: #34475e;
+  --ink-soft: #475b73;
   --muted: #526073;
   --border: #cbd3de;
   --border-strong: #adb8c7;
@@ -1619,9 +1630,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #123e4f 0%, #175753 100%);
-  --ink: #0a1f24;
-  --ink-2: #16363d;
-  --ink-soft: #2a4e54;
+  --ink: #114b57;
+  --ink-2: #1d5d69;
+  --ink-soft: #2f6e78;
   --muted: #46686e;
   --border: #bdd4cf;
   --border-strong: #99bab3;
@@ -1810,9 +1821,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
   --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-  --ink: #0f172a;
-  --ink-2: #1e293b;
-  --ink-soft: #334155;
+  --ink: #163a63;
+  --ink-2: #244b75;
+  --ink-soft: #365980;
   --muted: #475569;
   --border: #b6c6db;
   --border-strong: #94a9c4;
