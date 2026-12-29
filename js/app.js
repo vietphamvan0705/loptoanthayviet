@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v185';
+  const APP_VERSION = 'v186';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -271,7 +271,7 @@
 
         <!-- NÚT LÊN ĐẦU TRANG (TỰ HIỆN KHI CUỘN SÂU) -->
         <button type="button" id="btn-scroll-top" data-action="scroll-top" aria-label="Lên đầu trang"
-          class="hidden fixed left-4 lg:left-auto lg:right-6 z-30 w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg border border-white/20 items-center justify-center active:scale-95 transition"
+          class="hidden fixed left-4 lg:left-auto lg:right-6 z-30 w-10 h-10 rounded-full theme-accent-btn shadow-lg border border-white/25 items-center justify-center active:scale-95 transition"
           style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
           <i data-lucide="arrow-up" class="w-4 h-4"></i>
         </button>
@@ -1040,7 +1040,8 @@
   window.addEventListener('scroll', () => {
     const b = document.getElementById('btn-scroll-top');
     if (!b) return;
-    const show = window.scrollY > 360;
+    const threshold = uiState.mode === 'search' ? 180 : 360;
+    const show = window.scrollY > threshold;
     b.classList.toggle('hidden', !show);
     b.classList.toggle('inline-flex', show);
   }, { passive: true });

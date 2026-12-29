@@ -2050,7 +2050,7 @@
       footerHtml: `
         <button type="button" id="ns-off-btn" class="mr-auto px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Báo nghỉ buổi</button>
         <button type="button" id="ns-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
-        <button type="button" id="ns-start" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Tạo buổi & Điểm danh</button>
+        <button type="button" id="ns-start" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Tạo buổi & Điểm danh</button>
       `,
       onMount: (root, close) => {
         const highlightSlot = (slotVal) => {
@@ -2164,7 +2164,7 @@
                 <span class="text-xs font-bold text-slate-600">Đến</span>
                 <input id="ts-new-end" type="time" value="11:30" required class="flex-1 px-2.5 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold tabular-nums" />
               </div>
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">+ Thêm</button>
+              <button type="submit" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold shrink-0">+ Thêm</button>
             </div>
           </form>
 
@@ -2399,7 +2399,7 @@
         <button type="button" id="sd-report" class="mr-auto px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">🖼 Ảnh phiếu báo</button>
         <button type="button" id="sd-qr" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100">VietQR</button>
         <button type="button" id="sd-fee" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Mức phí</button>
-        <button type="button" id="sd-edit" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Sửa TT</button>
+        <button type="button" id="sd-edit" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold">Sửa TT</button>
       `,
       onMount: (root) => {
         const bindToggle = () => {
@@ -2887,7 +2887,7 @@
                 <div class="p-2.5 bg-white flex items-center justify-between gap-2">
                   <div class="text-[11px] ${contacts.length > 0 ? 'text-slate-600' : 'text-amber-700 font-semibold'} truncate">Zalo: ${esc(contactHint)}</div>
                   <button type="button" data-send-zalo="${esc(st.id)}"
-                    class="w-[98px] h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center shrink-0 ${sent ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                    class="w-[98px] h-8 rounded-lg text-xs font-bold inline-flex items-center justify-center shrink-0 ${sent ? 'bg-emerald-100 text-emerald-800' : 'theme-accent-btn'}">
                     ${sent ? '✓ Đã báo PH' : 'Gửi Zalo PH'}
                   </button>
                 </div>
@@ -3345,7 +3345,7 @@
                       <div class="text-slate-600 font-medium">${esc(subDesc)}</div>
                       <div class="mt-0.5">Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b>${st.lastRemindedAt && !isToday ? ` · <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
                     </div>
-                    <button type="button" data-br-send="${esc(st.id)}" class="w-[92px] h-8 rounded-lg font-bold inline-flex items-center justify-center shrink-0 ${isToday ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+                    <button type="button" data-br-send="${esc(st.id)}" class="w-[92px] h-8 rounded-lg font-bold inline-flex items-center justify-center shrink-0 ${isToday ? 'bg-emerald-100 text-emerald-800' : 'theme-accent-btn'}">
                       ${isToday ? '✓ Nhắc lại' : 'Gửi Zalo'}
                     </button>
                   </div>
@@ -4323,7 +4323,10 @@
                 <button type="button" data-gsp-filter="active" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Đang học</button>
                 <button type="button" data-gsp-filter="owing" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Thiếu HP</button>
               </div>
-              <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500 truncate"></div>
+              <div class="flex items-center justify-between gap-2">
+                <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500 truncate"></div>
+                <button type="button" id="gsp-sort" class="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 shrink-0 whitespace-nowrap">Sắp: A–Z</button>
+              </div>
             </div>
           </div>
         </div>
@@ -4341,9 +4344,20 @@
     const resBox = root?.querySelector('#gsp-results');
     const metaEl = root?.querySelector('#gsp-meta');
     const filterWrap = root?.querySelector('#gsp-filters');
+    const sortBtn = root?.querySelector('#gsp-sort');
     if (!inp || !resBox || !metaEl) return;
     const allStudents = global.Store.data.students || [];
     let filterMode = (uiState && uiState.globalSearchFilter) || 'all';
+    const SORT_CYCLE = ['name', 'group', 'debt'];
+    const SORT_LABELS = { name: 'Sắp: A–Z', group: 'Sắp: Nhóm', debt: 'Sắp: Nợ nhiều' };
+    let sortMode = (uiState && uiState.globalSearchSort) || 'name';
+    const syncSortBtn = () => {
+      if (sortBtn) sortBtn.textContent = SORT_LABELS[sortMode] || 'Sắp: A–Z';
+    };
+    const getGivenName = (full) => {
+      const parts = String(full || '').trim().split(/\s+/);
+      return parts.length ? parts[parts.length - 1] : '';
+    };
 
     const syncFilterBtns = () => {
       if (!filterWrap) return;
@@ -4408,12 +4422,27 @@
         if (filterMode === 'owing') return s.status === 'active' && global.Store.getStudentTuitionSummary(s).remaining > 0;
         return true;
       });
-      const matched = !q
+      const matchedRaw = !q
         ? byStatus
         : byStatus.filter((s) => {
             const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
             return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
           });
+      const matched = matchedRaw.slice().sort((a, b) => {
+        if (sortMode === 'group') {
+          const gc = String(a.groupCode || '').localeCompare(String(b.groupCode || ''), 'vi');
+          if (gc !== 0) return gc;
+        } else if (sortMode === 'debt') {
+          const da = a.status === 'active' ? (global.Store.getStudentTuitionSummary(a).remaining || 0) : -1;
+          const db = b.status === 'active' ? (global.Store.getStudentTuitionSummary(b).remaining || 0) : -1;
+          if (db !== da) return db - da;
+        }
+        const na = getGivenName(a.fullName).localeCompare(getGivenName(b.fullName), 'vi');
+        if (na !== 0) return na;
+        return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'vi');
+      });
+      if (uiState) uiState.globalSearchSort = sortMode;
+      syncSortBtn();
       const modeLbl = filterMode === 'active' ? 'đang học' : filterMode === 'owing' ? 'thiếu HP' : '';
       metaEl.textContent = q
         ? `Tìm thấy ${matched.length} HS${modeLbl ? ` (${modeLbl})` : ''} khớp "${rawQ}"`
@@ -4433,11 +4462,11 @@
             <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-white hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
-                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
+                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
                 <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                 ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
               </div>
-              <span class="text-[10px] font-mono text-blue-100 shrink-0">${esc(s.studentCode || '')}</span>
+              <span class="text-[10px] font-mono text-blue-100 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
             </div>
             <div class="p-2.5 space-y-2 bg-white">
               <div class="text-[11px] text-slate-600 tabular-nums">
@@ -4521,6 +4550,11 @@
       }
     }, { passive: true });
     inp.addEventListener('input', renderResults);
+    sortBtn?.addEventListener('click', () => {
+      const nextIdx = (SORT_CYCLE.indexOf(sortMode) + 1) % SORT_CYCLE.length;
+      sortMode = SORT_CYCLE[nextIdx];
+      renderResults();
+    });
     const syncFixedOffset = () => {
       if (window.innerWidth >= 1024) return;
       const head = root.querySelector('.gsp-fixed-head');
@@ -5448,7 +5482,7 @@
                 <input id="mp-new-othnote" placeholder="Tên phí khác (VD: Sách bài tập, Đề cương, Điện nước...)" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs" />
               </div>
               <div class="col-span-2 sm:col-span-3">
-                <button type="submit" class="w-full py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">+ Thêm đợt</button>
+                <button type="submit" class="w-full py-1.5 rounded-lg theme-accent-btn text-xs font-bold">+ Thêm đợt</button>
               </div>
             </div>
             <div id="mp-new-preview" class="text-[11px] font-bold text-blue-800">
@@ -5691,7 +5725,7 @@
           <div id="sfc-preview" class="p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1"></div>
         </form>
       `,
-      footerHtml: `<button type="button" id="sfc-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="sfc-save" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lưu</button>`,
+      footerHtml: `<button type="button" id="sfc-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="sfc-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu</button>`,
       onMount: (root, close) => {
         const update = () => {
           const fd = new FormData(root.querySelector('#sfc-form'));
@@ -6383,7 +6417,7 @@
       footerHtml: `
         ${global.Store.isAdmin() ? '<button type="button" id="st-del" class="mr-auto px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Xóa HS</button>' : ''}
         <button type="button" id="st-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
-        <button type="button" id="st-save" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lưu hồ sơ</button>
+        <button type="button" id="st-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu hồ sơ</button>
       `,
       onMount: (root, close) => {
         root.querySelector('#st-cancel')?.addEventListener('click', close);
@@ -11042,8 +11076,8 @@
       return `
         <div class="space-y-3.5 text-xs">
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold gap-1">
-            <button type="button" data-lp-tab="device" class="px-3 py-1.5 rounded-lg ${activeTab === 'device' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">📱 Bật &amp; Test trên iPhone</button>
-            <button type="button" data-lp-tab="server" class="px-3 py-1.5 rounded-lg ${activeTab === 'server' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'}">☁ Chạy tự động 24/7 (Supabase)</button>
+            <button type="button" data-lp-tab="device" class="px-3 py-1.5 rounded-lg ${activeTab === 'device' ? 'theme-accent-btn shadow-xs' : 'text-slate-600'}">📱 Bật &amp; Test trên iPhone</button>
+            <button type="button" data-lp-tab="server" class="px-3 py-1.5 rounded-lg ${activeTab === 'server' ? 'theme-accent-btn shadow-xs' : 'text-slate-600'}">☁ Chạy tự động 24/7 (Supabase)</button>
           </div>
 
           ${activeTab === 'device' ? `
