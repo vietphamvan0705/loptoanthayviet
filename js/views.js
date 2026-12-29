@@ -6000,7 +6000,9 @@
           const qrUrl = b ? buildVietQrUrl(b, amt, info) : '';
           if (!qrUrl) return showToast('Chưa có thông tin ngân hàng VietQR.', 'error');
           const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
-          const msg = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, qrUrl, unpaidPeriods);
+          const msgRaw = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, '', unpaidPeriods);
+          // Đã gửi kèm ảnh PNG mã QR nên lược bỏ dòng link ảnh QR thừa trong tin nhắn
+          const msg = msgRaw.replace(/\n?\s*[-•*]?\s*Mã QR thanh toán\s*:.*(?:\r?\n)?/gi, '\n').replace(/\n{3,}/g, '\n\n').trim();
           const safeName = `VietQR-${removeDiacritics(st.fullName || 'hoc-sinh').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
           const blob = cachedQrBlob;
           if (!blob) {
