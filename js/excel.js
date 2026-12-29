@@ -141,7 +141,7 @@
     if (global.ExcelJS) {
       try {
         const wb = new global.ExcelJS.Workbook();
-        wb.creator = 'Toán Thầy Việt';
+        wb.creator = 'HKD DICH VU GIAO DUC THAO VIET';
         wb.created = d;
 
         const targetGroups = groupCodeFilter
@@ -521,7 +521,7 @@
     if (global.ExcelJS) {
       try {
         const wb = new global.ExcelJS.Workbook();
-        wb.creator = 'Toán Thầy Việt';
+        wb.creator = 'HKD DICH VU GIAO DUC THAO VIET';
         const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
         buildStyledSheet(
           wb,

@@ -2681,7 +2681,7 @@
                 y += sh + 16;
               });
             }
-            drawPosterFooter(ctx, W, H, th, 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!');
+            drawPosterFooter(ctx, W, H, th, 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!');
           }
         });
       });
@@ -4206,7 +4206,7 @@
           const ctx = initHiDpiCanvas(canvas, W, H);
           drawPosterHeader(ctx, W, th, {
             badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
-            title: 'THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT',
+            title: 'THỜI KHÓA BIỂU TUẦN — HKD DICH VU GIAO DUC THAO VIET',
             subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
             height: 126
           });
@@ -4248,7 +4248,7 @@
           };
           days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
           days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
-          drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`);
+          drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — HKD DICH VU GIAO DUC THAO VIET`);
         }
       });
     });
@@ -4271,7 +4271,7 @@
       const html = `
         <div class="doc-head">
           <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
-          <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+          <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
         </div>
         <table>
           <thead><tr>${days.map((d) => `<th style="width:14.28%">${esc(d.label)}<br><small>${esc(d.dateText)}</small></th>`).join('')}</tr></thead>
@@ -4775,7 +4775,7 @@
               const ctx = initHiDpiCanvas(canvas, W, H);
               drawPosterHeader(ctx, W, th, {
                 badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
-                title: 'THỜI KHÓA BIỂU TUẦN — TOÁN THẦY VIỆT',
+                title: 'THỜI KHÓA BIỂU TUẦN — HKD DICH VU GIAO DUC THAO VIET',
                 subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
                 height: 126
               });
@@ -4825,7 +4825,7 @@
 
               days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
               days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
-              drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — Toán Thầy Việt`);
+              drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — HKD DICH VU GIAO DUC THAO VIET`);
             }
           });
         });
@@ -4834,7 +4834,7 @@
           const html = `
             <div class="doc-head">
               <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
-              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <table>
               <thead>
@@ -6029,7 +6029,7 @@
             ctx.fillStyle = 'rgba(255,255,255,0.88)';
             ctx.font = `600 20px ${FONT_STACK}`;
             ctx.textAlign = 'left';
-            ctx.fillText('TOÁN THẦY VIỆT · THÔNG BÁO HỌC PHÍ', PAD, 50);
+            ctx.fillText('HKD DICH VU GIAO DUC THAO VIET · THÔNG BÁO HỌC PHÍ', PAD, 50);
 
             ctx.fillStyle = '#ffffff';
             ctx.font = `700 34px ${FONT_STACK}`;
@@ -6973,7 +6973,7 @@
                 ctx.fillText(scStr, cx + colW - 70, ry + 22);
               });
 
-              drawPosterFooter(ctx, W, H, th, 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!');
+              drawPosterFooter(ctx, W, H, th, 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!');
             }
           });
         });
@@ -6985,7 +6985,7 @@
           const html = `
             <div class="doc-head">
               <h1>BẢNG ĐIỂM KIỂM TRA — ${esc(grp.name.toUpperCase())}${title ? ` (${esc(title)})` : ''}</h1>
-              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Điểm TB: <b>${avg1}</b> · Ngày in: ${esc(isoToVN(isoToday(0)))}</p>
+              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Điểm TB: <b>${avg1}</b> · Ngày in: ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <table>
               <thead>
@@ -7922,7 +7922,7 @@
           const html = `
             <div class="doc-head">
               <h1>THỐNG KÊ CÁC BUỔI HỌC — ${esc(grp.name.toUpperCase())}</h1>
-              <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Lịch: ${esc(grp.scheduleLabel || '—')} · Cập nhật: ${esc(isoToVN(isoToday(0)))}</p>
+              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Lịch: ${esc(grp.scheduleLabel || '—')} · Cập nhật: ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <p style="margin:0 0 12px;font-size:13px"><b>Tổng quan:</b> Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi · Còn lại: ${totalLeft} buổi</p>
             ${chosen.map((bk) => `
@@ -10207,7 +10207,7 @@
                 drawPosterHeader(ctx, W, th, {
                   badge: 'TỔNG KẾT HOẠT ĐỘNG THÁNG',
                   title: `BÁO CÁO ${mObj.label.toUpperCase()}`,
-                  subtitle: `Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`,
+                  subtitle: `HKD DICH VU GIAO DUC THAO VIET  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`,
                   height: 130
                 });
 
@@ -10253,7 +10253,7 @@
                   });
                 }
 
-                drawPosterFooter(ctx, W, H, th, 'Báo cáo tổng kết — Toán Thầy Việt');
+                drawPosterFooter(ctx, W, H, th, 'Báo cáo tổng kết — HKD DICH VU GIAO DUC THAO VIET');
               }
             });
           });
@@ -10263,7 +10263,7 @@
             const html = `
               <div class="doc-head">
                 <h1>BÁO CÁO TỔNG KẾT ${esc(mObj.label.toUpperCase())}</h1>
-                <p>Toán Thầy Việt · Năm học ${esc(global.Store.data.termName)} · Ngày xuất: ${esc(isoToVN(isoToday(0)))}</p>
+                <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Ngày xuất: ${esc(isoToVN(isoToday(0)))}</p>
               </div>
               <table>
                 <thead><tr><th style="text-align:left">Chỉ tiêu</th><th style="text-align:right">Kết quả</th></tr></thead>
@@ -10447,7 +10447,7 @@
               drawPosterHeader(ctx, W, th, {
                 badge: mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC',
                 title: grp.name.toUpperCase(),
-                subtitle: `Toán Thầy Việt  ·  Năm học ${global.Store.data.termName}`,
+                subtitle: `HKD DICH VU GIAO DUC THAO VIET  ·  Năm học ${global.Store.data.termName}`,
                 height: 136
               });
 
@@ -10650,7 +10650,7 @@
     }
   }
 
-  function drawPosterHeader(ctx, W, th, { badge = 'TOÁN THẦY VIỆT', title = '', subtitle = '', height = 132 } = {}) {
+  function drawPosterHeader(ctx, W, th, { badge = 'HKD DICH VU GIAO DUC THAO VIET', title = '', subtitle = '', height = 132 } = {}) {
     ctx.save();
     const grad = ctx.createLinearGradient(0, 0, W, height);
     grad.addColorStop(0, th.grad1);
@@ -10723,10 +10723,10 @@
     ctx.stroke();
     ctx.fillStyle = '#64748b';
     ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(text || 'Toán Thầy Việt — Kính gửi Quý phụ huynh & các em học sinh!', 36, H - 18);
+    ctx.fillText(text || 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!', 36, H - 18);
     ctx.fillStyle = th.accent;
     ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
-    const tag = 'Toán Thầy Việt';
+    const tag = 'HKD DICH VU GIAO DUC THAO VIET';
     const tw = ctx.measureText(tag).width;
     ctx.fillText(tag, W - 36 - tw, H - 18);
     ctx.restore();
