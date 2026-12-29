@@ -992,9 +992,16 @@
                       : isUpcoming
                         ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-bold">Sắp vào ca</span>'
                         : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
+                const slotHeadCls = it.todaySession
+                  ? 'today-slot-head-done'
+                  : it.offRecord
+                    ? 'today-slot-head-off'
+                    : isLive
+                      ? 'today-slot-head-live'
+                      : 'today-slot-head-default';
                 return `
-                  <div class="rounded-2xl bg-white text-slate-900 shadow-sm overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'} ${(it.todaySession || it.offRecord) ? 'opacity-75' : ''}">
-                    <div class="px-3.5 py-2 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2">
+                  <div class="rounded-2xl today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'} ${(it.todaySession || it.offRecord) ? 'opacity-80' : ''}">
+                    <div class="px-3.5 py-2 ${slotHeadCls} border-b border-slate-200/80 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
                         <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 hover:text-indigo-600 truncate">${esc(it.group.name)}</button>
@@ -1036,7 +1043,7 @@
             <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
           </summary>
           ${sortedTomorrow.length > 0 ? `
-            <div class="p-2.5 sm:p-4 bg-sky-50/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="p-2.5 sm:p-4 bg-slate-50/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedTomorrow.map((it) => {
                 const [stM] = parseRangeMin(it.defaultSlot);
                 const shiftTag = stM < 12 * 60

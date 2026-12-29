@@ -396,6 +396,55 @@ button.card-pro:active { transform: scale(0.985); }
 [data-theme="twilight"] .home-soft-head {
   background: linear-gradient(90deg, #1b2a44 0%, #162236 60%, #121c2e 100%) !important;
 }
+
+/* Thẻ từng ca trong khối Hôm nay: nổi bật & pha sắc nhẹ theo trạng thái ca */
+.today-slot-card {
+  background: #fffef9;
+  box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.22);
+}
+[data-theme="twilight"] .today-slot-card {
+  background: #1d2b45 !important;
+  border-color: #475569 !important;
+}
+.today-slot-head-default {
+  background: linear-gradient(90deg, #e5effb 0%, #f3f8fe 100%);
+}
+[data-theme="moc89"] .today-slot-head-default {
+  background: linear-gradient(90deg, #dff3ee 0%, #f1faf8 100%);
+}
+[data-theme="minimal"] .today-slot-head-default {
+  background: linear-gradient(90deg, #e0f4ed 0%, #f2faf7 100%);
+}
+[data-theme="burgundy"] .today-slot-head-default {
+  background: linear-gradient(90deg, #f8e7ec 0%, #fcf3f5 100%);
+}
+[data-theme="royal"] .today-slot-head-default {
+  background: linear-gradient(90deg, #ebe9fb 0%, #f6f5fe 100%);
+}
+[data-theme="graphite"] .today-slot-head-default {
+  background: linear-gradient(90deg, #e6ebf2 0%, #f3f6fa 100%);
+}
+[data-theme="twilight"] .today-slot-head-default {
+  background: linear-gradient(90deg, #253759 0%, #1d2b45 100%) !important;
+}
+.today-slot-head-live {
+  background: linear-gradient(90deg, #fef0c7 0%, #fff9e6 100%);
+}
+[data-theme="twilight"] .today-slot-head-live {
+  background: linear-gradient(90deg, #423212 0%, #2e2412 100%) !important;
+}
+.today-slot-head-done {
+  background: linear-gradient(90deg, #dcf5e8 0%, #effbf4 100%);
+}
+[data-theme="twilight"] .today-slot-head-done {
+  background: linear-gradient(90deg, #103b2c 0%, #132d26 100%) !important;
+}
+.today-slot-head-off {
+  background: linear-gradient(90deg, #fce7ec 0%, #fff4f6 100%);
+}
+[data-theme="twilight"] .today-slot-head-off {
+  background: linear-gradient(90deg, #441624 0%, #2e1520 100%) !important;
+}
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
 .card-head-emerald h2, .card-head-emerald p,
 .card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3,
