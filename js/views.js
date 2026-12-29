@@ -4305,7 +4305,7 @@
                   <i data-lucide="search" class="w-3.5 h-3.5"></i>
                 </span>
                 <div class="min-w-0 flex items-baseline gap-2">
-                  <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">Tìm học sinh</h1>
+                  <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">Tất cả học sinh</h1>
                   <span class="text-[11px] text-sky-100 shrink-0">(${total} HS)</span>
                 </div>
               </div>
@@ -4370,7 +4370,7 @@
         return true;
       });
       const matched = !q
-        ? (filterMode === 'all' ? byStatus.slice(0, 20) : byStatus)
+        ? byStatus
         : byStatus.filter((s) => {
             const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
             return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
@@ -4379,13 +4379,13 @@
       metaEl.textContent = q
         ? `Tìm thấy ${matched.length} HS${modeLbl ? ` (${modeLbl})` : ''} khớp "${rawQ}"`
         : filterMode === 'all'
-          ? `Hiện 20/${allStudents.length} HS · Gõ để tìm toàn bộ`
+          ? `Hiển thị đầy đủ ${matched.length} HS`
           : `Đang lọc: ${matched.length} HS (${modeLbl})`;
       if (matched.length === 0) {
         resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
         return;
       }
-      resBox.innerHTML = matched.slice(0, 50).map((s) => {
+      resBox.innerHTML = matched.map((s) => {
         const sum = global.Store.getStudentTuitionSummary(s);
         const dropped = s.status === 'dropped';
         const zaloCnt = global.Store.getStudentZaloContacts(s).length;

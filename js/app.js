@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v178';
+  const APP_VERSION = 'v179';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -145,7 +145,7 @@
           <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             <div class="space-y-1">
               <button data-action="open-global-search" class="nav-item sidebar-search mb-2">
-                <span class="inline-flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tìm HS nhanh...</span>
+                <span class="inline-flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tất cả HS</span>
                 <span class="text-[10px] font-mono sidebar-kbd px-1.5 py-0.5 rounded">Ctrl K</span>
               </button>
               <button data-action="open-home" class="nav-item ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
@@ -292,7 +292,7 @@
           </button>
           <button type="button" data-action="open-global-search" class="ios-tab-btn ${uiState.mode === 'search' ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="search" class="w-[18px] h-[18px]"></i></span>
-            <span>Tìm HS</span>
+            <span>Tất cả HS</span>
           </button>
           <button type="button" data-action="open-settings" class="ios-tab-btn ${uiState.mode === 'settings' ? 'active' : ''}">
             <span class="ios-tab-icon-wrap"><i data-lucide="settings" class="w-[18px] h-[18px]"></i></span>
