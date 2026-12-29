@@ -5992,26 +5992,30 @@
           return msgRaw
             .replace(/\n?\s*[-•*]?\s*Mã QR thanh toán\s*:.*(?:\r?\n)?/gi, '\n')
             .replace(/https?:\/\/img\.vietqr\.io\S*/gi, '')
+            // Tách tên chủ TK dài sang dòng riêng cho gọn, dễ đọc trên phiếu
+            .replace(/^(\s*[-•*]?\s*Số tài khoản\s*:\s*[^\n(]+?)\s*\(\s*([^-\n)]+?)\s*-\s*([^\n)]+?)\s*\)\s*$/gim, '$1 ($2)\n- Chủ tài khoản: $3')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
         };
-        const wrapCanvasText = (ctx, text, maxWidth) => {
+        const wrapCanvasStyledLines = (ctx, text, maxWidth, styleFn) => {
           const out = [];
           const paras = String(text || '').split(/\r?\n/);
           for (const para of paras) {
-            if (!para.trim()) { out.push(''); continue; }
+            if (!para.trim()) { out.push({ text: '', style: null }); continue; }
+            const stInfo = styleFn(para);
+            ctx.font = stInfo.font;
             const words = para.split(/\s+/);
             let line = '';
             for (const w of words) {
               const test = line ? `${line} ${w}` : w;
               if (ctx.measureText(test).width > maxWidth && line) {
-                out.push(line);
+                out.push({ text: line, style: stInfo });
                 line = w;
               } else {
                 line = test;
               }
             }
-            if (line) out.push(line);
+            if (line) out.push({ text: line, style: stInfo });
           }
           return out;
         };
@@ -6027,9 +6031,23 @@
 
             const measureCv = document.createElement('canvas');
             const mCtx = measureCv.getContext('2d');
-            mCtx.font = `600 21.5px ${FONT_STACK}`;
+            const getParaStyle = (para) => {
+              const lower = para.toLowerCase();
+              if (lower.includes('tổng số tiền cần nộp')) {
+                return { font: `700 22.5px ${FONT_STACK}`, color: acc1 };
+              }
+              if (
+                lower.includes('thông tin chuyển khoản')
+                || lower.includes('số tài khoản:')
+                || lower.includes('chủ tài khoản:')
+                || lower.includes('nội dung chuyển khoản:')
+              ) {
+                return { font: `700 21px ${FONT_STACK}`, color: '#0f172a' };
+              }
+              return { font: `500 21.5px ${FONT_STACK}`, color: '#1e293b' };
+            };
             const maxTextW = W - PAD * 2 - 44;
-            const wrapped = wrapCanvasText(mCtx, msgText, maxTextW);
+            const wrapped = wrapCanvasStyledLines(mCtx, msgText, maxTextW, getParaStyle);
             const lineH = 33;
             const headerH = 122;
             const msgPadY = 24;
@@ -6101,24 +6119,11 @@
             ctx.stroke();
 
             let ty = msgY + msgPadY + 22;
-            for (const line of wrapped) {
-              if (line) {
-                const lower = line.toLowerCase();
-                if (lower.includes('tổng số tiền cần nộp')) {
-                  ctx.fillStyle = acc1;
-                  ctx.font = `700 22.5px ${FONT_STACK}`;
-                } else if (
-                  lower.includes('thông tin chuyển khoản')
-                  || lower.includes('số tài khoản:')
-                  || lower.includes('nội dung chuyển khoản:')
-                ) {
-                  ctx.fillStyle = '#0f172a';
-                  ctx.font = `700 21px ${FONT_STACK}`;
-                } else {
-                  ctx.fillStyle = '#1e293b';
-                  ctx.font = `500 21.5px ${FONT_STACK}`;
-                }
-                ctx.fillText(line, msgX + 22, ty);
+            for (const item of wrapped) {
+              if (item.text && item.style) {
+                ctx.fillStyle = item.style.color;
+                ctx.font = item.style.font;
+                ctx.fillText(item.text, msgX + 22, ty);
               }
               ty += lineH;
             }
