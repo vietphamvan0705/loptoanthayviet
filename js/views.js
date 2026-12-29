@@ -1091,7 +1091,7 @@
           </div>
 
           ${selBundle.items.length > 0 ? `
-            <div class="p-2.5 sm:p-3.5 bg-white grid ${gridByCount(selBundle.items.length)} gap-2.5">
+            <div class="p-2.5 sm:p-4 list-zone rounded-t-none grid ${gridByCount(selBundle.items.length)} gap-3">
               ${selBundle.items.map((it) => {
                 const [stM, enM] = parseRangeMin(it.defaultSlot);
                 const isTodayView = selectedOffset === 0;
@@ -1125,7 +1125,7 @@
                   ? `Bài dạy: ${it.todaySession.lessonTopic}`
                   : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
                 return `
-                  <div class="rounded-xl today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200/90'} ${(it.todaySession || it.offRecord) ? 'opacity-85' : ''}">
+                  <div style="border-left: 4px solid ${it.group.color};" class="rounded-xl today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-300/80'} shadow-sm ${(it.todaySession || it.offRecord) ? 'opacity-85' : ''}">
                     <div class="px-3.5 py-2 ${slotHeadCls} border-b border-slate-200/80 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1140,15 +1140,15 @@
                           ${prep.periodText ? `<div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(prep.periodText)}</div>` : ''}
                           ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                         </div>
-                        <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[178px]' : 'grid-cols-2 w-[166px]'} gap-1.5 shrink-0">
+                        <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[192px]' : 'grid-cols-2 w-[184px]'} gap-1.5 shrink-0">
                           ${it.todaySession
                             ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
                             : it.offRecord
                               ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="col-span-2 h-8 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Chi tiết nghỉ</button>`
                               : selectedOffset === 0
                                 ? `
-                                  <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này">Nghỉ</button>
-                                  <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
+                                  <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này">Nghỉ</button>
+                                  <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
                                 `
                                 : selectedOffset > 0
                                   ? `
@@ -1171,10 +1171,9 @@
           ` : `<div class="p-4 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`}
         </div>
 
-        <!-- KHUNG 2: LỊCH SẮP TỚI (CHỈ HIỆN KHI ĐANG ĐỨNG Ở HÔM NAY) -->
+        <!-- KHUNG 2: NGÀY MAI (TÁCH RIÊNG KHỎI LỊCH 7 NGÀY TỚI, CHỈ HIỆN KHI ĐANG ĐỨNG Ở HÔM NAY) -->
         ${selectedOffset === 0 ? `
-        <div class="card-pro overflow-hidden divide-y divide-slate-200">
-          <details data-details-key="ov-tomorrow-v2" open class="group">
+          <details data-details-key="ov-tomorrow-v2" open class="card-pro overflow-hidden group">
             <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900 min-w-0">
                 <i data-lucide="bell-ring" class="w-4 h-4 theme-accent-text shrink-0"></i>
@@ -1184,7 +1183,7 @@
               <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             ${tomorrowBundle.items.length > 0 ? `
-              <div class="p-2.5 sm:p-3.5 bg-slate-50/80 grid ${gridByCount(tomorrowBundle.items.length)} gap-2">
+              <div class="p-2.5 sm:p-3.5 list-zone rounded-t-none grid ${gridByCount(tomorrowBundle.items.length)} gap-3">
                 ${tomorrowBundle.items.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
                   const shiftTag = stM < 12 * 60
@@ -1195,7 +1194,7 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'} text-slate-900 border transition flex items-center justify-between gap-2 text-xs">
+                    <div style="border-left: 4px solid ${it.group.color};" class="px-3.5 py-3 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-300/80'} text-slate-900 border shadow-xs transition flex items-center justify-between gap-2.5 text-xs">
                       <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
                         <div class="flex items-center gap-1.5 min-w-0">
                           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1223,7 +1222,7 @@
           </details>
 
           ${totalUpcoming > 0 ? `
-            <details data-details-key="ov-week-upcoming" class="group">
+            <details data-details-key="ov-week-upcoming" class="card-pro overflow-hidden group">
               <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <i data-lucide="calendar-days" class="w-4 h-4 theme-accent-text shrink-0"></i>
@@ -1232,16 +1231,16 @@
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 group-open:hidden">Mở ▾</span>
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
               </summary>
-              <div class="p-2.5 sm:p-3 list-zone rounded-none space-y-2.5">
+              <div class="p-2.5 sm:p-3.5 list-zone rounded-t-none space-y-3">
                 ${upcomingDays.map((ud) => `
-                  <div class="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
-                    <div class="px-3 py-1.5 today-slot-head-default border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <div class="rounded-xl border border-slate-300/80 bg-white overflow-hidden shadow-xs">
+                    <div class="px-3.5 py-2 today-slot-head-default border-b border-slate-200/80 flex items-center justify-between gap-2">
                       <span class="text-xs font-bold text-slate-900 truncate">${esc(ud.dayLabel)} · ${esc(ud.dateVN)}</span>
                       <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
                     </div>
-                    <div class="p-2 grid ${gridByCount(ud.items.length)} gap-1.5 bg-white">
+                    <div class="p-2.5 grid ${gridByCount(ud.items.length)} gap-2.5 bg-white">
                       ${ud.items.map((it) => `
-                        <div class="px-2.5 py-2 rounded-lg ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-200/90'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
+                        <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2.5 rounded-lg ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-300/80'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
                           <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
                             <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
@@ -1258,7 +1257,6 @@
               </div>
             </details>
           ` : ''}
-        </div>
         ` : ''}
 
         <!-- CUỐI TRANG CHỦ: 2 NÚT TKB ĐỒNG MÀU GỌN NHẸ -->
@@ -1748,8 +1746,8 @@
         </div>
 
         <!-- 2. DỮ LIỆU, EXCEL, CLOUD & NĂM HỌC -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-          <div class="card-pro overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <div class="card-pro overflow-hidden flex flex-col">
             <div class="card-head-emerald flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-white border border-emerald-200 text-emerald-700 inline-flex items-center justify-center shrink-0">
                 <i data-lucide="database" class="w-4 h-4"></i>
@@ -1793,16 +1791,13 @@
             </div>
           </div>
 
-          <details data-details-key="set-terms" class="card-pro overflow-hidden group">
+          <details data-details-key="set-terms" class="card-pro overflow-hidden group flex flex-col">
             <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
                   <i data-lucide="calendar-range" class="w-4 h-4"></i>
                 </span>
-                <div class="min-w-0">
-                  <h2 class="text-base font-bold text-white truncate">Năm học</h2>
-                  <p class="text-xs text-sky-100 truncate">Lưu &amp; chuyển khóa học cũ</p>
-                </div>
+                <h2 class="text-base font-bold text-white truncate">Năm học</h2>
               </div>
               <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
               <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
