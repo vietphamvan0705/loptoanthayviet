@@ -4502,6 +4502,24 @@
         }, 80);
       }
     });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inp.blur();
+      }
+    });
+    // Vuốt danh sách kết quả để tự ẩn bàn phím (chuẩn iOS: Contacts / Zalo)
+    let gspTouchY = 0;
+    resBox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) gspTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    resBox.addEventListener('touchmove', (e) => {
+      if (document.activeElement !== inp) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientY - gspTouchY) >= 14) {
+        inp.blur();
+      }
+    }, { passive: true });
     inp.addEventListener('input', renderResults);
     const syncFixedOffset = () => {
       if (window.innerWidth >= 1024) return;
@@ -8022,6 +8040,24 @@
         }, 80);
       }
     });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inp.blur();
+      }
+    });
+    // Vuốt danh sách kết quả để tự ẩn bàn phím (chuẩn iOS: Contacts / Zalo)
+    let gspTouchY = 0;
+    resBox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) gspTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    resBox.addEventListener('touchmove', (e) => {
+      if (document.activeElement !== inp) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientY - gspTouchY) >= 14) {
+        inp.blur();
+      }
+    }, { passive: true });
     inp.addEventListener('input', renderResults);
         root.querySelector('#gs-close')?.addEventListener('click', close);
         renderResults();
