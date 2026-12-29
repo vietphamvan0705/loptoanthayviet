@@ -5809,7 +5809,9 @@
     let selectedMode = unpaidPeriods.length > 0 ? 'periods' : 'sessions'; // 'periods' | 'sessions' | 'custom'
     const defaultAmt = selectedMode === 'periods' ? unpaidPeriodsTotal : sessionAmt;
     const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
-    const zHintLine = zContacts.length ? zContacts.map((c) => `${esc(c.roleLabel)} <b>${esc(c.phone)}</b>`).slice(0, 2).join(' · ') : '';
+    const zHintButtons = zContacts.length
+      ? zContacts.slice(0, 3).map((c) => `<button type="button" data-copy-zalo-phone="${esc(c.phone)}" data-copy-zalo-role="${esc(c.roleLabel)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-semibold text-slate-700 active:scale-95 transition tabular-nums whitespace-nowrap" title="Chạm để copy SĐT ${esc(c.roleLabel)}"><span>${esc(c.roleLabel)}</span> <b class="theme-accent-text">${esc(c.phone)}</b></button>`).join('')
+      : '';
 
     openModal({
       title: `VietQR & Nhắc học phí — ${st.fullName}`,
@@ -5861,12 +5863,19 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
-          ${zHintLine ? `<div class="text-center text-[11px] text-slate-600 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2.5 py-1.5 tabular-nums">Gợi ý Zalo: ${zHintLine}</div>` : ''}
+          ${zHintButtons ? `<div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2 py-1.5"><span class="text-[10px] font-semibold text-slate-500">Chạm copy SĐT Zalo:</span>${zHintButtons}</div>` : ''}
         </div>
       `,
       footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
       onMount: (root, close) => {
         root.querySelector('#qr-close')?.addEventListener('click', close);
+        root.querySelectorAll('[data-copy-zalo-phone]').forEach((b) => b.addEventListener('click', () => {
+          const phone = b.dataset.copyZaloPhone || '';
+          const role = b.dataset.copyZaloRole || '';
+          if (!phone) return;
+          copyText(phone);
+          showToast(`Đã copy SĐT ${role ? role + ': ' : ''}${phone} — dán vào ô tìm kiếm Zalo.`, 'success');
+        }));
         root.querySelector('#qr-edit-tpl')?.addEventListener('click', () => {
           close();
           openMessageTemplatesModal('tuition_remind');
