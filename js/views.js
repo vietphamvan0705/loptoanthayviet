@@ -5937,6 +5937,7 @@
           return new Blob([bytes], { type: 'image/png' });
         };
         let cachedQrBlob = null;
+        let cachedQrJpegBlob = null;
         let cachedQrKey = '';
         let qrLastErr = '';
         let qrLoadToken = 0;
@@ -5957,6 +5958,7 @@
         };
         const preloadQrBlob = (bank, amt, info) => {
           cachedQrBlob = null;
+          cachedQrJpegBlob = null;
           qrLastErr = '';
           const acqId = BANK_BINS[String(bank && bank.bankId || '').toUpperCase()] || Number(bank && bank.bankId) || 0;
           const key = `${acqId}|${bank && bank.accountNo || ''}|${amt}|${info}`;
@@ -5990,6 +5992,26 @@
                 if (pngBlob && pngBlob.size > 0) {
                   cachedQrBlob = pngBlob;
                   if (qrImgEl) qrImgEl.src = dataUrl;
+                  // Tạo thêm bản JPEG nền trắng để Zalo trên iOS mở Share Sheet mượt hơn, tránh bị đơ
+                  const tmpImg = new Image();
+                  tmpImg.onload = () => {
+                    try {
+                      if (myToken !== qrLoadToken) return;
+                      const cv = document.createElement('canvas');
+                      cv.width = tmpImg.naturalWidth || 540;
+                      cv.height = tmpImg.naturalHeight || 640;
+                      const ctx = cv.getContext('2d');
+                      ctx.fillStyle = '#ffffff';
+                      ctx.fillRect(0, 0, cv.width, cv.height);
+                      ctx.drawImage(tmpImg, 0, 0, cv.width, cv.height);
+                      if (cv.toBlob) {
+                        cv.toBlob((jb) => {
+                          if (myToken === qrLoadToken && jb && jb.size > 0) cachedQrJpegBlob = jb;
+                        }, 'image/jpeg', 0.92);
+                      }
+                    } catch {}
+                  };
+                  tmpImg.src = dataUrl;
                   setShareReady('ready');
                   return;
                 }
@@ -6064,23 +6086,27 @@
             showToast(`Chưa tạo được ảnh QR PNG${qrLastErr ? ` (${qrLastErr})` : ''}. Đã copy sẵn tin nhắn.`, 'info');
             return;
           }
-          // Mobile: gọi navigator.share ĐỒNG BỘ để iOS mở bảng chia sẻ gửi thẳng ảnh QR vào Zalo
+          // Mobile: gọi navigator.share ĐỒNG BỘ, KHÔNG gọi clipboard.writeText trước đó (tránh iOS WebKit khóa/đơ Zalo Share Extension)
           if (isMobileDevice() && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined') {
-            const file = new File([blob], safeName, { type: 'image/png' });
-            const canShareFile = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+            const shareBlob = cachedQrJpegBlob || blob;
+            const shareExt = cachedQrJpegBlob ? '.jpg' : '.png';
+            const shareType = cachedQrJpegBlob ? 'image/jpeg' : 'image/png';
+            const shareFile = new File([shareBlob], safeName.replace(/\.png$/i, shareExt), { type: shareType });
+            const canShareFile = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [shareFile] });
             if (canShareFile) {
               try {
-                // Nếu anh đã chủ động copy SĐT trước đó thì KHÔNG ghi đè clipboard để dán tìm trên Zalo
-                if (!copiedZaloPhone && navigator.clipboard && navigator.clipboard.writeText) {
-                  navigator.clipboard.writeText(msg).catch(() => {});
-                }
-                // Zalo iOS Share Extension bị lỗi không mở được khi truyền cả files + text cùng lúc -> chỉ truyền files
-                navigator.share({ files: [file] })
-                  .then(() => showToast(copiedZaloPhone ? `Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.` : 'Đã chia sẻ ảnh QR (tin nhắn đã copy sẵn).', 'success'))
+                navigator.share({ files: [shareFile] })
+                  .then(() => {
+                    if (!copiedZaloPhone) {
+                      showToast('Đã mở chia sẻ ảnh QR. (Cần kèm chữ thì bấm nút Copy tin & Mở Zalo.)', 'success');
+                    } else {
+                      showToast(`Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.`, 'success');
+                    }
+                  })
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
-                    copyText(msg);
-                    showToast('Đã copy tin nhắn. Bạn có thể nhấn giữ ảnh QR để lưu/gửi Zalo.', 'info');
+                    if (!copiedZaloPhone) copyText(msg);
+                    showToast('Nhấn giữ trực tiếp ảnh QR ở trên để Lưu/Gửi Zalo.', 'info');
                   });
                 return;
               } catch {}
