@@ -953,15 +953,6 @@
 
     return `
       <div class="space-y-3">
-        <!-- DÒNG NGÀY GIỜ GỌN TRÊN NỀN TRANG (KHÔNG LẶP HEADER) -->
-        <div class="px-1 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0 text-xs font-bold text-slate-600">
-            <span class="w-2 h-2 rounded-full theme-accent-bar shrink-0"></span>
-            <span class="truncate">${esc(todaySched.dayLabel)}, ${esc(todaySched.todayVN)} · <span class="tabular-nums theme-accent-text">${nowClock}</span></span>
-          </div>
-          <span class="px-2 py-0.5 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-300/80' : 'border theme-accent-soft-btn'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
-        </div>
-
         <!-- KHUNG 1: HÔM NAY (TÂM ĐIỂM — ĐẦU PHỦ MÀU ĐẬM, THÂN TRẮNG THANH THOÁT) -->
         <div class="card-pro overflow-hidden">
           <div class="px-3.5 py-3 sm:px-4 bg-gradient-to-r from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white flex items-center justify-between gap-2.5">
@@ -970,11 +961,11 @@
                 <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
               </span>
               <div class="min-w-0">
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Hôm nay · ${esc(todaySched.dayLabel)}</h1>
-                <p class="text-xs text-cyan-100 mt-0.5 truncate">${sortedToday.length > 0 ? `${sortedToday.length} ca dạy · Bấm Điểm danh` : 'Không có ca dạy theo lịch cố định'}</p>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Hôm nay</h1>
+                <p class="text-xs text-cyan-100 mt-0.5 truncate tabular-nums">${esc(todaySched.dayLabel)}, ${esc(todaySched.todayVN)} · ${nowClock}</p>
               </div>
             </div>
-            ${sortedToday.length > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-white/18 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap">${sortedToday.length} ca</span>` : ''}
+            <span class="px-2.5 py-1 rounded-lg bg-white/18 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap">${sortedToday.length > 0 ? `${sortedToday.length} ca` : 'Trống lịch'}</span>
           </div>
 
           ${sortedToday.length > 0 ? `
