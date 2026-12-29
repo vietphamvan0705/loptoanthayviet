@@ -1136,9 +1136,9 @@
           ` : `<div class="p-4 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`}
         </div>
 
-        <!-- KHUNG 2: LỊCH SẮP TỚI (NGÀY MAI MỞ SẴN MẶC ĐỊNH + 7 NGÀY TỚI THU GỌN) -->
+        <!-- KHUNG 2: LỊCH SẮP TỚI (CHỈ HIỆN KHI ĐANG ĐỨNG Ở HÔM NAY) -->
+        ${selectedOffset === 0 ? `
         <div class="card-pro overflow-hidden divide-y divide-slate-200">
-          ${selectedOffset !== 1 ? `
           <details data-details-key="ov-tomorrow-v2" open class="group">
             <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900 min-w-0">
@@ -1186,7 +1186,6 @@
               </div>
             ` : `<div class="p-3 text-xs text-slate-500 bg-white">Ngày mai không có ca dạy nào theo lịch cố định.</div>`}
           </details>
-          ` : ''}
 
           ${totalUpcoming > 0 ? `
             <details data-details-key="ov-week-upcoming" class="group">
@@ -1225,6 +1224,7 @@
             </details>
           ` : ''}
         </div>
+        ` : ''}
 
         <!-- CUỐI TRANG CHỦ: 2 NÚT TKB ĐỒNG MÀU GỌN NHẸ -->
         <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 w-full">
