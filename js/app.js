@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v143';
+  const APP_VERSION = 'v144';
   const VALID_THEMES = ['hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v3') || 'hybrid';
   const uiState = {
@@ -254,7 +254,7 @@
         ${uiState.mode === 'group' ? `
           <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
             <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
-              class="h-11 px-4 rounded-full bg-[#0071e3] hover:bg-[#005bb5] active:scale-95 text-white shadow-lg shadow-blue-600/35 text-xs font-extrabold inline-flex items-center gap-2 transition">
+              class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-extrabold inline-flex items-center gap-2 transition">
               <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
               <span>Điểm danh ${esc(uiState.activeGroup)}</span>
             </button>

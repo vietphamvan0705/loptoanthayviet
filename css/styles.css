@@ -306,6 +306,50 @@ button.card-pro:active { transform: scale(0.985); }
 .from-\[\#2c5282\].to-\[\#3b6ca8\] {
   background: linear-gradient(90deg, #1f4473 0%, #3164a3 55%, #4983c7 100%) !important;
 }
+[data-theme="twilight"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
+  background: linear-gradient(90deg, #10255c 0%, #1d4ed8 55%, #3b82f6 100%) !important;
+  border-color: #3b82f6 !important;
+}
+[data-theme="twilight"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
+  background: linear-gradient(90deg, #0d2a52 0%, #164e8c 55%, #2563eb 100%) !important;
+  border-color: #3b82f6 !important;
+}
+[data-theme="twilight"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
+  background: linear-gradient(90deg, #173585 0%, #2563eb 55%, #60a5fa 100%) !important;
+  border-bottom-color: #60a5fa !important;
+}
+
+/* Các tiện ích đồng tông tự động theo màu chủ đạo của giao diện đang chọn */
+.theme-accent-btn {
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px -2px var(--accent-glow);
+}
+.theme-accent-btn:hover { filter: brightness(1.07); }
+.theme-accent-soft-btn {
+  background: var(--accent-soft) !important;
+  border-color: var(--border) !important;
+  color: var(--accent) !important;
+}
+.theme-accent-soft-btn:hover { filter: brightness(0.96); }
+.theme-accent-text {
+  color: var(--accent) !important;
+}
+.theme-accent-bar {
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%) !important;
+}
+[data-theme="twilight"] .theme-accent-btn {
+  background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+}
+[data-theme="twilight"] .theme-accent-soft-btn {
+  background: rgba(59, 130, 246, 0.22) !important;
+  border-color: #60a5fa !important;
+  color: #bfdbfe !important;
+}
+[data-theme="twilight"] .theme-accent-text {
+  color: #93c5fd !important;
+}
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
 .card-head-emerald h2, .card-head-emerald p,
 .card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3,
@@ -850,7 +894,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 [data-theme="twilight"] button[data-action="edit-all-weekly-schedules"].bg-white\/95 {
   background-color: #f8fafc !important;
-  color: #0f3d4c !important;
+  color: #1d4ed8 !important;
   border-color: #f8fafc !important;
 }
 [data-theme="twilight"] .stu-card-head span.bg-white,
