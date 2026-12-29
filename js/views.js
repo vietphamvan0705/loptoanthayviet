@@ -5842,8 +5842,8 @@
         <div class="space-y-3">
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-800">Chọn cách tính tiền gửi phụ huynh:</span>
-              <span id="qr-mode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold"></span>
+              <span class="font-bold text-slate-800 whitespace-nowrap truncate">Chọn cách tính:</span>
+              <span id="qr-mode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 whitespace-nowrap"></span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${unpaidPeriods.length > 0 ? `
@@ -5942,13 +5942,13 @@
           if (badge) {
             if (selectedMode === 'periods') {
               badge.textContent = 'Đang chọn: Theo đợt';
-              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 shrink-0 whitespace-nowrap';
             } else if (selectedMode === 'sessions') {
               badge.textContent = 'Đang chọn: Theo buổi';
-              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap';
             } else {
               badge.textContent = 'Số tiền tự nhập';
-              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800';
+              badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0 whitespace-nowrap';
             }
           }
         };
