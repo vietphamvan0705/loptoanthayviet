@@ -6098,7 +6098,8 @@
                 navigator.share({ files: [shareFile] })
                   .then(() => {
                     if (!copiedZaloPhone) {
-                      showToast('Đã mở chia sẻ ảnh QR. (Cần kèm chữ thì bấm nút Copy tin & Mở Zalo.)', 'success');
+                      copyText(msg);
+                      showToast('Đã chia sẻ ảnh QR & copy sẵn tin nhắn — dán kèm trong Zalo.', 'success');
                     } else {
                       showToast(`Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.`, 'success');
                     }
