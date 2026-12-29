@@ -990,6 +990,7 @@
       };
     });
     const weekRangeLabel = `${weekStrip[0].fullDate} – ${weekStrip[6].fullDate}`;
+    const gridByCount = (n) => (n <= 1 ? 'grid-cols-1' : (n === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'));
     const fmtDur = (mins) => {
       const m = Math.max(1, Math.round(mins));
       if (m < 60) return `${m}p`;
@@ -1090,7 +1091,7 @@
           </div>
 
           ${selBundle.items.length > 0 ? `
-            <div class="p-2.5 sm:p-3.5 bg-white grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="p-2.5 sm:p-3.5 bg-white grid ${gridByCount(selBundle.items.length)} gap-2.5">
               ${selBundle.items.map((it) => {
                 const [stM, enM] = parseRangeMin(it.defaultSlot);
                 const isTodayView = selectedOffset === 0;
@@ -1183,7 +1184,7 @@
               <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             ${tomorrowBundle.items.length > 0 ? `
-              <div class="p-2.5 sm:p-3.5 bg-slate-50/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div class="p-2.5 sm:p-3.5 bg-slate-50/80 grid ${gridByCount(tomorrowBundle.items.length)} gap-2">
                 ${tomorrowBundle.items.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
                   const shiftTag = stM < 12 * 60
@@ -1238,7 +1239,7 @@
                       <span class="text-xs font-bold text-slate-900 truncate">${esc(ud.dayLabel)} · ${esc(ud.dateVN)}</span>
                       <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
                     </div>
-                    <div class="p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 bg-white">
+                    <div class="p-2 grid ${gridByCount(ud.items.length)} gap-1.5 bg-white">
                       ${ud.items.map((it) => `
                         <div class="px-2.5 py-2 rounded-lg ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-200/90'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
                           <div class="flex items-center gap-1.5 min-w-0">
@@ -1747,7 +1748,7 @@
         </div>
 
         <!-- 2. DỮ LIỆU, EXCEL, CLOUD & NĂM HỌC -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           <div class="card-pro overflow-hidden">
             <div class="card-head-emerald flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-white border border-emerald-200 text-emerald-700 inline-flex items-center justify-center shrink-0">
@@ -4080,9 +4081,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          ${days.map((d) => `
-            <div class="rounded-xl border overflow-hidden ${d.isToday ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-300' : 'border-slate-200 bg-white'}">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          ${days.map((d, dIdx) => `
+            <div class="${dIdx < 4 ? 'lg:col-span-3' : 'lg:col-span-4'} rounded-xl border overflow-hidden ${d.isToday ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-300' : 'border-slate-200 bg-white'}">
               <div class="px-3 py-2 flex items-center justify-between border-b ${d.isToday ? 'bg-indigo-100/90 border-indigo-200' : 'bg-slate-100/90 border-slate-200'} text-xs">
                 <span class="font-bold ${d.isToday ? 'text-indigo-900' : 'text-slate-800'}">${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
                 <span class="${d.isToday ? 'text-indigo-700 font-bold' : 'text-slate-500 font-semibold'}">${d.dateText}</span>
@@ -10933,10 +10934,14 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
-          ${byGroup.map((row) => `
+          ${byGroup.map((row, idx) => {
+            const spanLg = (byGroup.length % 3 === 1 && idx === byGroup.length - 1)
+              ? 'lg:col-span-3'
+              : ((byGroup.length % 3 === 2 && idx === byGroup.length - 1) ? 'lg:col-span-2' : '');
+            return `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
               style="border-left: 5px solid ${row.group.color};"
-              class="card-pro group-row-card px-4 py-4 sm:py-4.5 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-3 w-full">
+              class="card-pro group-row-card ${spanLg} px-4 py-4 sm:py-4.5 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-3 w-full">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
                 <span class="font-bold text-base sm:text-[17px] text-slate-900 truncate">${esc(row.group.name)}</span>
@@ -10946,7 +10951,7 @@
                 <span class="text-base font-bold theme-accent-text">→</span>
               </div>
             </button>
-          `).join('')}
+          `; }).join('')}
         </div>
       </div>
     `;

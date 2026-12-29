@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v165';
+  const APP_VERSION = 'v166';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -248,7 +248,7 @@
         </header>
 
         <!-- NỘI DUNG CHÍNH -->
-        <main class="flex-1 min-w-0 px-3.5 sm:px-7 py-4 sm:py-6 pb-32 lg:pb-12 max-w-6xl w-full mx-auto">
+        <main class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 lg:pb-12 max-w-[1480px] w-full mx-auto">
           ${uiState.mode === 'home' ? global.Views.renderHome(uiState)
             : uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
             : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
