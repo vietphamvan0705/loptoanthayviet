@@ -8017,7 +8017,7 @@
           </div>
 
           <form id="cs-form" class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
-            <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">1. Thông tin kết nối Supabase (nhập 1 lần trên máy tính)</div>
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">1. Thông tin kết nối Supabase (nhập 1 lần trên máy tính)</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Project URL *</label>
@@ -8032,34 +8032,34 @@
                 <input name="workspaceId" required value="${esc(cfg.workspaceId)}" placeholder="VD: toan-viet-2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold font-mono" />
               </div>
               <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Lưu & Kết nối Cloud</button>
-                ${st.configured ? `<button type="button" id="cs-disconnect" class="h-9 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Ngắt</button>` : ''}
+                <button type="submit" class="flex-1 h-9 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Lưu &amp; Kết nối Cloud</button>
+                ${st.configured ? `<button type="button" id="cs-disconnect" class="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-bold shrink-0 whitespace-nowrap">Ngắt</button>` : ''}
               </div>
             </div>
           </form>
 
           ${st.configured ? `
             <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2.5">
-              <div class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">2. Thao tác đồng bộ thủ công</div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="cs-sync-now" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">↻ Đồng bộ ngay</button>
-                <button type="button" id="cs-push" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold">↑ Đẩy máy này lên Cloud</button>
-                <button type="button" id="cs-pull" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold">↓ Kéo Cloud về máy này</button>
+              <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide">2. Thao tác đồng bộ thủ công</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button type="button" id="cs-sync-now" class="col-span-2 sm:col-span-1 h-9 px-3 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↻ Đồng bộ ngay</button>
+                <button type="button" id="cs-push" class="h-9 px-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↑ Đẩy lên Cloud</button>
+                <button type="button" id="cs-pull" class="h-9 px-2.5 rounded-xl bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↓ Kéo về máy</button>
               </div>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-3">
-              <div class="text-xs font-extrabold text-indigo-950 uppercase tracking-wide">3. Kết nối nhanh trên iPhone (quét mã QR — không cần gõ lại key)</div>
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3">
+              <div class="text-xs font-bold text-slate-900 uppercase tracking-wide">3. Kết nối nhanh trên iPhone (quét mã QR — không cần gõ lại key)</div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 <div class="sm:col-span-8 space-y-2">
                   <div>
-                    <label class="block text-[11px] font-bold text-indigo-900 mb-1">Link web HTTPS của bạn (Cloudflare Pages / Netlify / GitHub Pages)</label>
-                    <input id="cs-web-url" value="${esc(defaultWebBase)}" placeholder="https://lop-hoc-them.pages.dev" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-mono" />
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Link web HTTPS của bạn (Cloudflare Pages / Netlify / GitHub Pages)</label>
+                    <input id="cs-web-url" value="${esc(defaultWebBase)}" placeholder="https://lop-hoc-them.pages.dev" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono" />
                   </div>
                   <div class="flex flex-wrap gap-2">
-                    <button type="button" id="cs-copy-pair" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Copy link mở trên iPhone</button>
+                    <button type="button" id="cs-copy-pair" class="w-full sm:w-auto h-9 px-3.5 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Copy link mở trên iPhone</button>
                   </div>
-                  <p class="text-[11px] text-indigo-900/75 leading-relaxed">
+                  <p class="text-[11px] text-slate-600 leading-relaxed">
                     Dùng <b>Camera iPhone</b> quét mã QR bên cạnh (hoặc gửi link qua Zalo Cloud của tôi rồi mở bằng <b>Safari</b>) → App sẽ <b>tự động kết nối Cloud & tải đủ 206 HS</b>. Sau đó bấm <b>Chia sẻ → Thêm vào MH chính</b> để dùng như app iOS thật!
                   </p>
                 </div>
