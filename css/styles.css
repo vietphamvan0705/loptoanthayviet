@@ -60,6 +60,7 @@ html, body {
   overflow-x: clip;
   overscroll-behavior: none;
   overscroll-behavior-y: none;
+  touch-action: manipulation;
 }
 body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;

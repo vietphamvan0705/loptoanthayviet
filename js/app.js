@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v171';
+  const APP_VERSION = 'v172';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1126,21 +1126,26 @@
   } catch {}
 
   let vpResetTimer = null;
-  function settleIosViewport() {
+  function settleIosViewport(force) {
     if (window.innerWidth >= 1024) return;
     clearTimeout(vpResetTimer);
     vpResetTimer = setTimeout(() => {
       const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      window.scrollTo(0, Math.max(0, window.scrollY));
-    }, 120);
+      const vv = window.visualViewport;
+      const drifted = window.scrollX !== 0 || (vv && (vv.offsetLeft > 0 || vv.offsetTop > 0));
+      if (force === true || drifted) {
+        window.scrollTo(0, Math.max(0, window.scrollY));
+      }
+    }, 100);
   }
-  document.addEventListener('focusout', settleIosViewport);
+  document.addEventListener('focusout', () => settleIosViewport(true));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') settleIosViewport();
+    if (document.visibilityState === 'visible') settleIosViewport(true);
   });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', settleIosViewport);
+    window.visualViewport.addEventListener('resize', () => settleIosViewport(true));
+    window.visualViewport.addEventListener('scroll', () => settleIosViewport(false));
   }
 
   applyTheme(uiState.theme);
