@@ -373,6 +373,29 @@ button.card-pro:active { transform: scale(0.985); }
 [data-theme="twilight"] .group-row-card {
   background: linear-gradient(90deg, #1d2d4a 0%, #172338 65%, #121c2e 100%) !important;
 }
+
+/* 3 thanh phụ trên Trang chủ (Trang chủ, Ngày mai, Lịch 7 ngày tới): nền dịu sáng tôn nổi khối Hôm nay */
+.home-soft-head {
+  background: linear-gradient(90deg, #e1ecf9 0%, #f0f6fd 60%, #ffffff 100%) !important;
+}
+[data-theme="moc89"] .home-soft-head {
+  background: linear-gradient(90deg, #daf0eb 0%, #ecf8f5 60%, #ffffff 100%) !important;
+}
+[data-theme="minimal"] .home-soft-head {
+  background: linear-gradient(90deg, #dcf1ea 0%, #eef9f5 60%, #ffffff 100%) !important;
+}
+[data-theme="burgundy"] .home-soft-head {
+  background: linear-gradient(90deg, #f5e2e7 0%, #fbf0f3 60%, #ffffff 100%) !important;
+}
+[data-theme="royal"] .home-soft-head {
+  background: linear-gradient(90deg, #e6e4f8 0%, #f3f2fc 60%, #ffffff 100%) !important;
+}
+[data-theme="graphite"] .home-soft-head {
+  background: linear-gradient(90deg, #e2e7ef 0%, #f0f3f7 60%, #ffffff 100%) !important;
+}
+[data-theme="twilight"] .home-soft-head {
+  background: linear-gradient(90deg, #1b2a44 0%, #162236 60%, #121c2e 100%) !important;
+}
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
 .card-head-emerald h2, .card-head-emerald p,
 .card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3,

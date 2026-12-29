@@ -926,18 +926,18 @@
 
     return `
       <div class="space-y-2.5 sm:space-y-3">
-        <!-- TIÊU ĐỀ ĐẦU TRANG -->
-        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
+        <!-- TIÊU ĐỀ ĐẦU TRANG (NỀN DỊU SÁNG ĐỂ TÔN NỔI MỤC HÔM NAY) -->
+        <div class="card-pro home-soft-head px-3.5 py-3 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+            <span class="w-9 h-9 rounded-xl theme-accent-btn text-white inline-flex items-center justify-center shrink-0">
               <i data-lucide="home" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Trang chủ</h1>
-              <p class="text-xs text-sky-100 mt-0.5 truncate">Lịch dạy · Năm học ${esc(global.Store.data.termName)}</p>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight truncate">Trang chủ</h1>
+              <p class="text-xs text-slate-600 mt-0.5 truncate">Lịch dạy · Năm học ${esc(global.Store.data.termName)}</p>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-300/80' : 'border theme-accent-soft-btn'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
         </div>
 
         <!-- TẦNG 1: KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NGAY DƯỚI TIÊU ĐỀ -->
@@ -1025,15 +1025,15 @@
           ` : ''}
         </div>
 
-        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (MẶC ĐỊNH THU GỌN 1 DÒNG) -->
+        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (NỀN DỊU SÁNG, MẶC ĐỊNH THU GỌN 1 DÒNG) -->
         <details data-details-key="ov-tomorrow" class="card-pro overflow-hidden group">
-          <summary class="px-3.5 py-2.5 bg-gradient-to-r from-[#2c5282] to-[#3b6ca8] border-b border-[#25456d] cursor-pointer select-none list-none flex items-center justify-between gap-2 text-white">
-            <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm min-w-0">
-              <i data-lucide="bell-ring" class="w-4 h-4 text-sky-200 shrink-0"></i>
+          <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900 min-w-0">
+              <i data-lucide="bell-ring" class="w-4 h-4 theme-accent-text shrink-0"></i>
               <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca` : 'Trống lịch'})</span>
             </div>
-            <span class="text-[11px] font-bold text-sky-100 shrink-0 group-open:hidden">Mở ▾</span>
-            <span class="text-[11px] font-bold text-sky-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
+            <span class="text-[11px] font-bold theme-accent-text shrink-0 group-open:hidden">Mở ▾</span>
+            <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
           </summary>
           ${sortedTomorrow.length > 0 ? `
             <div class="p-2.5 sm:p-4 bg-sky-50/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1089,13 +1089,13 @@
           if (totalUpcoming === 0) return '';
           return `
             <details data-details-key="ov-week-upcoming" class="card-pro overflow-hidden group">
-              <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2">
+              <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="section-title-accent"></span>
-                  <span class="text-sm font-bold text-white truncate">Lịch 7 ngày tới (${totalUpcoming} ca)</span>
+                  <span class="w-1 h-4 rounded-full theme-accent-bar shrink-0"></span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lịch 7 ngày tới (${totalUpcoming} ca)</span>
                 </div>
-                <span class="text-[11px] text-sky-200 font-bold shrink-0 group-open:hidden">Mở ▾</span>
-                <span class="text-[11px] text-sky-200 font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
+                <span class="text-[11px] theme-accent-text font-bold shrink-0 group-open:hidden">Mở ▾</span>
+                <span class="text-[11px] theme-accent-text font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
               </summary>
               <div class="p-2.5 sm:p-4 bg-white space-y-2.5">
                 ${upcomingDays.map((ud) => `
