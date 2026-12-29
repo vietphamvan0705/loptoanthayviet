@@ -10790,16 +10790,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 tabular-nums">
           ${byGroup.map((row) => `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
-              class="card-pro overflow-hidden text-left hover:shadow-md active:scale-[0.985] transition w-full">
-              <div class="stu-card-head px-4 py-3 flex items-center justify-between gap-2.5 w-full">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/45" style="background:${row.group.color}"></span>
-                  <span class="font-bold text-base text-white truncate">${esc(row.group.name)}</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-white/20 text-white text-xs font-bold whitespace-nowrap">${row.activeCount} HS</span>
-                  <span class="text-sm font-bold text-sky-200">→</span>
-                </div>
+              style="border-left: 4px solid ${row.group.color};"
+              class="card-pro group-row-card px-4 py-3 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-2.5 w-full">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                <span class="font-bold text-base text-slate-900 truncate">${esc(row.group.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-0.5 rounded-lg border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${row.activeCount} HS</span>
+                <span class="text-sm font-bold theme-accent-text">→</span>
               </div>
             </button>
           `).join('')}

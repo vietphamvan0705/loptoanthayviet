@@ -350,6 +350,29 @@ button.card-pro:active { transform: scale(0.985); }
 [data-theme="twilight"] .theme-accent-text {
   color: #93c5fd !important;
 }
+
+/* Thanh chọn nhóm lớp trên tab Nhóm lớp: nền chuyển sắc dịu sáng tách hẳn khỏi Hero */
+.group-row-card {
+  background: linear-gradient(90deg, #e7f0fa 0%, #f4f8fd 65%, #ffffff 100%) !important;
+}
+[data-theme="moc89"] .group-row-card {
+  background: linear-gradient(90deg, #e1f2ee 0%, #f1f9f7 65%, #ffffff 100%) !important;
+}
+[data-theme="minimal"] .group-row-card {
+  background: linear-gradient(90deg, #e3f3ee 0%, #f2faf7 65%, #ffffff 100%) !important;
+}
+[data-theme="burgundy"] .group-row-card {
+  background: linear-gradient(90deg, #f7e9ed 0%, #fbf3f5 65%, #ffffff 100%) !important;
+}
+[data-theme="royal"] .group-row-card {
+  background: linear-gradient(90deg, #ecebf9 0%, #f6f5fd 65%, #ffffff 100%) !important;
+}
+[data-theme="graphite"] .group-row-card {
+  background: linear-gradient(90deg, #e8ecf2 0%, #f4f6f9 65%, #ffffff 100%) !important;
+}
+[data-theme="twilight"] .group-row-card {
+  background: linear-gradient(90deg, #1d2d4a 0%, #172338 65%, #121c2e 100%) !important;
+}
 .card-head-soft h1, .card-head-soft h2, .card-head-soft p,
 .card-head-emerald h2, .card-head-emerald p,
 .card-head-amber, .card-head-rose h2, .page-heading, .modal-header h3,
