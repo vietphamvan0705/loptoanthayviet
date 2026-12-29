@@ -4355,6 +4355,45 @@
       });
     };
 
+    const highlightMatch = (text, rawQuery) => {
+      const s = String(text || '');
+      const q = String(rawQuery || '').trim();
+      if (!q) return esc(s);
+      const qNorm = removeDiacritics(q).toLowerCase();
+      if (!qNorm) return esc(s);
+      // Ánh xạ từng ký tự đã bỏ dấu về vị trí gốc trong chuỗi tiếng Việt
+      const normChars = [];
+      const origIdx = [];
+      for (let i = 0; i < s.length; i++) {
+        const ch = removeDiacritics(s[i]).toLowerCase();
+        for (let k = 0; k < ch.length; k++) {
+          normChars.push(ch[k]);
+          origIdx.push(i);
+        }
+      }
+      const normStr = normChars.join('');
+      const ranges = [];
+      let from = 0;
+      while (from <= normStr.length - qNorm.length) {
+        const pos = normStr.indexOf(qNorm, from);
+        if (pos === -1) break;
+        const startOrig = origIdx[pos];
+        const endOrig = origIdx[pos + qNorm.length - 1] + 1;
+        ranges.push([startOrig, endOrig]);
+        from = pos + qNorm.length;
+      }
+      if (!ranges.length) return esc(s);
+      let out = '';
+      let cursor = 0;
+      for (const [st, en] of ranges) {
+        if (st > cursor) out += esc(s.slice(cursor, st));
+        out += `<mark class="search-hl">${esc(s.slice(st, en))}</mark>`;
+        cursor = en;
+      }
+      if (cursor < s.length) out += esc(s.slice(cursor));
+      return out;
+    };
+
     const renderResults = () => {
       if (clearBtn) clearBtn.classList.toggle('hidden', !(inp.value || '').length);
       const rawQ = (inp.value || '').trim();
@@ -4393,7 +4432,7 @@
           <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
             <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-white hover:underline text-left">${esc(s.fullName)}</button>
+                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-white hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
                 ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
                 <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                 ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
@@ -4455,6 +4494,13 @@
       filterMode = fb.dataset.gspFilter || 'all';
       syncFilterBtns();
       renderResults();
+    });
+    inp.addEventListener('focus', () => {
+      if (window.innerWidth < 1024) {
+        setTimeout(() => {
+          if (window.scrollY > 0) window.scrollTo(0, 0);
+        }, 80);
+      }
     });
     inp.addEventListener('input', renderResults);
     syncFilterBtns();
@@ -7827,7 +7873,46 @@
         const resBox = root.querySelector('#gs-results');
         const metaEl = root.querySelector('#gs-meta');
 
-        const renderResults = () => {
+        const highlightMatch = (text, rawQuery) => {
+      const s = String(text || '');
+      const q = String(rawQuery || '').trim();
+      if (!q) return esc(s);
+      const qNorm = removeDiacritics(q).toLowerCase();
+      if (!qNorm) return esc(s);
+      // Ánh xạ từng ký tự đã bỏ dấu về vị trí gốc trong chuỗi tiếng Việt
+      const normChars = [];
+      const origIdx = [];
+      for (let i = 0; i < s.length; i++) {
+        const ch = removeDiacritics(s[i]).toLowerCase();
+        for (let k = 0; k < ch.length; k++) {
+          normChars.push(ch[k]);
+          origIdx.push(i);
+        }
+      }
+      const normStr = normChars.join('');
+      const ranges = [];
+      let from = 0;
+      while (from <= normStr.length - qNorm.length) {
+        const pos = normStr.indexOf(qNorm, from);
+        if (pos === -1) break;
+        const startOrig = origIdx[pos];
+        const endOrig = origIdx[pos + qNorm.length - 1] + 1;
+        ranges.push([startOrig, endOrig]);
+        from = pos + qNorm.length;
+      }
+      if (!ranges.length) return esc(s);
+      let out = '';
+      let cursor = 0;
+      for (const [st, en] of ranges) {
+        if (st > cursor) out += esc(s.slice(cursor, st));
+        out += `<mark class="search-hl">${esc(s.slice(st, en))}</mark>`;
+        cursor = en;
+      }
+      if (cursor < s.length) out += esc(s.slice(cursor));
+      return out;
+    };
+
+    const renderResults = () => {
           const rawQ = (inp.value || '').trim();
           const q = rawQ.toLowerCase();
           const qNorm = removeDiacritics(rawQ).toLowerCase();
@@ -7856,7 +7941,7 @@
               <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
                 <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
                   <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="font-bold text-white">${esc(s.fullName)}</span>
+                    <span class="font-bold text-white">${highlightMatch(s.fullName, rawQ)}</span>
                     ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
                     <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                     ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
@@ -7919,7 +8004,14 @@
           }
         });
 
-        inp.addEventListener('input', renderResults);
+        inp.addEventListener('focus', () => {
+      if (window.innerWidth < 1024) {
+        setTimeout(() => {
+          if (window.scrollY > 0) window.scrollTo(0, 0);
+        }, 80);
+      }
+    });
+    inp.addEventListener('input', renderResults);
         root.querySelector('#gs-close')?.addEventListener('click', close);
         renderResults();
         setTimeout(() => inp.focus(), 20);
