@@ -2,13 +2,14 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v160';
+  const APP_VERSION = 'v161';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
     scheduleWeekOffset: 0,
+    homeWeekOffset: 0,
     homeDayOffset: 0,
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
@@ -250,7 +251,7 @@
             : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
             : uiState.mode === 'search' ? global.Views.renderGlobalSearchPage(uiState.globalSearchQuery)
             : uiState.mode === 'groups' ? global.Views.renderGroupDirectory()
-            : uiState.mode === 'settings' ? global.Views.renderSettings()
+            : uiState.mode === 'settings' ? global.Views.renderSettings(APP_VERSION)
             : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
@@ -628,11 +629,28 @@
       render();
     } else if (act === 'open-home') {
       uiState.mode = 'home';
+      uiState.homeWeekOffset = 0;
       uiState.homeDayOffset = 0;
       window.scrollTo(0, 0);
       render();
     } else if (act === 'select-home-day') {
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
+      if (uiState.homeDayOffset === 0) uiState.homeWeekOffset = 0;
+      render();
+    } else if (act === 'shift-home-week') {
+      const step = Number(btn.dataset.step) || 0;
+      if (step === 0) {
+        uiState.homeWeekOffset = 0;
+        uiState.homeDayOffset = 0;
+      } else {
+        uiState.homeWeekOffset = (Number(uiState.homeWeekOffset) || 0) + step;
+        if (uiState.homeWeekOffset === 0) {
+          uiState.homeDayOffset = 0;
+        } else {
+          const dow = new Date().getDay();
+          uiState.homeDayOffset = (dow === 0 ? -6 : 1 - dow) + uiState.homeWeekOffset * 7;
+        }
+      }
       render();
     } else if (act === 'open-new-session-date') {
       global.Views.openNewSessionModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
