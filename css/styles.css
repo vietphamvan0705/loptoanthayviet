@@ -1107,6 +1107,31 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Che vùng tai thỏ / đồng hồ iOS để thẻ không bao giờ trôi xuyên qua cột sóng & giờ */
+@media (max-width: 1023px) {
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 45;
+    pointer-events: none;
+  }
+  html.kbd-open .ios-tab-bar,
+  html.kbd-open #btn-scroll-top {
+    display: none !important;
+  }
+  html.kbd-open .ios-header {
+    position: static !important;
+  }
+  html.kbd-open main {
+    padding-bottom: 1.5rem !important;
+  }
+}
+
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
 
@@ -1123,6 +1148,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   background: var(--bg);
   padding-top: 2px;
   padding-bottom: 4px;
+}
+html.kbd-open .gsp-fixed-head {
+  top: env(safe-area-inset-top, 0px);
 }
 .gsp-scroll-body {
   flex: 1 1 auto;

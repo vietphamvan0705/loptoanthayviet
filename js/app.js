@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v181';
+  const APP_VERSION = 'v182';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1142,7 +1142,27 @@
       }
     }, 100);
   }
-  document.addEventListener('focusout', () => settleIosViewport(true));
+  let kbdTimer = null;
+  const isFormField = (el) => {
+    const tag = (el && el.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  };
+  document.addEventListener('focusin', (e) => {
+    if (window.innerWidth >= 1024) return;
+    if (isFormField(e.target) && e.target.type !== 'checkbox' && e.target.type !== 'radio' && e.target.type !== 'file') {
+      clearTimeout(kbdTimer);
+      document.documentElement.classList.add('kbd-open');
+    }
+  });
+  document.addEventListener('focusout', () => {
+    clearTimeout(kbdTimer);
+    kbdTimer = setTimeout(() => {
+      if (!isFormField(document.activeElement)) {
+        document.documentElement.classList.remove('kbd-open');
+      }
+    }, 80);
+    settleIosViewport(true);
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') settleIosViewport(true);
   });
