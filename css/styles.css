@@ -1516,149 +1516,190 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --th-icon-ink: #42536b;
 }
 
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-pro {
+/* GIAO DIỆN ĐẠI LÂM MỘC 1989 (THỦY SINH MỘC: LAM BIỂN -> NGỌC -> XANH RỪNG DỊU) */
+[data-theme="moc89"] {
+  --bg: #f1f7f6;
+  --surface: #ffffff;
+  --surface-2: #eaf4f2;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.95);
+  --sidebar-bg: linear-gradient(180deg, #123e4f 0%, #175753 100%);
+  --ink: #0a1f24;
+  --ink-2: #16363d;
+  --ink-soft: #2a4e54;
+  --muted: #46686e;
+  --border: #bdd4cf;
+  --border-strong: #99bab3;
+  --accent: #1d7382;
+  --accent-2: #2b9c7a;
+  --accent-hover: #175f6c;
+  --accent-soft: rgba(29, 115, 130, 0.12);
+  --accent-glow: rgba(29, 115, 130, 0.26);
+  --success: #059669;
+  --danger: #be123c;
+  --shadow-card: 0 5px 16px rgba(15, 58, 66, 0.06), 0 1px 3px rgba(15, 58, 66, 0.04);
+  --shadow-card-hover: 0 12px 26px -6px rgba(15, 58, 66, 0.13);
+  --th-list-bg: #e4f0ed;
+  --th-head: linear-gradient(90deg, #1f6b85 0%, #26897c 55%, #37ab82 100%);
+  --th-head-bdr: #1a5c73;
+  --th-rose-head: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  --th-rose-bdr: #8a1f3e;
+  --th-sub: #d7f5ee;
+  --th-accent-bar: linear-gradient(180deg, #99f6e4, #ffffff);
+  --th-hero1: linear-gradient(90deg, #195b78 0%, #207d74 55%, #2f9e75 100%);
+  --th-hero1-bdr: #154d66;
+  --th-hero2: linear-gradient(90deg, #1a5c78 0%, #207d74 55%, #2f9e75 100%);
+  --th-hero2-bdr: #164e66;
+  --th-hero3: linear-gradient(90deg, #25758f 0%, #2c9487 55%, #3fb58b 100%);
+  --th-hero3-bdr: #1f667d;
+  --th-btn-pri: linear-gradient(90deg, #1d7382 0%, #2b9c7a 100%);
+  --th-btn-bdr: #18626f;
+  --th-icon-ink: #1d7382;
+}
+
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-pro {
   border-radius: 18px;
   border-color: var(--border);
   box-shadow: var(--shadow-card);
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .list-zone {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .list-zone {
   background: var(--th-list-bg);
   border-radius: 14px;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .list-card,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .list-card,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card {
   border-radius: 14px;
   border-color: var(--border);
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header {
   background: var(--th-head) !important;
   border-bottom: 1px solid var(--th-head-bdr) !important;
   border-left: none;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald {
-  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
-  border-bottom: 1px solid #054433 !important;
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald {
+  background: linear-gradient(90deg, #15755f 0%, #219479 55%, #36b093 100%) !important;
+  border-bottom: 1px solid #126653 !important;
   border-left: none;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose {
   background: var(--th-rose-head) !important;
   border-bottom: 1px solid var(--th-rose-bdr) !important;
   border-left: none;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-amber {
-  background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
-  border-bottom: 1px solid #78350f !important;
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-amber {
+  background: linear-gradient(90deg, #9e4b16 0%, #bd6122 55%, #d67a36 100%) !important;
+  border-bottom: 1px solid #8c4112 !important;
   border-left: none;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header h3 {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header h3 {
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header button {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header button {
   color: #ffffff !important;
   background: rgba(255, 255, 255, 0.16) !important;
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header button:hover {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .modal-header button:hover {
   background: rgba(255, 255, 255, 0.28) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft h1,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft h2,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > span:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > div > span:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-white:not(button):not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-900:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-indigo-950:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-blue-950:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-800:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-white:not(button):not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head button.text-white,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head .text-white:not(button):not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald h2,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-emerald-950:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-white:not(button):not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose h2,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-rose-950:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-white:not(button):not([class*="bg-"]) {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft h1,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft h2,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > span:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > div > span:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-white:not(button):not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-900:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-indigo-950:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-blue-950:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-800:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-white:not(button):not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head button.text-white,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head .text-white:not(button):not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald h2,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-emerald-950:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-white:not(button):not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose h2,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-rose-950:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-white:not(button):not([class*="bg-"]) {
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-sky-100,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-sky-200,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-blue-100,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-600:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-500:not([class*="bg-"]),
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-blue-100,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-sky-200 {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-sky-100,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-sky-200,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-blue-100,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-600:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .text-slate-500:not([class*="bg-"]),
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-blue-100,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .text-sky-200 {
   color: var(--th-sub) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-emerald-100 { color: #d1fae5 !important; }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-rose-100 { color: #ffedd5 !important; }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .section-title-accent,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .section-title-accent,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .section-title-accent {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .text-emerald-100 { color: #d1fae5 !important; }
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .text-rose-100 { color: #ffedd5 !important; }
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .section-title-accent,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald .section-title-accent,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose .section-title-accent {
   background: var(--th-accent-bar) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > span.bg-white,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft span[class*="bg-white/"],
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald span.bg-white,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose span.bg-white {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft > span.bg-white,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft span[class*="bg-white/"],
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-emerald span.bg-white,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-rose span.bg-white {
   background: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.8) !important;
   color: var(--th-icon-ink) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/12,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/15,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/20,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .bg-white\/20,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head .bg-white\/20 {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/12,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/15,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-head-soft .bg-white\/20,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .stu-card-head .bg-white\/20,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .att-card-head .bg-white\/20 {
   background: rgba(255, 255, 255, 0.16) !important;
   border-color: rgba(255, 255, 255, 0.28) !important;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .btn-primary {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .btn-primary {
   background: var(--th-btn-pri) !important;
   border-color: var(--th-btn-bdr) !important;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-header {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-header {
   background: rgba(255, 255, 255, 0.94);
   border-bottom-color: var(--border);
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-bar {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-bar {
   background: rgba(255, 255, 255, 0.96);
   border-top-color: var(--border);
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-btn.active {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-btn.active {
   color: var(--accent) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-btn.active .ios-tab-icon-wrap {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios-tab-btn.active .ios-tab-icon-wrap {
   background: var(--accent-soft) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
   background: var(--th-hero1) !important;
   border-color: var(--th-hero1-bdr) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
   background: var(--th-hero2) !important;
   border-color: var(--th-hero2-bdr) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] {
   background: var(--th-hero3) !important;
   border-bottom-color: var(--th-hero3-bdr) !important;
   color: #ffffff !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] svg,
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] i {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] svg,
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] i {
   color: var(--th-sub) !important;
 }
-:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] span.bg-white\/18 {
+:is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .from-\[\#2c5282\].to-\[\#3b6ca8\] span.bg-white\/18 {
   background: rgba(255, 255, 255, 0.18) !important;
   color: #ffffff !important;
 }
