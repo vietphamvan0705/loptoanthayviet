@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v142';
+  const APP_VERSION = 'v143';
   const VALID_THEMES = ['hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v3') || 'hybrid';
   const uiState = {
@@ -563,13 +563,13 @@
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
       const themes = [
-        { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Trắng ngọc & Xanh Navy (mặc định)', swatch: ['#e6edf6', '#1e3a5f', '#1d4ed8'] },
+        { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh Navy sáng dần sang dương, nền sáng trong', swatch: ['#152e50', '#244f85', '#3774bd'] },
         { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
-        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Đầu thẻ ngọc đậm, tương phản rõ', swatch: ['#cddad3', '#0b5d47', '#047857'] },
-        { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đầu thẻ đỏ rượu vang trầm, nền ngà dịu', swatch: ['#ece4e6', '#6b1428', '#881337'] },
-        { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Đầu thẻ tím chàm đậm, hiện đại sắc nét', swatch: ['#e8e6f3', '#312e81', '#4338ca'] },
-        { id: 'graphite', name: 'Xám Than Chì', desc: 'Tối giản trung tính, nhìn lâu dịu mắt', swatch: ['#e2e6ec', '#1f2937', '#374151'] },
-        { id: 'twilight', name: 'Nền tối OLED', desc: 'Tương phản cao cho ban đêm', swatch: ['#030712', '#172235', '#2563eb'] }
+        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Đầu thẻ ngọc chuyển sáng dịu, nền sáng sạch', swatch: ['#043d2e', '#0d745a', '#169474'] },
+        { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đỏ rượu vang sáng dần sang hồng đô, nền ngà', swatch: ['#4f0c1d', '#8c1b37', '#bc3758'] },
+        { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Tím chàm sáng dần hiện đại, nền oải hương', swatch: ['#1f1b58', '#4338ca', '#6d62e6'] },
+        { id: 'graphite', name: 'Xám Than Chì', desc: 'Than chì chuyển ghi thép tối giản, dịu mắt', swatch: ['#111827', '#36475e', '#556a85'] },
+        { id: 'twilight', name: 'Nền tối OLED', desc: 'Đen sâu tương phản cao cho ban đêm', swatch: ['#030712', '#1d4ed8', '#3b82f6'] }
       ];
       global.UI.openModal({
         title: 'Chọn giao diện hiển thị',
