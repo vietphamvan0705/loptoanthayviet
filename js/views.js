@@ -5868,13 +5868,19 @@
       `,
       footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
       onMount: (root, close) => {
+        let copiedZaloPhone = '';
         root.querySelector('#qr-close')?.addEventListener('click', close);
         root.querySelectorAll('[data-copy-zalo-phone]').forEach((b) => b.addEventListener('click', () => {
           const phone = b.dataset.copyZaloPhone || '';
           const role = b.dataset.copyZaloRole || '';
           if (!phone) return;
+          copiedZaloPhone = phone;
           copyText(phone);
-          showToast(`Đã copy SĐT ${role ? role + ': ' : ''}${phone} — dán vào ô tìm kiếm Zalo.`, 'success');
+          root.querySelectorAll('[data-copy-zalo-phone]').forEach((x) => {
+            x.classList.remove('border-emerald-500', 'bg-emerald-50', 'ring-1', 'ring-emerald-300');
+          });
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-1', 'ring-emerald-300');
+          showToast(`Đã copy SĐT ${role ? role + ': ' : ''}${phone} — sẽ giữ nguyên khi bấm Gửi ảnh QR.`, 'success');
         }));
         root.querySelector('#qr-edit-tpl')?.addEventListener('click', () => {
           close();
@@ -6064,12 +6070,12 @@
             const canShareFile = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
             if (canShareFile) {
               try {
-                // Copy kèm tin nhắn phòng trường hợp Zalo bỏ qua field text
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                // Nếu anh đã chủ động copy SĐT trước đó thì KHÔNG ghi đè clipboard để dán tìm trên Zalo
+                if (!copiedZaloPhone && navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(msg).catch(() => {});
                 }
                 navigator.share({ files: [file], text: msg, title: `VietQR học phí — ${st.fullName}` })
-                  .then(() => showToast('Đã chia sẻ ảnh QR (tin nhắn đã copy sẵn).', 'success'))
+                  .then(() => showToast(copiedZaloPhone ? `Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.` : 'Đã chia sẻ ảnh QR (tin nhắn đã copy sẵn).', 'success'))
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
                     copyText(msg);
