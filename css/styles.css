@@ -190,7 +190,19 @@ html.is-standalone .app-shell-root {
   background: #60a5fa;
 }
 .app-sidebar .nav-count {
-  background: rgba(255, 255, 255, 0.10);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.12);
   color: #cbd5e1;
 }
 .app-sidebar .nav-item.active .nav-count {
