@@ -983,13 +983,13 @@
         lbl,
         off,
         dayNum: dt.getDate(),
-        shortDate: `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}`,
+        fullDate: `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()}`,
         isToday: off === 0,
         isSelected: off === selectedOffset,
         bundle
       };
     });
-    const weekRangeLabel = `${weekStrip[0].shortDate} – ${weekStrip[6].shortDate}`;
+    const weekRangeLabel = `${weekStrip[0].fullDate} – ${weekStrip[6].fullDate}`;
     const fmtDur = (mins) => {
       const m = Math.max(1, Math.round(mins));
       if (m < 60) return `${m}p`;
@@ -1039,16 +1039,16 @@
     return `
       <div class="space-y-3">
         <!-- DẢI LỊCH TUẦN MINI T2 -> CN (CHUYỂN TUẦN & CHẠM ĐỂ XEM TỪNG NGÀY) -->
-        <div class="card-pro p-2 bg-white space-y-1.5">
-          <div class="flex items-center justify-between gap-1 px-0.5">
-            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-600 inline-flex items-center justify-center font-bold text-sm transition" title="Tuần trước">‹</button>
-            <button type="button" data-action="shift-home-week" data-step="0" class="px-2.5 py-1 rounded-lg hover:bg-slate-100 text-[11px] font-bold text-slate-700 inline-flex items-center gap-1.5 transition" title="Quay về tuần này / Hôm nay">
-              <span class="tabular-nums">Tuần ${esc(weekRangeLabel)}</span>
-              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">Về hôm nay</span>` : ''}
+        <div class="card-pro overflow-hidden bg-white">
+          <div class="home-soft-head px-2 py-1.5 border-b border-slate-200/80 flex items-center justify-between gap-1">
+            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
+            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-1 rounded-lg hover:bg-white/60 text-[11px] sm:text-xs font-bold text-slate-900 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
+              <span class="tabular-nums truncate">Tuần ${esc(weekRangeLabel)}</span>
+              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] shrink-0">Hôm nay</span>` : ''}
             </button>
-            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-600 inline-flex items-center justify-center font-bold text-sm transition" title="Tuần sau">›</button>
+            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
           </div>
-          <div class="grid grid-cols-7 gap-1 tabular-nums">
+          <div class="p-2 grid grid-cols-7 gap-1 tabular-nums">
             ${weekStrip.map((d) => {
               const activeDots = d.bundle.items.filter((it) => !it.offRecord);
               const btnCls = d.isSelected
@@ -10932,18 +10932,18 @@
           ` : ''}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 tabular-nums">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
           ${byGroup.map((row) => `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
-              style="border-left: 4px solid ${row.group.color};"
-              class="card-pro group-row-card px-4 py-3 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-2.5 w-full">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
-                <span class="font-bold text-base text-slate-900 truncate">${esc(row.group.name)}</span>
+              style="border-left: 5px solid ${row.group.color};"
+              class="card-pro group-row-card px-4 py-4 sm:py-4.5 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-3 w-full">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                <span class="font-bold text-base sm:text-[17px] text-slate-900 truncate">${esc(row.group.name)}</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-0.5 rounded-lg border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${row.activeCount} HS</span>
-                <span class="text-sm font-bold theme-accent-text">→</span>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="px-2.5 py-1 rounded-lg border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${row.activeCount} HS</span>
+                <span class="text-base font-bold theme-accent-text">→</span>
               </div>
             </button>
           `).join('')}
