@@ -6067,7 +6067,19 @@
               } catch {}
             }
           }
-          // PC (hoặc trình duyệt không hỗ trợ Share Sheet): copy ảnh PNG vào clipboard để Ctrl+V dán thẳng vào Zalo
+          // PC (hoặc trình duyệt không hỗ trợ Share Sheet): mở bộ chọn SĐT Zalo kèm imageBase64 (tự dán qua Zalo PC Bridge) + copy PNG dự phòng để Ctrl+V
+          if (!isMobileDevice()) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const b64 = typeof reader.result === 'string' ? reader.result : '';
+              if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+                navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(() => {});
+              }
+              openZaloRecipientPicker(st, msg, `Gửi ảnh QR Zalo — ${st.fullName}`, null, b64 ? { imageBase64: b64 } : {});
+            };
+            reader.readAsDataURL(blob);
+            return;
+          }
           if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
             navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
               .then(() => showToast('Đã copy ảnh QR! Sang Zalo bấm Ctrl + V để dán gửi.', 'success'))
