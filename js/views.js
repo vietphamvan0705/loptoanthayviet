@@ -10763,17 +10763,11 @@
     });
   }
 
-  // ===== MÀN HÌNH CHỌN NHÓM LỚP (KHI BẤM TAB NHÓM TRÊN ĐIỆN THOẠI) =====
+  // ===== MÀN HÌNH CHỌN NHÓM LỚP (TỐI GIẢN: CHỈ TÊN NHÓM + SỐ HS) =====
   function renderGroupDirectory() {
     const stats = global.Store.getStats();
-    const canRevenue = global.Store.canViewRevenue();
     const isAdmin = global.Store.isAdmin();
     const byGroup = stats.byGroup || [];
-    const todaySched = global.Store.getScheduledGroupsForOffset(0);
-    const todayMap = new Map();
-    (todaySched.items || []).forEach((it) => {
-      if (!todayMap.has(it.group.code)) todayMap.set(it.group.code, it);
-    });
     return `
       <div class="space-y-3">
         <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-2.5 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
@@ -10793,59 +10787,17 @@
           ` : ''}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
-          ${byGroup.map((row) => {
-            const tInfo = todayMap.get(row.group.code);
-            const ov = global.Store.getGroupOverflowStatus ? global.Store.getGroupOverflowStatus(row.group.code) : { overflowSessions: 0 };
-            let statusBadge = '';
-            if (tInfo) {
-              if (tInfo.todaySession) {
-                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">✓ Đã điểm danh</span>`;
-              } else if (tInfo.offRecord) {
-                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">Nghỉ hôm nay</span>`;
-              } else {
-                statusBadge = `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold shrink-0">● Hôm nay (${esc(tInfo.defaultSlot)})</span>`;
-              }
-            }
-            const warnBadge = ov.overflowSessions > 0
-              ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Vượt +${ov.overflowSessions}b</span>`
-              : '';
-            return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 tabular-nums">
+          ${byGroup.map((row) => `
             <button data-action="select-group" data-group="${esc(row.group.code)}"
-              class="card-pro overflow-hidden text-left hover:shadow-md active:scale-[0.99] transition flex flex-col justify-between w-full h-full">
-              <div class="stu-card-head px-3.5 py-2.5 flex items-center justify-between gap-2 w-full">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/40" style="background:${row.group.color}"></span>
-                  <span class="font-bold text-base text-white truncate">${esc(row.group.name)}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-white/20 text-white text-xs font-bold shrink-0">${row.activeCount} HS</span>
+              class="card-pro px-3 py-3 text-left hover:shadow-md active:scale-[0.98] transition flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
+                <span class="font-bold text-sm sm:text-base text-slate-900 truncate">${esc(row.group.name)}</span>
               </div>
-              <div class="p-3.5 bg-white flex-1 flex flex-col justify-between gap-2.5 w-full">
-                <div class="space-y-1.5 w-full">
-                  <div class="text-xs text-slate-600 font-medium truncate">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
-                  ${(statusBadge || warnBadge) ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${statusBadge}${warnBadge}</div>` : ''}
-                </div>
-                <div class="pt-2 border-t border-slate-200 grid grid-cols-12 gap-2 items-center w-full">
-                  <div class="col-span-7">
-                    <div class="flex items-center justify-between text-[11px] mb-1">
-                      <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
-                      ${row.periodPlanned > 0 ? `<span class="font-bold ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ'}</span>` : ''}
-                    </div>
-                    <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                      <div class="h-full rounded-full ${row.periodPct >= 90 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width:${row.periodPct}%"></div>
-                    </div>
-                  </div>
-                  <div class="col-span-5 text-right">
-                    ${row.unpaidCount > 0 ? `
-                      <div class="text-xs font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>
-                      ${canRevenue ? `<div class="text-[11px] text-slate-500 font-semibold truncate">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}
-                    ` : `<span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">✓ Đủ HP</span>`}
-                  </div>
-                </div>
-              </div>
+              <span class="px-2 py-0.5 rounded-lg border theme-accent-soft-btn text-[11px] font-bold shrink-0 whitespace-nowrap">${row.activeCount} HS</span>
             </button>
-          `;
-          }).join('')}
+          `).join('')}
         </div>
       </div>
     `;
