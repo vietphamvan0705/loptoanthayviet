@@ -1,20 +1,20 @@
 /* ===== TOÁN THẦY VIỆT — LUXURY HYBRID LIGHT (SIDEBAR XANH NAVY TỐI + NỘI DUNG TRẮNG NGỌC) ===== */
 :root {
-  --bg: #eef2f8;
+  --bg: #f1f5fa;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
+  --surface-2: #f4f7fb;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.92);
-  --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #162038 100%);
+  --sidebar-bg: linear-gradient(180deg, #1b2f4d 0%, #243e63 100%);
   --ink: #0b1220;
   --ink-2: #243247;
   --ink-soft: #334155;
   --muted: #475569;
-  --border: #b8c7dc;
-  --border-strong: #94a3b8;
-  --accent: #1d4ed8;
-  --accent-2: #4338ca;
-  --accent-hover: #1e40af;
+  --border: #cbd6e6;
+  --border-strong: #a7b8d0;
+  --accent: #2563eb;
+  --accent-2: #4f7df3;
+  --accent-hover: #1d4ed8;
   --accent-soft: rgba(29, 78, 216, 0.11);
   --accent-glow: rgba(29, 78, 216, 0.32);
   --success: #047857;
@@ -268,17 +268,17 @@ a.card-pro:hover {
 }
 button.card-pro:active { transform: scale(0.985); }
 
-/* Đầu khung phủ nền chuyển sắc sáng dần từ trái sang phải (90deg) */
+/* Đầu khung phủ nền chuyển sắc dịu sáng từ trái sang phải (90deg) */
 .card-head-soft {
-  background: linear-gradient(90deg, #152e50 0%, #244f85 55%, #3774bd 100%);
-  border-bottom: 1px solid #163052;
+  background: linear-gradient(90deg, #275382 0%, #3a70a8 55%, #558ec7 100%);
+  border-bottom: 1px solid #244c78;
   padding: 0.78rem 1rem;
   border-radius: 17px 17px 0 0;
   color: #ffffff;
 }
 .card-head-emerald {
-  background: linear-gradient(90deg, #0b4640 0%, #126b61 55%, #1c9183 100%);
-  border-bottom: 1px solid #0d3f3a;
+  background: linear-gradient(90deg, #166e64 0%, #218c80 55%, #34ab9d 100%);
+  border-bottom: 1px solid #14635a;
   padding: 0.78rem 1rem;
   border-radius: 17px 17px 0 0;
   color: #ffffff;
@@ -291,20 +291,20 @@ button.card-pro:active { transform: scale(0.985); }
   color: #78350f;
 }
 .card-head-rose {
-  background: linear-gradient(90deg, #750f2d 0%, #a31c44 55%, #c9335e 100%);
-  border-bottom: 1px solid #6b0e29;
+  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  border-bottom: 1px solid #8a1f3e;
   padding: 0.78rem 1rem;
   border-radius: 17px 17px 0 0;
   color: #ffffff;
 }
 .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
-  background: linear-gradient(90deg, #142c4c 0%, #234e84 55%, #3774bd 100%) !important;
+  background: linear-gradient(90deg, #244f7d 0%, #366da6 55%, #528bc7 100%) !important;
 }
 .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
-  background: linear-gradient(90deg, #0d3e4f 0%, #166579 55%, #238da3 100%) !important;
+  background: linear-gradient(90deg, #1a6476 0%, #268296 55%, #3aa0b5 100%) !important;
 }
 .from-\[\#2c5282\].to-\[\#3b6ca8\] {
-  background: linear-gradient(90deg, #1f4473 0%, #3164a3 55%, #4983c7 100%) !important;
+  background: linear-gradient(90deg, #326399 0%, #487eb8 55%, #659bd4 100%) !important;
 }
 [data-theme="twilight"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
   background: linear-gradient(90deg, #10255c 0%, #1d4ed8 55%, #3b82f6 100%) !important;
@@ -419,8 +419,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.065);
 }
 .stu-card-head {
-  background: linear-gradient(90deg, #1b3a63 0%, #295994 55%, #3d79c2 100%);
-  border-bottom: 1px solid #1b3658;
+  background: linear-gradient(90deg, #2d5c8f 0%, #4177b0 55%, #5c94cf 100%);
+  border-bottom: 1px solid #285280;
   color: #ffffff;
 }
 [data-theme="twilight"] .stu-card-head {
@@ -435,8 +435,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 .att-card-head {
-  background: linear-gradient(90deg, #1b3a63 0%, #295994 55%, #3d79c2 100%);
-  border-bottom: 1px solid #1b3658;
+  background: linear-gradient(90deg, #2d5c8f 0%, #4177b0 55%, #5c94cf 100%);
+  border-bottom: 1px solid #285280;
   color: #ffffff;
 }
 [data-theme="twilight"] .att-card-head {
@@ -693,8 +693,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .modal-box.modal-sm { max-width: 430px; }
 .modal-header {
   padding: 0.95rem 1.25rem;
-  background: linear-gradient(90deg, #152e50 0%, #244f85 55%, #3774bd 100%);
-  border-bottom: 1px solid #18304f;
+  background: linear-gradient(90deg, #275382 0%, #3a70a8 55%, #558ec7 100%);
+  border-bottom: 1px solid #244c78;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1176,71 +1176,71 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #edf3f0;
+  --bg: #f1f6f4;
   --surface: #ffffff;
-  --surface-2: #e7f0ec;
+  --surface-2: #eaf3ef;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #06211b 0%, #0a332a 100%);
-  --ink: #06130f;
-  --ink-2: #122620;
-  --ink-soft: #263f38;
-  --muted: #3d544c;
-  --border: #a7beb3;
-  --border-strong: #87a697;
-  --accent: #047857;
-  --accent-2: #059669;
-  --accent-hover: #065f46;
-  --accent-soft: rgba(4, 120, 87, 0.14);
-  --accent-glow: rgba(4, 120, 87, 0.30);
-  --success: #047857;
+  --sidebar-bg: linear-gradient(180deg, #123d32 0%, #1b5446 100%);
+  --ink: #081c16;
+  --ink-2: #16332a;
+  --ink-soft: #2a4a41;
+  --muted: #45635a;
+  --border: #bdd1c8;
+  --border-strong: #9bb8ac;
+  --accent: #18856c;
+  --accent-2: #2ca68a;
+  --accent-hover: #136e59;
+  --accent-soft: rgba(24, 133, 108, 0.13);
+  --accent-glow: rgba(24, 133, 108, 0.28);
+  --success: #059669;
   --danger: #be123c;
-  --shadow-card: 0 5px 16px rgba(6, 19, 15, 0.08), 0 1px 3px rgba(6, 19, 15, 0.05);
-  --shadow-card-hover: 0 12px 26px -6px rgba(6, 19, 15, 0.15);
+  --shadow-card: 0 5px 16px rgba(6, 19, 15, 0.06), 0 1px 3px rgba(6, 19, 15, 0.04);
+  --shadow-card-hover: 0 12px 26px -6px rgba(6, 19, 15, 0.13);
 }
 
 /* Khung thẻ bo mềm, viền & bóng rõ ràng để tách hẳn từng khối trên nền */
 [data-theme="minimal"] .card-pro {
   border-radius: 18px;
-  border-color: #a7beb3;
+  border-color: #bdd1c8;
   box-shadow: var(--shadow-card);
 }
 [data-theme="minimal"] .list-zone {
-  background: #e1ebe6;
+  background: #e6efeb;
   border-radius: 14px;
 }
 [data-theme="minimal"] .list-card,
 [data-theme="minimal"] .att-card {
   border-radius: 14px;
-  border-color: #9cb6a9;
-  box-shadow: 0 3px 10px rgba(6, 19, 15, 0.07);
+  border-color: #afc7bc;
+  box-shadow: 0 3px 10px rgba(6, 19, 15, 0.06);
 }
 
-/* Đầu thẻ PHỦ NGỌC LỤC BẢO chuyển sắc sáng dần từ trái sang phải */
+/* Đầu thẻ PHỦ NGỌC LỤC BẢO dịu mát sáng dần từ trái sang phải */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
 [data-theme="minimal"] .att-card-head,
 [data-theme="minimal"] .modal-header {
-  background: linear-gradient(90deg, #064937 0%, #0d745a 55%, #169474 100%) !important;
-  border-bottom: 1px solid #064030 !important;
+  background: linear-gradient(90deg, #187a64 0%, #25997f 55%, #3bb599 100%) !important;
+  border-bottom: 1px solid #156b57 !important;
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: linear-gradient(90deg, #054735 0%, #0b6e54 55%, #149170 100%) !important;
-  border-bottom: 1px solid #053e2f !important;
+  background: linear-gradient(90deg, #15755f 0%, #219479 55%, #36b093 100%) !important;
+  border-bottom: 1px solid #126653 !important;
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-rose {
-  background: linear-gradient(90deg, #750f2d 0%, #a31c44 55%, #c9335e 100%) !important;
-  border-bottom: 1px solid #680d28 !important;
+  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%) !important;
+  border-bottom: 1px solid #8a1f3e !important;
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-amber {
-  background: linear-gradient(90deg, #7c340b 0%, #a8480f 55%, #cc601a 100%) !important;
-  border-bottom: 1px solid #6b2c09 !important;
+  background: linear-gradient(90deg, #9e4b16 0%, #bd6122 55%, #d67a36 100%) !important;
+  border-bottom: 1px solid #8c4112 !important;
   border-left: none;
   color: #ffffff !important;
 }
@@ -1327,58 +1327,58 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   color: #d1fae5 !important;
 }
 
-/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo */
+/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo dịu mát */
 [data-theme="minimal"] .btn-primary {
-  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
-  border-color: #054433 !important;
+  background: linear-gradient(90deg, #18856c 0%, #2ca68a 100%) !important;
+  border-color: #15735d !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -2px rgba(4, 120, 87, 0.32);
+  box-shadow: 0 4px 12px -2px rgba(24, 133, 108, 0.28);
 }
 [data-theme="minimal"] .ios-header {
   background: rgba(255, 255, 255, 0.94);
-  border-bottom-color: #9db3a8;
+  border-bottom-color: #bdd1c8;
 }
 [data-theme="minimal"] .ios-tab-bar {
   background: rgba(255, 255, 255, 0.96);
-  border-top-color: #9db3a8;
+  border-top-color: #bdd1c8;
 }
 [data-theme="minimal"] .ios-tab-btn.active {
-  color: #047857 !important;
+  color: #18856c !important;
 }
 [data-theme="minimal"] .ios-tab-btn.active .ios-tab-icon-wrap {
-  background: rgba(4, 120, 87, 0.14) !important;
+  background: rgba(24, 133, 108, 0.13) !important;
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
-  background: linear-gradient(135deg, #0b5d47 0%, #0f7b5e 100%) !important;
-  border-bottom: 1px solid #084736 !important;
+  background: linear-gradient(90deg, #187a64 0%, #25997f 55%, #3bb599 100%) !important;
+  border-bottom: 1px solid #156b57 !important;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
-  background: linear-gradient(135deg, #881337 0%, #ad224b 100%) !important;
-  border-bottom: 1px solid #72102e !important;
+  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%) !important;
+  border-bottom: 1px solid #8a1f3e !important;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] span {
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#0f6e56\] {
-  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
-  border-bottom: 1px solid #054433 !important;
+  background: linear-gradient(90deg, #15755f 0%, #219479 55%, #36b093 100%) !important;
+  border-bottom: 1px solid #126653 !important;
   color: #ffffff !important;
 }
-/* Thẻ Hero Tổng hợp, Hôm nay & Ngày mai phân tách nhịp sắc độ rõ rệt */
+/* Thẻ Hero Tổng hợp, Hôm nay & Ngày mai phân tách nhịp sắc độ dịu mắt */
 [data-theme="minimal"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
-  background: linear-gradient(90deg, #043d2e 0%, #0a6b52 55%, #149170 100%) !important;
-  border-color: #043629 !important;
+  background: linear-gradient(90deg, #14705b 0%, #218f76 55%, #34ab8f 100%) !important;
+  border-color: #126350 !important;
 }
 [data-theme="minimal"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
-  background: linear-gradient(90deg, #04372c 0%, #0a6352 55%, #128a74 100%) !important;
-  border-color: #032e25 !important;
+  background: linear-gradient(90deg, #167963 0%, #21967c 55%, #36b397 100%) !important;
+  border-color: #136955 !important;
 }
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
-  background: linear-gradient(90deg, #0b5d57 0%, #127d75 55%, #1a998f 100%) !important;
-  border-bottom-color: #094f4a !important;
+  background: linear-gradient(90deg, #1e857d 0%, #2ca198 55%, #44bab0 100%) !important;
+  border-bottom-color: #1a756e !important;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .from-\[\#2c5282\].to-\[\#3b6ca8\] svg,
@@ -1397,123 +1397,123 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    - XÁM THAN CHÌ ([data-theme="graphite"])
    ===================================================================== */
 [data-theme="burgundy"] {
-  --bg: #f4eff1;
+  --bg: #f7f2f4;
   --surface: #ffffff;
-  --surface-2: #f7f1f3;
+  --surface-2: #faf4f6;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #350a16 0%, #4c1121 100%);
-  --ink: #1a0b10;
-  --ink-2: #2d141c;
-  --ink-soft: #472530;
-  --muted: #66424d;
-  --border: #ceb8bf;
-  --border-strong: #b496a0;
-  --accent: #881337;
-  --accent-2: #b5264b;
-  --accent-hover: #6b0f2b;
-  --accent-soft: rgba(136, 19, 55, 0.12);
-  --accent-glow: rgba(136, 19, 55, 0.28);
-  --success: #047857;
-  --danger: #b91c1c;
-  --shadow-card: 0 5px 16px rgba(53, 10, 22, 0.08), 0 1px 3px rgba(53, 10, 22, 0.05);
-  --shadow-card-hover: 0 12px 26px -6px rgba(53, 10, 22, 0.15);
-  --th-list-bg: #ebe1e4;
-  --th-head: linear-gradient(90deg, #651226 0%, #92203d 55%, #bc3758 100%);
-  --th-head-bdr: #540f1f;
-  --th-rose-head: linear-gradient(90deg, #8a2c0f 0%, #b84114 55%, #d65b22 100%);
-  --th-rose-bdr: #73240c;
-  --th-sub: #ffe4e6;
+  --sidebar-bg: linear-gradient(180deg, #521828 0%, #6b2236 100%);
+  --ink: #1f0e13;
+  --ink-2: #361922;
+  --ink-soft: #522d38;
+  --muted: #704b56;
+  --border: #dbc8ce;
+  --border-strong: #c4a9b2;
+  --accent: #a62c4b;
+  --accent-2: #c94b6b;
+  --accent-hover: #8f223e;
+  --accent-soft: rgba(166, 44, 75, 0.11);
+  --accent-glow: rgba(166, 44, 75, 0.25);
+  --success: #059669;
+  --danger: #be123c;
+  --shadow-card: 0 5px 16px rgba(53, 10, 22, 0.06), 0 1px 3px rgba(53, 10, 22, 0.04);
+  --shadow-card-hover: 0 12px 26px -6px rgba(53, 10, 22, 0.13);
+  --th-list-bg: #efe6e9;
+  --th-head: linear-gradient(90deg, #942b45 0%, #b53f5c 55%, #d15c78 100%);
+  --th-head-bdr: #82233b;
+  --th-rose-head: linear-gradient(90deg, #b0461e 0%, #cc5b2d 55%, #e07648 100%);
+  --th-rose-bdr: #993b18;
+  --th-sub: #ffe8ec;
   --th-accent-bar: linear-gradient(180deg, #fecdd3, #ffffff);
-  --th-hero1: linear-gradient(90deg, #4f0c1d 0%, #7d1731 55%, #a82848 100%);
-  --th-hero1-bdr: #420a18;
-  --th-hero2: linear-gradient(90deg, #580e21 0%, #8c1b37 55%, #b83051 100%);
-  --th-hero2-bdr: #4a0c1b;
-  --th-hero3: linear-gradient(90deg, #751a34 0%, #9e2a4a 55%, #c24264 100%);
-  --th-hero3-bdr: #61142a;
-  --th-btn-pri: linear-gradient(90deg, #6b1428 0%, #9f1f40 100%);
-  --th-btn-bdr: #5c1022;
-  --th-icon-ink: #7f1d34;
+  --th-hero1: linear-gradient(90deg, #87233c 0%, #a83552 55%, #c7506d 100%);
+  --th-hero1-bdr: #751d33;
+  --th-hero2: linear-gradient(90deg, #8b263d 0%, #ae3955 55%, #cf5672 100%);
+  --th-hero2-bdr: #781f34;
+  --th-hero3: linear-gradient(90deg, #a13450 0%, #bf4a67 55%, #d96682 100%);
+  --th-hero3-bdr: #8c2a43;
+  --th-btn-pri: linear-gradient(90deg, #9c2946 0%, #c44564 100%);
+  --th-btn-bdr: #87213b;
+  --th-icon-ink: #9c2946;
 }
 
 [data-theme="royal"] {
-  --bg: #f0eff8;
+  --bg: #f4f3fa;
   --surface: #ffffff;
-  --surface-2: #f4f3fb;
+  --surface-2: #f6f5fc;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #1b1742 0%, #2a2463 100%);
-  --ink: #0f0d24;
-  --ink-2: #1f1b42;
-  --ink-soft: #363063;
-  --muted: #524c7d;
-  --border: #beb9dc;
-  --border-strong: #9f98ca;
-  --accent: #4338ca;
-  --accent-2: #6358e0;
-  --accent-hover: #3730a3;
-  --accent-soft: rgba(67, 56, 202, 0.13);
-  --accent-glow: rgba(67, 56, 202, 0.30);
-  --success: #047857;
+  --sidebar-bg: linear-gradient(180deg, #2d2966 0%, #3d3885 100%);
+  --ink: #121029;
+  --ink-2: #24204d;
+  --ink-soft: #3d386e;
+  --muted: #5a5487;
+  --border: #cecae6;
+  --border-strong: #b1abd6;
+  --accent: #5551c2;
+  --accent-2: #7572de;
+  --accent-hover: #4642ad;
+  --accent-soft: rgba(85, 81, 194, 0.12);
+  --accent-glow: rgba(85, 81, 194, 0.26);
+  --success: #059669;
   --danger: #be123c;
-  --shadow-card: 0 5px 16px rgba(27, 23, 66, 0.08), 0 1px 3px rgba(27, 23, 66, 0.05);
-  --shadow-card-hover: 0 12px 26px -6px rgba(27, 23, 66, 0.15);
-  --th-list-bg: #e5e3f2;
-  --th-head: linear-gradient(90deg, #2d267a 0%, #4b41cc 55%, #6d62e6 100%);
-  --th-head-bdr: #242063;
-  --th-rose-head: linear-gradient(90deg, #750f2d 0%, #a31c44 55%, #c9335e 100%);
-  --th-rose-bdr: #680d28;
-  --th-sub: #e0e7ff;
+  --shadow-card: 0 5px 16px rgba(27, 23, 66, 0.06), 0 1px 3px rgba(27, 23, 66, 0.04);
+  --shadow-card-hover: 0 12px 26px -6px rgba(27, 23, 66, 0.13);
+  --th-list-bg: #eae8f5;
+  --th-head: linear-gradient(90deg, #4f4cb0 0%, #6865cf 55%, #8784e6 100%);
+  --th-head-bdr: #43409c;
+  --th-rose-head: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  --th-rose-bdr: #8a1f3e;
+  --th-sub: #e6e8ff;
   --th-accent-bar: linear-gradient(180deg, #c7d2fe, #ffffff);
-  --th-hero1: linear-gradient(90deg, #1f1b58 0%, #3730a3 55%, #5b52d6 100%);
-  --th-hero1-bdr: #191547;
-  --th-hero2: linear-gradient(90deg, #241e66 0%, #4136c4 55%, #6559e0 100%);
-  --th-hero2-bdr: #1d1854;
-  --th-hero3: linear-gradient(90deg, #3a3194 0%, #574dd6 55%, #756be8 100%);
-  --th-hero3-bdr: #2f287a;
-  --th-btn-pri: linear-gradient(90deg, #312e81 0%, #5248d9 100%);
-  --th-btn-bdr: #292670;
-  --th-icon-ink: #3730a3;
+  --th-hero1: linear-gradient(90deg, #4340a1 0%, #5c59c4 55%, #7b78de 100%);
+  --th-hero1-bdr: #39368c;
+  --th-hero2: linear-gradient(90deg, #4845a8 0%, #615ec9 55%, #807de0 100%);
+  --th-hero2-bdr: #3d3a94;
+  --th-hero3: linear-gradient(90deg, #5956ba 0%, #716ed6 55%, #8f8ceb 100%);
+  --th-hero3-bdr: #4c49a6;
+  --th-btn-pri: linear-gradient(90deg, #504cb8 0%, #726ede 100%);
+  --th-btn-bdr: #4440a3;
+  --th-icon-ink: #504cb8;
 }
 
 [data-theme="graphite"] {
-  --bg: #eef1f5;
+  --bg: #f2f4f7;
   --surface: #ffffff;
-  --surface-2: #f2f4f7;
+  --surface-2: #f5f7fa;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+  --sidebar-bg: linear-gradient(180deg, #273242 0%, #374559 100%);
   --ink: #0f172a;
   --ink-2: #1e293b;
   --ink-soft: #334155;
-  --muted: #4b5563;
-  --border: #bcc4d0;
-  --border-strong: #9aa5b5;
-  --accent: #1f2937;
-  --accent-2: #475569;
-  --accent-hover: #111827;
-  --accent-soft: rgba(31, 41, 55, 0.12);
-  --accent-glow: rgba(31, 41, 55, 0.26);
-  --success: #047857;
+  --muted: #526073;
+  --border: #cbd3de;
+  --border-strong: #adb8c7;
+  --accent: #45566e;
+  --accent-2: #637894;
+  --accent-hover: #364559;
+  --accent-soft: rgba(69, 86, 110, 0.11);
+  --accent-glow: rgba(69, 86, 110, 0.24);
+  --success: #059669;
   --danger: #be123c;
-  --shadow-card: 0 5px 16px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 12px 26px -6px rgba(15, 23, 42, 0.14);
-  --th-list-bg: #e2e7ee;
-  --th-head: linear-gradient(90deg, #1d2736 0%, #36475e 55%, #556a85 100%);
-  --th-head-bdr: #151d29;
-  --th-rose-head: linear-gradient(90deg, #750f2d 0%, #a31c44 55%, #c9335e 100%);
-  --th-rose-bdr: #680d28;
-  --th-sub: #e5e7eb;
+  --shadow-card: 0 5px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 12px 26px -6px rgba(15, 23, 42, 0.12);
+  --th-list-bg: #e7ebf0;
+  --th-head: linear-gradient(90deg, #43546b 0%, #5b6f8a 55%, #778ca8 100%);
+  --th-head-bdr: #39485c;
+  --th-rose-head: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  --th-rose-bdr: #8a1f3e;
+  --th-sub: #edf1f7;
   --th-accent-bar: linear-gradient(180deg, #cbd5e1, #ffffff);
-  --th-hero1: linear-gradient(90deg, #111827 0%, #273447 55%, #465870 100%);
-  --th-hero1-bdr: #0c111c;
-  --th-hero2: linear-gradient(90deg, #161f2e 0%, #2e3e54 55%, #4f637d 100%);
-  --th-hero2-bdr: #101724;
-  --th-hero3: linear-gradient(90deg, #2b384a 0%, #43556d 55%, #607591 100%);
-  --th-hero3-bdr: #222d3d;
-  --th-btn-pri: linear-gradient(90deg, #1f2937 0%, #44546b 100%);
-  --th-btn-bdr: #141b26;
-  --th-icon-ink: #1f2937;
+  --th-hero1: linear-gradient(90deg, #37475c 0%, #4f627d 55%, #6b809e 100%);
+  --th-hero1-bdr: #2f3d4f;
+  --th-hero2: linear-gradient(90deg, #3b4b61 0%, #536680 55%, #7186a3 100%);
+  --th-hero2-bdr: #324054;
+  --th-hero3: linear-gradient(90deg, #4c5e78 0%, #647996 55%, #8096b5 100%);
+  --th-hero3-bdr: #415169;
+  --th-btn-pri: linear-gradient(90deg, #42536b 0%, #617694 100%);
+  --th-btn-bdr: #37465c;
+  --th-icon-ink: #42536b;
 }
 
 :is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-pro {

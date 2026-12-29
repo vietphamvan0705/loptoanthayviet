@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v144';
+  const APP_VERSION = 'v145';
   const VALID_THEMES = ['hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v3') || 'hybrid';
   const uiState = {
@@ -563,12 +563,12 @@
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
       const themes = [
-        { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh Navy sáng dần sang dương, nền sáng trong', swatch: ['#152e50', '#244f85', '#3774bd'] },
+        { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh navy dịu sáng dần sang xanh trời', swatch: ['#244f7d', '#3a70a8', '#558ec7'] },
         { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
-        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Đầu thẻ ngọc chuyển sáng dịu, nền sáng sạch', swatch: ['#043d2e', '#0d745a', '#169474'] },
-        { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đỏ rượu vang sáng dần sang hồng đô, nền ngà', swatch: ['#4f0c1d', '#8c1b37', '#bc3758'] },
-        { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Tím chàm sáng dần hiện đại, nền oải hương', swatch: ['#1f1b58', '#4338ca', '#6d62e6'] },
-        { id: 'graphite', name: 'Xám Than Chì', desc: 'Than chì chuyển ghi thép tối giản, dịu mắt', swatch: ['#111827', '#36475e', '#556a85'] },
+        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Xanh ngọc dịu mát sáng dần, nhẹ mắt', swatch: ['#167963', '#25997f', '#3bb599'] },
+        { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đỏ rượu dịu sáng dần sang hồng mận', swatch: ['#8b263d', '#b53f5c', '#cf5672'] },
+        { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Tím lam dịu sáng dần, tươi nhẹ hiện đại', swatch: ['#4845a8', '#6865cf', '#8784e6'] },
+        { id: 'graphite', name: 'Xám Than Chì', desc: 'Xám lam dịu trung tính, xem lâu êm mắt', swatch: ['#3b4b61', '#5b6f8a', '#778ca8'] },
         { id: 'twilight', name: 'Nền tối OLED', desc: 'Đen sâu tương phản cao cho ban đêm', swatch: ['#030712', '#1d4ed8', '#3b82f6'] }
       ];
       global.UI.openModal({
