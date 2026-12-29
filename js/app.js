@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v164';
+  const APP_VERSION = 'v165';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -53,23 +53,25 @@
     const role = uiState.loginRole;
     return `
       <div class="app-shell-root flex items-center justify-center p-5 login-bg">
-        <div class="w-full max-w-[390px] bg-white/90 backdrop-blur-xl rounded-[28px] border border-black/10 shadow-2xl shadow-black/10 p-7 space-y-6">
+        <div class="w-full max-w-[390px] login-card rounded-[28px] overflow-hidden">
+          <div class="h-1.5 w-full theme-accent-bar"></div>
+          <div class="p-7 space-y-6">
           <div class="text-center space-y-3">
             <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
             <div>
-              <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Toán Thầy Việt</h1>
+              <h1 class="text-xl font-bold text-slate-900 tracking-tight">Toán Thầy Việt</h1>
               <p class="text-xs text-slate-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
             </div>
           </div>
 
           <form id="login-form" class="space-y-4">
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
               <button type="button" data-action="choose-role" data-role="admin"
-                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'admin' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'admin' ? 'border theme-accent-soft-btn shadow-xs' : 'border border-transparent text-slate-500 hover:text-slate-800'}">
                 Giáo viên
               </button>
               <button type="button" data-action="choose-role" data-role="assistant"
-                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'assistant' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">
+                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'assistant' ? 'border theme-accent-soft-btn shadow-xs' : 'border border-transparent text-slate-500 hover:text-slate-800'}">
                 Trợ giảng / Thu phí
               </button>
             </div>
@@ -77,7 +79,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mã PIN</label>
               <input id="login-pin" type="password" inputmode="numeric" required placeholder="••••"
-                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 text-center text-xl font-extrabold tracking-[0.4em] focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition" />
+                class="login-pin-input w-full px-4 py-3 rounded-2xl border text-center text-xl font-bold tracking-[0.4em] outline-none transition" />
             </div>
 
             <button type="submit" class="w-full !h-11 btn-primary text-sm">
@@ -88,6 +90,7 @@
               Mặc định · Giáo viên: <span class="font-semibold text-slate-600">1234</span> · Trợ giảng: <span class="font-semibold text-slate-600">0000</span>
             </div>
           </form>
+          </div>
         </div>
       </div>
     `;
@@ -1044,11 +1047,11 @@
     const bar = document.createElement('div');
     bar.id = 'pwa-update-banner';
     bar.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
-    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[120] flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/95 backdrop-blur text-white shadow-xl border border-indigo-400/40 text-xs max-w-md';
+    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[120] flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/95 backdrop-blur text-white shadow-xl border border-white/20 text-xs max-w-md';
     bar.innerHTML = `
       <span class="font-bold whitespace-nowrap truncate pl-1">Có bản cập nhật mới</span>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="pwa-reload-now" class="px-3 py-1 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold whitespace-nowrap">Cập nhật</button>
+        <button type="button" id="pwa-reload-now" class="px-3 py-1 rounded-full theme-accent-btn font-bold whitespace-nowrap">Cập nhật</button>
         <button type="button" id="pwa-dismiss" class="w-6 h-6 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold inline-flex items-center justify-center">✕</button>
       </div>
     `;
@@ -1149,4 +1152,20 @@
   }
   applyPushDeepLink(window.location.href);
   render();
+
+  // Tự cập nhật đồng hồ & đếm ngược ca dạy mỗi 30 giây khi đang đứng ở Trang chủ
+  let lastHomeClockMin = -1;
+  setInterval(() => {
+    try {
+      if (!global.Store.user || uiState.mode !== 'home' || document.hidden) return;
+      if (document.querySelector('.modal-backdrop')) return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const curMin = new Date().getMinutes();
+      if (curMin !== lastHomeClockMin) {
+        lastHomeClockMin = curMin;
+        render();
+      }
+    } catch {}
+  }, 15000);
 })(window);

@@ -1029,9 +1029,24 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 
 .login-bg {
   background:
-    radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.13), transparent 44%),
-    radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.10), transparent 44%),
+    radial-gradient(circle at 18% 16%, var(--accent-glow), transparent 46%),
+    radial-gradient(circle at 82% 84%, var(--accent-soft), transparent 48%),
     var(--bg);
+}
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.22);
+}
+.login-pin-input {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink);
+}
+.login-pin-input:focus {
+  background: var(--surface);
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }

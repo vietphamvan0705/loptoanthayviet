@@ -266,7 +266,7 @@
     const colors = {
       success: 'bg-emerald-600 text-white',
       error: 'bg-rose-600 text-white',
-      info: 'bg-blue-600 text-white',
+      info: 'theme-accent-btn text-white',
       warning: 'bg-amber-500 text-white'
     };
     const el = document.createElement('div');
