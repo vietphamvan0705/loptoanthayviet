@@ -4503,8 +4503,19 @@
       }
     });
     inp.addEventListener('input', renderResults);
+    const syncFixedOffset = () => {
+      if (window.innerWidth >= 1024) return;
+      const head = root.querySelector('.gsp-fixed-head');
+      const body = root.querySelector('.gsp-scroll-body');
+      if (head && body) {
+        const h = head.offsetHeight;
+        if (h > 40) body.style.paddingTop = `${h - 8}px`;
+      }
+    };
     syncFilterBtns();
     renderResults();
+    requestAnimationFrame(syncFixedOffset);
+    setTimeout(syncFixedOffset, 120);
   }
 
   // ===== 4. THỜI KHÓA BIỂU TUẦN (THỨ 2 -> CN, PHÂN 4 MÀU SÁNG / CHIỀU / TỐI / CA MUỘN) =====

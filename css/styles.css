@@ -1139,12 +1139,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 .gsp-fixed-head {
   flex-shrink: 0;
-  position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 52px);
-  z-index: 22;
   background: var(--bg);
-  padding-top: 2px;
-  padding-bottom: 4px;
 }
 .gsp-scroll-body {
   flex: 1 1 auto;
@@ -1159,7 +1154,31 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.7), 0 0 8px rgba(253, 224, 71, 0.55);
 }
 @media (max-width: 1023px) {
+  .ios-header {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+  main {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 66px) !important;
+  }
+  .gsp-fixed-head {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+    left: 0;
+    right: 0;
+    z-index: 25;
+    padding: 8px 14px 6px;
+    background: var(--bg);
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
   .gsp-scroll-body {
+    padding-top: 184px;
     padding-bottom: 12px;
   }
 }
