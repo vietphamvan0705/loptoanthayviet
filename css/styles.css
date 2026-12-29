@@ -374,27 +374,27 @@ button.card-pro:active { transform: scale(0.985); }
   background: linear-gradient(90deg, #1d2d4a 0%, #172338 65%, #121c2e 100%) !important;
 }
 
-/* 3 thanh phụ trên Trang chủ (Trang chủ, Ngày mai, Lịch 7 ngày tới): nền dịu sáng tôn nổi khối Hôm nay */
+/* 3 thanh phụ trên Trang chủ (Trang chủ, Ngày mai, Lịch 7 ngày tới): pastel rõ sắc tôn nổi khối Hôm nay */
 .home-soft-head {
-  background: linear-gradient(90deg, #e1ecf9 0%, #f0f6fd 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #bfd8f5 0%, #d5e7fa 55%, #e9f2fd 100%) !important;
 }
 [data-theme="moc89"] .home-soft-head {
-  background: linear-gradient(90deg, #daf0eb 0%, #ecf8f5 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #b3e0d6 0%, #cceae3 55%, #e2f5f0 100%) !important;
 }
 [data-theme="minimal"] .home-soft-head {
-  background: linear-gradient(90deg, #dcf1ea 0%, #eef9f5 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #b6e3d4 0%, #cfede3 55%, #e4f6f0 100%) !important;
 }
 [data-theme="burgundy"] .home-soft-head {
-  background: linear-gradient(90deg, #f5e2e7 0%, #fbf0f3 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #ebc0cc 0%, #f3d4dd 55%, #fae6ec 100%) !important;
 }
 [data-theme="royal"] .home-soft-head {
-  background: linear-gradient(90deg, #e6e4f8 0%, #f3f2fc 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #cdc9f5 0%, #dedbf9 55%, #eeecfd 100%) !important;
 }
 [data-theme="graphite"] .home-soft-head {
-  background: linear-gradient(90deg, #e2e7ef 0%, #f0f3f7 60%, #ffffff 100%) !important;
+  background: linear-gradient(90deg, #c7d0dd 0%, #d8dfe9 55%, #eaeef4 100%) !important;
 }
 [data-theme="twilight"] .home-soft-head {
-  background: linear-gradient(90deg, #1b2a44 0%, #162236 60%, #121c2e 100%) !important;
+  background: linear-gradient(90deg, #24385c 0%, #1d2e4c 55%, #17243d 100%) !important;
 }
 
 /* Thẻ từng ca trong khối Hôm nay: nổi bật & pha sắc nhẹ theo trạng thái ca */
