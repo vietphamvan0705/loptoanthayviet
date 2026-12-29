@@ -5882,35 +5882,90 @@
             }
           }
         };
-        let cachedQrCanvas = null;
+        let cachedQrBlob = null;
         let cachedQrUrl = '';
+        let qrLoadToken = 0;
         const qrImgEl = root.querySelector('#qr-img');
-        const preloadQrCanvas = (url) => {
-          cachedQrCanvas = null;
+        const shareBtnEl = root.querySelector('#qr-share-img');
+        const defaultShareLabel = isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR';
+        const setShareReady = (state) => {
+          if (!shareBtnEl) return;
+          if (state === 'loading') {
+            shareBtnEl.textContent = 'Đang nạp QR...';
+            shareBtnEl.disabled = true;
+            shareBtnEl.classList.add('opacity-60');
+          } else {
+            shareBtnEl.textContent = defaultShareLabel;
+            shareBtnEl.disabled = false;
+            shareBtnEl.classList.remove('opacity-60');
+          }
+        };
+        const preloadQrBlob = (url) => {
+          cachedQrBlob = null;
           cachedQrUrl = url || '';
-          if (!url) return;
-          const loader = new Image();
-          loader.crossOrigin = 'anonymous';
-          loader.onload = () => {
-            if (url !== cachedQrUrl) return;
-            try {
-              const cv = document.createElement('canvas');
-              cv.width = loader.naturalWidth || 540;
-              cv.height = loader.naturalHeight || 540;
-              const ctx = cv.getContext('2d');
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, cv.width, cv.height);
-              ctx.drawImage(loader, 0, 0, cv.width, cv.height);
-              cv.toDataURL('image/png');
-              cachedQrCanvas = cv;
-            } catch {
-              cachedQrCanvas = null;
-            }
-          };
-          loader.onerror = () => {
-            if (url === cachedQrUrl) cachedQrCanvas = null;
-          };
-          loader.src = url + (url.includes('?') ? '&' : '?') + '_cors=1';
+          const myToken = ++qrLoadToken;
+          if (!url) { setShareReady('ready'); return; }
+          setShareReady('loading');
+          fetch(url, { mode: 'cors' })
+            .then((res) => {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.blob();
+            })
+            .then((rawBlob) => {
+              if (myToken !== qrLoadToken) return;
+              // img.vietqr.io trả về image/svg+xml — phải vẽ qua same-origin blob URL để xuất PNG sạch cho Zalo/iOS
+              if (rawBlob.type && rawBlob.type.includes('png')) {
+                cachedQrBlob = rawBlob;
+                setShareReady('ready');
+                return;
+              }
+              const objUrl = URL.createObjectURL(rawBlob);
+              const img = new Image();
+              img.onload = () => {
+                try {
+                  if (myToken !== qrLoadToken) { URL.revokeObjectURL(objUrl); return; }
+                  const w = img.naturalWidth || 540;
+                  const h = img.naturalHeight || 640;
+                  const scale = w < 900 ? 2 : 1;
+                  const cv = document.createElement('canvas');
+                  cv.width = Math.round(w * scale);
+                  cv.height = Math.round(h * scale);
+                  const ctx = cv.getContext('2d');
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(0, 0, cv.width, cv.height);
+                  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+                  URL.revokeObjectURL(objUrl);
+                  if (cv.toBlob) {
+                    cv.toBlob((pngBlob) => {
+                      if (myToken !== qrLoadToken) return;
+                      cachedQrBlob = pngBlob || getCanvasPngBlobSync(cv);
+                      setShareReady('ready');
+                    }, 'image/png');
+                  } else {
+                    cachedQrBlob = getCanvasPngBlobSync(cv);
+                    setShareReady('ready');
+                  }
+                } catch {
+                  URL.revokeObjectURL(objUrl);
+                  cachedQrBlob = null;
+                  setShareReady('ready');
+                }
+              };
+              img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                if (myToken === qrLoadToken) {
+                  cachedQrBlob = null;
+                  setShareReady('ready');
+                }
+              };
+              img.src = objUrl;
+            })
+            .catch(() => {
+              if (myToken === qrLoadToken) {
+                cachedQrBlob = null;
+                setShareReady('ready');
+              }
+            });
         };
         const upd = () => {
           syncModeStyles();
@@ -5918,7 +5973,7 @@
           const b = banks[Number(root.querySelector('#qr-bank').value) || 0];
           const nextUrl = buildVietQrUrl(b, Number(root.querySelector('#qr-amt').value) || 0, root.querySelector('#qr-info').value);
           if (qrImgEl && qrImgEl.src !== nextUrl) qrImgEl.src = nextUrl;
-          if (nextUrl !== cachedQrUrl) preloadQrCanvas(nextUrl);
+          if (nextUrl !== cachedQrUrl) preloadQrBlob(nextUrl);
         };
         root.querySelector('#qr-bank')?.addEventListener('change', upd);
         root.querySelector('#qr-amt')?.addEventListener('input', () => {
@@ -5944,10 +5999,10 @@
           const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
           const msg = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, qrUrl, unpaidPeriods);
           const safeName = `VietQR-${removeDiacritics(st.fullName || 'hoc-sinh').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
-          const blob = cachedQrCanvas ? getCanvasPngBlobSync(cachedQrCanvas) : null;
+          const blob = cachedQrBlob;
           if (!blob) {
             copyText(msg);
-            showToast('Ảnh QR đang tải, thử bấm lại sau 1 giây (đã copy sẵn tin nhắn).', 'info');
+            showToast('Chưa nạp xong ảnh QR PNG, thử bấm lại sau 1 giây (đã copy sẵn tin nhắn).', 'info');
             return;
           }
           // Mobile: gọi navigator.share ĐỒNG BỘ để iOS mở bảng chia sẻ gửi thẳng ảnh QR vào Zalo
