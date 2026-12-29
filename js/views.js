@@ -1561,10 +1561,18 @@
     const cloudSynced = global.CloudSync && global.CloudSync.state.status === 'synced';
 
     return `
-      <div class="space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h1 class="page-heading">Cài đặt hệ thống</h1>
-          <button data-action="open-home" class="hidden sm:inline-flex btn-secondary px-3.5 py-2 text-xs items-center gap-1.5">
+      <div class="space-y-3">
+        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Cài đặt hệ thống</h1>
+              <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
+            </div>
+          </div>
+          <button data-action="open-home" class="hero-action-btn hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-white/18 hover:bg-white/28 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap transition">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
           </button>
         </div>
@@ -10767,12 +10775,20 @@
       if (!todayMap.has(it.group.code)) todayMap.set(it.group.code, it);
     });
     return `
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <h1 class="page-heading whitespace-nowrap truncate">Nhóm lớp (${byGroup.length})</h1>
+      <div class="space-y-3">
+        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-2.5 bg-gradient-to-r from-[#1e3a5f] to-[#2c5b8f] border-[#1a3354] text-white shadow-md">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Nhóm lớp</h1>
+              <p class="text-xs text-sky-100 mt-0.5 truncate">${byGroup.length} nhóm · ${stats.activeStudents} HS đang học</p>
+            </div>
+          </div>
           ${isAdmin ? `
-            <button data-action="add-group" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
-              <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> Thêm nhóm mới
+            <button data-action="add-group" class="hero-action-btn h-8 px-2.5 sm:px-3 rounded-lg bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span>Thêm nhóm</span>
             </button>
           ` : ''}
         </div>

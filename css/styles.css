@@ -1865,6 +1865,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-color: #1d4ed8 !important;
   color: #ffffff !important;
 }
+[data-theme="bank"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\] .hero-action-btn {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
 [data-theme="bank"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\] {
   background: linear-gradient(90deg, #163075 0%, #1d4ed8 55%, #3b82f6 100%) !important;
   border-color: #1e3a8a !important;
