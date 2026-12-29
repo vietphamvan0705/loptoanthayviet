@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v173';
+  const APP_VERSION = 'v174';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -137,7 +137,7 @@
           <button type="button" data-action="open-home" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về Trang chủ">
             <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
             <div class="min-w-0">
-              <div class="font-extrabold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
+              <div class="font-bold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
               <div class="text-[11px] font-semibold sidebar-brand-sub">Năm học ${esc(global.Store.data.termName)}</div>
             </div>
           </button>
@@ -225,7 +225,7 @@
             <button type="button" data-action="open-home" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về Trang chủ">
               <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
               <div class="min-w-0">
-                <div class="font-extrabold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
+                <div class="font-bold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
                 <div class="text-[10px] font-semibold text-slate-500 leading-tight">${esc(global.Store.data.termName)}</div>
               </div>
             </button>
@@ -262,7 +262,7 @@
         ${uiState.mode === 'group' ? `
           <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
             <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
-              class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-extrabold inline-flex items-center gap-2 transition">
+              class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-bold inline-flex items-center gap-2 transition">
               <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
               <span>Điểm danh ${esc(uiState.activeGroup)}</span>
             </button>

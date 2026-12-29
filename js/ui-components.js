@@ -163,7 +163,7 @@
                   <div class="p-2.5 rounded-xl border border-blue-200 bg-blue-50/50 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                       <div class="min-w-0">
-                        <div class="text-xs font-extrabold text-slate-900 truncate">${esc(c.roleLabel)}${c.name && c.name !== c.roleLabel ? ' · ' + esc(c.name) : ''}</div>
+                        <div class="text-xs font-bold text-slate-900 truncate">${esc(c.roleLabel)}${c.name && c.name !== c.roleLabel ? ' · ' + esc(c.name) : ''}</div>
                         <div class="text-[11px] font-mono text-slate-600">${esc(exact || c.phone)}</div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
