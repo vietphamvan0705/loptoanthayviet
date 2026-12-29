@@ -2,7 +2,9 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v141';
+  const APP_VERSION = 'v142';
+  const VALID_THEMES = ['hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
+  const savedTheme = localStorage.getItem('ql_theme_v3') || 'hybrid';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -18,12 +20,12 @@
     quickShift: 'T',
     quickDateIso: global.Views.isoToday(0),
     schoolScoreFilter: { search: '', schoolClass: 'all', issueOnly: false },
-    theme: localStorage.getItem('ql_theme_v3') || 'hybrid', // 'hybrid' (mặc định Sáng + Sidebar Navy) | 'twilight' | 'warm'
+    theme: VALID_THEMES.includes(savedTheme) ? savedTheme : 'hybrid',
     loginRole: 'admin'
   };
 
   function applyTheme(theme) {
-    uiState.theme = theme || 'hybrid';
+    uiState.theme = VALID_THEMES.includes(theme) ? theme : 'hybrid';
     localStorage.setItem('ql_theme_v3', uiState.theme);
     if (uiState.theme === 'hybrid') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', uiState.theme);
@@ -32,10 +34,11 @@
       if (meta) {
         const colors = {
           hybrid: '#f4f7fb',
-          ios: '#f2f2f7',
           bank: '#ffffff',
           minimal: '#ffffff',
-          warm: '#fffdf9',
+          burgundy: '#ffffff',
+          royal: '#ffffff',
+          graphite: '#ffffff',
           twilight: '#030712'
         };
         meta.setAttribute('content', colors[uiState.theme] || '#f4f7fb');
@@ -91,16 +94,18 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'ios' ? 'Tối giản iPhone'
-      : uiState.theme === 'bank' ? 'Ngân hàng số'
-      : uiState.theme === 'minimal' ? 'Ngọc tối giản'
-      : uiState.theme === 'twilight' ? 'Nền tối OLED'
-      : uiState.theme === 'warm' ? 'Kem ấm' : 'Sáng cao cấp';
-    const themeIcon = uiState.theme === 'ios' ? 'smartphone'
-      : uiState.theme === 'bank' ? 'landmark'
+    const themeLabel = uiState.theme === 'bank' ? 'Ngân hàng số'
+      : uiState.theme === 'minimal' ? 'Ngọc Lục Bảo'
+      : uiState.theme === 'burgundy' ? 'Đỏ đô Sang trọng'
+      : uiState.theme === 'royal' ? 'Tím Hoàng Gia'
+      : uiState.theme === 'graphite' ? 'Xám Than Chì'
+      : uiState.theme === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
+    const themeIcon = uiState.theme === 'bank' ? 'landmark'
       : uiState.theme === 'minimal' ? 'sparkles'
-      : uiState.theme === 'twilight' ? 'moon'
-      : uiState.theme === 'warm' ? 'palette' : 'sun';
+      : uiState.theme === 'burgundy' ? 'gem'
+      : uiState.theme === 'royal' ? 'crown'
+      : uiState.theme === 'graphite' ? 'layers'
+      : uiState.theme === 'twilight' ? 'moon' : 'sun';
     const csState = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
     const cloudDot = csState.status === 'synced' ? 'bg-emerald-500'
       : (csState.status === 'syncing' || csState.status === 'connecting') ? 'bg-blue-500 animate-pulse'
@@ -559,10 +564,11 @@
     else if (act === 'cycle-theme') {
       const themes = [
         { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Trắng ngọc & Xanh Navy (mặc định)', swatch: ['#e6edf6', '#1e3a5f', '#1d4ed8'] },
-        { id: 'ios', name: 'Tối giản iPhone', desc: 'Phẳng sạch kiểu Cài đặt Apple, siêu rõ', swatch: ['#f2f2f7', '#ffffff', '#007aff'] },
         { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
         { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Đầu thẻ ngọc đậm, tương phản rõ', swatch: ['#cddad3', '#0b5d47', '#047857'] },
-        { id: 'warm', name: 'Kem ấm', desc: 'Tông giấy kem dịu mắt, nhấn hổ phách', swatch: ['#f7f3ec', '#fffdf9', '#b45309'] },
+        { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đầu thẻ đỏ rượu vang trầm, nền ngà dịu', swatch: ['#ece4e6', '#6b1428', '#881337'] },
+        { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Đầu thẻ tím chàm đậm, hiện đại sắc nét', swatch: ['#e8e6f3', '#312e81', '#4338ca'] },
+        { id: 'graphite', name: 'Xám Than Chì', desc: 'Tối giản trung tính, nhìn lâu dịu mắt', swatch: ['#e2e6ec', '#1f2937', '#374151'] },
         { id: 'twilight', name: 'Nền tối OLED', desc: 'Tương phản cao cho ban đêm', swatch: ['#030712', '#172235', '#2563eb'] }
       ];
       global.UI.openModal({
