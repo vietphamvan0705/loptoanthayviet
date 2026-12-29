@@ -6056,8 +6056,10 @@
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(msg).catch(() => {});
                 }
+                const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
+                const hintTxt = zContacts.length ? `Gợi ý Zalo: ${zContacts.map((c) => `${c.roleLabel} ${c.phone}`).slice(0, 2).join(' · ')}` : 'Đã mở chia sẻ ảnh QR (tin nhắn đã copy sẵn).';
                 navigator.share({ files: [file], text: msg, title: `VietQR học phí — ${st.fullName}` })
-                  .then(() => showToast('Đã mở chia sẻ ảnh QR (tin nhắn cũng đã copy sẵn).', 'success'))
+                  .then(() => showToast(hintTxt, 'success'))
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
                     copyText(msg);
