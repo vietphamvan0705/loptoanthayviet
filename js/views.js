@@ -3386,15 +3386,28 @@
                       <div class="text-slate-600 font-medium">${esc(subDesc)}</div>
                       <div class="mt-0.5">Cần nộp: <b class="text-rose-600">${global.Store.formatMoney(amt)}</b>${st.lastRemindedAt && !isToday ? ` · <span class="text-emerald-700">Đã nhắc ${esc(st.lastRemindedAt)}</span>` : ''}</div>
                     </div>
-                    <button type="button" data-br-send="${esc(st.id)}" class="w-[92px] h-8 rounded-lg font-bold inline-flex items-center justify-center shrink-0 ${isToday ? 'bg-emerald-100 text-emerald-800' : 'theme-accent-btn'}">
-                      ${isToday ? '✓ Nhắc lại' : 'Gửi Zalo'}
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-br-qr="${esc(st.id)}" class="h-8 px-2.5 rounded-lg border theme-accent-soft-btn font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap" title="Mở phiếu ảnh ghép nội dung + mã QR">Phiếu QR</button>
+                      <button type="button" data-br-send="${esc(st.id)}" class="w-[84px] h-8 rounded-lg font-bold inline-flex items-center justify-center shrink-0 whitespace-nowrap ${isToday ? 'bg-emerald-100 text-emerald-800' : 'theme-accent-btn'}">
+                        ${isToday ? '✓ Nhắc lại' : 'Gửi Zalo'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               `;
             }).join('');
           }
 
+          listEl.querySelectorAll('[data-br-qr]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const sid = b.dataset.brQr;
+              if (!sid) return;
+              openVietQrModal(sid, {
+                mode: remindMode,
+                periodIds: Array.from(selectedBatchPeriodIds),
+              });
+            });
+          });
           listEl.querySelectorAll('[data-br-send]').forEach((b) => {
             b.addEventListener('click', () => {
               const item = owing.find((x) => x.st.id === b.dataset.brSend);
@@ -5854,15 +5867,24 @@
     });
   }
 
-  function openVietQrModal(studentId) {
+  function openVietQrModal(studentId, opts = {}) {
     const st = global.Store.data.students.find((s) => s.id === studentId);
     if (!st) return;
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const sum = global.Store.getStudentTuitionSummary(st);
     const unpaidPeriods = global.Store.getStudentPeriodBreakdown(st).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
-    const unpaidPeriodsTotal = unpaidPeriods.reduce((a, x) => a + x.remainingInPeriod, 0);
+    const initialPeriodSet = (() => {
+      if (opts && Array.isArray(opts.periodIds) && opts.periodIds.length > 0) {
+        const matched = unpaidPeriods.filter((up) => opts.periodIds.includes(up.id)).map((up) => up.id);
+        if (matched.length > 0) return new Set(matched);
+      }
+      return new Set(unpaidPeriods.map((up) => up.id));
+    })();
+    const unpaidPeriodsTotal = unpaidPeriods.filter((up) => initialPeriodSet.has(up.id)).reduce((a, x) => a + x.remainingInPeriod, 0);
     const sessionAmt = sum.remaining > 0 ? sum.remaining : (sum.expectedTotal || 0);
-    let selectedMode = unpaidPeriods.length > 0 ? 'periods' : 'sessions'; // 'periods' | 'sessions' | 'custom'
+    let selectedMode = (opts && opts.mode === 'sessions')
+      ? 'sessions'
+      : (unpaidPeriods.length > 0 ? 'periods' : 'sessions'); // 'periods' | 'sessions' | 'custom'
     const defaultAmt = selectedMode === 'periods' ? unpaidPeriodsTotal : sessionAmt;
     const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
     const zHintButtons = zContacts.length
@@ -5882,7 +5904,7 @@
             <div class="grid grid-cols-2 gap-2">
               ${unpaidPeriods.length > 0 ? `
                 <button type="button" data-qr-mode="periods" data-qr-amt="${unpaidPeriodsTotal}" class="qr-mode-btn p-2 rounded-xl border text-left transition">
-                  <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> <span id="qr-periods-lbl">Theo đợt (${unpaidPeriods.length})</span></div>
+                  <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> <span id="qr-periods-lbl">Theo đợt (${initialPeriodSet.size})</span></div>
                   <div id="qr-periods-amt" class="text-sm font-bold tabular-nums mt-0.5">${global.Store.formatMoney(unpaidPeriodsTotal)}</div>
                 </button>
               ` : ''}
@@ -5897,7 +5919,7 @@
                 ${unpaidPeriods.map((up) => `
                   <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-white border border-slate-200/90 hover:border-emerald-300 cursor-pointer transition">
                     <span class="flex items-center gap-2 min-w-0">
-                      <input type="checkbox" data-qr-period="${esc(up.id)}" checked class="w-4 h-4 accent-emerald-600 shrink-0" />
+                      <input type="checkbox" data-qr-period="${esc(up.id)}" ${initialPeriodSet.has(up.id) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 shrink-0" />
                       <span class="truncate text-slate-700 font-semibold">${esc(up.name)} <span class="text-slate-400 font-normal">(${up.plannedSessions}b)</span></span>
                     </span>
                     <b class="text-slate-800 shrink-0 tabular-nums">${global.Store.formatMoney(up.remainingInPeriod)}</b>
@@ -5956,7 +5978,7 @@
           close();
           openMessageTemplatesModal('tuition_remind');
         });
-        const selectedPeriodIds = new Set(unpaidPeriods.map((up) => up.id));
+        const selectedPeriodIds = new Set(initialPeriodSet);
         const getSelectedPeriods = () => unpaidPeriods.filter((up) => selectedPeriodIds.has(up.id));
         const getSelectedPeriodsTotal = () => getSelectedPeriods().reduce((a, x) => a + x.remainingInPeriod, 0);
         const syncPeriodSummary = () => {
