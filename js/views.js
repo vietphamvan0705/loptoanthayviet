@@ -1082,13 +1082,16 @@
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 group-open:hidden">Mở ▾</span>
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
               </summary>
-              <div class="p-2.5 sm:p-3.5 bg-white space-y-2.5">
+              <div class="p-2.5 sm:p-3 list-zone rounded-none space-y-2.5">
                 ${upcomingDays.map((ud) => `
-                  <div class="space-y-1.5">
-                    <div class="text-xs font-bold theme-accent-text">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                  <div class="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
+                    <div class="px-3 py-1.5 today-slot-head-default border-b border-slate-200/80 flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-900 truncate">${esc(ud.dayLabel)} · ${esc(ud.dateVN)}</span>
+                      <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
+                    </div>
+                    <div class="p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 bg-white">
                       ${ud.items.map((it) => `
-                        <div class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
+                        <div class="px-2.5 py-2 rounded-lg ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-200/90'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
                           <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
                             <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</button>
