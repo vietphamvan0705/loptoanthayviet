@@ -141,7 +141,7 @@
     if (global.ExcelJS) {
       try {
         const wb = new global.ExcelJS.Workbook();
-        wb.creator = 'HKD DICH VU GIAO DUC THAO VIET';
+        wb.creator = (global.Store && global.Store.getReceiptBrandName ? global.Store.getReceiptBrandName() : 'TOÁN THẦY VIỆT');
         wb.created = d;
 
         const targetGroups = groupCodeFilter
@@ -521,7 +521,7 @@
     if (global.ExcelJS) {
       try {
         const wb = new global.ExcelJS.Workbook();
-        wb.creator = 'HKD DICH VU GIAO DUC THAO VIET';
+        wb.creator = (global.Store && global.Store.getReceiptBrandName ? global.Store.getReceiptBrandName() : 'TOÁN THẦY VIỆT');
         const gSessionsCnt = (data.sessions || []).filter((s) => s.groupCode === grp.code).length;
         buildStyledSheet(
           wb,

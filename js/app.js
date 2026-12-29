@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v201';
+  const APP_VERSION = 'v202';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -672,6 +672,12 @@
       uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'set-receipt-brand') {
+      const brand = btn.dataset.brand || 'TOÁN THẦY VIỆT';
+      if (global.Store.setReceiptBrandName && global.Store.setReceiptBrandName(brand)) {
+        showToast(`Đã đổi tên trên phiếu thành: ${brand}`, 'success');
+        render();
+      }
     } else if (act === 'toggle-compact-students') {
       uiState.compactStudents = !uiState.compactStudents;
       try { localStorage.setItem('ql_compact_stu_v2', uiState.compactStudents ? '1' : '0'); } catch {}

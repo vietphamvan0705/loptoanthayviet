@@ -1,6 +1,8 @@
 // Giao diện gọn gàng, dịu mắt — Quản lý theo từng Nhóm, Khung giờ tùy chỉnh, Điểm danh + Báo vắng Zalo & Nhiều đợt nộp
 (function (global) {
   const { esc, removeDiacritics, buildVietQrUrl, copyText, isMobileDevice, normalizeZaloPhone, zaloBridge, openZaloWithMessage, openZaloRecipientPicker, phoneButtons, shiftLabel, shiftBadge, openModal, confirmModal, promptModal, showToast } = global.UI;
+  const BRAND_OPTIONS = ['TOÁN THẦY VIỆT', 'HKD DICH VU GIAO DUC THAO VIET'];
+  const getBrandName = () => (global.Store && global.Store.getReceiptBrandName ? global.Store.getReceiptBrandName() : 'TOÁN THẦY VIỆT');
 
   const BANKS = [
     { id: 'MB', name: 'MB Bank' },
@@ -1917,6 +1919,23 @@
           </details>
         ` : ''}
 
+        ${isAdmin ? `
+          <div class="card-pro overflow-hidden">
+            <div class="card-head-soft flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </span>
+              <h2 class="text-base font-bold text-white truncate">Tên đơn vị trên mẫu, phiếu &amp; biên lai</h2>
+            </div>
+            <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${BRAND_OPTIONS.map((opt) => {
+                const on = getBrandName() === opt;
+                return `<button type="button" data-action="set-receipt-brand" data-brand="${esc(opt)}" class="h-10 px-3 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${on ? '✓ ' : ''}${esc(opt)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
         ${driveLinks.length > 0 ? `
           <details data-details-key="set-drive" class="card-pro overflow-hidden group">
             <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
@@ -2681,7 +2700,7 @@
                 y += sh + 16;
               });
             }
-            drawPosterFooter(ctx, W, H, th, 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!');
+            drawPosterFooter(ctx, W, H, th, `${getBrandName()} — Kính gửi Quý phụ huynh & các em học sinh!`);
           }
         });
       });
@@ -4206,7 +4225,7 @@
           const ctx = initHiDpiCanvas(canvas, W, H);
           drawPosterHeader(ctx, W, th, {
             badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
-            title: 'THỜI KHÓA BIỂU TUẦN — HKD DICH VU GIAO DUC THAO VIET',
+            title: `THỜI KHÓA BIỂU TUẦN — ${getBrandName()}`,
             subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
             height: 126
           });
@@ -4248,7 +4267,7 @@
           };
           days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
           days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
-          drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — HKD DICH VU GIAO DUC THAO VIET`);
+          drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — ${getBrandName()}`);
         }
       });
     });
@@ -4271,7 +4290,7 @@
       const html = `
         <div class="doc-head">
           <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
-          <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+          <p>${esc(getBrandName())} · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
         </div>
         <table>
           <thead><tr>${days.map((d) => `<th style="width:14.28%">${esc(d.label)}<br><small>${esc(d.dateText)}</small></th>`).join('')}</tr></thead>
@@ -4775,7 +4794,7 @@
               const ctx = initHiDpiCanvas(canvas, W, H);
               drawPosterHeader(ctx, W, th, {
                 badge: 'LỊCH GIẢNG DẠY HÀNG TUẦN',
-                title: 'THỜI KHÓA BIỂU TUẦN — HKD DICH VU GIAO DUC THAO VIET',
+                title: `THỜI KHÓA BIỂU TUẦN — ${getBrandName()}`,
                 subtitle: `Tuần ${wkRange}  ·  Năm học ${global.Store.data.termName}`,
                 height: 126
               });
@@ -4825,7 +4844,7 @@
 
               days.slice(0, 4).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144, colW, r1H));
               days.slice(4, 7).forEach((d, i) => drawDayCard(d, 36 + i * (colW + 12), 144 + r1H + 16, colW, r2H));
-              drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — HKD DICH VU GIAO DUC THAO VIET`);
+              drawPosterFooter(ctx, W, H, th, `Cập nhật ngày ${isoToVN(isoToday(0))} — ${getBrandName()}`);
             }
           });
         });
@@ -4834,7 +4853,7 @@
           const html = `
             <div class="doc-head">
               <h1>THỜI KHÓA BIỂU TUẦN (${esc(wkRange)})</h1>
-              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
+              <p>${esc(getBrandName())} · Năm học ${esc(global.Store.data.termName)} · In ngày ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <table>
               <thead>
@@ -5850,6 +5869,13 @@
               </div>
             ` : ''}
           </div>
+          <div class="grid grid-cols-2 gap-1.5" id="qr-brand-toggle">
+            ${BRAND_OPTIONS.map((opt) => {
+              const on = getBrandName() === opt;
+              const shortLbl = opt === 'TOÁN THẦY VIỆT' ? 'Toán Thầy Việt' : 'HKD Thao Viet';
+              return `<button type="button" data-qr-brand="${esc(opt)}" class="h-8 px-2 rounded-lg border text-[11px] font-bold transition truncate ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">${on ? '✓ ' : ''}${shortLbl}</button>`;
+            }).join('')}
+          </div>
           ${banks.length === 0 ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Cài đặt → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tài khoản nhận</label>
@@ -5869,6 +5895,7 @@
       footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi phiếu QR' : 'Copy phiếu QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
       onMount: (root, close) => {
         let copiedZaloPhone = '';
+        let selectedQrBrand = getBrandName();
         root.querySelector('#qr-close')?.addEventListener('click', close);
         root.querySelectorAll('[data-copy-zalo-phone]').forEach((b) => b.addEventListener('click', () => {
           const phone = b.dataset.copyZaloPhone || '';
@@ -6029,7 +6056,7 @@
             ctx.fillStyle = 'rgba(255,255,255,0.88)';
             ctx.font = `600 20px ${FONT_STACK}`;
             ctx.textAlign = 'left';
-            ctx.fillText('HKD DICH VU GIAO DUC THAO VIET · THÔNG BÁO HỌC PHÍ', PAD, 50);
+            ctx.fillText(`${selectedQrBrand} · THÔNG BÁO HỌC PHÍ`, PAD, 50);
 
             ctx.fillStyle = '#ffffff';
             ctx.font = `700 34px ${FONT_STACK}`;
@@ -6094,7 +6121,7 @@
           qrLastErr = '';
           const acqId = BANK_BINS[String(bank && bank.bankId || '').toUpperCase()] || Number(bank && bank.bankId) || 0;
           const periodKey = Array.from(selectedPeriodIds).sort().join(',');
-          const key = `${acqId}|${bank && bank.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}`;
+          const key = `${acqId}|${bank && bank.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}|${selectedQrBrand}`;
           cachedQrKey = key;
           const myToken = ++qrLoadToken;
           if (!bank || !bank.accountNo || !acqId) {
@@ -6158,13 +6185,26 @@
           if (qrImgEl && !cachedQrBlob && qrImgEl.src !== nextUrl) qrImgEl.src = nextUrl;
           const acqId = BANK_BINS[String(b && b.bankId || '').toUpperCase()] || Number(b && b.bankId) || 0;
           const periodKey = Array.from(selectedPeriodIds).sort().join(',');
-          const key = `${acqId}|${b && b.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}`;
+          const key = `${acqId}|${b && b.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}|${selectedQrBrand}`;
           if (key !== cachedQrKey) {
             if (qrImgEl) qrImgEl.src = nextUrl;
             preloadQrBlob(b, amt, info);
           }
         };
         root.querySelector('#qr-bank')?.addEventListener('change', upd);
+        root.querySelectorAll('[data-qr-brand]').forEach((b) => b.addEventListener('click', () => {
+          selectedQrBrand = b.dataset.qrBrand || 'TOÁN THẦY VIỆT';
+          if (global.Store.isAdmin() && global.Store.setReceiptBrandName) {
+            global.Store.setReceiptBrandName(selectedQrBrand);
+          }
+          root.querySelectorAll('[data-qr-brand]').forEach((x) => {
+            const on = x.dataset.qrBrand === selectedQrBrand;
+            const shortLbl = x.dataset.qrBrand === 'TOÁN THẦY VIỆT' ? 'Toán Thầy Việt' : 'HKD Thao Viet';
+            x.textContent = `${on ? '✓ ' : ''}${shortLbl}`;
+            x.className = `h-8 px-2 rounded-lg border text-[11px] font-bold transition truncate ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`;
+          });
+          upd();
+        }));
         root.querySelector('#qr-amt')?.addEventListener('input', () => {
           const val = Number(root.querySelector('#qr-amt').value) || 0;
           if (unpaidPeriods.length > 0 && val === getSelectedPeriodsTotal()) selectedMode = 'periods';
@@ -6973,7 +7013,7 @@
                 ctx.fillText(scStr, cx + colW - 70, ry + 22);
               });
 
-              drawPosterFooter(ctx, W, H, th, 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!');
+              drawPosterFooter(ctx, W, H, th, `${getBrandName()} — Kính gửi Quý phụ huynh & các em học sinh!`);
             }
           });
         });
@@ -6985,7 +7025,7 @@
           const html = `
             <div class="doc-head">
               <h1>BẢNG ĐIỂM KIỂM TRA — ${esc(grp.name.toUpperCase())}${title ? ` (${esc(title)})` : ''}</h1>
-              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Điểm TB: <b>${avg1}</b> · Ngày in: ${esc(isoToVN(isoToday(0)))}</p>
+              <p>${esc(getBrandName())} · Năm học ${esc(global.Store.data.termName)} · Điểm TB: <b>${avg1}</b> · Ngày in: ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <table>
               <thead>
@@ -7922,7 +7962,7 @@
           const html = `
             <div class="doc-head">
               <h1>THỐNG KÊ CÁC BUỔI HỌC — ${esc(grp.name.toUpperCase())}</h1>
-              <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Lịch: ${esc(grp.scheduleLabel || '—')} · Cập nhật: ${esc(isoToVN(isoToday(0)))}</p>
+              <p>${esc(getBrandName())} · Năm học ${esc(global.Store.data.termName)} · Lịch: ${esc(grp.scheduleLabel || '—')} · Cập nhật: ${esc(isoToVN(isoToday(0)))}</p>
             </div>
             <p style="margin:0 0 12px;font-size:13px"><b>Tổng quan:</b> Đã dạy ${totalTaught}/${totalPlanned || '?'} buổi · Còn lại: ${totalLeft} buổi</p>
             ${chosen.map((bk) => `
@@ -10207,7 +10247,7 @@
                 drawPosterHeader(ctx, W, th, {
                   badge: 'TỔNG KẾT HOẠT ĐỘNG THÁNG',
                   title: `BÁO CÁO ${mObj.label.toUpperCase()}`,
-                  subtitle: `HKD DICH VU GIAO DUC THAO VIET  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`,
+                  subtitle: `${getBrandName()}  ·  Năm học ${global.Store.data.termName}  ·  Ngày xuất: ${isoToVN(isoToday(0))}`,
                   height: 130
                 });
 
@@ -10253,7 +10293,7 @@
                   });
                 }
 
-                drawPosterFooter(ctx, W, H, th, 'Báo cáo tổng kết — HKD DICH VU GIAO DUC THAO VIET');
+                drawPosterFooter(ctx, W, H, th, `Báo cáo tổng kết — ${getBrandName()}`);
               }
             });
           });
@@ -10263,7 +10303,7 @@
             const html = `
               <div class="doc-head">
                 <h1>BÁO CÁO TỔNG KẾT ${esc(mObj.label.toUpperCase())}</h1>
-                <p>HKD DICH VU GIAO DUC THAO VIET · Năm học ${esc(global.Store.data.termName)} · Ngày xuất: ${esc(isoToVN(isoToday(0)))}</p>
+                <p>${esc(getBrandName())} · Năm học ${esc(global.Store.data.termName)} · Ngày xuất: ${esc(isoToVN(isoToday(0)))}</p>
               </div>
               <table>
                 <thead><tr><th style="text-align:left">Chỉ tiêu</th><th style="text-align:right">Kết quả</th></tr></thead>
@@ -10447,7 +10487,7 @@
               drawPosterHeader(ctx, W, th, {
                 badge: mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC',
                 title: grp.name.toUpperCase(),
-                subtitle: `HKD DICH VU GIAO DUC THAO VIET  ·  Năm học ${global.Store.data.termName}`,
+                subtitle: `${getBrandName()}  ·  Năm học ${global.Store.data.termName}`,
                 height: 136
               });
 
@@ -10650,7 +10690,7 @@
     }
   }
 
-  function drawPosterHeader(ctx, W, th, { badge = 'HKD DICH VU GIAO DUC THAO VIET', title = '', subtitle = '', height = 132 } = {}) {
+  function drawPosterHeader(ctx, W, th, { badge = getBrandName(), title = '', subtitle = '', height = 132 } = {}) {
     ctx.save();
     const grad = ctx.createLinearGradient(0, 0, W, height);
     grad.addColorStop(0, th.grad1);
@@ -10723,10 +10763,10 @@
     ctx.stroke();
     ctx.fillStyle = '#64748b';
     ctx.font = '600 13px "Be Vietnam Pro", system-ui, sans-serif';
-    ctx.fillText(text || 'HKD DICH VU GIAO DUC THAO VIET — Kính gửi Quý phụ huynh & các em học sinh!', 36, H - 18);
+    ctx.fillText(text || `${getBrandName()} — Kính gửi Quý phụ huynh & các em học sinh!`, 36, H - 18);
     ctx.fillStyle = th.accent;
     ctx.font = '700 12px "Be Vietnam Pro", system-ui, sans-serif';
-    const tag = 'HKD DICH VU GIAO DUC THAO VIET';
+    const tag = getBrandName();
     const tw = ctx.measureText(tag).width;
     ctx.fillText(tag, W - 36 - tw, H - 18);
     ctx.restore();

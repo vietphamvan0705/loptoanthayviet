@@ -565,6 +565,18 @@
       return rendered.trim() ? `\n\n${rendered.trim()}` : '';
     },
 
+    // ===== TÊN ĐƠN VỊ TRÊN PHIẾU / MẪU / BIÊN LAI =====
+    getReceiptBrandName() {
+      const v = this.data && this.data.receiptBrandName;
+      return v === 'HKD DICH VU GIAO DUC THAO VIET' ? 'HKD DICH VU GIAO DUC THAO VIET' : 'TOÁN THẦY VIỆT';
+    },
+    setReceiptBrandName(name) {
+      if (!this.isAdmin()) return false;
+      this.data.receiptBrandName = name === 'HKD DICH VU GIAO DUC THAO VIET' ? 'HKD DICH VU GIAO DUC THAO VIET' : 'TOÁN THẦY VIỆT';
+      this.save();
+      return true;
+    },
+
     // ===== PHÂN QUYỀN =====
     getPins() { return loadJSON(PINS_KEY, DEFAULT_PINS); },
     updatePins(adminPin, assistantPin) {
