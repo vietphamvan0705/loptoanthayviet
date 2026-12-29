@@ -5849,7 +5849,7 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ)</label><input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
-          ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" crossorigin="anonymous" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
+          ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
         </div>
       `,
       footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
@@ -5885,32 +5885,40 @@
         let cachedQrCanvas = null;
         let cachedQrUrl = '';
         const qrImgEl = root.querySelector('#qr-img');
-        if (qrImgEl) {
-          qrImgEl.addEventListener('load', () => {
+        const preloadQrCanvas = (url) => {
+          cachedQrCanvas = null;
+          cachedQrUrl = url || '';
+          if (!url) return;
+          const loader = new Image();
+          loader.crossOrigin = 'anonymous';
+          loader.onload = () => {
+            if (url !== cachedQrUrl) return;
             try {
               const cv = document.createElement('canvas');
-              cv.width = qrImgEl.naturalWidth || 540;
-              cv.height = qrImgEl.naturalHeight || 540;
+              cv.width = loader.naturalWidth || 540;
+              cv.height = loader.naturalHeight || 540;
               const ctx = cv.getContext('2d');
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, cv.width, cv.height);
-              ctx.drawImage(qrImgEl, 0, 0, cv.width, cv.height);
-              // Kiểm tra canvas không bị taint CORS
+              ctx.drawImage(loader, 0, 0, cv.width, cv.height);
               cv.toDataURL('image/png');
               cachedQrCanvas = cv;
-              cachedQrUrl = qrImgEl.src;
             } catch {
               cachedQrCanvas = null;
             }
-          });
-        }
+          };
+          loader.onerror = () => {
+            if (url === cachedQrUrl) cachedQrCanvas = null;
+          };
+          loader.src = url + (url.includes('?') ? '&' : '?') + '_cors=1';
+        };
         const upd = () => {
           syncModeStyles();
           if (!banks.length) return;
           const b = banks[Number(root.querySelector('#qr-bank').value) || 0];
           const nextUrl = buildVietQrUrl(b, Number(root.querySelector('#qr-amt').value) || 0, root.querySelector('#qr-info').value);
-          if (nextUrl !== cachedQrUrl) cachedQrCanvas = null;
-          if (qrImgEl) qrImgEl.src = nextUrl;
+          if (qrImgEl && qrImgEl.src !== nextUrl) qrImgEl.src = nextUrl;
+          if (nextUrl !== cachedQrUrl) preloadQrCanvas(nextUrl);
         };
         root.querySelector('#qr-bank')?.addEventListener('change', upd);
         root.querySelector('#qr-amt')?.addEventListener('input', () => {
