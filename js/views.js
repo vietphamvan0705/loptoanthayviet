@@ -5822,8 +5822,8 @@
             <div class="grid grid-cols-2 gap-2">
               ${unpaidPeriods.length > 0 ? `
                 <button type="button" data-qr-mode="periods" data-qr-amt="${unpaidPeriodsTotal}" class="qr-mode-btn p-2 rounded-xl border text-left transition">
-                  <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> Theo đợt (${unpaidPeriods.length})</div>
-                  <div class="text-sm font-bold tabular-nums mt-0.5">${global.Store.formatMoney(unpaidPeriodsTotal)}</div>
+                  <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> <span id="qr-periods-lbl">Theo đợt (${unpaidPeriods.length})</span></div>
+                  <div id="qr-periods-amt" class="text-sm font-bold tabular-nums mt-0.5">${global.Store.formatMoney(unpaidPeriodsTotal)}</div>
                 </button>
               ` : ''}
               <button type="button" data-qr-mode="sessions" data-qr-amt="${sessionAmt}" class="qr-mode-btn p-2 rounded-xl border text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}">
@@ -5832,8 +5832,17 @@
               </button>
             </div>
             ${unpaidPeriods.length > 0 ? `
-              <div class="pt-1.5 border-t border-slate-200/80 space-y-0.5 text-[11px] text-slate-600">
-                ${unpaidPeriods.map((up) => `<div class="flex justify-between gap-2"><span>• ${esc(up.name)} (${up.plannedSessions} buổi):</span><b class="text-slate-800">${global.Store.formatMoney(up.remainingInPeriod)}</b></div>`).join('')}
+              <div class="pt-1.5 border-t border-slate-200/80 space-y-1 text-[11px] text-slate-600">
+                ${unpaidPeriods.length > 1 ? `<div class="text-[10px] font-semibold text-slate-400">Tích chọn đợt cần tạo QR &amp; gửi tin:</div>` : ''}
+                ${unpaidPeriods.map((up) => `
+                  <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-white border border-slate-200/90 hover:border-emerald-300 cursor-pointer transition">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <input type="checkbox" data-qr-period="${esc(up.id)}" checked class="w-4 h-4 accent-emerald-600 shrink-0" />
+                      <span class="truncate text-slate-700 font-semibold">${esc(up.name)} <span class="text-slate-400 font-normal">(${up.plannedSessions}b)</span></span>
+                    </span>
+                    <b class="text-slate-800 shrink-0 tabular-nums">${global.Store.formatMoney(up.remainingInPeriod)}</b>
+                  </label>
+                `).join('')}
               </div>
             ` : ''}
           </div>
@@ -5859,6 +5868,19 @@
           close();
           openMessageTemplatesModal('tuition_remind');
         });
+        const selectedPeriodIds = new Set(unpaidPeriods.map((up) => up.id));
+        const getSelectedPeriods = () => unpaidPeriods.filter((up) => selectedPeriodIds.has(up.id));
+        const getSelectedPeriodsTotal = () => getSelectedPeriods().reduce((a, x) => a + x.remainingInPeriod, 0);
+        const syncPeriodSummary = () => {
+          const sel = getSelectedPeriods();
+          const tot = getSelectedPeriodsTotal();
+          const pBtn = root.querySelector('[data-qr-mode="periods"]');
+          const pLbl = root.querySelector('#qr-periods-lbl');
+          const pAmt = root.querySelector('#qr-periods-amt');
+          if (pBtn) pBtn.dataset.qrAmt = String(tot);
+          if (pLbl) pLbl.textContent = `Theo đợt (${sel.length})`;
+          if (pAmt) pAmt.textContent = global.Store.formatMoney(tot);
+        };
         const syncModeStyles = () => {
           root.querySelectorAll('.qr-mode-btn').forEach((btn) => {
             const on = btn.dataset.qrMode === selectedMode;
@@ -5981,15 +6003,29 @@
         root.querySelector('#qr-bank')?.addEventListener('change', upd);
         root.querySelector('#qr-amt')?.addEventListener('input', () => {
           const val = Number(root.querySelector('#qr-amt').value) || 0;
-          if (unpaidPeriods.length > 0 && val === unpaidPeriodsTotal) selectedMode = 'periods';
+          if (unpaidPeriods.length > 0 && val === getSelectedPeriodsTotal()) selectedMode = 'periods';
           else if (val === sessionAmt) selectedMode = 'sessions';
           else selectedMode = 'custom';
           upd();
         });
         root.querySelector('#qr-info')?.addEventListener('input', upd);
+        root.querySelectorAll('[data-qr-period]').forEach((chk) => chk.addEventListener('change', () => {
+          const pid = chk.dataset.qrPeriod;
+          if (!chk.checked && selectedPeriodIds.size <= 1 && selectedPeriodIds.has(pid)) {
+            chk.checked = true;
+            showToast('Cần chọn ít nhất 1 đợt (hoặc bấm nút Theo buổi).', 'info');
+            return;
+          }
+          if (chk.checked) selectedPeriodIds.add(pid);
+          else selectedPeriodIds.delete(pid);
+          syncPeriodSummary();
+          selectedMode = 'periods';
+          root.querySelector('#qr-amt').value = String(getSelectedPeriodsTotal());
+          upd();
+        }));
         root.querySelectorAll('.qr-mode-btn').forEach((b) => b.addEventListener('click', () => {
           selectedMode = b.dataset.qrMode;
-          root.querySelector('#qr-amt').value = b.dataset.qrAmt;
+          root.querySelector('#qr-amt').value = selectedMode === 'periods' ? String(getSelectedPeriodsTotal()) : b.dataset.qrAmt;
           upd();
         }));
         upd();
@@ -6000,7 +6036,7 @@
           const qrUrl = b ? buildVietQrUrl(b, amt, info) : '';
           if (!qrUrl) return showToast('Chưa có thông tin ngân hàng VietQR.', 'error');
           const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
-          const msgRaw = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, '', unpaidPeriods);
+          const msgRaw = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, '', getSelectedPeriods());
           // Đã gửi kèm ảnh PNG mã QR nên lược bỏ dòng link ảnh QR thừa trong tin nhắn
           const msg = msgRaw.replace(/\n?\s*[-•*]?\s*Mã QR thanh toán\s*:.*(?:\r?\n)?/gi, '\n').replace(/\n{3,}/g, '\n\n').trim();
           const safeName = `VietQR-${removeDiacritics(st.fullName || 'hoc-sinh').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
@@ -6060,7 +6096,7 @@
           const info = root.querySelector('#qr-info').value;
           const qrUrl = b ? buildVietQrUrl(b, amt, info) : '';
           const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
-          const msg = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, qrUrl, unpaidPeriods);
+          const msg = buildTuitionRemindMessage(st, sum, msgMode, amt, b, info, qrUrl, getSelectedPeriods());
           openZaloRecipientPicker(st, msg, `Gửi VietQR Zalo — ${st.fullName}`);
         });
       }
