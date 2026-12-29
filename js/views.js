@@ -1300,7 +1300,7 @@
           if (!cs || !cs.configured) return '';
           const syncLabel = cs.status === 'syncing'
             ? 'Đang đồng bộ Cloud...'
-            : (cs.lastSyncAt ? `Đồng bộ lần cuối: ${esc(cs.lastSyncAt)}` : 'Đã kết nối Cloud');
+            : (cs.lastSyncAt ? `Đồng bộ gần nhất: ${esc(cs.lastSyncAt)}` : 'Đã kết nối Cloud');
           return `<div class="text-center text-[11px] font-medium text-slate-400 pt-0.5 tabular-nums">${syncLabel}</div>`;
         })()}
       </div>
