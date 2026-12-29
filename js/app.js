@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v179';
+  const APP_VERSION = 'v180';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1168,6 +1168,7 @@
     };
     document.addEventListener('touchstart', (e) => {
       if (window.innerWidth >= 1024) return;
+      if (uiState.mode !== 'home') { pulling = false; return; }
       if (window.scrollY > 4 || document.querySelector('.modal-backdrop')) { pulling = false; return; }
       if (!e.touches || e.touches.length !== 1) return;
       startY = e.touches[0].clientY;
