@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v163';
+  const APP_VERSION = 'v164';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -55,7 +55,7 @@
       <div class="app-shell-root flex items-center justify-center p-5 login-bg">
         <div class="w-full max-w-[390px] bg-white/90 backdrop-blur-xl rounded-[28px] border border-black/10 shadow-2xl shadow-black/10 p-7 space-y-6">
           <div class="text-center space-y-3">
-            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
+            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
             <div>
               <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Toán Thầy Việt</h1>
               <p class="text-xs text-slate-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
@@ -132,7 +132,7 @@
         <!-- SIDEBAR DESKTOP XANH NAVY SANG TRỌNG -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
           <button type="button" data-action="open-home" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về Trang chủ">
-            <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
+            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
             <div class="min-w-0">
               <div class="font-extrabold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
               <div class="text-[11px] font-semibold sidebar-brand-sub">Năm học ${esc(global.Store.data.termName)}</div>
@@ -220,7 +220,7 @@
         <header class="lg:hidden sticky top-0 z-30 ios-header safe-top">
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
             <button type="button" data-action="open-home" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về Trang chủ">
-              <img src="./icon-192.png" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
+              <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
               <div class="min-w-0">
                 <div class="font-extrabold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
                 <div class="text-[10px] font-semibold text-slate-500 leading-tight">${esc(global.Store.data.termName)}</div>
