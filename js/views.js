@@ -1370,7 +1370,7 @@
             <button data-action="open-trial-students" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Danh sách học sinh học thử & chờ xếp lớp">
               <i data-lucide="user-round-plus" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i><span class="truncate">Học thử${(global.Store.data.trialStudents || []).length > 0 ? ` (${global.Store.data.trialStudents.length})` : ''}</span>
             </button>
-            <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Tổng kết tháng 1 chạm">
+            <button data-action="open-monthly-report" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${!isAdmin ? 'col-span-2 sm:col-span-1' : ''}" title="Tổng kết tháng 1 chạm">
               <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Báo cáo tháng</span>
             </button>
             ${isAdmin ? `
@@ -1416,22 +1416,22 @@
                 ${hasAlerts ? `
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     ${isAdmin && alerts.backupReminder && alerts.backupReminder.needed ? `
-                      <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-slate-700">
-                          <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold text-[11px]">Sao lưu</span>
-                          <span>${alerts.backupReminder.never ? 'Bạn chưa tải file sao lưu dữ liệu (.json) nào trên máy này.' : `Đã <b>${alerts.backupReminder.days} ngày</b> kể từ lần sao lưu dữ liệu gần nhất.`} Nên sao lưu định kỳ để tránh mất dữ liệu.</span>
+                      <div class="md:col-span-2 p-3 rounded-xl bg-white border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-start gap-2 text-slate-700 min-w-0">
+                          <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200/70 text-indigo-700 font-bold text-[11px] shrink-0 whitespace-nowrap mt-0.5">Sao lưu</span>
+                          <span class="min-w-0 leading-relaxed">${alerts.backupReminder.never ? 'Bạn chưa tải file sao lưu dữ liệu (.json) nào trên máy này.' : `Đã <b>${alerts.backupReminder.days} ngày</b> kể từ lần sao lưu dữ liệu gần nhất.`} Nên sao lưu định kỳ để tránh mất dữ liệu.</span>
                         </div>
-                        <button data-action="backup-json" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">Sao lưu ngay</button>
+                        <button data-action="backup-json" class="w-full sm:w-auto px-3.5 py-2 rounded-lg theme-accent-btn text-xs font-bold shrink-0 inline-flex items-center justify-center whitespace-nowrap">Sao lưu ngay</button>
                       </div>
                     ` : ''}
                     ${alerts.overflowGroups && alerts.overflowGroups.length > 0 ? `
                       <div class="md:col-span-2 p-3 rounded-xl bg-white border border-amber-300 space-y-1.5">
                         <div class="font-extrabold text-amber-900">Nhóm đã dạy vượt số buổi dự kiến — Gợi ý chuyển sang đợt mới:</div>
                         ${alerts.overflowGroups.map((og) => `
-                          <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-t border-amber-100 first:border-0">
-                            <span>Nhóm <b>${esc(og.groupName)}</b>: đã dạy <b class="text-rose-600">${og.totalTaught}/${og.totalPlanned} buổi</b> (vượt <b>+${og.overflowSessions} buổi</b> sau ${esc(og.lastPeriodName)})</span>
+                          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-1.5 border-t border-amber-100 first:border-0">
+                            <span class="min-w-0">Nhóm <b>${esc(og.groupName)}</b>: đã dạy <b class="text-rose-600">${og.totalTaught}/${og.totalPlanned} buổi</b> (vượt <b>+${og.overflowSessions} buổi</b> sau ${esc(og.lastPeriodName)})</span>
                             ${isAdmin ? `
-                              <button data-action="advance-group-period" data-group="${esc(og.groupCode)}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0">
+                              <button data-action="advance-group-period" data-group="${esc(og.groupCode)}" class="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0 inline-flex items-center justify-center whitespace-nowrap">
                                 ${og.hasExistingNext ? `+ Bật ${esc(og.suggestedName)}` : `+ Tạo ${esc(og.suggestedName)}`}
                               </button>
                             ` : `<span class="text-[11px] font-bold text-amber-700">Cần chuyển sang ${esc(og.suggestedName)}</span>`}
@@ -1780,7 +1780,7 @@
               </button>
             </div>
             <div class="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-              <button data-action="backup-json" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 text-center w-full truncate">Sao lưu toàn bộ (.json)</button>
+              <button data-action="backup-json" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 text-center w-full truncate ${!isAdmin ? 'col-span-2' : ''}">Sao lưu toàn bộ (.json)</button>
               ${isAdmin ? `
                 <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer text-center w-full truncate">
                   Khôi phục từ file (.json)
@@ -1804,13 +1804,13 @@
             </summary>
             <div class="p-2.5 sm:p-4 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <select id="ov-term-select" class="w-full sm:w-auto h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
+              <select id="ov-term-select" class="w-full sm:flex-1 min-w-0 h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
                 ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
               </select>
               ${isAdmin ? `
-                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
-                  <button data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center">Đổi tên</button>
-                  <button data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center">+ Tạo năm học mới</button>
+                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:shrink-0">
+                  <button data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center whitespace-nowrap">Đổi tên</button>
+                  <button data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center whitespace-nowrap">+ Tạo năm học mới</button>
                 </div>
               ` : ''}
             </div>
