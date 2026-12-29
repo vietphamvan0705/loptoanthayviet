@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v176';
+  const APP_VERSION = 'v177';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1220,6 +1220,75 @@
     };
     document.addEventListener('touchend', endPull, { passive: true });
     document.addEventListener('touchcancel', endPull, { passive: true });
+  })();
+
+  // Vuốt trái/phải trên mobile để chuyển nhanh giữa 5 tab chính
+  (function initSwipeTabs() {
+    const TAB_ORDER = ['home', 'overview', 'groups', 'search', 'settings'];
+    let sx = 0, sy = 0, st = 0, tracking = false;
+    const isScrollableX = (node) => {
+      let el = node;
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el.nodeType === 1) {
+          const tag = el.tagName.toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+          if (el.scrollWidth > el.clientWidth + 6) {
+            const ox = window.getComputedStyle(el).overflowX;
+            if (ox === 'auto' || ox === 'scroll') return true;
+          }
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+    const animateMain = (cls) => {
+      requestAnimationFrame(() => {
+        const m = document.querySelector('main');
+        if (!m) return;
+        m.classList.remove('tab-swipe-left', 'tab-swipe-right');
+        void m.offsetWidth;
+        m.classList.add(cls);
+      });
+    };
+    document.addEventListener('touchstart', (e) => {
+      tracking = false;
+      if (window.innerWidth >= 1024) return;
+      if (!global.Store || !global.Store.user) return;
+      if (document.querySelector('.modal-backdrop')) return;
+      if (!TAB_ORDER.includes(uiState.mode)) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX < 28 || t.clientX > window.innerWidth - 28) return;
+      if (isScrollableX(e.target)) return;
+      sx = t.clientX;
+      sy = t.clientY;
+      st = Date.now();
+      tracking = true;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      if (Date.now() - st > 650) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      const idx = TAB_ORDER.indexOf(uiState.mode);
+      if (idx === -1) return;
+      const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+      if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
+      const nextMode = TAB_ORDER[nextIdx];
+      uiState.mode = nextMode;
+      if (nextMode === 'home') {
+        uiState.homeWeekOffset = 0;
+        uiState.homeDayOffset = 0;
+      }
+      window.scrollTo(0, 0);
+      render();
+      animateMain(dx < 0 ? 'tab-swipe-left' : 'tab-swipe-right');
+    }, { passive: true });
+    document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
   })();
 
   applyTheme(uiState.theme);
