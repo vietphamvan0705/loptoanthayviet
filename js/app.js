@@ -2,13 +2,14 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v158';
+  const APP_VERSION = 'v159';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
     scheduleWeekOffset: 0,
+    homeDayOffset: 0,
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
@@ -627,8 +628,14 @@
       render();
     } else if (act === 'open-home') {
       uiState.mode = 'home';
+      uiState.homeDayOffset = 0;
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'select-home-day') {
+      uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
+      render();
+    } else if (act === 'open-new-session-date') {
+      global.Views.openNewSessionModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
     } else if (act === 'open-overview') {
       uiState.mode = 'overview';
       window.scrollTo(0, 0);
