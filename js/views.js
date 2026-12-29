@@ -6015,7 +6015,7 @@
         const renderCombinedQrCard = (qrImg, bank, amt, info, token) => {
           try {
             const W = 900;
-            const PAD = 44;
+            const PAD = 36;
             const FONT_STACK = "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
             const cs = getComputedStyle(document.documentElement);
             const acc1 = (cs.getPropertyValue('--accent') || '').trim() || '#1d7382';
@@ -6024,18 +6024,19 @@
 
             const measureCv = document.createElement('canvas');
             const mCtx = measureCv.getContext('2d');
-            mCtx.font = `500 24px ${FONT_STACK}`;
-            const wrapped = wrapCanvasText(mCtx, msgText, W - PAD * 2 - 44);
-            const lineH = 36;
-            const headerH = 132;
-            const msgPadY = 28;
-            const msgBoxH = Math.max(80, wrapped.length * lineH + msgPadY * 2);
+            mCtx.font = `600 21.5px ${FONT_STACK}`;
+            const maxTextW = W - PAD * 2 - 44;
+            const wrapped = wrapCanvasText(mCtx, msgText, maxTextW);
+            const lineH = 33;
+            const headerH = 122;
+            const msgPadY = 24;
+            const msgBoxH = Math.max(76, wrapped.length * lineH + msgPadY * 2);
             const qrNaturalW = qrImg.naturalWidth || 540;
             const qrNaturalH = qrImg.naturalHeight || 640;
-            const qrDrawW = 480;
+            const qrDrawW = 468;
             const qrDrawH = Math.round(qrDrawW * (qrNaturalH / qrNaturalW));
-            const footerH = 68;
-            const H = headerH + 28 + msgBoxH + 28 + qrDrawH + 34 + footerH;
+            const footerH = 54;
+            const H = headerH + 22 + msgBoxH + 20 + qrDrawH + 26 + footerH;
 
             const cv = document.createElement('canvas');
             cv.width = W;
@@ -6054,54 +6055,89 @@
             ctx.fillRect(0, 0, W, headerH);
 
             ctx.fillStyle = 'rgba(255,255,255,0.88)';
-            ctx.font = `600 20px ${FONT_STACK}`;
+            ctx.font = `600 18px ${FONT_STACK}`;
             ctx.textAlign = 'left';
-            ctx.fillText(`${selectedQrBrand} · THÔNG BÁO HỌC PHÍ`, PAD, 50);
+            ctx.fillText(`${selectedQrBrand} · THÔNG BÁO HỌC PHÍ`, PAD, 45);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = `700 34px ${FONT_STACK}`;
+            ctx.font = `700 32px ${FONT_STACK}`;
             const titleLine = `${st.fullName}${st.schoolClass ? ` (${st.schoolClass})` : ''}`;
-            ctx.fillText(titleLine, PAD, 98);
+            ctx.fillText(titleLine, PAD, 90);
 
-            // Khung nội dung tin nhắn
-            const msgY = headerH + 28;
+            // Nhãn Mã HS & Nhóm căn phải cho cân đối 2 bên đầu phiếu
+            const badgeText = `${st.studentCode ? st.studentCode + ' · ' : ''}Nhóm ${st.groupCode}`;
+            ctx.font = `700 18px ${FONT_STACK}`;
+            const bw = ctx.measureText(badgeText).width + 32;
+            const bh = 38;
+            const bx = W - PAD - bw;
+            const by = Math.round((headerH - bh) / 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 12);
+            else ctx.rect(bx, by, bw, bh);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeText, bx + bw / 2, by + 25);
+            ctx.textAlign = 'left';
+
+            // Khung nội dung tin nhắn có nhấn đậm các dòng quan trọng
+            const msgY = headerH + 22;
             const msgX = PAD;
             const msgW = W - PAD * 2;
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#cbd5e1';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(msgX, msgY, msgW, msgBoxH, 20);
+            if (ctx.roundRect) ctx.roundRect(msgX, msgY, msgW, msgBoxH, 18);
             else ctx.rect(msgX, msgY, msgW, msgBoxH);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = '#1e293b';
-            ctx.font = `500 24px ${FONT_STACK}`;
-            let ty = msgY + msgPadY + 24;
+            let ty = msgY + msgPadY + 22;
             for (const line of wrapped) {
-              if (line) ctx.fillText(line, msgX + 22, ty);
+              if (line) {
+                const lower = line.toLowerCase();
+                if (lower.includes('tổng số tiền cần nộp')) {
+                  ctx.fillStyle = acc1;
+                  ctx.font = `700 22.5px ${FONT_STACK}`;
+                } else if (
+                  lower.includes('thông tin chuyển khoản')
+                  || lower.includes('số tài khoản:')
+                  || lower.includes('nội dung chuyển khoản:')
+                ) {
+                  ctx.fillStyle = '#0f172a';
+                  ctx.font = `700 21px ${FONT_STACK}`;
+                } else {
+                  ctx.fillStyle = '#1e293b';
+                  ctx.font = `500 21.5px ${FONT_STACK}`;
+                }
+                ctx.fillText(line, msgX + 22, ty);
+              }
               ty += lineH;
             }
 
-            // Khung mã VietQR sắc nét
-            const qrY = msgY + msgBoxH + 28;
+            // Khung mã VietQR sắc nét, thu gọn khoảng trống thừa
+            const qrY = msgY + msgBoxH + 20;
             const qrX = Math.round((W - qrDrawW) / 2);
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(qrX - 18, qrY - 12, qrDrawW + 36, qrDrawH + 24, 22);
-            else ctx.rect(qrX - 18, qrY - 12, qrDrawW + 36, qrDrawH + 24);
+            if (ctx.roundRect) ctx.roundRect(qrX - 16, qrY - 8, qrDrawW + 32, qrDrawH + 16, 20);
+            else ctx.rect(qrX - 16, qrY - 8, qrDrawW + 32, qrDrawH + 16);
             ctx.fill();
             ctx.stroke();
             ctx.drawImage(qrImg, qrX, qrY, qrDrawW, qrDrawH);
 
-            // Chân phiếu gọn gàng
+            // Chân phiếu gọn gàng kèm ngày xuất phiếu
             ctx.fillStyle = '#64748b';
-            ctx.font = `600 20px ${FONT_STACK}`;
+            ctx.font = `600 18px ${FONT_STACK}`;
             ctx.textAlign = 'center';
-            ctx.fillText('Quét mã VietQR trên bằng ứng dụng Ngân hàng để chuyển khoản nhanh', W / 2, H - 28);
+            ctx.fillText(`Quét mã VietQR để chuyển khoản nhanh  ·  Ngày xuất: ${isoToVN(isoToday(0))}`, W / 2, H - 22);
 
             const previewUrl = cv.toDataURL('image/jpeg', 0.92);
             if (token === qrLoadToken && qrImgEl) qrImgEl.src = previewUrl;
