@@ -6074,7 +6074,8 @@
                 if (!copiedZaloPhone && navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(msg).catch(() => {});
                 }
-                navigator.share({ files: [file], text: msg, title: `VietQR học phí — ${st.fullName}` })
+                // Zalo iOS Share Extension bị lỗi không mở được khi truyền cả files + text cùng lúc -> chỉ truyền files
+                navigator.share({ files: [file] })
                   .then(() => showToast(copiedZaloPhone ? `Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.` : 'Đã chia sẻ ảnh QR (tin nhắn đã copy sẵn).', 'success'))
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
