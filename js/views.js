@@ -5808,6 +5808,8 @@
     const sessionAmt = sum.remaining > 0 ? sum.remaining : (sum.expectedTotal || 0);
     let selectedMode = unpaidPeriods.length > 0 ? 'periods' : 'sessions'; // 'periods' | 'sessions' | 'custom'
     const defaultAmt = selectedMode === 'periods' ? unpaidPeriodsTotal : sessionAmt;
+    const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
+    const zHintLine = zContacts.length ? zContacts.map((c) => `${esc(c.roleLabel)} <b>${esc(c.phone)}</b>`).slice(0, 2).join(' · ') : '';
 
     openModal({
       title: `VietQR & Nhắc học phí — ${st.fullName}`,
@@ -5859,6 +5861,7 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
+          ${zHintLine ? `<div class="text-center text-[11px] text-slate-600 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2.5 py-1.5 tabular-nums">Gợi ý Zalo: ${zHintLine}</div>` : ''}
         </div>
       `,
       footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
@@ -6056,10 +6059,8 @@
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText(msg).catch(() => {});
                 }
-                const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
-                const hintTxt = zContacts.length ? `Gợi ý Zalo: ${zContacts.map((c) => `${c.roleLabel} ${c.phone}`).slice(0, 2).join(' · ')}` : 'Đã mở chia sẻ ảnh QR (tin nhắn đã copy sẵn).';
                 navigator.share({ files: [file], text: msg, title: `VietQR học phí — ${st.fullName}` })
-                  .then(() => showToast(hintTxt, 'success'))
+                  .then(() => showToast('Đã chia sẻ ảnh QR (tin nhắn đã copy sẵn).', 'success'))
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
                     copyText(msg);
