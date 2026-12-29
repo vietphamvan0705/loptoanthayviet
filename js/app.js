@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v140';
+  const APP_VERSION = 'v141';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
     activeGroup: '12.1',
@@ -27,6 +27,20 @@
     localStorage.setItem('ql_theme_v3', uiState.theme);
     if (uiState.theme === 'hybrid') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', uiState.theme);
+    try {
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        const colors = {
+          hybrid: '#f4f7fb',
+          ios: '#f2f2f7',
+          bank: '#ffffff',
+          minimal: '#ffffff',
+          warm: '#fffdf9',
+          twilight: '#030712'
+        };
+        meta.setAttribute('content', colors[uiState.theme] || '#f4f7fb');
+      }
+    } catch {}
   }
 
   function renderLogin() {

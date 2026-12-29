@@ -1564,8 +1564,8 @@
       <div class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h1 class="page-heading">Cài đặt hệ thống</h1>
-          <button data-action="open-overview" class="btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Về Tổng hợp
+          <button data-action="open-home" class="hidden sm:inline-flex btn-secondary px-3.5 py-2 text-xs items-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
           </button>
         </div>
 
@@ -4119,7 +4119,7 @@
                   <span class="text-[11px] text-sky-100 shrink-0">(${total} HS)</span>
                 </div>
               </div>
-              <button type="button" data-action="open-overview" class="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Tổng hợp</button>
+              <button type="button" data-action="open-home" class="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Trang chủ</button>
             </div>
             <div class="p-2.5 space-y-2 bg-white">
               <div class="relative">
