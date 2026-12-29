@@ -5888,7 +5888,10 @@
     const defaultAmt = selectedMode === 'periods' ? unpaidPeriodsTotal : sessionAmt;
     const zContacts = global.Store.getStudentZaloContacts ? global.Store.getStudentZaloContacts(st) : [];
     const zHintButtons = zContacts.length
-      ? zContacts.slice(0, 3).map((c) => `<button type="button" data-copy-zalo-phone="${esc(c.phone)}" data-copy-zalo-role="${esc(c.roleLabel)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-semibold text-slate-700 active:scale-95 transition tabular-nums whitespace-nowrap" title="Chạm để copy SĐT ${esc(c.roleLabel)}"><span>${esc(c.roleLabel)}</span> <b class="theme-accent-text">${esc(c.phone)}</b></button>`).join('')
+      ? zContacts.slice(0, 3).map((c) => {
+        const cleanP = (normalizeZaloPhone ? normalizeZaloPhone(c.phone) : String(c.phone || '').replace(/\D/g, '')) || c.phone;
+        return `<button type="button" data-copy-zalo-phone="${esc(cleanP)}" data-copy-zalo-role="${esc(c.roleLabel)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-[11px] font-semibold text-slate-700 active:scale-95 transition tabular-nums whitespace-nowrap" title="Chạm để copy SĐT ${esc(c.roleLabel)}"><span>${esc(c.roleLabel)}</span> <b class="theme-accent-text">${esc(cleanP)}</b></button>`;
+      }).join('')
       : '';
 
     openModal({
@@ -5963,7 +5966,8 @@
         let selectedQrBrand = getBrandName();
         root.querySelector('#qr-close')?.addEventListener('click', close);
         root.querySelectorAll('[data-copy-zalo-phone]').forEach((b) => b.addEventListener('click', () => {
-          const phone = b.dataset.copyZaloPhone || '';
+          const rawPhone = b.dataset.copyZaloPhone || '';
+          const phone = (normalizeZaloPhone ? normalizeZaloPhone(rawPhone) : rawPhone.replace(/\D/g, '')) || rawPhone;
           const role = b.dataset.copyZaloRole || '';
           if (!phone) return;
           copiedZaloPhone = phone;
@@ -5972,7 +5976,7 @@
             x.classList.remove('border-emerald-500', 'bg-emerald-50', 'ring-1', 'ring-emerald-300');
           });
           b.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-1', 'ring-emerald-300');
-          showToast(`Đã copy SĐT ${role ? role + ': ' : ''}${phone} — sẽ giữ nguyên khi bấm Gửi ảnh QR.`, 'success');
+          showToast(`Đã copy SĐT ${role ? role + ': ' : ''}${phone} — sẽ giữ nguyên khi bấm Gửi phiếu QR.`, 'success');
         }));
         root.querySelector('#qr-edit-tpl')?.addEventListener('click', () => {
           close();
