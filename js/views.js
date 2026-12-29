@@ -1614,15 +1614,23 @@
             ${(() => {
               const totExp = Number(stats.totalExpectedRevenue) || 0;
               const totAct = Number(stats.grandTotal) || 0;
+              const totRem = Math.max(0, totExp - totAct);
               const totPct = totExp > 0 ? Math.min(100, Math.round((totAct / totExp) * 100)) : 0;
               return `
-                <div class="mt-3 pt-3 border-t border-slate-200 space-y-1.5 tabular-nums">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-extrabold text-slate-800">Tổng tiến độ thu năm học ${esc(global.Store.data.termName)}: <span class="text-emerald-700">${global.Store.formatMoney(totAct)}</span> / ${global.Store.formatMoney(totExp)}</span>
-                    <span class="font-extrabold text-indigo-700">${totPct}%</span>
+                <div class="mt-3 pt-3 border-t border-slate-200 space-y-2 tabular-nums">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-800 truncate">Tổng tiến độ thu ${esc(global.Store.data.termName)}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px] shrink-0">${totPct}%</span>
                   </div>
-                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all" style="width:${totPct}%"></div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <div class="text-sm sm:text-base font-bold text-emerald-700 whitespace-nowrap">
+                      ${global.Store.formatMoney(totAct)}
+                      <span class="text-xs font-semibold text-slate-500">/ ${global.Store.formatMoney(totExp)}</span>
+                    </div>
+                    ${totRem > 0 ? `<span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Còn lại: <b class="text-rose-600">${global.Store.formatMoney(totRem)}</b></span>` : `<span class="text-[11px] font-bold text-emerald-700 whitespace-nowrap">Đã thu đủ</span>`}
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div class="h-full rounded-full theme-accent-bar transition-all" style="width:${totPct}%"></div>
                   </div>
                 </div>
               `;
@@ -1636,12 +1644,12 @@
               const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
               return `
                 <div class="mt-3.5 rounded-2xl border border-slate-300 overflow-hidden tabular-nums">
-                  <div class="px-3.5 py-2.5 bg-[#234570] border-b border-[#1b3658] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="card-head-soft flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-white">${isEarned ? 'Thu nhập 6 tháng (theo buổi dạy)' : 'Thực thu 6 tháng (theo Sổ thu tiền)'}</span>
                     <div class="flex flex-wrap items-center gap-2">
                       <div class="inline-flex rounded-lg bg-white/15 p-0.5 text-[11px] font-bold">
-                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="earned" class="px-2 py-0.5 rounded-md ${isEarned ? 'bg-white text-indigo-800 shadow-xs' : 'text-blue-100'}">Theo buổi dạy</button>
-                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="collected" class="px-2 py-0.5 rounded-md ${!isEarned ? 'bg-white text-emerald-800 shadow-xs' : 'text-blue-100'}">Thực thu</button>
+                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="earned" class="px-2 py-0.5 rounded-md ${isEarned ? 'bg-white text-slate-800 shadow-xs' : 'text-white/85'}">Theo buổi dạy</button>
+                        <button type="button" data-action="toggle-rev-chart-mode" data-mode="collected" class="px-2 py-0.5 rounded-md ${!isEarned ? 'bg-white text-emerald-800 shadow-xs' : 'text-white/85'}">Thực thu</button>
                       </div>
                       ${!isEarned ? `
                         <div class="flex items-center gap-2.5 text-[11px] text-blue-100">
