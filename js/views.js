@@ -976,18 +976,8 @@
             </div>
           </div>
 
-          <div class="p-2.5 sm:p-4 space-y-2.5">
-            <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full">
-              ${isAdmin ? `
-                <button data-action="edit-all-weekly-schedules" class="h-9 px-3 rounded-xl bg-white/95 hover:bg-white border border-white text-xs font-bold theme-accent-text transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap shadow-xs">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
-                </button>
-              ` : ''}
-              <button data-action="open-weekly-schedule" class="h-9 px-3 rounded-xl bg-white/18 hover:bg-white/28 border border-white/30 text-xs font-bold text-white transition inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
-                <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
-              </button>
-            </div>
           ${sortedToday.length > 0 ? `
+          <div class="p-2.5 sm:p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedToday.map((it) => {
                 const [stM, enM] = parseRangeMin(it.defaultSlot);
@@ -1031,8 +1021,8 @@
                 `;
               }).join('')}
             </div>
-          ` : ''}
           </div>
+          ` : ''}
         </div>
 
         <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (MẶC ĐỊNH THU GỌN 1 DÒNG) -->
@@ -1132,6 +1122,18 @@
           `;
         })()}`;
         })()}
+
+        <!-- CUỐI TRANG CHỦ: TÁC VỤ TKB -->
+        <div class="card-pro p-2 sm:p-2.5 grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full">
+          ${isAdmin ? `
+            <button data-action="edit-all-weekly-schedules" class="btn-secondary !h-10 px-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span>Sửa TKB</span>
+            </button>
+          ` : ''}
+          <button data-action="open-weekly-schedule" class="theme-accent-btn h-10 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
+          </button>
+        </div>
       </div>
     `;
   }
