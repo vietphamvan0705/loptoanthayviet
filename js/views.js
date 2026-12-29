@@ -1319,6 +1319,8 @@
     let savedDetails = {};
     try { savedDetails = JSON.parse(localStorage.getItem('ql_details_open_v2') || '{}') || {}; } catch {}
     const ovOpen = (k) => (savedDetails[k] === true ? 'open' : '');
+    const ovKeys = ['ov-kpi', 'ov-quick-tools', 'ov-alerts-bdays', 'ov-groups', 'ov-rev-periods'];
+    const ovAllOpen = ovKeys.every((k) => savedDetails[k] === true);
 
     return `
       <div class="space-y-2.5 sm:space-y-3">
@@ -1333,7 +1335,10 @@
               <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-action="toggle-all-ov-sections" data-open="${ovAllOpen ? '0' : '1'}" class="px-2.5 py-1 rounded-lg bg-white/18 hover:bg-white/28 border border-white/25 text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">${ovAllOpen ? 'Thu gọn hết' : 'Mở hết'}</button>
+            <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          </div>
         </div>
 
         <!-- TẦNG 2: 4 Ô CHỈ SỐ TỔNG QUAN (MẶC ĐỊNH THU GỌN) -->
@@ -3289,6 +3294,8 @@
   function openBatchRemindModal(groupCode, initialMode = 'periods') {
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const defaultBank = banks[0] || null;
+    const allPeriods = global.Store.data.periods || [];
+    const selectedBatchPeriodIds = new Set(allPeriods.map((p) => p.id));
     let remindMode = initialMode; // 'periods' | 'sessions'
     let onlyUnremindedToday = false;
     const todayVN = isoToVN(isoToday(0));
@@ -3297,7 +3304,8 @@
       .filter((s) => s.groupCode === groupCode && s.status === 'active')
       .map((s) => {
         const sum = global.Store.getStudentTuitionSummary(s);
-        const unpaidPeriods = global.Store.getStudentPeriodBreakdown(s).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
+        const rawUnpaid = global.Store.getStudentPeriodBreakdown(s).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
+        const unpaidPeriods = remindMode === 'periods' ? rawUnpaid.filter((x) => selectedBatchPeriodIds.has(x.id)) : rawUnpaid;
         const unpaidPeriodsTotal = unpaidPeriods.reduce((a, x) => a + x.remainingInPeriod, 0);
         const amt = remindMode === 'periods' ? unpaidPeriodsTotal : Math.max(0, Number(sum.remaining) || 0);
         return { st: s, sum, unpaidPeriods, amt };
@@ -3314,6 +3322,17 @@
               <button type="button" data-br-mode="periods" class="h-9 px-2 rounded-lg font-bold transition truncate"></button>
               <button type="button" data-br-mode="sessions" class="h-9 px-2 rounded-lg font-bold transition truncate"></button>
             </div>
+            ${allPeriods.length > 1 ? `
+              <div id="br-period-bar" class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/80 ${remindMode === 'periods' ? '' : 'hidden'}">
+                <span class="text-[10px] font-semibold text-slate-500 mr-0.5">Chọn đợt:</span>
+                ${allPeriods.map((p) => `
+                  <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 cursor-pointer text-[11px] font-semibold text-slate-700 transition">
+                    <input type="checkbox" data-br-period="${esc(p.id)}" checked class="w-3.5 h-3.5 accent-emerald-600 shrink-0" />
+                    <span class="whitespace-nowrap">${esc(p.name)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            ` : ''}
             <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-1.5">
               <button type="button" id="br-filter-today" class="h-8 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 truncate">Chỉ chưa nhắc hôm nay</button>
               <button type="button" id="br-copy-all" class="h-8 px-2 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 truncate">Copy DS chưa đóng</button>
@@ -3395,6 +3414,21 @@
         root.querySelectorAll('[data-br-mode]').forEach((b) => {
           b.addEventListener('click', () => {
             remindMode = b.dataset.brMode;
+            const pBar = root.querySelector('#br-period-bar');
+            if (pBar) pBar.classList.toggle('hidden', remindMode !== 'periods');
+            renderBatch();
+          });
+        });
+        root.querySelectorAll('[data-br-period]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const pid = chk.dataset.brPeriod;
+            if (!chk.checked && selectedBatchPeriodIds.size <= 1 && selectedBatchPeriodIds.has(pid)) {
+              chk.checked = true;
+              showToast('Cần chọn ít nhất 1 đợt.', 'info');
+              return;
+            }
+            if (chk.checked) selectedBatchPeriodIds.add(pid);
+            else selectedBatchPeriodIds.delete(pid);
             renderBatch();
           });
         });
@@ -5888,7 +5922,13 @@
             </div>
           `}
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ)</label><input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700" /></div>
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="text-xs font-bold text-slate-600">Số tiền (VNĐ)</label>
+                <span id="qr-amt-fmt" class="text-[11px] font-bold text-emerald-700 tabular-nums whitespace-nowrap">${global.Store.formatMoney(defaultAmt)}</span>
+              </div>
+              <input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700 tabular-nums" />
+            </div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="Phiếu VietQR" class="max-h-80 w-auto rounded-lg object-contain shadow-xs" /></div>` : ''}
@@ -6221,6 +6261,8 @@
         };
         const upd = () => {
           syncModeStyles();
+          const amtFmtEl = root.querySelector('#qr-amt-fmt');
+          if (amtFmtEl) amtFmtEl.textContent = global.Store.formatMoney(Number(root.querySelector('#qr-amt')?.value) || 0);
           if (!banks.length) return;
           const b = banks[Number(root.querySelector('#qr-bank').value) || 0];
           const amt = Number(root.querySelector('#qr-amt').value) || 0;

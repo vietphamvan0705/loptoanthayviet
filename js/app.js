@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v207';
+  const APP_VERSION = 'v208';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -669,6 +669,14 @@
     } else if (act === 'open-overview') {
       uiState.mode = 'overview';
       window.scrollTo(0, 0);
+      render();
+    } else if (act === 'toggle-all-ov-sections') {
+      const targetOpen = btn.dataset.open === '1';
+      try {
+        const cur = JSON.parse(localStorage.getItem('ql_details_open_v2') || '{}') || {};
+        ['ov-kpi', 'ov-quick-tools', 'ov-alerts-bdays', 'ov-groups', 'ov-rev-periods'].forEach((k) => { cur[k] = targetOpen; });
+        localStorage.setItem('ql_details_open_v2', JSON.stringify(cur));
+      } catch {}
       render();
     } else if (act === 'open-groups-picker') {
       uiState.mode = 'groups';
