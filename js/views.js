@@ -1133,11 +1133,11 @@
         <!-- CUỐI TRANG CHỦ: TÁC VỤ TKB -->
         <div class="card-pro p-2 sm:p-2.5 grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full">
           ${isAdmin ? `
-            <button data-action="edit-all-weekly-schedules" class="btn-secondary !h-10 px-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap">
-              <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span>Sửa TKB</span>
+            <button data-action="edit-all-weekly-schedules" class="h-10 px-3 rounded-xl border theme-accent-soft-btn text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
             </button>
           ` : ''}
-          <button data-action="open-weekly-schedule" class="theme-accent-btn h-10 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
+          <button data-action="open-weekly-schedule" class="h-10 px-3 rounded-xl border theme-accent-soft-btn text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
             <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
           </button>
         </div>
