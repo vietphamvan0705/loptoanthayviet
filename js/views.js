@@ -5862,11 +5862,11 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Số tiền (VNĐ)</label><input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
-          ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="VietQR" class="max-h-56 rounded-lg object-contain" /></div>` : ''}
+          ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="Phiếu VietQR" class="max-h-80 w-auto rounded-lg object-contain shadow-xs" /></div>` : ''}
           ${zHintButtons ? `<div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2 py-1.5"><span class="text-[10px] font-semibold text-slate-500">Chạm copy SĐT Zalo:</span>${zHintButtons}</div>` : ''}
         </div>
       `,
-      footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
+      footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi phiếu QR' : 'Copy phiếu QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
       onMount: (root, close) => {
         let copiedZaloPhone = '';
         root.querySelector('#qr-close')?.addEventListener('click', close);
@@ -5943,11 +5943,11 @@
         let qrLoadToken = 0;
         const qrImgEl = root.querySelector('#qr-img');
         const shareBtnEl = root.querySelector('#qr-share-img');
-        const defaultShareLabel = isMobileDevice() ? 'Gửi ảnh QR' : 'Copy ảnh QR';
+        const defaultShareLabel = isMobileDevice() ? 'Gửi phiếu QR' : 'Copy phiếu QR';
         const setShareReady = (state) => {
           if (!shareBtnEl) return;
           if (state === 'loading') {
-            shareBtnEl.textContent = 'Đang tạo PNG...';
+            shareBtnEl.textContent = 'Đang tạo phiếu...';
             shareBtnEl.disabled = true;
             shareBtnEl.classList.add('opacity-60');
           } else {
@@ -5956,12 +5956,145 @@
             shareBtnEl.classList.remove('opacity-60');
           }
         };
+        const getCleanRemindMsg = (bank, amt, info) => {
+          const msgMode = selectedMode === 'periods' ? 'periods' : 'sessions';
+          const msgRaw = buildTuitionRemindMessage(st, sum, msgMode, amt, bank, info, '', getSelectedPeriods());
+          return msgRaw
+            .replace(/\n?\s*[-•*]?\s*Mã QR thanh toán\s*:.*(?:\r?\n)?/gi, '\n')
+            .replace(/https?:\/\/img\.vietqr\.io\S*/gi, '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        };
+        const wrapCanvasText = (ctx, text, maxWidth) => {
+          const out = [];
+          const paras = String(text || '').split(/\r?\n/);
+          for (const para of paras) {
+            if (!para.trim()) { out.push(''); continue; }
+            const words = para.split(/\s+/);
+            let line = '';
+            for (const w of words) {
+              const test = line ? `${line} ${w}` : w;
+              if (ctx.measureText(test).width > maxWidth && line) {
+                out.push(line);
+                line = w;
+              } else {
+                line = test;
+              }
+            }
+            if (line) out.push(line);
+          }
+          return out;
+        };
+        const renderCombinedQrCard = (qrImg, bank, amt, info, token) => {
+          try {
+            const W = 900;
+            const PAD = 44;
+            const FONT_STACK = "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            const cs = getComputedStyle(document.documentElement);
+            const acc1 = (cs.getPropertyValue('--accent') || '').trim() || '#1d7382';
+            const acc2 = (cs.getPropertyValue('--accent-2') || '').trim() || '#2c8c99';
+            const msgText = getCleanRemindMsg(bank, amt, info);
+
+            const measureCv = document.createElement('canvas');
+            const mCtx = measureCv.getContext('2d');
+            mCtx.font = `500 24px ${FONT_STACK}`;
+            const wrapped = wrapCanvasText(mCtx, msgText, W - PAD * 2 - 44);
+            const lineH = 36;
+            const headerH = 132;
+            const msgPadY = 28;
+            const msgBoxH = Math.max(80, wrapped.length * lineH + msgPadY * 2);
+            const qrNaturalW = qrImg.naturalWidth || 540;
+            const qrNaturalH = qrImg.naturalHeight || 640;
+            const qrDrawW = 480;
+            const qrDrawH = Math.round(qrDrawW * (qrNaturalH / qrNaturalW));
+            const footerH = 68;
+            const H = headerH + 28 + msgBoxH + 28 + qrDrawH + 34 + footerH;
+
+            const cv = document.createElement('canvas');
+            cv.width = W;
+            cv.height = H;
+            const ctx = cv.getContext('2d');
+
+            // Nền tổng thể trắng sạch
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, W, H);
+
+            // Header gradient theo giao diện đang chọn
+            const hGrad = ctx.createLinearGradient(0, 0, W, 0);
+            hGrad.addColorStop(0, acc1);
+            hGrad.addColorStop(1, acc2);
+            ctx.fillStyle = hGrad;
+            ctx.fillRect(0, 0, W, headerH);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            ctx.font = `600 20px ${FONT_STACK}`;
+            ctx.textAlign = 'left';
+            ctx.fillText('TOÁN THẦY VIỆT · THÔNG BÁO HỌC PHÍ', PAD, 50);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 34px ${FONT_STACK}`;
+            const titleLine = `${st.fullName}${st.schoolClass ? ` (${st.schoolClass})` : ''}`;
+            ctx.fillText(titleLine, PAD, 98);
+
+            // Khung nội dung tin nhắn
+            const msgY = headerH + 28;
+            const msgX = PAD;
+            const msgW = W - PAD * 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(msgX, msgY, msgW, msgBoxH, 20);
+            else ctx.rect(msgX, msgY, msgW, msgBoxH);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = `500 24px ${FONT_STACK}`;
+            let ty = msgY + msgPadY + 24;
+            for (const line of wrapped) {
+              if (line) ctx.fillText(line, msgX + 22, ty);
+              ty += lineH;
+            }
+
+            // Khung mã VietQR sắc nét
+            const qrY = msgY + msgBoxH + 28;
+            const qrX = Math.round((W - qrDrawW) / 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(qrX - 18, qrY - 12, qrDrawW + 36, qrDrawH + 24, 22);
+            else ctx.rect(qrX - 18, qrY - 12, qrDrawW + 36, qrDrawH + 24);
+            ctx.fill();
+            ctx.stroke();
+            ctx.drawImage(qrImg, qrX, qrY, qrDrawW, qrDrawH);
+
+            // Chân phiếu gọn gàng
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 20px ${FONT_STACK}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('Quét mã VietQR trên bằng ứng dụng Ngân hàng để chuyển khoản nhanh', W / 2, H - 28);
+
+            const previewUrl = cv.toDataURL('image/jpeg', 0.92);
+            if (token === qrLoadToken && qrImgEl) qrImgEl.src = previewUrl;
+            if (cv.toBlob) {
+              cv.toBlob((jb) => {
+                if (token === qrLoadToken && jb && jb.size > 0) cachedQrJpegBlob = jb;
+              }, 'image/jpeg', 0.92);
+              cv.toBlob((pb) => {
+                if (token === qrLoadToken && pb && pb.size > 0) cachedQrBlob = pb;
+              }, 'image/png');
+            }
+          } catch {}
+        };
         const preloadQrBlob = (bank, amt, info) => {
           cachedQrBlob = null;
           cachedQrJpegBlob = null;
           qrLastErr = '';
           const acqId = BANK_BINS[String(bank && bank.bankId || '').toUpperCase()] || Number(bank && bank.bankId) || 0;
-          const key = `${acqId}|${bank && bank.accountNo || ''}|${amt}|${info}`;
+          const periodKey = Array.from(selectedPeriodIds).sort().join(',');
+          const key = `${acqId}|${bank && bank.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}`;
           cachedQrKey = key;
           const myToken = ++qrLoadToken;
           if (!bank || !bank.accountNo || !acqId) {
@@ -5991,28 +6124,18 @@
                 const pngBlob = dataUrlToPngBlob(dataUrl);
                 if (pngBlob && pngBlob.size > 0) {
                   cachedQrBlob = pngBlob;
-                  if (qrImgEl) qrImgEl.src = dataUrl;
-                  // Tạo thêm bản JPEG nền trắng để Zalo trên iOS mở Share Sheet mượt hơn, tránh bị đơ
                   const tmpImg = new Image();
                   tmpImg.onload = () => {
-                    try {
-                      if (myToken !== qrLoadToken) return;
-                      const cv = document.createElement('canvas');
-                      cv.width = tmpImg.naturalWidth || 540;
-                      cv.height = tmpImg.naturalHeight || 640;
-                      const ctx = cv.getContext('2d');
-                      ctx.fillStyle = '#ffffff';
-                      ctx.fillRect(0, 0, cv.width, cv.height);
-                      ctx.drawImage(tmpImg, 0, 0, cv.width, cv.height);
-                      if (cv.toBlob) {
-                        cv.toBlob((jb) => {
-                          if (myToken === qrLoadToken && jb && jb.size > 0) cachedQrJpegBlob = jb;
-                        }, 'image/jpeg', 0.92);
-                      }
-                    } catch {}
+                    if (myToken !== qrLoadToken) return;
+                    renderCombinedQrCard(tmpImg, bank, amt, info, myToken);
+                    setShareReady('ready');
+                  };
+                  tmpImg.onerror = () => {
+                    if (myToken !== qrLoadToken) return;
+                    if (qrImgEl) qrImgEl.src = dataUrl;
+                    setShareReady('ready');
                   };
                   tmpImg.src = dataUrl;
-                  setShareReady('ready');
                   return;
                 }
               }
@@ -6034,7 +6157,8 @@
           const nextUrl = buildVietQrUrl(b, amt, info);
           if (qrImgEl && !cachedQrBlob && qrImgEl.src !== nextUrl) qrImgEl.src = nextUrl;
           const acqId = BANK_BINS[String(b && b.bankId || '').toUpperCase()] || Number(b && b.bankId) || 0;
-          const key = `${acqId}|${b && b.accountNo || ''}|${amt}|${info}`;
+          const periodKey = Array.from(selectedPeriodIds).sort().join(',');
+          const key = `${acqId}|${b && b.accountNo || ''}|${amt}|${info}|${selectedMode}|${periodKey}`;
           if (key !== cachedQrKey) {
             if (qrImgEl) qrImgEl.src = nextUrl;
             preloadQrBlob(b, amt, info);
@@ -6097,11 +6221,10 @@
               try {
                 navigator.share({ files: [shareFile] })
                   .then(() => {
-                    if (!copiedZaloPhone) {
-                      copyText(msg);
-                      showToast('Đã chia sẻ ảnh QR & copy sẵn tin nhắn — dán kèm trong Zalo.', 'success');
-                    } else {
+                    if (copiedZaloPhone) {
                       showToast(`Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.`, 'success');
+                    } else {
+                      showToast('Đã mở chia sẻ phiếu học phí (gồm cả nội dung + mã QR).', 'success');
                     }
                   })
                   .catch((err) => {
