@@ -1011,9 +1011,23 @@
         : selectedOffset === -1
           ? `Hôm qua · ${selBundle.dayLabel}`
           : selBundle.dayLabel;
+    const curHour = new Date().getHours();
+    const greetWord = curHour < 11 ? 'Chào buổi sáng' : (curHour < 14 ? 'Chào buổi trưa' : (curHour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
     const selSub = selectedOffset === 0
-      ? `${selBundle.dayLabel}, ${selBundle.dateVN} · ${nowClock}`
+      ? `${greetWord} · ${selBundle.dayLabel}, ${selBundle.dateVN} · ${nowClock}`
       : `${selBundle.dateVN} · ${selBundle.items.length > 0 ? `${selBundle.items.length} ca dạy` : 'Trống lịch'}`;
+    const todayAlerts = global.Store.getSmartAlerts ? global.Store.getSmartAlerts() : {};
+    const todayBdays = (global.Store.getUpcomingBirthdays ? global.Store.getUpcomingBirthdays(0) : []).filter((b) => b.diffDays === 0);
+    const todayUrgentChips = [];
+    todayBdays.slice(0, 2).forEach((b) => {
+      todayUrgentChips.push(`<button type="button" data-action="wish-birthday" data-id="${esc(b.student.id)}" class="px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition">🎂 SN: ${esc(b.student.fullName)} (${esc(b.student.groupCode)})</button>`);
+    });
+    (todayAlerts.overflowGroups || []).slice(0, 2).forEach((og) => {
+      todayUrgentChips.push(`<button type="button" data-action="select-group" data-group="${esc(og.groupCode)}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition">⚠ ${esc(og.groupName)}: vượt +${og.overflowSessions}b</button>`);
+    });
+    (todayAlerts.endingGroups || []).slice(0, 2).forEach((eg) => {
+      todayUrgentChips.push(`<button type="button" data-action="select-group" data-group="${esc(eg.groupCode)}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition">⏳ ${esc(eg.groupCode)}: còn ${eg.remaining}b</button>`);
+    });
 
     const upcomingDays = [];
     let totalUpcoming = 0;
@@ -1031,10 +1045,15 @@
       const curP = prog.find((p) => p.plannedSessions > 0 && p.remainingSessions > 0) || prog[prog.length - 1] || null;
       const gSessions = (global.Store.data.sessions || []).filter((s) => s.groupCode === groupCode);
       const lastTopicSess = gSessions.slice().reverse().find((s) => String(s.lessonTopic || '').trim()) || null;
+      const pct = curP && curP.plannedSessions > 0
+        ? Math.min(100, Math.round((curP.taughtSessions / curP.plannedSessions) * 100))
+        : 0;
       return {
         periodText: curP && curP.plannedSessions > 0
           ? `${curP.name}: ${curP.taughtSessions}/${curP.plannedSessions}b`
           : (gSessions.length > 0 ? `Đã dạy ${gSessions.length}b` : ''),
+        periodPct: pct,
+        hasPlanned: !!(curP && curP.plannedSessions > 0),
         lastTopic: lastTopicSess ? `B${lastTopicSess.sessionNumber}: ${lastTopicSess.lessonTopic}` : ''
       };
     };
@@ -1103,6 +1122,13 @@
                 const isUpcoming = isTodayView && nowMin < stM - 15;
                 const minsToStart = stM - nowMin;
                 const prep = getPrepInfo(it.group.code);
+                const todayShiftTag = stM < 12 * 60
+                  ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                  : stM < 17 * 60
+                    ? { lbl: 'Chiều', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                    : stM < 19 * 60 + 15
+                      ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
+                      : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                 const statusBadge = it.todaySession
                   ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-[10px] font-bold">✓ Đã điểm danh</span>'
                   : it.offRecord
@@ -1132,6 +1158,7 @@
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
                         <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 hover:text-indigo-600 truncate">${esc(it.group.name)}</button>
+                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
                       </div>
                       <div class="shrink-0">${statusBadge}</div>
                     </div>
@@ -1139,7 +1166,10 @@
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0 text-xs text-slate-600 font-medium">
                           <div class="tabular-nums font-semibold text-slate-800">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
-                          ${prep.periodText ? `<div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(prep.periodText)}</div>` : ''}
+                          ${prep.periodText ? `
+                            <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(prep.periodText)}</div>
+                            ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[160px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
+                          ` : ''}
                           ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                         </div>
                         <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[192px]' : 'grid-cols-2 w-[184px]'} gap-1.5 shrink-0">
@@ -1172,6 +1202,13 @@
             </div>
           ` : `<div class="p-4 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`}
         </div>
+
+        <!-- DẢI NHẮC VIỆC NHANH TRONG NGÀY (TỰ ẨN KHI KHÔNG CÓ VIỆC) -->
+        ${selectedOffset === 0 && todayUrgentChips.length > 0 ? `
+          <div class="flex flex-wrap items-center gap-1.5 px-1">
+            ${todayUrgentChips.join('')}
+          </div>
+        ` : ''}
 
         <!-- KHUNG 2: NGÀY MAI (TÁCH RIÊNG KHỎI LỊCH 7 NGÀY TỚI, CHỈ HIỆN KHI ĐANG ĐỨNG Ở HÔM NAY) -->
         ${selectedOffset === 0 ? `
