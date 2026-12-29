@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v172';
+  const APP_VERSION = 'v173';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -640,6 +640,9 @@
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
       if (uiState.homeDayOffset === 0) uiState.homeWeekOffset = 0;
       render();
+    } else if (act === 'filter-home-upcoming-grade') {
+      uiState.homeUpcomingGrade = btn.dataset.grade || 'all';
+      render();
     } else if (act === 'shift-home-week') {
       const step = Number(btn.dataset.step) || 0;
       if (step === 0) {
@@ -1147,6 +1150,77 @@
     window.visualViewport.addEventListener('resize', () => settleIosViewport(true));
     window.visualViewport.addEventListener('scroll', () => settleIosViewport(false));
   }
+
+  // Vuốt kéo xuống đầu trang để làm mới dữ liệu (pull-to-refresh trên mobile)
+  (function initPullToRefresh() {
+    let startY = 0;
+    let pulling = false;
+    let triggered = false;
+    let pill = null;
+    const ensurePill = () => {
+      if (pill) return pill;
+      pill = document.createElement('div');
+      pill.id = 'ptr-pill';
+      pill.className = 'fixed left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full theme-accent-btn text-xs font-bold shadow-md pointer-events-none transition-all duration-150 opacity-0';
+      pill.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
+      document.body.appendChild(pill);
+      return pill;
+    };
+    document.addEventListener('touchstart', (e) => {
+      if (window.innerWidth >= 1024) return;
+      if (window.scrollY > 4 || document.querySelector('.modal-backdrop')) { pulling = false; return; }
+      if (!e.touches || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      pulling = true;
+      triggered = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!pulling || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy < 24 || window.scrollY > 4) {
+        if (pill) pill.style.opacity = '0';
+        triggered = false;
+        return;
+      }
+      const el = ensurePill();
+      el.style.opacity = '1';
+      el.style.transform = `translate(-50%, ${Math.min(48, Math.round((dy - 20) * 0.45))}px)`;
+      if (dy >= 92) {
+        el.textContent = '↻ Thả tay để làm mới';
+        triggered = true;
+      } else {
+        el.textContent = '↓ Kéo để làm mới';
+        triggered = false;
+      }
+    }, { passive: true });
+    const endPull = async () => {
+      if (!pulling) return;
+      const shouldRefresh = triggered;
+      pulling = false;
+      triggered = false;
+      if (!shouldRefresh) {
+        if (pill) { pill.style.opacity = '0'; pill.style.transform = 'translate(-50%, 0)'; }
+        return;
+      }
+      const el = ensurePill();
+      el.style.opacity = '1';
+      el.style.transform = 'translate(-50%, 28px)';
+      el.textContent = '↻ Đang làm mới...';
+      try {
+        if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.configured) {
+          await global.CloudSync.syncNow({ silent: false });
+        } else {
+          render();
+          showToast('Đã làm mới giao diện!', 'info');
+        }
+      } catch {}
+      setTimeout(() => {
+        if (pill) { pill.style.opacity = '0'; pill.style.transform = 'translate(-50%, 0)'; }
+      }, 350);
+    };
+    document.addEventListener('touchend', endPull, { passive: true });
+    document.addEventListener('touchcancel', endPull, { passive: true });
+  })();
 
   applyTheme(uiState.theme);
   global.Store.init();
