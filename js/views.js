@@ -917,68 +917,68 @@
     `;
   }
 
-  // ===== MÀN HÌNH TRANG CHỦ (CHỈ LỊCH DẠY: HÔM NAY · NGÀY MAI · TUẦN) =====
+  // ===== MÀN HÌNH TRANG CHỦ (TỐI GIẢN: 2 KHUNG CHÍNH HÔM NAY & LỊCH SẮP TỚI + 2 NÚT TKB) =====
   function renderHome(uiState = {}) {
     const canRevenue = global.Store.canViewRevenue();
     const isAdmin = global.Store.isAdmin();
     const todaySched = global.Store.getScheduledGroupsForOffset(0);
     const tomorrowSched = global.Store.getScheduledGroupsForOffset(1);
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const parseRangeMin = (slotStr) => {
+      const parts = String(slotStr || '').split(/\s*[-–]\s*/);
+      const toM = (s, fb) => {
+        const m = /(\d{1,2})\s*[hH:]\s*(\d{0,2})/.exec(String(s || ''));
+        return m ? Number(m[1]) * 60 + Number(m[2] || 0) : fb;
+      };
+      const st = toM(parts[0], 17 * 60);
+      const en = toM(parts[1], st + 120);
+      return [st, en];
+    };
+    const sortedToday = todaySched.items.slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
+    const sortedTomorrow = tomorrowSched.items.slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+    const upcomingDays = [];
+    let totalUpcoming = 0;
+    for (let off = 2; off <= 7; off++) {
+      const sc = global.Store.getScheduledGroupsForOffset(off);
+      const items = (sc.items || []).slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
+      if (items.length > 0) {
+        upcomingDays.push({ offset: off, iso: isoToday(off), dayLabel: sc.dayLabel, dateVN: sc.dateVN, items });
+        totalUpcoming += items.length;
+      }
+    }
 
     return `
-      <div class="space-y-2.5 sm:space-y-3">
-        <!-- TIÊU ĐỀ ĐẦU TRANG (NỀN DỊU SÁNG ĐỂ TÔN NỔI MỤC HÔM NAY) -->
-        <div class="card-pro home-soft-head px-3.5 py-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl theme-accent-btn text-white inline-flex items-center justify-center shrink-0">
-              <i data-lucide="home" class="w-4 h-4"></i>
-            </span>
-            <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight truncate">Trang chủ</h1>
-              <p class="text-xs text-slate-600 mt-0.5 truncate">Lịch dạy · Năm học ${esc(global.Store.data.termName)}</p>
-            </div>
+      <div class="space-y-3">
+        <!-- DÒNG NGÀY GIỜ GỌN TRÊN NỀN TRANG (KHÔNG LẶP HEADER) -->
+        <div class="px-1 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0 text-xs font-bold text-slate-600">
+            <span class="w-2 h-2 rounded-full theme-accent-bar shrink-0"></span>
+            <span class="truncate">${esc(todaySched.dayLabel)}, ${esc(todaySched.todayVN)} · <span class="tabular-nums theme-accent-text">${nowClock}</span></span>
           </div>
-          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-300/80' : 'border theme-accent-soft-btn'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          <span class="px-2 py-0.5 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-300/80' : 'border theme-accent-soft-btn'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
         </div>
 
-        <!-- TẦNG 1: KHỐI LỊCH DẠY HÔM NAY & NGÀY MAI — NGAY DƯỚI TIÊU ĐỀ -->
-        ${(() => {
-          const now = new Date();
-          const nowMin = now.getHours() * 60 + now.getMinutes();
-          const parseRangeMin = (slotStr) => {
-            const parts = String(slotStr || '').split(/\s*[-–]\s*/);
-            const toM = (s, fb) => {
-              const m = /(\d{1,2})\s*[hH:]\s*(\d{0,2})/.exec(String(s || ''));
-              return m ? Number(m[1]) * 60 + Number(m[2] || 0) : fb;
-            };
-            const st = toM(parts[0], 17 * 60);
-            const en = toM(parts[1], st + 120);
-            return [st, en];
-          };
-          const sortedToday = todaySched.items.slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
-          const sortedTomorrow = tomorrowSched.items.slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
-          const pad2 = (n) => String(n).padStart(2, '0');
-          const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-
-          return `
-        <div class="rounded-[20px] overflow-hidden border border-[#155e75]/45 shadow-lg shadow-[#164e63]/20 bg-gradient-to-br from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white">
-          <div class="px-3.5 py-3 sm:px-4 bg-black/15 border-b border-white/25">
+        <!-- KHUNG 1: HÔM NAY (TÂM ĐIỂM — ĐẦU PHỦ MÀU ĐẬM, THÂN TRẮNG THANH THOÁT) -->
+        <div class="card-pro overflow-hidden">
+          <div class="px-3.5 py-3 sm:px-4 bg-gradient-to-r from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
                 <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
               </span>
               <div class="min-w-0">
-                <div class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">Hôm nay — ${esc(todaySched.dayLabel)} (${esc(todaySched.todayVN)})</div>
-                <div class="text-xs text-cyan-100 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold text-white tabular-nums">${nowClock}</span>
-                  <span>${sortedToday.length > 0 ? `Có ${sortedToday.length} nhóm hôm nay · Bấm Điểm danh` : 'Hôm nay không có nhóm nào theo lịch thứ cố định'}</span>
-                </div>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Hôm nay · ${esc(todaySched.dayLabel)}</h1>
+                <p class="text-xs text-cyan-100 mt-0.5 truncate">${sortedToday.length > 0 ? `${sortedToday.length} ca dạy · Bấm Điểm danh` : 'Không có ca dạy theo lịch cố định'}</p>
               </div>
             </div>
+            ${sortedToday.length > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-white/18 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap">${sortedToday.length} ca</span>` : ''}
           </div>
 
           ${sortedToday.length > 0 ? `
-          <div class="p-2.5 sm:p-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="p-2.5 sm:p-3.5 bg-white grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${sortedToday.map((it) => {
                 const [stM, enM] = parseRangeMin(it.defaultSlot);
                 const isLive = nowMin >= stM - 15 && nowMin <= enM;
@@ -1000,7 +1000,7 @@
                       ? 'today-slot-head-live'
                       : 'today-slot-head-default';
                 return `
-                  <div class="rounded-2xl today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-300 ring-1 ring-amber-300' : 'border-white/90'} ${(it.todaySession || it.offRecord) ? 'opacity-80' : ''}">
+                  <div class="rounded-xl today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200/90'} ${(it.todaySession || it.offRecord) ? 'opacity-80' : ''}">
                     <div class="px-3.5 py-2 ${slotHeadCls} border-b border-slate-200/80 flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1010,10 +1010,10 @@
                     </div>
                     <div class="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                       <div class="min-w-0 text-xs text-slate-600 font-medium">
-                        <div>${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
+                        <div class="tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
                         ${it.offRecord && it.offRecord.reason ? `<div class="text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                       </div>
-                      <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[172px]">
+                      <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[166px]">
                         ${it.todaySession
                           ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
                           : it.offRecord
@@ -1028,83 +1028,70 @@
                 `;
               }).join('')}
             </div>
-          </div>
           ` : ''}
         </div>
 
-        <!-- KHUNG 2: LỊCH DẠY NGÀY MAI (NỀN DỊU SÁNG, MẶC ĐỊNH THU GỌN 1 DÒNG) -->
-        <details data-details-key="ov-tomorrow" class="card-pro overflow-hidden group">
-          <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900 min-w-0">
-              <i data-lucide="bell-ring" class="w-4 h-4 theme-accent-text shrink-0"></i>
-              <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca` : 'Trống lịch'})</span>
-            </div>
-            <span class="text-[11px] font-bold theme-accent-text shrink-0 group-open:hidden">Mở ▾</span>
-            <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
-          </summary>
-          ${sortedTomorrow.length > 0 ? `
-            <div class="p-2.5 sm:p-4 bg-slate-50/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${sortedTomorrow.map((it) => {
-                const [stM] = parseRangeMin(it.defaultSlot);
-                const shiftTag = stM < 12 * 60
-                  ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
-                  : stM < 17 * 60
-                    ? { lbl: 'Chiều', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
-                    : stM < 19 * 60 + 15
-                      ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
-                      : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
-                return `
-                  <div class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white hover:border-amber-400 border-slate-200'} text-slate-900 border transition flex items-center justify-between gap-2 text-xs">
-                    <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
-                      <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                        <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
-                      </div>
-                      <div class="text-[11px] whitespace-nowrap truncate pl-4">
-                        <span class="font-bold theme-accent-text tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
-                        <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
-                      </div>
-                    </button>
-                    ${it.offRecord
-                      ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 whitespace-nowrap">Đã báo nghỉ</button>`
-                      : `
-                        <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[116px]">
-                          <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg border theme-accent-soft-btn font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
-                          <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+        <!-- KHUNG 2: LỊCH SẮP TỚI (GỘP NGÀY MAI + 7 NGÀY TỚI LIỀN MẠCH) -->
+        <div class="card-pro overflow-hidden divide-y divide-slate-200">
+          <details data-details-key="ov-tomorrow" class="group">
+            <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900 min-w-0">
+                <i data-lucide="bell-ring" class="w-4 h-4 theme-accent-text shrink-0"></i>
+                <span class="truncate">Ngày mai · ${esc(tomorrowSched.dayLabel)} (${sortedTomorrow.length > 0 ? `${sortedTomorrow.length} ca` : 'Trống lịch'})</span>
+              </div>
+              <span class="text-[11px] font-bold theme-accent-text shrink-0 group-open:hidden">Mở ▾</span>
+              <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
+            </summary>
+            ${sortedTomorrow.length > 0 ? `
+              <div class="p-2.5 sm:p-3.5 bg-slate-50/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${sortedTomorrow.map((it) => {
+                  const [stM] = parseRangeMin(it.defaultSlot);
+                  const shiftTag = stM < 12 * 60
+                    ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                    : stM < 17 * 60
+                      ? { lbl: 'Chiều', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                      : stM < 19 * 60 + 15
+                        ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
+                        : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
+                  return `
+                    <div class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'} text-slate-900 border transition flex items-center justify-between gap-2 text-xs">
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                          <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 hover:text-indigo-600'}">${esc(it.group.name)}</span>
+                          <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
                         </div>
-                      `}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          ` : `<div class="p-3 text-xs text-slate-500 bg-white">Ngày mai không có ca dạy nào theo lịch cố định.</div>`}
-        </details>
+                        <div class="text-[11px] whitespace-nowrap truncate pl-4">
+                          <span class="font-bold theme-accent-text tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
+                          <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
+                        </div>
+                      </button>
+                      ${it.offRecord
+                        ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 whitespace-nowrap">Đã báo nghỉ</button>`
+                        : `
+                          <div class="grid grid-cols-2 gap-1.5 shrink-0 w-[116px]">
+                            <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg border theme-accent-soft-btn font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Gửi tin nhắc lịch học ngày mai">Nhắc</button>
+                            <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(isoToday(1))}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ sớm buổi ngày mai">Nghỉ</button>
+                          </div>
+                        `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="p-3 text-xs text-slate-500 bg-white">Ngày mai không có ca dạy nào theo lịch cố định.</div>`}
+          </details>
 
-        <!-- KHUNG 3: LỊCH 7 NGÀY TỚI (MẶC ĐỊNH THU GỌN, TỰ NHỚ TRẠNG THÁI) -->
-        ${(() => {
-          const upcomingDays = [];
-          let totalUpcoming = 0;
-          for (let off = 2; off <= 7; off++) {
-            const sc = global.Store.getScheduledGroupsForOffset(off);
-            const items = (sc.items || []).slice().sort((a, b) => parseRangeMin(a.defaultSlot)[0] - parseRangeMin(b.defaultSlot)[0]);
-            if (items.length > 0) {
-              upcomingDays.push({ offset: off, iso: isoToday(off), dayLabel: sc.dayLabel, dateVN: sc.dateVN, items });
-              totalUpcoming += items.length;
-            }
-          }
-          if (totalUpcoming === 0) return '';
-          return `
-            <details data-details-key="ov-week-upcoming" class="card-pro overflow-hidden group">
+          ${totalUpcoming > 0 ? `
+            <details data-details-key="ov-week-upcoming" class="group">
               <summary class="home-soft-head px-3.5 py-2.5 group-open:border-b border-slate-200 cursor-pointer select-none list-none flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-1 h-4 rounded-full theme-accent-bar shrink-0"></span>
+                  <i data-lucide="calendar-days" class="w-4 h-4 theme-accent-text shrink-0"></i>
                   <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lịch 7 ngày tới (${totalUpcoming} ca)</span>
                 </div>
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 group-open:hidden">Mở ▾</span>
                 <span class="text-[11px] theme-accent-text font-bold shrink-0 hidden group-open:inline">Ẩn ▴</span>
               </summary>
-              <div class="p-2.5 sm:p-4 bg-white space-y-2.5">
+              <div class="p-2.5 sm:p-3.5 bg-white space-y-2.5">
                 ${upcomingDays.map((ud) => `
                   <div class="space-y-1.5">
                     <div class="text-xs font-bold theme-accent-text">${esc(ud.dayLabel)} (${esc(ud.dateVN)})</div>
@@ -1126,18 +1113,17 @@
                 `).join('')}
               </div>
             </details>
-          `;
-        })()}`;
-        })()}
+          ` : ''}
+        </div>
 
-        <!-- CUỐI TRANG CHỦ: TÁC VỤ TKB -->
-        <div class="card-pro p-2 sm:p-2.5 grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full">
+        <!-- CUỐI TRANG CHỦ: 2 NÚT TKB ĐỒNG MÀU GỌN NHẸ -->
+        <div class="grid ${isAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 w-full">
           ${isAdmin ? `
-            <button data-action="edit-all-weekly-schedules" class="h-10 px-3 rounded-xl border theme-accent-soft-btn text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
+            <button data-action="edit-all-weekly-schedules" class="h-10 px-3 rounded-xl border theme-accent-soft-btn shadow-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i> <span>Sửa TKB</span>
             </button>
           ` : ''}
-          <button data-action="open-weekly-schedule" class="h-10 px-3 rounded-xl border theme-accent-soft-btn text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
+          <button data-action="open-weekly-schedule" class="h-10 px-3 rounded-xl border theme-accent-soft-btn shadow-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full whitespace-nowrap transition">
             <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i> <span>Xem TKB tuần →</span>
           </button>
         </div>
