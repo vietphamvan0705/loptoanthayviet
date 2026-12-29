@@ -1077,14 +1077,14 @@
 
         <!-- KHUNG 1: LỊCH NGÀY ĐANG CHỌN (MẶC ĐỊNH HÔM NAY — TÂM ĐIỂM NỔI BẬT) -->
         <div class="card-pro overflow-hidden">
-          <div class="px-3.5 py-3 sm:px-4 bg-gradient-to-r from-[#164e63] via-[#1a6274] to-[#1f7a8c] text-white flex items-center justify-between gap-2.5">
+          <div class="px-3.5 py-3 sm:px-4 bg-gradient-to-r from-[#234876] via-[#2f629c] to-[#407fbf] text-white flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
                 <i data-lucide="calendar-clock" class="w-4.5 h-4.5"></i>
               </span>
               <div class="min-w-0">
                 <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">${esc(selTitle)}</h1>
-                <p class="text-xs text-cyan-100 mt-0.5 truncate tabular-nums">${esc(selSub)}</p>
+                <p class="text-xs text-sky-100 mt-0.5 truncate tabular-nums">${esc(selSub)}</p>
               </div>
             </div>
             ${selectedOffset !== 0
