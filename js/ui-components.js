@@ -145,7 +145,7 @@
           <div>
             <div class="flex items-center justify-between gap-2 mb-1">
               <label class="block text-xs font-bold text-slate-600">Nội dung tin nhắn (có thể sửa nhanh):</label>
-              ${global.Store && global.Store.isAdmin() && global.Views && global.Views.openMessageTemplatesModal ? `<button type="button" id="zp-edit-tpl" class="text-[11px] font-bold text-indigo-600 hover:underline">⚙ Sửa mẫu tin</button>` : ''}
+              ${global.Store && global.Store.isAdmin() && global.Views && global.Views.openMessageTemplatesModal ? `<button type="button" id="zp-edit-tpl" class="text-[11px] font-bold theme-accent-text hover:underline">⚙ Sửa mẫu tin</button>` : ''}
             </div>
             <textarea id="zp-msg" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed">${esc(defaultMessage || '')}</textarea>
           </div>
@@ -346,7 +346,7 @@
         <div class="modal-box modal-sm" role="dialog" aria-modal="true">
           <div class="modal-header">
             <h3 class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs ${danger ? 'bg-rose-100 text-rose-600' : 'bg-indigo-100 text-indigo-600'}">
+              <span class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs ${danger ? 'bg-rose-100 text-rose-600' : 'border theme-accent-soft-btn'}">
                 ${danger ? '!' : '?'}
               </span>
               <span>${esc(title || 'Xác nhận thao tác')}</span>

@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v215';
+  const APP_VERSION = 'v216';
   const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -712,7 +712,7 @@
             <button type="button" data-gt-act="toggle-completed" class="btn-secondary !h-10 px-2 w-full justify-center">${hideCompleted ? 'Hiện đợt đã xong' : 'Ẩn đợt đã xong'}</button>
             ${isAdmin ? `
               <button type="button" data-gt-act="custom-fee" class="btn-secondary !h-10 px-2 w-full justify-center border-violet-200 text-violet-700">Tính tiền riêng</button>
-              <button type="button" data-gt-act="periods" class="btn-secondary !h-10 px-2 w-full justify-center border-indigo-200 text-indigo-700">Đợt nộp (${periods.length})</button>
+              <button type="button" data-gt-act="periods" class="btn-secondary !h-10 px-2 w-full justify-center theme-accent-soft-btn">Đợt nộp (${periods.length})</button>
             ` : ''}
           </div>
         `,
