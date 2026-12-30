@@ -72,6 +72,19 @@ html, body {
 }
 .tab-swipe-left { animation: tabSwipeFromRight 160ms ease-out; }
 .tab-swipe-right { animation: tabSwipeFromLeft 160ms ease-out; }
+.theme-hero-head {
+  background: var(--th-hero1, linear-gradient(90deg, #1f6b85 0%, #26897c 55%, #37ab82 100%)) !important;
+  border-color: var(--th-hero1-bdr, #1a5c73) !important;
+}
+.theme-hover-accent:hover {
+  color: var(--accent) !important;
+}
+.btn-secondary:active,
+.btn-primary:active,
+.ios-tab-btn:active,
+.group-row-card:active {
+  transform: scale(0.985);
+}
 body {
   font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg);
