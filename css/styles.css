@@ -79,18 +79,6 @@ html, body {
 .theme-hover-accent:hover {
   color: var(--accent) !important;
 }
-/* Phối font: Quicksand cho tiêu đề lớn/nhỏ, giữ Be Vietnam Pro sắc nét cho nội dung & số liệu */
-h1, h2, h3,
-.modal-header h3,
-.sidebar-brand-title,
-.card-pro > summary .font-bold,
-.home-soft-head .font-bold {
-  font-family: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: -0.01em;
-}
-.tabular-nums {
-  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-}
 .btn-secondary:active,
 .btn-primary:active,
 .ios-tab-btn:active,
