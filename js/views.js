@@ -1011,8 +1011,9 @@
         : selectedOffset === -1
           ? `Hôm qua · ${selBundle.dayLabel}`
           : selBundle.dayLabel;
-    const curHour = new Date().getHours();
-    const greetWord = curHour < 11 ? 'Chào buổi sáng' : (curHour < 14 ? 'Chào buổi trưa' : (curHour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
+    const todayCount = (getDayScheduleBundle(0).items || []).length;
+    const homeHeroTitle = isAdmin ? 'Chào thầy Việt!' : 'Chào Trợ giảng!';
+    const homeHeroSub = `${todayCount > 0 ? `Hôm nay ${todayCount} ca dạy` : 'Hôm nay trống lịch'} · Năm học ${global.Store.data.termName}`;
     const canRevenue = global.Store.canViewRevenue();
     const selSub = selectedOffset === 0
       ? `${selBundle.dayLabel}, ${selBundle.dateVN}`
@@ -1068,8 +1069,8 @@
               <i data-lucide="home" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Trang chủ</h1>
-              <p class="text-[11px] sm:text-xs text-[#d7f5ee] leading-tight mt-0.5 truncate">${esc(greetWord)} · Năm học ${esc(global.Store.data.termName)}</p>
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">${esc(homeHeroTitle)}</h1>
+              <p class="text-[11px] sm:text-xs text-[#d7f5ee] leading-tight mt-0.5 truncate">${esc(homeHeroSub)}</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
