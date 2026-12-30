@@ -1447,6 +1447,34 @@
               </button>
             `}
           </div>
+          ${(() => {
+            const nowD = new Date();
+            const dayIdx = (nowD.getDay() + 6) % 7; // Mon=0..Sun=6
+            const monD = new Date(nowD);
+            monD.setDate(nowD.getDate() - dayIdx);
+            const sunD = new Date(monD);
+            sunD.setDate(monD.getDate() + 6);
+            const fmtIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            const wStart = fmtIso(monD);
+            const wEnd = fmtIso(sunD);
+            const wSessions = (global.Store.data.sessions || []).filter((s) => s.date >= wStart && s.date <= wEnd);
+            const wAbsent = wSessions.reduce((acc, s) => {
+              const att = s.attendance || {};
+              return acc + Object.values(att).filter((v) => v === 'absent').length;
+            }, 0);
+            const wCollected = canRevenue
+              ? (global.Store.data.paymentLogs || []).filter((p) => {
+                  const d = String(p.paidAt || p.date || '').slice(0, 10);
+                  return d >= wStart && d <= wEnd;
+                }).reduce((acc, p) => acc + (Number(p.amount) || 0), 0)
+              : 0;
+            return `
+              <div class="px-3 py-2 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] tabular-nums">
+                <span class="font-semibold text-slate-600">Tuần này: <b class="text-slate-900">${wSessions.length} buổi đã dạy</b> · vắng <b class="${wAbsent > 0 ? 'text-rose-600' : 'text-slate-700'}">${wAbsent} lượt</b></span>
+                ${canRevenue ? `<span class="font-semibold text-emerald-700">Thực thu tuần: <b>${global.Store.formatMoney(wCollected)}</b></span>` : ''}
+              </div>
+            `;
+          })()}
         </details>
 
         <!-- CÔNG CỤ & BÁO CÁO (MẶC ĐỊNH THU GỌN) -->
@@ -6426,10 +6454,11 @@
               try {
                 navigator.share({ files: [shareFile] })
                   .then(() => {
+                    if (global.Store.markStudentReminded) global.Store.markStudentReminded(st.id);
                     if (copiedZaloPhone) {
-                      showToast(`Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo.`, 'success');
+                      showToast(`Đã giữ SĐT ${copiedZaloPhone} để dán tìm trên Zalo (đã đánh dấu nhắc hôm nay).`, 'success');
                     } else {
-                      showToast('Đã mở chia sẻ phiếu học phí (gồm cả nội dung + mã QR).', 'success');
+                      showToast('Đã chia sẻ phiếu học phí & đánh dấu nhắc hôm nay.', 'success');
                     }
                   })
                   .catch((err) => {
@@ -6449,7 +6478,9 @@
               if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
                 navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(() => {});
               }
-              openZaloRecipientPicker(st, msg, `Gửi ảnh QR Zalo — ${st.fullName}`, null, b64 ? { imageBase64: b64 } : {});
+              openZaloRecipientPicker(st, msg, `Gửi ảnh QR Zalo — ${st.fullName}`, () => {
+                if (global.Store.markStudentReminded) global.Store.markStudentReminded(st.id);
+              }, b64 ? { imageBase64: b64 } : {});
             };
             reader.readAsDataURL(blob);
             return;
