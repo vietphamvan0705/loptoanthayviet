@@ -1062,18 +1062,12 @@
 
     return `
       <div class="space-y-2">
-        <!-- TIÊU ĐỀ ĐẦU TRANG (ĐỒNG BỘ VỚI CÁC TAB KHÁC) -->
-        <div class="card-pro px-3.5 py-2 flex items-center justify-between gap-2.5 theme-hero-head text-white shadow-md">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-              <i data-lucide="home" class="w-4 h-4"></i>
-            </span>
-            <div class="min-w-0">
-              <h1 class="text-[19px] sm:text-[22px] font-bold text-white tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">${esc(homeHeroTitle)}</h1>
-              <p class="text-[11px] sm:text-xs text-[#d7f5ee] leading-tight mt-0.5 truncate">${esc(homeHeroSub)}</p>
-            </div>
+        <!-- LỜI CHÀO ĐẦU TRANG THOÁNG SẠCH (KHÔNG CHỒNG HỘP ĐẬM) -->
+        <div class="px-1 pt-0.5 pb-1 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-[-0.02em] leading-tight truncate" style="color: var(--ink);">${esc(homeHeroTitle)}</h1>
           </div>
-          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+          <span class="px-2.5 py-1 rounded-full ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white text-slate-700 border border-slate-200'} text-[11px] font-bold shrink-0 whitespace-nowrap shadow-xs">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
         </div>
 
         <!-- DẢI LỊCH TUẦN MINI T2 -> CN (CHUYỂN TUẦN & CHẠM ĐỂ XEM TỪNG NGÀY) -->
