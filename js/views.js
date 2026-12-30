@@ -1013,8 +1013,9 @@
           : selBundle.dayLabel;
     const curHour = new Date().getHours();
     const greetWord = curHour < 11 ? 'Chào buổi sáng' : (curHour < 14 ? 'Chào buổi trưa' : (curHour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'));
+    const canRevenue = global.Store.canViewRevenue();
     const selSub = selectedOffset === 0
-      ? `${greetWord} · ${selBundle.dayLabel}, ${selBundle.dateVN}`
+      ? `${selBundle.dayLabel}, ${selBundle.dateVN}`
       : `${selBundle.dateVN} · ${selBundle.items.length > 0 ? `${selBundle.items.length} ca dạy` : 'Trống lịch'}`;
     const todayAlerts = global.Store.getSmartAlerts ? global.Store.getSmartAlerts() : {};
     const todayBdays = (global.Store.getUpcomingBirthdays ? global.Store.getUpcomingBirthdays(0) : []).filter((b) => b.diffDays === 0);
@@ -1060,6 +1061,20 @@
 
     return `
       <div class="space-y-2">
+        <!-- TIÊU ĐỀ ĐẦU TRANG (ĐỒNG BỘ VỚI CÁC TAB KHÁC) -->
+        <div class="card-pro px-3.5 py-2 flex items-center justify-between gap-2.5 theme-hero-head text-white shadow-md">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+              <i data-lucide="home" class="w-4 h-4"></i>
+            </span>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Trang chủ</h1>
+              <p class="text-[11px] sm:text-xs text-[#d7f5ee] leading-tight mt-0.5 truncate">${esc(greetWord)} · Năm học ${esc(global.Store.data.termName)}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+        </div>
+
         <!-- DẢI LỊCH TUẦN MINI T2 -> CN (CHUYỂN TUẦN & CHẠM ĐỂ XEM TỪNG NGÀY) -->
         <div class="card-pro overflow-hidden bg-white">
           <div class="home-soft-head px-2 py-1 border-b border-slate-200/80 flex items-center justify-between gap-1">
