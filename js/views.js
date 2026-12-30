@@ -1013,7 +1013,7 @@
           : selBundle.dayLabel;
     const todayCount = (getDayScheduleBundle(0).items || []).length;
     const homeHeroTitle = isAdmin ? 'Chào thầy Việt!' : 'Chào Trợ giảng!';
-    const homeHeroSub = `${todayCount > 0 ? `Hôm nay ${todayCount} ca dạy` : 'Hôm nay trống lịch'} · Năm học ${global.Store.data.termName}`;
+    const homeHeroSub = todayCount > 0 ? `Hôm nay ${todayCount} ca dạy` : 'Hôm nay trống lịch';
     const canRevenue = global.Store.canViewRevenue();
     const selSub = selectedOffset === 0
       ? `${selBundle.dayLabel}, ${selBundle.dateVN}`
@@ -1069,7 +1069,7 @@
               <i data-lucide="home" class="w-4 h-4"></i>
             </span>
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">${esc(homeHeroTitle)}</h1>
+              <h1 class="text-[19px] sm:text-[22px] font-bold text-white tracking-[-0.01em] leading-tight truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">${esc(homeHeroTitle)}</h1>
               <p class="text-[11px] sm:text-xs text-[#d7f5ee] leading-tight mt-0.5 truncate">${esc(homeHeroSub)}</p>
             </div>
           </div>
