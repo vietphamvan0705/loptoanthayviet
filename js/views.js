@@ -10264,8 +10264,15 @@
           <div id="ad-list" class="p-2 list-zone space-y-2"></div>
         </div>
       `,
-      footerHtml: `<button type="button" id="ad-close" class="btn-secondary">Đóng</button>`,
+      footerHtml: `
+        <button type="button" id="ad-export-qr" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold whitespace-nowrap">📷 Xuất phiếu QR</button>
+        <button type="button" id="ad-copy-list" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">📋 Copy DS</button>
+        <button type="button" id="ad-export-xlsx" class="mr-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">📊 Xuất Excel</button>
+        <button type="button" id="ad-close" class="btn-secondary whitespace-nowrap">Đóng</button>
+      `,
       onMount: (root, close) => {
+        let currentRows = [];
+        let currentScopeTag = '';
         const renderList = () => {
           root.querySelectorAll('[data-ad-grp]').forEach((b) => {
             const on = b.dataset.adGrp === filterGroup;
@@ -10300,16 +10307,18 @@
               let shownAttended = sum.attendedSessions;
               let shownPaid = sum.paidTotal;
               let shownCredit = 0;
+              let unpaidPeriods = [];
               if (mode === 'periods') {
                 const pBreak = global.Store.getStudentPeriodBreakdown(s);
                 if (filterPeriod === 'all') {
                   rem = Math.max(0, Number(sum.remainingByPeriods) || 0);
-                  const unpaidNames = pBreak.filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0).map((x) => x.name);
-                  periodLabel = unpaidNames.join(' + ');
+                  unpaidPeriods = pBreak.filter((x) => x.billingOpen !== false && !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0);
+                  periodLabel = unpaidPeriods.map((x) => x.name).join(' + ');
                 } else {
                   const pb = pBreak.find((x) => x.id === filterPeriod);
                   if (pb && !pb.missedWholePeriod && !pb.exempt && pb.remainingInPeriod > 0) {
                     rem = pb.remainingInPeriod;
+                    unpaidPeriods = [pb];
                     periodLabel = pb.name;
                     const pSess = (global.Store.getStudentPeriodSessionSummary(s) || []).find((x) => x.id === filterPeriod);
                     shownAttended = pSess ? pSess.attended : 0;
@@ -10320,7 +10329,7 @@
               } else {
                 rem = Math.max(0, Number(sum.remaining) || 0);
               }
-              return { s, sum, rem, periodLabel, shownAttended, shownPaid, shownCredit };
+              return { s, sum, rem, periodLabel, unpaidPeriods, shownAttended, shownPaid, shownCredit };
             })
             .filter((x) => x.rem > 0)
             .sort((a, b) => (b.rem - a.rem) || a.s.fullName.localeCompare(b.s.fullName, 'vi'));
@@ -10328,6 +10337,15 @@
           const totDebt = rows.reduce((acc, x) => acc + x.rem, 0);
           const selPeriodObj = allPeriods.find((p) => p.id === filterPeriod);
           const scopeTag = mode === 'periods' ? (filterPeriod === 'all' ? 'Tất cả đợt' : (selPeriodObj ? selPeriodObj.name : '')) : 'Theo buổi';
+          currentRows = rows;
+          currentScopeTag = scopeTag;
+          ['#ad-export-qr', '#ad-copy-list', '#ad-export-xlsx'].forEach((sel) => {
+            const btn = root.querySelector(sel);
+            if (btn) {
+              btn.disabled = rows.length === 0;
+              btn.classList.toggle('opacity-50', rows.length === 0);
+            }
+          });
           root.querySelector('#ad-summary').textContent = canRevenue
             ? `${rows.length} HS (${scopeTag}) · Tổng thiếu: ${global.Store.formatMoney(totDebt)}`
             : `${rows.length} HS còn thiếu (${scopeTag})`;
@@ -10408,6 +10426,191 @@
         root.querySelectorAll('[data-ad-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.adMode; renderList(); }));
         root.querySelectorAll('[data-ad-period]').forEach((b) => b.addEventListener('click', () => { filterPeriod = b.dataset.adPeriod; renderList(); }));
         root.querySelector('#ad-search')?.addEventListener('input', (e) => { q = e.target.value; renderList(); });
+        root.querySelector('#ad-copy-list')?.addEventListener('click', () => {
+          if (!currentRows.length) return;
+          const grpTitle = filterGroup === 'all' ? 'Tất cả các nhóm' : `Nhóm ${filterGroup}`;
+          const tot = currentRows.reduce((a, x) => a + x.rem, 0);
+          const lines = [`DANH SÁCH HS CÒN THIẾU HỌC PHÍ — ${grpTitle} (${currentScopeTag})`];
+          if (filterGroup === 'all') {
+            const byGrp = new Map();
+            currentRows.forEach((r) => {
+              if (!byGrp.has(r.s.groupCode)) byGrp.set(r.s.groupCode, []);
+              byGrp.get(r.s.groupCode).push(r);
+            });
+            byGrp.forEach((list, gCode) => {
+              const gSum = list.reduce((a, x) => a + x.rem, 0);
+              lines.push(`\n[Nhóm ${gCode} — ${list.length} HS${canRevenue ? ` · ${global.Store.formatMoney(gSum)}` : ''}]`);
+              list.forEach((r, idx) => {
+                lines.push(`${idx + 1}. ${r.s.fullName}${r.periodLabel ? ` (${r.periodLabel})` : ''}: thiếu ${global.Store.formatMoney(r.rem)}`);
+              });
+            });
+          } else {
+            currentRows.forEach((r, idx) => {
+              lines.push(`${idx + 1}. ${r.s.fullName}${r.periodLabel ? ` (${r.periodLabel})` : ''}: thiếu ${global.Store.formatMoney(r.rem)}`);
+            });
+          }
+          if (canRevenue) lines.push(`\nTổng cộng (${currentRows.length} HS): ${global.Store.formatMoney(tot)}`);
+          copyText(lines.join('\n')).then(() => showToast(`Đã copy danh sách ${currentRows.length} HS còn thiếu học phí!`));
+        });
+
+        root.querySelector('#ad-export-qr')?.addEventListener('click', () => {
+          if (!currentRows.length) return;
+          const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
+          if (!banks.length) return showToast('Chưa cài đặt tài khoản ngân hàng (vào Cài đặt để thêm).', 'error');
+          const qrItems = currentRows.map((r) => ({
+            st: r.s,
+            sum: r.sum,
+            unpaidPeriods: r.unpaidPeriods || [],
+            amt: r.rem
+          }));
+          const labelGrp = filterGroup === 'all' ? 'Tong hop' : filterGroup;
+          openBatchQrExportModal(labelGrp, qrItems, mode, () => openAllDebtModal());
+        });
+
+        root.querySelector('#ad-export-xlsx')?.addEventListener('click', async () => {
+          if (!currentRows.length) return;
+          const todayStr = isoToday(0); // YYYY-MM-DD
+          const [yyyy, mm, dd] = todayStr.split('-');
+          const dateVN = `${dd}-${mm}-${yyyy}`;
+          const grpPart = filterGroup === 'all' ? 'Tat ca nhom' : `Nhom ${filterGroup}`;
+          const perPart = removeDiacritics(currentScopeTag || 'Theo dot').replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, ' ').trim();
+          const filename = `Danh sach HS thieu hoc phi - ${grpPart} - ${perPart} - ${dateVN}.xlsx`;
+          const totPaid = currentRows.reduce((a, x) => a + (Number(x.shownPaid) || 0), 0);
+          const totRem = currentRows.reduce((a, x) => a + (Number(x.rem) || 0), 0);
+
+          if (global.ExcelJS) {
+            try {
+              const wb = new global.ExcelJS.Workbook();
+              wb.creator = getBrandName();
+              const ws = wb.addWorksheet('DS thieu hoc phi', { views: [{ state: 'frozen', ySplit: 3 }] });
+              const cols = [
+                { header: 'STT', key: 'stt', width: 6 },
+                { header: 'Mã HS', key: 'code', width: 10 },
+                { header: 'Họ và tên', key: 'name', width: 24 },
+                { header: 'Nhóm', key: 'group', width: 9 },
+                { header: 'Lớp', key: 'cls', width: 9 },
+                { header: 'Đợt còn thiếu', key: 'period', width: 18 },
+                { header: 'Đã học (b)', key: 'attended', width: 11 },
+                { header: 'Đã nộp (VNĐ)', key: 'paid', width: 15 },
+                { header: 'Còn thiếu (VNĐ)', key: 'rem', width: 16 },
+                { header: 'SĐT Phụ huynh / HS', key: 'phone', width: 17 },
+                { header: 'Ngày vào học', key: 'start', width: 13 }
+              ];
+              ws.columns = cols.map((c) => ({ key: c.key, width: c.width }));
+
+              ws.mergeCells(1, 1, 1, cols.length);
+              const tCell = ws.getCell(1, 1);
+              tCell.value = `DANH SÁCH HỌC SINH CÒN THIẾU HỌC PHÍ — ${filterGroup === 'all' ? 'TẤT CẢ NHÓM' : 'NHÓM ' + filterGroup} (${currentScopeTag.toUpperCase()})`;
+              tCell.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+              tCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E5B70' } };
+              tCell.alignment = { vertical: 'middle', horizontal: 'center' };
+              ws.getRow(1).height = 28;
+
+              ws.mergeCells(2, 1, 2, cols.length);
+              const sCell = ws.getCell(2, 1);
+              sCell.value = `Ngày xuất: ${dd}/${mm}/${yyyy}   ·   Số lượng: ${currentRows.length} HS   ·   Tổng còn thiếu: ${global.Store.formatMoney(totRem)}`;
+              sCell.font = { name: 'Arial', size: 10, italic: true, bold: true, color: { argb: 'FF9F1239' } };
+              sCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1F2' } };
+              sCell.alignment = { vertical: 'middle', horizontal: 'center' };
+              ws.getRow(2).height = 20;
+
+              const hRow = ws.getRow(3);
+              cols.forEach((c, idx) => {
+                const cell = hRow.getCell(idx + 1);
+                cell.value = c.header;
+                cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2F2EE' } };
+                cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                cell.border = { top: { style: 'thin', color: { argb: 'FF94A3B8' } }, bottom: { style: 'thin', color: { argb: 'FF94A3B8' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+              });
+              hRow.height = 24;
+
+              currentRows.forEach((r, i) => {
+                const s = r.s;
+                const phone = s.motherPhone || s.fatherPhone || s.studentPhone || s.phone1 || '';
+                const row = ws.addRow({
+                  stt: i + 1,
+                  code: s.studentCode || '',
+                  name: s.fullName,
+                  group: s.groupCode || '',
+                  cls: s.schoolClass || '',
+                  period: r.periodLabel || (mode === 'sessions' ? 'Theo buổi' : ''),
+                  attended: r.shownAttended,
+                  paid: Number(r.shownPaid) || 0,
+                  rem: Number(r.rem) || 0,
+                  phone,
+                  start: s.startDate || ''
+                });
+                row.height = 20;
+                row.eachCell({ includeEmpty: true }, (cell, colNum) => {
+                  cell.font = { name: 'Arial', size: 10, bold: colNum === 3 || colNum === 9, color: { argb: colNum === 9 ? 'FFBE123C' : (colNum === 8 ? 'FF047857' : 'FF0F172A') } };
+                  cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+                  if ([1, 2, 4, 5, 7, 11].includes(colNum)) cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                  else if ([8, 9].includes(colNum)) { cell.alignment = { vertical: 'middle', horizontal: 'right' }; cell.numFmt = '#,##0'; }
+                  else cell.alignment = { vertical: 'middle', horizontal: 'left' };
+                });
+              });
+
+              const totRow = ws.addRow({
+                stt: '',
+                code: '',
+                name: `TỔNG CỘNG (${currentRows.length} HỌC SINH)`,
+                group: '',
+                cls: '',
+                period: '',
+                attended: '',
+                paid: totPaid,
+                rem: totRem,
+                phone: '',
+                start: ''
+              });
+              totRow.height = 24;
+              totRow.eachCell({ includeEmpty: true }, (cell, colNum) => {
+                cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: colNum === 9 ? 'FF9F1239' : 'FF0F172A' } };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' } };
+                cell.border = { top: { style: 'medium', color: { argb: 'FF94A3B8' } }, bottom: { style: 'medium', color: { argb: 'FF94A3B8' } }, left: { style: 'thin', color: { argb: 'FFCBD5E1' } }, right: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
+                if ([8, 9].includes(colNum)) { cell.alignment = { vertical: 'middle', horizontal: 'right' }; cell.numFmt = '#,##0'; }
+                else cell.alignment = { vertical: 'middle', horizontal: 'left' };
+              });
+
+              const buf = await wb.xlsx.writeBuffer();
+              const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 4000);
+              showToast(`Đã xuất file Excel (${currentRows.length} HS còn thiếu học phí)!`);
+              return;
+            } catch (err) {
+              console.warn('ExcelJS fallback:', err);
+            }
+          }
+
+          if (global.XLSX) {
+            const plainRows = currentRows.map((r, i) => ({
+              'STT': i + 1,
+              'Mã HS': r.s.studentCode || '',
+              'Họ và tên': r.s.fullName,
+              'Nhóm': r.s.groupCode || '',
+              'Lớp': r.s.schoolClass || '',
+              'Đợt còn thiếu': r.periodLabel || (mode === 'sessions' ? 'Theo buổi' : ''),
+              'Đã học (b)': r.shownAttended,
+              'Đã nộp': Number(r.shownPaid) || 0,
+              'Còn thiếu': Number(r.rem) || 0,
+              'SĐT Phụ huynh': r.s.motherPhone || r.s.fatherPhone || r.s.studentPhone || r.s.phone1 || '',
+              'Ngày vào học': r.s.startDate || ''
+            }));
+            const wb = global.XLSX.utils.book_new();
+            global.XLSX.utils.book_append_sheet(wb, global.XLSX.utils.json_to_sheet(plainRows), 'DS thieu hoc phi');
+            global.XLSX.writeFile(wb, filename);
+            showToast(`Đã xuất file Excel (${currentRows.length} HS còn thiếu học phí)!`);
+          }
+        });
+
         root.querySelector('#ad-close')?.addEventListener('click', close);
         renderList();
       }
