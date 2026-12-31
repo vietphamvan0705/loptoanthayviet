@@ -2261,3 +2261,220 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-color: #10b981;
   color: #ffffff;
 }
+
+/* =====================================================================
+   ĐẦU THẺ HS VẮNG / CẦN LƯU Ý (TÁCH RA CLASS ĐỂ THEME PHẲNG OVERRIDE SẠCH)
+   ===================================================================== */
+.att-alert-head.is-absent { background: linear-gradient(135deg, #9c2547 0%, #bd385c 100%); border-bottom: 1.5px solid #8a1f3e; }
+.att-alert-head.is-warn   { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); border-bottom: 1.5px solid #92400e; }
+.att-alert-head.is-excused{ background: linear-gradient(135deg, #2d5c8f 0%, #4a7eb5 100%); border-bottom: 1.5px solid #254b75; }
+.att-alert-head.is-makeup { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); border-bottom: 1.5px solid #115e59; }
+.att-alert-head.is-other  { background: linear-gradient(135deg, #5b6b7f 0%, #728397 100%); border-bottom: 1.5px solid #4b596b; }
+
+/* =====================================================================
+   GIAO DIỆN MỚI #9: PHẲNG TỐI GIẢN ([data-theme="flat"])
+   Không gradient, không đổ bóng dày, nền sáng sạch #f6f8f7, nhấn Xanh ngọc #0f766e
+   Bảo lưu 100% 8 giao diện cũ — chuyển qua lại 1 chạm
+   ===================================================================== */
+[data-theme="flat"] {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-2: #f1f5f4;
+  --surface-elevated: #ffffff;
+  --surface-glass: #ffffff;
+  --sidebar-bg: #ffffff;
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --ink-soft: #334155;
+  --muted: #64748b;
+  --border: #dde5e3;
+  --border-strong: #c8d4d1;
+  --accent: #0f766e;
+  --accent-2: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #e6f4f1;
+  --accent-glow: rgba(15, 118, 110, 0.14);
+  --success: #059669;
+  --danger: #be123c;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+}
+
+[data-theme="flat"] body,
+[data-theme="flat"] .app-shell-root {
+  background: #f6f8f7 !important;
+}
+
+/* Sidebar phẳng sáng (kiểu Notion / Linear) */
+[data-theme="flat"] .sidebar-pro {
+  background: #ffffff !important;
+  border-right: 1px solid #dde5e3 !important;
+  box-shadow: none !important;
+  color: #334155 !important;
+}
+[data-theme="flat"] .sidebar-pro .nav-item {
+  color: #334155 !important;
+  border-radius: 10px;
+}
+[data-theme="flat"] .sidebar-pro .nav-item:hover {
+  background: #f1f5f4 !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .sidebar-pro .nav-item.active {
+  background: #e6f4f1 !important;
+  color: #0f766e !important;
+  border: 1px solid #b6dfd6 !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .sidebar-pro .sidebar-search {
+  background: #f6f8f7 !important;
+  border: 1px solid #dde5e3 !important;
+  color: #475569 !important;
+}
+[data-theme="flat"] .sidebar-pro .sidebar-kbd {
+  background: #ffffff !important;
+  border: 1px solid #dde5e3 !important;
+  color: #64748b !important;
+}
+[data-theme="flat"] .sidebar-pro .text-white,
+[data-theme="flat"] .sidebar-pro .text-slate-100,
+[data-theme="flat"] .sidebar-pro .text-slate-200 {
+  color: #0f172a !important;
+}
+[data-theme="flat"] .sidebar-pro .text-blue-100,
+[data-theme="flat"] .sidebar-pro .text-blue-200,
+[data-theme="flat"] .sidebar-pro .text-sky-200,
+[data-theme="flat"] .sidebar-pro .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Header & Bottom tab bar mobile phẳng */
+[data-theme="flat"] .mobile-topbar,
+[data-theme="flat"] .ios-tab-bar {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: #dde5e3 !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .ios-tab-btn.active { color: #0f766e !important; }
+[data-theme="flat"] .ios-tab-btn.active .ios-tab-icon-wrap { background: #e6f4f1 !important; }
+
+/* Thẻ phẳng tuyệt đối: không đổ bóng, viền mảnh 1px */
+[data-theme="flat"] .card-pro,
+[data-theme="flat"] .list-card,
+[data-theme="flat"] .att-card,
+[data-theme="flat"] .gsp-flat-card,
+[data-theme="flat"] .group-row-card,
+[data-theme="flat"] .today-slot-card,
+[data-theme="flat"] .modal-panel,
+[data-theme="flat"] .login-card {
+  background: #ffffff !important;
+  border: 1px solid #dde5e3 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .list-zone {
+  background: #f1f5f4 !important;
+  border-radius: 12px !important;
+}
+[data-theme="flat"] .shadow-sm,
+[data-theme="flat"] .shadow-md,
+[data-theme="flat"] .shadow-lg,
+[data-theme="flat"] .shadow-xs {
+  box-shadow: none !important;
+}
+
+/* Đầu thẻ phẳng sáng sạch, bỏ toàn bộ gradient */
+[data-theme="flat"] .card-head-soft,
+[data-theme="flat"] .card-head-emerald,
+[data-theme="flat"] .card-head-rose,
+[data-theme="flat"] .card-head-amber,
+[data-theme="flat"] .stu-card-head,
+[data-theme="flat"] .att-card-head,
+[data-theme="flat"] .modal-header,
+[data-theme="flat"] .home-soft-head,
+[data-theme="flat"] .theme-hero-head,
+[data-theme="flat"] .today-slot-head-default,
+[data-theme="flat"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\],
+[data-theme="flat"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\],
+[data-theme="flat"] .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\],
+[data-theme="flat"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
+  background: #f8faf9 !important;
+  border-bottom: 1px solid #dde5e3 !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .card-head-emerald { background: #f2faf7 !important; border-bottom-color: #c8e7dc !important; color: #065f46 !important; }
+[data-theme="flat"] .card-head-rose    { background: #fef4f6 !important; border-bottom-color: #f4ccd5 !important; color: #9f1239 !important; }
+[data-theme="flat"] .card-head-amber   { background: #fef9ec !important; border-bottom-color: #f1dfb2 !important; color: #92400e !important; }
+
+/* Chữ trắng bên trong các header cũ tự chuyển sang chữ tối sắc nét */
+[data-theme="flat"] :is(.card-head-soft, .card-head-emerald, .card-head-rose, .card-head-amber, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white, .text-emerald-950, .text-rose-950):not(button.bg-emerald-600):not(button.bg-rose-600):not(.theme-accent-btn) {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-emerald-100, .text-white\/85, .text-white\/90) {
+  color: #475569 !important;
+}
+[data-theme="flat"] .card-head-emerald :is(.text-emerald-100, .text-emerald-950, h2) { color: #065f46 !important; }
+[data-theme="flat"] .card-head-rose :is(.text-rose-100, .text-rose-950, h2) { color: #9f1239 !important; }
+
+/* Nhãn, nút đóng & icon hộp trong header phẳng */
+[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.bg-white\/15, .bg-white\/18, .bg-white\/20, .bg-white\/25) {
+  background: #e6f4f1 !important;
+  border-color: #b6dfd6 !important;
+  color: #0f766e !important;
+}
+[data-theme="flat"] .card-head-soft .section-title-accent { background: #0f766e !important; }
+[data-theme="flat"] .card-head-emerald .section-title-accent { background: #059669 !important; }
+[data-theme="flat"] .card-head-rose .section-title-accent { background: #be123c !important; }
+[data-theme="flat"] .stu-card-head span.bg-white,
+[data-theme="flat"] .stu-card-head span.bg-white\/90 {
+  background: #e6f4f1 !important;
+  border-color: #b6dfd6 !important;
+  color: #0f766e !important;
+}
+
+/* Thẻ HS vắng / cần lưu ý ở giao diện Phẳng: nền pastel cực dịu + vạch trái phân trạng thái */
+[data-theme="flat"] .att-alert-head.is-absent { background: #fef2f2 !important; border-bottom: 1px solid #fecaca !important; border-left: 4px solid #be123c !important; color: #881337 !important; }
+[data-theme="flat"] .att-alert-head.is-warn   { background: #fffbeb !important; border-bottom: 1px solid #fde68a !important; border-left: 4px solid #d97706 !important; color: #92400e !important; }
+[data-theme="flat"] .att-alert-head.is-excused{ background: #eff6ff !important; border-bottom: 1px solid #bfdbfe !important; border-left: 4px solid #2563eb !important; color: #1e40af !important; }
+[data-theme="flat"] .att-alert-head.is-makeup { background: #f0fdfa !important; border-bottom: 1px solid #99f6e4 !important; border-left: 4px solid #0f766e !important; color: #115e59 !important; }
+[data-theme="flat"] .att-alert-head.is-other  { background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; border-left: 4px solid #64748b !important; color: #334155 !important; }
+[data-theme="flat"] .att-alert-head button,
+[data-theme="flat"] .att-alert-head span {
+  color: inherit !important;
+}
+[data-theme="flat"] .att-alert-head span.bg-white\/20 {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Nút phẳng màu đặc, bỏ gradient & bóng đổ */
+[data-theme="flat"] .btn-primary,
+[data-theme="flat"] .theme-accent-btn,
+[data-theme="flat"] .set-act-primary {
+  background: #0f766e !important;
+  border: 1px solid #0f766e !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .btn-primary:hover,
+[data-theme="flat"] .theme-accent-btn:hover,
+[data-theme="flat"] .set-act-primary:hover {
+  background: #115e59 !important;
+  border-color: #115e59 !important;
+}
+[data-theme="flat"] .theme-accent-soft-btn {
+  background: #e6f4f1 !important;
+  border-color: #b6dfd6 !important;
+  color: #0f766e !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .theme-accent-text { color: #0f766e !important; }
+[data-theme="flat"] .theme-accent-bar { background: #0f766e !important; }
+[data-theme="flat"] .set-act-btn {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}

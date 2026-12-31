@@ -3312,18 +3312,18 @@
             const sent = !!notified[st.id];
             const contacts = global.Store.getStudentZaloContacts(st);
             const contactHint = contacts.length > 0 ? contacts.map((c) => c.roleLabel).join(', ') : 'Chưa có SĐT';
-            const headStyle = a === 'absent'
-              ? 'background:linear-gradient(135deg,#9c2547 0%,#bd385c 100%);border-bottom:1.5px solid #8a1f3e;'
+            const headCls = a === 'absent'
+              ? 'is-absent'
               : (fl.late || fl.noHw)
-                ? 'background:linear-gradient(135deg,#b45309 0%,#d97706 100%);border-bottom:1.5px solid #92400e;'
+                ? 'is-warn'
                 : a === 'excused'
-                  ? 'background:linear-gradient(135deg,#2d5c8f 0%,#4a7eb5 100%);border-bottom:1.5px solid #254b75;'
+                  ? 'is-excused'
                   : fl.makeupGroup
-                    ? 'background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%);border-bottom:1.5px solid #115e59;'
-                    : 'background:linear-gradient(135deg,#5b6b7f 0%,#728397 100%);border-bottom:1.5px solid #4b596b;';
+                    ? 'is-makeup'
+                    : 'is-other';
             return `
               <div class="list-card overflow-hidden">
-                <div class="px-3 py-2 flex items-center justify-between gap-2 text-white" style="${headStyle}">
+                <div class="att-alert-head ${headCls} px-3 py-2 flex items-center justify-between gap-2 text-white">
                   <button type="button" data-att-jump="${esc(st.id)}" title="Bấm để cuộn tới dòng học sinh này và điểm danh lại" class="font-bold text-sm text-white hover:underline text-left cursor-pointer truncate">${esc(st.fullName)}</button>
                   <span class="px-2 py-0.5 rounded bg-white/20 text-white text-[10px] font-bold shrink-0">${esc(tags.join(' · '))}</span>
                 </div>

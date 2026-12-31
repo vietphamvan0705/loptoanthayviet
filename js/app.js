@@ -3,7 +3,7 @@
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
   const APP_VERSION = 'v224';
-  const VALID_THEMES = ['moc89', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
+  const VALID_THEMES = ['moc89', 'flat', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
@@ -36,6 +36,7 @@
       if (meta) {
         const colors = {
           moc89: '#ffffff',
+          flat: '#f6f8f7',
           hybrid: '#f4f7fb',
           bank: '#ffffff',
           minimal: '#ffffff',
@@ -101,6 +102,7 @@
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
     const themeLabel = uiState.theme === 'moc89' ? 'Đại Lâm Mộc 89'
+      : uiState.theme === 'flat' ? 'Phẳng tối giản'
       : uiState.theme === 'bank' ? 'Ngân hàng số'
       : uiState.theme === 'minimal' ? 'Ngọc Lục Bảo'
       : uiState.theme === 'burgundy' ? 'Đỏ đô Sang trọng'
@@ -108,6 +110,7 @@
       : uiState.theme === 'graphite' ? 'Xám Than Chì'
       : uiState.theme === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
     const themeIcon = uiState.theme === 'moc89' ? 'trees'
+      : uiState.theme === 'flat' ? 'layout-grid'
       : uiState.theme === 'bank' ? 'landmark'
       : uiState.theme === 'minimal' ? 'sparkles'
       : uiState.theme === 'burgundy' ? 'gem'
@@ -595,6 +598,7 @@
     else if (act === 'cycle-theme') {
       const themes = [
         { id: 'moc89', name: 'Đại Lâm Mộc (1989)', desc: 'Thủy sinh Mộc: lam biển chuyển xanh rừng dịu (mặc định)', swatch: ['#1a5c78', '#26897c', '#37ab82'] },
+        { id: 'flat', name: 'Phẳng tối giản', desc: 'Không bóng đổ, nền sáng sạch, viền mảnh, nhấn xanh ngọc dịu', swatch: ['#f6f8f7', '#ffffff', '#0f766e'] },
         { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh navy dịu sáng dần sang xanh trời', swatch: ['#244f7d', '#3a70a8', '#558ec7'] },
         { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
         { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Xanh ngọc dịu mát sáng dần, nhẹ mắt', swatch: ['#167963', '#25997f', '#3bb599'] },
