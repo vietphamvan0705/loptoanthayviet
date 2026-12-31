@@ -566,6 +566,19 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-bottom: 1px solid #285280;
   color: #ffffff;
 }
+/* Đầu thẻ HS ở tab Tất cả HS: nền pastel nhạt dịu mát để tách biệt hoàn toàn với khung tìm kiếm đậm phía trên */
+.gsp-stu-head {
+  background: linear-gradient(90deg, #e6f4f1 0%, #eaf4fb 60%, #f1f7fc 100%);
+  border-bottom: 1px solid #c7e3ee;
+  color: #0f172a;
+}
+[data-theme="twilight"] .gsp-stu-head {
+  background: linear-gradient(90deg, #1e293b 0%, #24344d 100%);
+  border-bottom-color: #334155;
+  color: #f1f5f9;
+}
+[data-theme="twilight"] .gsp-stu-head .text-slate-900 { color: #f8fafc !important; }
+[data-theme="twilight"] .gsp-stu-head .text-teal-900 { color: #99f6e4 !important; }
 [data-theme="twilight"] .stu-card-head {
   background: linear-gradient(90deg, #173585 0%, #1d4ed8 55%, #3b82f6 100%);
   border-bottom-color: #60a5fa;

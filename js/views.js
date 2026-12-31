@@ -5454,7 +5454,7 @@
       const qNorm = removeDiacritics(rawQ).toLowerCase();
       const byStatus = allStudents.filter((s) => {
         if (filterMode === 'active') return s.status === 'active';
-        if (filterMode === 'owing') return s.status === 'active' && global.Store.getStudentTuitionSummary(s).remaining > 0;
+        if (filterMode === 'owing') return s.status === 'active' && (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0;
         return true;
       });
       const matchedRaw = !q
@@ -5468,8 +5468,8 @@
           const gc = String(a.groupCode || '').localeCompare(String(b.groupCode || ''), 'vi');
           if (gc !== 0) return gc;
         } else if (sortMode === 'debt') {
-          const da = a.status === 'active' ? (global.Store.getStudentTuitionSummary(a).remaining || 0) : -1;
-          const db = b.status === 'active' ? (global.Store.getStudentTuitionSummary(b).remaining || 0) : -1;
+          const da = a.status === 'active' ? (Number(global.Store.getStudentTuitionSummary(a).remainingByPeriods) || 0) : -1;
+          const db = b.status === 'active' ? (Number(global.Store.getStudentTuitionSummary(b).remainingByPeriods) || 0) : -1;
           if (db !== da) return db - da;
         }
         const na = getGivenName(a.fullName).localeCompare(getGivenName(b.fullName), 'vi');
@@ -5492,20 +5492,21 @@
         const sum = global.Store.getStudentTuitionSummary(s);
         const dropped = s.status === 'dropped';
         const zaloCnt = global.Store.getStudentZaloContacts(s).length;
+        const remPer = Math.max(0, Number(sum.remainingByPeriods) || 0);
         return `
           <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
-            <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
+            <div class="gsp-stu-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-white hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
-                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
-                <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
+                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:text-teal-700 hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
+                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-md bg-teal-700/10 border border-teal-700/20 text-teal-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
                 ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
               </div>
-              <span class="text-[10px] font-mono text-blue-100 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
+              <span class="text-[10px] font-mono font-semibold text-slate-500 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
             </div>
             <div class="p-2.5 space-y-2 bg-white">
               <div class="text-[11px] text-slate-600 tabular-nums">
-                Nhập học: <b>${esc(sum.startDate || '—')}</b> · Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-700 font-bold">Đủ HP buổi</span>`}
+                Nhập học: <b>${esc(sum.startDate || '—')}</b> · Đã học <b>${sum.attendedSessions}b</b> · ${dropped ? `<span class="text-slate-500 font-semibold">Đã nghỉ</span>` : (remPer > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(remPer)}</span>` : `<span class="text-emerald-700 font-bold">✓ Đủ HP</span>`)}
               </div>
               <div class="grid ${zaloCnt > 0 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
                 <button type="button" data-gs-qr="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 theme-accent-text text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
