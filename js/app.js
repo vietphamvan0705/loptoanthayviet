@@ -977,6 +977,8 @@
       global.Views.openStudentFeeConfigModal(btn.dataset.id);
     } else if (act === 'quick-drop') {
       global.Views.openDropStudentModal(btn.dataset.id);
+    } else if (act === 'refund-student') {
+      global.Views.openRefundModal(btn.dataset.id);
     } else if (act === 'restore-student') {
       const st = global.Store.data.students.find((s) => s.id === btn.dataset.id);
       if (!st) return;

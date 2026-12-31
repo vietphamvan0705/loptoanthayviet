@@ -698,18 +698,24 @@
           </button>
           ${uiState.showDropped ? `
             <div class="p-2.5 bg-slate-100/70 space-y-2">
-              ${droppedAll.map((s) => `
-                <div class="list-card px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-                  <div>
+              ${droppedAll.map((s) => {
+                const grossPaid = global.Store.getStudentGrossPaid ? global.Store.getStudentGrossPaid(s) : global.Store.getStudentTotalPaid(s);
+                const refAmt = global.Store.getStudentRefundAmount ? global.Store.getStudentRefundAmount(s) : 0;
+                return `
+                <div class="list-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
                     <span class="font-bold text-slate-500 line-through">${esc(s.fullName)}</span>
                     <span class="text-slate-400 ml-2">${esc(s.note || '')}</span>
                   </div>
-                  <div class="flex items-center gap-3 shrink-0">
-                    <span class="text-slate-500">Đã nộp: <b>${global.Store.formatMoney(global.Store.getStudentTotalPaid(s))}</b></span>
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <span class="text-slate-500">Đã nộp: <b>${global.Store.formatMoney(grossPaid)}</b></span>
+                    ${refAmt > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px]">Hoàn lại: −${global.Store.formatMoney(refAmt)}</span>` : ''}
+                    ${isAdmin ? `<button data-action="refund-student" data-id="${esc(s.id)}" class="font-bold text-amber-700 hover:underline">${refAmt > 0 ? 'Sửa hoàn tiền' : 'Hoàn tiền'}</button>` : ''}
                     <button data-action="restore-student" data-id="${esc(s.id)}" class="font-bold text-emerald-700 hover:underline">Học lại</button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           ` : ''}
         </div>
@@ -7789,7 +7795,25 @@
 
           <div id="drop-settlement" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs tabular-nums"></div>
 
-          <p class="text-[11px] text-slate-500">Học sinh sẽ được chuyển gọn xuống mục <b>Học sinh đã nghỉ</b> (vẫn giữ nguyên tiền đã nộp và có thể bấm <b>Học lại</b> bất cứ lúc nào).</p>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/90 space-y-2.5">
+            <div class="text-xs font-bold text-amber-900">Hoàn trả học phí (tự động trừ vào doanh thu)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Số tiền trả lại phụ huynh (đ)</label>
+                <input id="drop-refund-amt" name="refundAmount" type="number" min="0" step="10000" value="${Number(st.refundAmount) || 0}" placeholder="0 nếu không hoàn"
+                  class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-base sm:text-sm font-bold text-rose-700 tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Hình thức hoàn trả</label>
+                <select name="refundMethod" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-base sm:text-sm font-bold text-slate-800">
+                  <option value="Chuyển khoản" ${(st.refundMethod || 'Chuyển khoản') === 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
+                  <option value="Tiền mặt" ${st.refundMethod === 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500">Học sinh sẽ được chuyển gọn xuống mục <b>Học sinh đã nghỉ</b> (giữ nguyên số tiền đã nộp để khớp sao kê, tự động trừ phần hoàn trả khỏi doanh thu).</p>
         </form>
       `,
       footerHtml: `
@@ -7797,18 +7821,26 @@
         <button type="button" id="drop-ok" class="px-4 h-9 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận cho nghỉ</button>
       `,
       onMount: (root, close) => {
+        let userEditedRefund = false;
+        const refundInp = root.querySelector('#drop-refund-amt');
+        refundInp?.addEventListener('input', () => { userEditedRefund = true; });
+
         const updateSettlement = () => {
           const sIso = root.querySelector('#drop-start-date')?.value || vnToIso(st.startDate) || isoToday(0);
           const dIso = root.querySelector('#drop-date').value || isoToday(0);
           const startVN = isoToVN(sIso);
           const dropVN = isoToVN(dIso);
-          const tempSt = { ...st, status: 'dropped', startDate: startVN, dropDate: dropVN, _settlementPreview: true };
+          const tempSt = { ...st, status: 'dropped', startDate: startVN, dropDate: dropVN, refundAmount: 0, _settlementPreview: true };
           const sum = global.Store.getStudentTuitionSummary(tempSt);
           const box = root.querySelector('#drop-settlement');
+          const overpaid = sum.remaining < 0 ? Math.round(-sum.remaining) : 0;
+          if (!userEditedRefund && refundInp && !(Number(st.refundAmount) > 0)) {
+            refundInp.value = overpaid;
+          }
           const statusLine = sum.remaining > 0
             ? `<div class="text-rose-600 font-bold text-sm">Còn thiếu cần thu thêm: ${global.Store.formatMoney(sum.remaining)}</div>`
             : sum.remaining < 0
-              ? `<div class="theme-accent-text font-bold text-sm">Đóng dư (cần hoàn lại): ${global.Store.formatMoney(-sum.remaining)}</div>`
+              ? `<div class="theme-accent-text font-bold text-sm">Đóng dư (gợi ý hoàn lại): ${global.Store.formatMoney(overpaid)}</div>`
               : `<div class="text-emerald-700 font-bold text-sm">✓ Học phí đã vừa đủ (0 đ)</div>`;
 
           box.innerHTML = `
@@ -7832,20 +7864,92 @@
           const startVN = isoToVN(fd.get('startDateIso') || vnToIso(st.startDate) || isoToday(0));
           const dropVN = isoToVN(fd.get('dropDateIso') || isoToday(0));
           const reason = String(fd.get('reason') || '').trim();
+          const refundAmount = Math.max(0, Math.round(Number(fd.get('refundAmount')) || 0));
+          const refundMethod = String(fd.get('refundMethod') || 'Chuyển khoản').trim();
           confirmModal({
             title: `Chốt nghỉ học cho "${st.fullName}"?`,
-            message: `Ngày nhập học: ${startVN}\nNgày nghỉ: ${dropVN}${reason ? `\nLý do: ${reason}` : ''}.\nHọc sinh sẽ chuyển sang danh sách đã nghỉ và dừng tính buổi học sau ngày này.`,
+            message: `Ngày nhập học: ${startVN}\nNgày nghỉ: ${dropVN}${reason ? `\nLý do: ${reason}` : ''}${refundAmount > 0 ? `\nHoàn lại phụ huynh: ${global.Store.formatMoney(refundAmount)} (${refundMethod}) — trừ khỏi doanh thu` : ''}.`,
             confirmText: 'Xác nhận nghỉ học',
             danger: true,
             onConfirm: () => {
               if (startVN && startVN !== st.startDate) {
                 global.Store.updateStudent(st.id, { startDate: startVN });
               }
-              global.Store.markDropped(st.id, reason, dropVN);
+              global.Store.markDropped(st.id, reason, dropVN, {
+                refundAmount,
+                refundDate: dropVN,
+                refundMethod,
+                refundNote: reason
+              });
               close();
-              showToast(`Đã cho "${st.fullName}" nghỉ từ ngày ${dropVN}.`, 'info');
+              showToast(`Đã cho "${st.fullName}" nghỉ từ ${dropVN}${refundAmount > 0 ? ` (hoàn ${global.Store.formatMoney(refundAmount)})` : ''}.`, 'info');
             }
           });
+        });
+      }
+    });
+  }
+
+  // ===== POPUP GHI / SỬA SỐ TIỀN HOÀN TRẢ CHO HS ĐÃ NGHỈ =====
+  function openRefundModal(studentId) {
+    const st = (global.Store.data.students || []).find((s) => s.id === studentId);
+    if (!st) return;
+    const grossPaid = global.Store.getStudentGrossPaid ? global.Store.getStudentGrossPaid(st) : global.Store.getStudentTotalPaid(st);
+    const curRef = global.Store.getStudentRefundAmount ? global.Store.getStudentRefundAmount(st) : 0;
+    openModal({
+      title: `Hoàn trả học phí — ${st.fullName}`,
+      size: 'sm',
+      bodyHtml: `
+        <form id="rf-form" class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div>Học sinh: <b>${esc(st.fullName)}</b> (${esc(st.studentCode)} · Nhóm ${esc(st.groupCode)})</div>
+            <div>Tổng tiền đã nộp ban đầu: <b class="text-emerald-700">${global.Store.formatMoney(grossPaid)}</b></div>
+            ${st.dropDate ? `<div>Ngày nghỉ học: <b>${esc(st.dropDate)}</b></div>` : ''}
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số tiền trả lại phụ huynh (đ)</label>
+            <input name="refundAmount" type="number" min="0" step="10000" value="${curRef}" autofocus
+              class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-base sm:text-sm font-bold text-rose-700 tabular-nums" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ngày trả lại</label>
+              <input name="refundDateIso" type="date" value="${esc(vnToIso(st.refundDate || st.dropDate) || isoToday(0))}"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Hình thức</label>
+              <select name="refundMethod" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-bold bg-white">
+                <option value="Chuyển khoản" ${(st.refundMethod || 'Chuyển khoản') === 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
+                <option value="Tiền mặt" ${st.refundMethod === 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú hoàn tiền</label>
+            <input name="refundNote" value="${esc(st.refundNote || '')}" placeholder="VD: Hoàn lại số buổi chưa học..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm" />
+          </div>
+          <p class="text-[11px] text-slate-500">Số tiền hoàn lại sẽ được <b>tự động trừ khỏi tổng doanh thu</b> và lưu vào Nhật ký thu chi (nhập <b>0</b> để xóa khoản hoàn).</p>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" id="rf-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Hủy</button>
+        <button type="button" id="rf-save" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Lưu hoàn tiền</button>
+      `,
+      onMount: (root, close) => {
+        root.querySelector('#rf-cancel')?.addEventListener('click', close);
+        root.querySelector('#rf-save')?.addEventListener('click', () => {
+          const fd = new FormData(root.querySelector('#rf-form'));
+          const refundAmount = Math.max(0, Math.round(Number(fd.get('refundAmount')) || 0));
+          const refundDate = isoToVN(fd.get('refundDateIso') || isoToday(0));
+          const refundMethod = String(fd.get('refundMethod') || 'Chuyển khoản').trim();
+          const refundNote = String(fd.get('refundNote') || '').trim();
+          global.Store.setStudentRefund(st.id, { refundAmount, refundDate, refundMethod, refundNote });
+          close();
+          showToast(refundAmount > 0
+            ? `Đã lưu hoàn trả ${global.Store.formatMoney(refundAmount)} cho "${st.fullName}" (đã trừ vào doanh thu).`
+            : `Đã xóa khoản hoàn trả của "${st.fullName}".`);
         });
       }
     });
@@ -12164,6 +12268,7 @@
     openAutoQrReconcileModal,
     openLockScreenPushModal,
     openDropStudentModal,
+    openRefundModal,
     openNewTermModal,
     openNewSessionModal,
     quickAttendToday,

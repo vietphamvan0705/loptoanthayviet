@@ -827,9 +827,10 @@
 
       const br = this.getStudentPaidBreakdown(student);
       const paidTotal = br.totalPaid;
-      const tuitionPaid = br.tuitionPaid;
+      const refundAmount = this.getStudentRefundAmount(student);
+      const tuitionPaid = Math.max(0, br.tuitionPaid - refundAmount);
       const extraPaid = br.materialPaid + br.otherPaid;
-      // Cột 1 (HP theo buổi): thuần so sánh học phí thực học với riêng khoản học phí đã nộp
+      // Cột 1 (HP theo buổi): thuần so sánh học phí thực học với riêng khoản học phí đã nộp (đã trừ hoàn trả nếu có)
       const remaining = expectedTotal - tuitionPaid;
 
       // Cột 2 (HP dự thu đợt): tự động trừ các buổi đã dạy trước Ngày bắt đầu học của từng HS
@@ -1656,7 +1657,16 @@
       }, { tuitionPaid: 0, materialPaid: 0, otherPaid: 0, totalPaid: 0 });
     },
 
+    getStudentRefundAmount(student) {
+      return Math.max(0, Number(student && student.refundAmount) || 0);
+    },
+
     getStudentTotalPaid(student) {
+      const gross = this.getStudentPaidBreakdown(student).totalPaid;
+      return Math.max(0, gross - this.getStudentRefundAmount(student));
+    },
+
+    getStudentGrossPaid(student) {
       return this.getStudentPaidBreakdown(student).totalPaid;
     },
 
@@ -2384,16 +2394,77 @@
       return true;
     },
 
-    markDropped(id, reason, customDropDate) {
+    markDropped(id, reason, customDropDate, refundOpts = {}) {
       const st = this.data.students.find((s) => s.id === id);
       if (!st) return null;
       const dropDate = String(customDropDate || '').trim() || formatVNDate(new Date());
-      const noteText = reason ? `Nghỉ từ ${dropDate} (${reason})` : `Nghỉ từ ${dropDate}`;
-      return this.updateStudent(id, {
+      const refundAmount = Math.max(0, Math.round(Number(refundOpts.refundAmount) || 0));
+      const refundDate = refundAmount > 0 ? (String(refundOpts.refundDate || '').trim() || dropDate) : '';
+      const refundMethod = refundAmount > 0 ? (String(refundOpts.refundMethod || '').trim() || 'Chuyển khoản') : '';
+      const refundNote = refundAmount > 0 ? String(refundOpts.refundNote || '').trim() : '';
+
+      const baseNote = reason ? `Nghỉ từ ${dropDate} (${reason})` : `Nghỉ từ ${dropDate}`;
+      const fullNote = refundAmount > 0
+        ? `${baseNote} · Hoàn lại ${this.formatMoney(refundAmount)} (${refundDate})`
+        : baseNote;
+
+      const updated = this.updateStudent(id, {
         status: 'dropped',
         dropDate,
-        note: st.note ? `${st.note} · ${noteText}` : noteText
+        refundAmount: refundAmount > 0 ? refundAmount : (Number(st.refundAmount) || 0),
+        refundDate: refundAmount > 0 ? refundDate : (st.refundDate || ''),
+        refundMethod: refundAmount > 0 ? refundMethod : (st.refundMethod || ''),
+        refundNote: refundAmount > 0 ? refundNote : (st.refundNote || ''),
+        note: st.note ? `${st.note} · ${fullNote}` : fullNote
       });
+
+      if (refundAmount > 0) {
+        this._upsertRefundLog(updated || st, refundAmount, refundDate, refundMethod, refundNote || reason || 'Hoàn học phí nghỉ học');
+      }
+      return updated;
+    },
+
+    setStudentRefund(id, opts = {}) {
+      const st = this.data.students.find((s) => s.id === id);
+      if (!st) return null;
+      const refundAmount = Math.max(0, Math.round(Number(opts.refundAmount) || 0));
+      const refundDate = refundAmount > 0 ? (String(opts.refundDate || '').trim() || st.dropDate || formatVNDate(new Date())) : '';
+      const refundMethod = refundAmount > 0 ? (String(opts.refundMethod || '').trim() || 'Chuyển khoản') : '';
+      const refundNote = refundAmount > 0 ? String(opts.refundNote || '').trim() : '';
+
+      const updated = this.updateStudent(id, {
+        refundAmount,
+        refundDate,
+        refundMethod,
+        refundNote
+      });
+      this._upsertRefundLog(updated || st, refundAmount, refundDate, refundMethod, refundNote || 'Hoàn học phí nghỉ học');
+      return updated;
+    },
+
+    _upsertRefundLog(st, refundAmount, refundDate, refundMethod, noteText) {
+      if (!Array.isArray(this.data.paymentLogs)) this.data.paymentLogs = [];
+      // Xóa log hoàn tiền cũ của HS này (nếu đang cập nhật lại số tiền hoàn)
+      this.data.paymentLogs = this.data.paymentLogs.filter((l) => !(l && l.type === 'refund' && l.studentId === st.id));
+      if (refundAmount > 0) {
+        this.data.paymentLogs.unshift({
+          id: `REF-${st.studentCode || st.id}-${Date.now().toString(36)}`,
+          type: 'refund',
+          studentId: st.id,
+          studentCode: st.studentCode || '',
+          studentName: st.fullName || '',
+          groupCode: st.groupCode || '',
+          periodId: 'refund',
+          periodName: 'Hoàn học phí nghỉ học',
+          amount: -refundAmount,
+          method: refundMethod || 'Chuyển khoản',
+          dateStr: refundDate || formatVNDate(new Date()),
+          paidDate: refundDate || formatVNDate(new Date()),
+          note: noteText || 'Hoàn học phí nghỉ học',
+          timeIso: new Date().toISOString()
+        });
+      }
+      this.save();
     },
 
     restoreActive(id, opts = {}) {
@@ -2956,8 +3027,11 @@
           ? students.reduce((sum, s) => sum + (Number(this.getStudentPayment(s, p.id).amount) || 0), 0)
           : null;
       });
+      const totalRefunded = this.canViewRevenue()
+        ? students.reduce((sum, s) => sum + this.getStudentRefundAmount(s), 0)
+        : null;
       const grandTotal = this.canViewRevenue()
-        ? Object.values(revenueByPeriod).reduce((a, b) => a + (b || 0), 0)
+        ? Math.max(0, Object.values(revenueByPeriod).reduce((a, b) => a + (b || 0), 0) - (totalRefunded || 0))
         : null;
 
       const unpaidFee1Active = active.filter((s) => {
@@ -3044,7 +3118,7 @@
         logs.forEach((lg) => {
           const dt = lg.dateStr ? parseVNDate(lg.dateStr) : (lg.paidDate ? parseVNDate(lg.paidDate) : (lg.timeIso ? new Date(lg.timeIso) : (lg.createdAt ? new Date(lg.createdAt) : null)));
           if (dt && dt.getMonth() === curM && dt.getFullYear() === curY) {
-            fromLogs += Math.max(0, Number(lg.amount) || 0);
+            fromLogs += (Number(lg.amount) || 0);
           }
         });
         if (fromLogs > 0) {
