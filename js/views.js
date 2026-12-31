@@ -1493,12 +1493,13 @@
                   <span class="text-[10px] font-semibold text-rose-600 truncate">${global.Store.formatMoney(stats.totalRemainingDebt)}</span>
                 </div>
               </button>
-              <div class="rounded-xl border border-emerald-200 px-3 py-2.5 border-l-4 border-l-[#0f6e56] bg-emerald-50/40 flex flex-col justify-between">
+              <div class="rounded-xl border border-emerald-200 px-3 py-2.5 border-l-4 border-l-[#0f6e56] bg-emerald-50/40 flex flex-col justify-between min-w-0 overflow-hidden">
                 <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
                   <span class="truncate">Doanh thu</span>
-                  <span class="text-[10px] font-medium text-emerald-700 shrink-0">Thực thu T${esc(stats.monthLabel)}: ${global.Store.formatMoney(stats.monthCollected)}</span>
+                  <span class="text-[10px] font-semibold text-emerald-700 shrink-0">Thực thu</span>
                 </div>
                 <div class="text-base sm:text-lg font-bold tracking-tight text-[#065f46] leading-tight mt-0.5 truncate">${global.Store.formatMoney(stats.grandTotal)}</div>
+                <div class="text-[10px] font-medium text-emerald-700 truncate mt-0.5">T${esc(stats.monthLabel)}: <b>${global.Store.formatMoney(stats.monthCollected)}</b></div>
               </div>
             ` : `
               <button data-action="open-all-debt-modal" class="rounded-xl border border-slate-200 col-span-2 px-3 py-2.5 border-l-4 border-l-[#92400e] bg-white text-left hover:border-amber-400 hover:shadow-sm transition flex items-center justify-between gap-2 w-full">
