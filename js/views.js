@@ -9708,6 +9708,9 @@
               const sum = global.Store.getStudentTuitionSummary(s);
               let rem = 0;
               let periodLabel = '';
+              let shownAttended = sum.attendedSessions;
+              let shownPaid = sum.paidTotal;
+              let shownCredit = 0;
               if (mode === 'periods') {
                 const pBreak = global.Store.getStudentPeriodBreakdown(s);
                 if (filterPeriod === 'all') {
@@ -9719,12 +9722,16 @@
                   if (pb && !pb.missedWholePeriod && !pb.exempt && pb.remainingInPeriod > 0) {
                     rem = pb.remainingInPeriod;
                     periodLabel = pb.name;
+                    const pSess = (global.Store.getStudentPeriodSessionSummary(s) || []).find((x) => x.id === filterPeriod);
+                    shownAttended = pSess ? pSess.attended : 0;
+                    shownPaid = Number(pb.paidInPeriod) || 0;
+                    shownCredit = Number(pb.creditFromPrior) || 0;
                   }
                 }
               } else {
                 rem = Math.max(0, Number(sum.remaining) || 0);
               }
-              return { s, sum, rem, periodLabel };
+              return { s, sum, rem, periodLabel, shownAttended, shownPaid, shownCredit };
             })
             .filter((x) => x.rem > 0)
             .sort((a, b) => (b.rem - a.rem) || a.s.fullName.localeCompare(b.s.fullName, 'vi'));
@@ -9741,7 +9748,7 @@
             listEl.innerHTML = `<div class="p-8 text-center text-xs font-bold text-emerald-700 bg-emerald-50/50 rounded-xl border border-emerald-200">Không có học sinh nào còn thiếu học phí ở bộ lọc này!</div>`;
             return;
           }
-          listEl.innerHTML = rows.map(({ s, sum, rem, periodLabel }, idx) => {
+          listEl.innerHTML = rows.map(({ s, sum, rem, periodLabel, shownAttended, shownPaid, shownCredit }, idx) => {
             const gPeriods = global.Store.getGroupPeriods(s.groupCode);
             const targetP = (mode === 'periods' && filterPeriod !== 'all')
               ? (gPeriods.find((p) => p.id === filterPeriod) || allPeriods.find((p) => p.id === filterPeriod))
@@ -9763,7 +9770,7 @@
                 </div>
                 <div class="p-2.5 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div class="text-[11px] text-slate-600">
-                    ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}Đã học ${sum.attendedSessions}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b>
+                    ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}Đã học ${shownAttended}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(shownPaid)}</b>${shownCredit > 0 ? ` <span class="text-teal-700 font-semibold">(+ bù ${global.Store.formatMoney(shownCredit)})</span>` : ''}
                   </div>
                   <div class="grid ${canSettlePeriod ? 'grid-cols-3 sm:w-[292px]' : targetP ? 'grid-cols-2 sm:w-[196px]' : 'grid-cols-1 sm:w-[120px]'} gap-1.5 w-full shrink-0">
                     ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" class="h-8 px-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate" title="Chốt đủ đợt bằng đúng số tiền đã nộp (giữ nguyên doanh thu)">✓ Chốt đủ đợt</button>` : ''}
