@@ -2094,3 +2094,135 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 [data-theme="bank"] .ios-tab-btn.active { color: #1d4ed8 !important; }
 [data-theme="bank"] .ios-tab-btn.active .ios-tab-icon-wrap { background: rgba(29, 78, 216, 0.12) !important; }
+
+/* ===== CỤM NÚT THAO TÁC TAB CÀI ĐẶT (DỮ LIỆU, EXCEL, CLOUD & SAO LƯU) ===== */
+.set-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.72rem;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1.5px solid var(--border-strong);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  cursor: pointer;
+  text-align: left;
+}
+.set-act-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 7px 16px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.set-act-btn:active { transform: scale(0.975); }
+.set-act-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.16s ease;
+}
+.set-act-btn:hover .set-act-ico { transform: scale(1.06); }
+.set-act-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.set-act-emerald {
+  background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+  border-color: #86efac;
+  color: #065f46;
+}
+.set-act-emerald:hover { border-color: #34d399; background: linear-gradient(180deg, #f0fdf4 0%, #d1fae5 100%); }
+.set-act-emerald .set-act-ico { background: #d1fae5; color: #059669; }
+
+.set-act-indigo {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+.set-act-indigo:hover { border-color: #818cf8; background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%); }
+.set-act-indigo .set-act-ico { background: #e0e7ff; color: #4f46e5; }
+
+.set-act-sky {
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+.set-act-sky:hover { border-color: #60a5fa; background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%); }
+.set-act-sky .set-act-ico { background: #dbeafe; color: #2563eb; }
+
+.set-act-slate {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+.set-act-slate:hover { border-color: #94a3b8; background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%); }
+.set-act-slate .set-act-ico { background: #e2e8f0; color: #2563eb; }
+
+.set-act-primary {
+  background: linear-gradient(135deg, #0f5c5c 0%, #158074 100%);
+  border-color: #0d4f4f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(15, 92, 92, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.set-act-primary:hover {
+  background: linear-gradient(135deg, #0d5050 0%, #116d63 100%);
+  border-color: #0a3f3f;
+  box-shadow: 0 8px 18px -4px rgba(15, 92, 92, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.set-act-primary .set-act-ico { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+
+.set-act-teal {
+  justify-content: center;
+  background: linear-gradient(180deg, #f0fdfa 0%, #d8f8f2 100%);
+  border-color: #5eead4;
+  color: #115e59;
+}
+.set-act-teal:hover { border-color: #14b8a6; background: linear-gradient(180deg, #e6fffa 0%, #bdf2e8 100%); }
+.set-act-teal .set-act-ico { background: #0f766e; color: #ffffff; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28); }
+
+.set-act-amber {
+  justify-content: center;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef0c7 100%);
+  border-color: #fcd34d;
+  color: #92400e;
+}
+.set-act-amber:hover { border-color: #f59e0b; background: linear-gradient(180deg, #fef9e7 0%, #fde68a 100%); }
+.set-act-amber .set-act-ico { background: #d97706; color: #ffffff; box-shadow: 0 2px 6px rgba(217, 119, 6, 0.28); }
+
+[data-theme="twilight"] .set-act-btn {
+  background: #131c31;
+  border-color: #334155;
+  color: #f1f5f9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+[data-theme="twilight"] .set-act-emerald .set-act-ico { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+[data-theme="twilight"] .set-act-indigo .set-act-ico { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
+[data-theme="twilight"] .set-act-sky .set-act-ico,
+[data-theme="twilight"] .set-act-slate .set-act-ico { background: rgba(59, 130, 246, 0.2); color: #7dd3fc; }
+[data-theme="twilight"] .set-act-teal { border-color: #0d9488; color: #5eead4; }
+[data-theme="twilight"] .set-act-amber { border-color: #d97706; color: #fcd34d; }
+[data-theme="twilight"] .set-act-primary {
+  background: linear-gradient(135deg, #0f766e 0%, #059669 100%);
+  border-color: #10b981;
+  color: #ffffff;
+}

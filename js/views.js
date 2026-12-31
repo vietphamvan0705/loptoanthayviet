@@ -1886,36 +1886,48 @@
               </span>
               <h2 class="text-base font-bold text-emerald-950 truncate">Dữ liệu, Excel &amp; Cloud</h2>
             </div>
-            <div class="p-2.5 sm:p-4 space-y-3.5">
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2">
-              <button data-action="open-cloud-sync" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${cloudSynced ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800' : ''}">
-                <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0 ${cloudSynced ? 'text-emerald-600' : 'theme-accent-text'}"></i>
+            <div class="p-2.5 sm:p-4 space-y-3">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button data-action="open-cloud-sync" class="set-act-btn ${cloudSynced ? 'set-act-emerald' : 'set-act-slate'}">
+                <span class="set-act-ico">
+                  <i data-lucide="cloud" class="w-4 h-4"></i>
+                  ${cloudSynced ? '<span class="set-act-dot"></span>' : ''}
+                </span>
                 <span class="truncate">${cloudSynced ? 'Cloud: Đã đồng bộ' : 'Cài đặt Cloud'}</span>
               </button>
               ${isAdmin ? `
-                <button data-action="open-auto-qr" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-indigo-200 bg-indigo-50/70 text-indigo-800">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span class="truncate">Tự động QR (SePay)</span>
+                <button data-action="open-auto-qr" class="set-act-btn set-act-indigo">
+                  <span class="set-act-ico"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
+                  <span class="truncate">Tự động QR (SePay)</span>
                 </button>
               ` : ''}
-              <button data-action="open-lock-push" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-blue-200 bg-blue-50/70 text-blue-800">
-                <i data-lucide="bell-ring" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">Thông báo iPhone</span>
+              <button data-action="open-lock-push" class="set-act-btn set-act-sky">
+                <span class="set-act-ico"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
+                <span class="truncate">Thông báo iPhone</span>
               </button>
-              <button data-action="download-template" class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-                <i data-lucide="file-down" class="w-3.5 h-3.5 shrink-0 text-blue-600"></i> <span class="truncate">File Excel mẫu</span>
+              <button data-action="download-template" class="set-act-btn set-act-slate">
+                <span class="set-act-ico"><i data-lucide="file-down" class="w-4 h-4"></i></span>
+                <span class="truncate">File Excel mẫu</span>
               </button>
-              <label class="btn-secondary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full cursor-pointer border-emerald-200 bg-emerald-50/60 text-emerald-800">
-                <i data-lucide="file-up" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Nhập Excel (.xlsx)</span>
+              <label class="set-act-btn set-act-emerald">
+                <span class="set-act-ico"><i data-lucide="file-up" class="w-4 h-4"></i></span>
+                <span class="truncate">Nhập Excel (.xlsx)</span>
                 <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
               </label>
-              <button data-action="export-excel" class="btn-primary px-2.5 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full ${!isAdmin ? 'col-span-2 lg:col-span-1' : ''}">
-                <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Xuất Excel</span>
+              <button data-action="export-excel" class="set-act-btn set-act-primary ${!isAdmin ? 'col-span-2 lg:col-span-1' : ''}">
+                <span class="set-act-ico"><i data-lucide="download" class="w-4 h-4"></i></span>
+                <span class="truncate">Xuất Excel</span>
               </button>
             </div>
-            <div class="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-              <button data-action="backup-json" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 text-center w-full truncate ${!isAdmin ? 'col-span-2' : ''}">Sao lưu toàn bộ (.json)</button>
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button data-action="backup-json" class="set-act-btn set-act-teal ${!isAdmin ? 'sm:col-span-2' : ''}">
+                <span class="set-act-ico"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
+                <span class="truncate">Sao lưu toàn bộ (.json)</span>
+              </button>
               ${isAdmin ? `
-                <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer text-center w-full truncate">
-                  Khôi phục từ file (.json)
+                <label class="set-act-btn set-act-amber">
+                  <span class="set-act-ico"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
+                  <span class="truncate">Khôi phục từ file (.json)</span>
                   <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
                 </label>
               ` : ''}
