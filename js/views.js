@@ -340,7 +340,9 @@
     const filterVal = uiState.groupPayFilter || 'all';
     const sortVal = uiState.groupSort || 'name';
 
-    const customFeeCount = activeAll.filter((s) => (s.feeMode || 'group') !== 'group').length;
+    const hasCustomPeriodFees = (s) => s.customPeriodFees && typeof s.customPeriodFees === 'object' && Object.keys(s.customPeriodFees).length > 0;
+    const isCustomFeeStudent = (s) => (s.feeMode || 'group') !== 'group' || hasCustomPeriodFees(s);
+    const customFeeCount = activeAll.filter(isCustomFeeStudent).length;
     const renderCustomFeeBadge = (s) => {
       const m = s.feeMode || 'group';
       if (m === 'custom_rate') {
@@ -353,11 +355,15 @@
       if (m === 'exempt') {
         return `<span class="px-1.5 py-0.5 rounded-md bg-fuchsia-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Miễn học phí">★ Miễn HP</span>`;
       }
+      if (hasCustomPeriodFees(s)) {
+        const cnt = Object.keys(s.customPeriodFees).length;
+        return `<span class="px-1.5 py-0.5 rounded-md bg-violet-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Đặt số tiền riêng cho ${cnt} đợt">★ Mức riêng (${cnt} đợt)</span>`;
+      }
       return '';
     };
     const customRowCls = (s) => {
       const m = s.feeMode || 'group';
-      if (m === 'custom_rate') return 'bg-violet-50/45 hover:bg-violet-50/80 border-l-4 border-l-violet-500';
+      if (m === 'custom_rate' || hasCustomPeriodFees(s)) return 'bg-violet-50/45 hover:bg-violet-50/80 border-l-4 border-l-violet-500';
       if (m === 'fixed') return 'bg-amber-50/45 hover:bg-amber-50/80 border-l-4 border-l-amber-500';
       if (m === 'exempt') return 'bg-fuchsia-50/40 hover:bg-fuchsia-50/75 border-l-4 border-l-fuchsia-500';
       return 'hover:bg-zinc-50/70';
@@ -375,7 +381,7 @@
       if (filterVal === 'owing') {
         if (global.Store.getStudentTuitionSummary(s).remaining <= 0) return false;
       } else if (filterVal === 'custom_fee') {
-        if ((s.feeMode || 'group') === 'group') return false;
+        if (!isCustomFeeStudent(s)) return false;
       } else if (filterVal.startsWith('unpaid:')) {
         const pid = filterVal.split(':')[1];
         if (pid === 'p1' && grp.code === '10.3') return false;
@@ -3684,8 +3690,16 @@
   function openBatchRemindModal(groupCode, initialMode = 'periods') {
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
     const defaultBank = banks[0] || null;
-    const allPeriods = global.Store.data.periods || [];
-    const selectedBatchPeriodIds = new Set(allPeriods.map((p) => p.id));
+    const allPeriods = global.Store.getGroupPeriods(groupCode);
+    const grpStudentsActive = (global.Store.data.students || []).filter((s) => s.groupCode === groupCode && s.status === 'active');
+    const progByPid = new Map(global.Store.getGroupPeriodProgress(groupCode).map((pp) => [pp.id, pp]));
+    // Chỉ tự tick đợt đã thu (có ít nhất 1 HS nộp) hoặc đã dạy; đợt mới mở chưa thu mặc định bỏ tick để tránh nhắc nhầm PH
+    const activeAutoIds = allPeriods.filter((p) => {
+      const anyPaid = grpStudentsActive.some((s) => (Number(global.Store.getStudentPayment(s, p.id).amount) || 0) > 0);
+      const prog = progByPid.get(p.id);
+      return anyPaid || (prog && prog.taughtSessions > 0);
+    }).map((p) => p.id);
+    const selectedBatchPeriodIds = new Set(activeAutoIds.length > 0 ? activeAutoIds : (allPeriods[0] ? [allPeriods[0].id] : []));
     let remindMode = initialMode; // 'periods' | 'sessions'
     let onlyUnremindedToday = false;
     const todayVN = isoToVN(isoToday(0));
@@ -3717,8 +3731,8 @@
                 <span class="text-[10px] font-semibold text-slate-500 mr-0.5">Chọn đợt:</span>
                 ${allPeriods.map((p) => `
                   <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-300 cursor-pointer text-[11px] font-semibold text-slate-700 transition">
-                    <input type="checkbox" data-br-period="${esc(p.id)}" checked class="w-3.5 h-3.5 accent-emerald-600 shrink-0" />
-                    <span class="whitespace-nowrap">${esc(p.name)}</span>
+                    <input type="checkbox" data-br-period="${esc(p.id)}" ${selectedBatchPeriodIds.has(p.id) ? 'checked' : ''} class="w-3.5 h-3.5 accent-emerald-600 shrink-0" />
+                    <span class="whitespace-nowrap">${esc(global.Store.getGroupPeriodName(groupCode, p))}</span>
                   </label>
                 `).join('')}
               </div>
@@ -5553,45 +5567,52 @@
           ` : ''}
           ${periodCfg.expectedPerStudent > 0 ? `
             <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-              <div class="text-[11px] font-bold text-emerald-900">Tích nhanh đã nộp đủ ${esc(periodName)} (${global.Store.formatMoney(periodCfg.expectedPerStudent)}):</div>
-              ${periodCfg.missedBeforeStart > 0 ? `<div class="text-[10px] font-semibold text-amber-800">Đã tự trừ ${periodCfg.missedBeforeStart} buổi trước ngày vào học ${esc(st.startDate)} (còn ${periodCfg.plannedSessions}/${periodCfg.groupPlannedSessions} buổi).</div>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-bold text-emerald-900">Tích nhanh đủ ${esc(periodName)} (${global.Store.formatMoney(periodCfg.expectedPerStudent)}):</div>
+                <button type="button" id="qm-open-fee-cfg" class="px-2 py-0.5 rounded-md bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10px] font-bold shrink-0">⚙ Mức riêng</button>
+              </div>
+              ${periodCfg.customPeriodFee ? `<div class="text-[10px] font-semibold text-violet-700">★ Đang dùng số tiền đặt riêng cho đợt này.</div>` : periodCfg.missedBeforeStart > 0 ? `<div class="text-[10px] font-semibold text-amber-800">Đã tự trừ ${periodCfg.missedBeforeStart} buổi trước ngày vào học ${esc(st.startDate)} (còn ${periodCfg.plannedSessions}/${periodCfg.groupPlannedSessions} buổi).</div>` : ''}
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" data-quick-full="Tiền mặt" class="qm-quick-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Đủ đợt (Tiền mặt)</button>
                 <button type="button" data-quick-full="Chuyển khoản" class="qm-quick-full py-1.5 px-2 rounded-lg theme-accent-btn text-xs font-bold transition">✓ Đủ đợt (Chuyển khoản)</button>
               </div>
             </div>
-          ` : periodCfg.missedWholePeriod ? `
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
-              Học sinh vào học từ <b>${esc(st.startDate)}</b> (sau khi ${esc(periodName)} kết thúc) nên dự thu đợt này là <b>0 đ</b>.
+          ` : `
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+              <span class="font-semibold">${periodCfg.missedWholePeriod ? `HS vào học từ <b>${esc(st.startDate)}</b> (dự thu đợt này 0 đ).` : `Dự thu đợt này đang là <b>0 đ</b>.`}</span>
+              <button type="button" id="qm-open-fee-cfg" class="px-2 py-0.5 rounded-md bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10px] font-bold shrink-0">⚙ Mức riêng</button>
             </div>
-          ` : ''}
+          `}
 
           <div class="flex flex-wrap gap-1.5">
-            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" class="qm-preset px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">HP đợt (${periodCfg.plannedSessions}b): ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
+            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" class="qm-preset px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">HP đợt: ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
             ${remainingBeforeThis > 0 ? `<button type="button" data-preset="${remainingBeforeThis}" class="qm-preset px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Thiếu theo buổi: ${global.Store.formatMoney(remainingBeforeThis)}</button>` : ''}
             <button type="button" data-preset="0" class="qm-preset px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">0 đ</button>
           </div>
 
-          <!-- Nhập từng loại phí -> tự cộng dồn -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <!-- Nhập nhanh 1 ô chính, tách photo/phí khác thu gọn -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">1. Học phí (VNĐ)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Số tiền thu đợt này (VNĐ)</label>
               <input id="qm-tuition" name="tuitionFee" type="number" step="1000" min="0" value="${initTuition}"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-emerald-700 tabular-nums" />
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-base font-bold text-emerald-700 tabular-nums" />
             </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">2. Photo tài liệu</label>
-                <input id="qm-material" name="materialFee" type="number" step="1000" min="0" value="${initMaterial}"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
+            <button type="button" id="qm-toggle-extra" class="text-[11px] font-bold text-indigo-700 hover:underline">
+              ${(initMaterial > 0 || initOther > 0 || initOtherNote) ? '▾ Ẩn tách tiền photo / phí khác' : '+ Tách tiền photo / phí khác (tùy chọn)'}
+            </button>
+            <div id="qm-extra-wrap" class="${(initMaterial > 0 || initOther > 0 || initOtherNote) ? '' : 'hidden'} space-y-2 pt-1">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Photo tài liệu</label>
+                  <input id="qm-material" name="materialFee" type="number" step="1000" min="0" value="${initMaterial}"
+                    class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Phí khác</label>
+                  <input id="qm-other" name="otherFee" type="number" step="1000" min="0" value="${initOther}"
+                    class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">3. Phí khác</label>
-                <input id="qm-other" name="otherFee" type="number" step="1000" min="0" value="${initOther}"
-                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
-              </div>
-            </div>
-            <div>
               <input name="otherFeeNote" value="${esc(initOtherNote)}" placeholder="Ghi chú phí khác (VD: Sách bài tập, đề thi thử...)"
                 class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
             </div>
@@ -5631,6 +5652,16 @@
           const o = Number(root.querySelector('#qm-other').value) || 0;
           root.querySelector('#qm-total-display').textContent = ex ? 'Miễn học phí (0 đ)' : global.Store.formatMoney(t + m + o);
         };
+        root.querySelector('#qm-open-fee-cfg')?.addEventListener('click', () => {
+          close();
+          openStudentFeeConfigModal(st.id);
+        });
+        root.querySelector('#qm-toggle-extra')?.addEventListener('click', (e) => {
+          const wrap = root.querySelector('#qm-extra-wrap');
+          if (!wrap) return;
+          const hidden = wrap.classList.toggle('hidden');
+          e.currentTarget.textContent = hidden ? '+ Tách tiền photo / phí khác (tùy chọn)' : '▾ Ẩn tách tiền photo / phí khác';
+        });
         root.querySelectorAll('#qm-tuition, #qm-material, #qm-other, #qm-exempt').forEach((el) => {
           el.addEventListener('input', refreshTotal);
           el.addEventListener('change', refreshTotal);
@@ -6128,12 +6159,15 @@
     const grp = global.Store.getGroup(st.groupCode);
     const groupPrice = grp ? (Number(grp.pricePerSession) || 0) : 50000;
     const firstSessDate = (global.Store.data.sessions.find((b) => b.groupCode === st.groupCode) || {}).dateStr || isoToVN(isoToday(0));
+    const groupPeriods = global.Store.getGroupPeriods(st.groupCode);
+    const curCpf = (st.customPeriodFees && typeof st.customPeriodFees === 'object') ? st.customPeriodFees : {};
+    const hasDiscount = (Number(st.discountPercent) || 0) > 0 || (Number(st.discountAmount) || 0) > 0 || !!String(st.discountReason || '').trim();
 
     openModal({
-      title: `Ngày học & Tiền học — ${st.fullName}`,
+      title: `Mức học phí riêng — ${st.fullName}`,
       size: 'md',
       bodyHtml: `
-        <form id="sfc-form" class="space-y-3.5">
+        <form id="sfc-form" class="space-y-3">
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-bold text-slate-700">Ngày nhập học</label>
@@ -6145,32 +6179,70 @@
             <input id="sfc-start" name="startDateIso" type="date" value="${esc(vnToIso(st.startDate))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <!-- ĐẶT SỐ TIỀN THU RIÊNG CHO TỪNG ĐỢT (NHANH & TRỰC QUAN) -->
+          ${groupPeriods.length > 0 ? `
+            <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-violet-950">Số tiền cần thu riêng theo từng đợt</span>
+                <span class="text-[10px] text-violet-700 font-semibold">Để trống = tự tính theo nhóm</span>
+              </div>
+              <div class="space-y-1.5">
+                ${groupPeriods.map((p) => {
+                  const gCfg = global.Store.getGroupPeriodConfig(st.groupCode, p);
+                  const val = curCpf[p.id] !== undefined && curCpf[p.id] !== null && curCpf[p.id] !== '' ? curCpf[p.id] : '';
+                  return `
+                    <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-800 truncate">${esc(gCfg.name)}</div>
+                        <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)}</div>
+                      </div>
+                      <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
+                        class="sfc-cpf-inp w-[118px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
+                      <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
+                      <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-2 gap-1.5">
             ${[
-              ['group', 'Theo đơn giá nhóm', `${global.Store.formatMoney(groupPrice)}/buổi`],
-              ['custom_rate', 'Đơn giá riêng/buổi', 'Tùy chỉnh'],
-              ['fixed', 'Trọn gói cố định', 'Theo số tiền nhập'],
-              ['exempt', 'Miễn học phí', '0 đ']
+              ['group', 'Theo nhóm', `${global.Store.formatMoney(groupPrice)}/buổi`],
+              ['exempt', 'Miễn toàn bộ', '0 đ mọi đợt'],
+              ['custom_rate', 'Đơn giá riêng/b', 'Tùy chỉnh'],
+              ['fixed', 'Trọn gói cố định', '1 mức chung']
             ].map(([val, title, sub]) => `
-              <label class="p-2.5 rounded-xl border border-slate-200 flex items-center gap-2 cursor-pointer hover:bg-slate-50">
+              <label class="p-2 rounded-xl border border-slate-200 flex items-center gap-2 cursor-pointer hover:bg-slate-50">
                 <input type="radio" name="feeMode" value="${val}" ${(st.feeMode || 'group') === val ? 'checked' : ''} />
-                <div class="text-xs"><div class="font-bold">${title}</div><div class="text-slate-400 text-[11px]">${sub}</div></div>
+                <div class="text-xs"><div class="font-bold leading-tight">${title}</div><div class="text-slate-400 text-[10px]">${sub}</div></div>
               </label>
             `).join('')}
           </div>
 
-          <div id="sfc-custom-rate-wrap" class="${st.feeMode === 'custom_rate' ? '' : 'hidden'}">
-            <label class="block text-xs font-bold text-slate-600 mb-1">Đơn giá riêng (VNĐ / buổi)</label>
-            <input name="customRate" type="number" step="5000" min="0" value="${st.customRate || groupPrice}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+          <div id="sfc-custom-rate-wrap" class="${st.feeMode === 'custom_rate' ? '' : 'hidden'} space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-600">Đơn giá riêng (VNĐ / buổi)</label>
+              <div class="flex gap-1">
+                ${[30000, 40000, 45000, 50000].map((r) => `<button type="button" data-rate-preset="${r}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-[10px] font-bold text-slate-700">${r / 1000}k</button>`).join('')}
+              </div>
+            </div>
+            <input id="sfc-custom-rate" name="customRate" type="number" step="5000" min="0" value="${st.customRate || groupPrice}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
           </div>
           <div id="sfc-fixed-wrap" class="${st.feeMode === 'fixed' ? '' : 'hidden'}">
             <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền trọn gói cố định (VNĐ)</label>
             <input name="fixedFee" type="number" step="50000" min="0" value="${st.fixedFee || 1200000}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
           </div>
 
-          <div id="sfc-discount-wrap" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 ${st.feeMode === 'exempt' ? 'hidden' : ''}">
+          <div class="${st.feeMode === 'exempt' ? 'hidden' : ''}" id="sfc-discount-toggle-box">
+            <button type="button" id="sfc-toggle-disc" class="text-[11px] font-bold text-amber-800 hover:underline">
+              ${hasDiscount ? '▾ Ẩn ưu đãi / giảm học phí' : '+ Thêm ưu đãi / giảm học phí (tùy chọn)'}
+            </button>
+          </div>
+          <div id="sfc-discount-wrap" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 ${(st.feeMode === 'exempt' || !hasDiscount) ? 'hidden' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <span class="text-xs font-bold text-amber-950">Ưu đãi / Giảm học phí (tùy chọn)</span>
+              <span class="text-xs font-bold text-amber-950">Ưu đãi / Giảm học phí</span>
               <div class="flex flex-wrap gap-1">
                 ${['Anh em ruột', 'Học bổng', 'Hoàn cảnh', 'HS giỏi'].map((rs) => `<button type="button" data-disc-preset="${rs}" class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-[10px] font-bold text-amber-800 hover:bg-amber-100">${rs}</button>`).join('')}
               </div>
@@ -6181,23 +6253,35 @@
               <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Lý do ưu đãi</label><input id="sfc-disc-reason" name="discountReason" value="${esc(st.discountReason || '')}" placeholder="VD: Anh em ruột..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
             </div>
           </div>
-          <div id="sfc-preview" class="p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1"></div>
+          <div id="sfc-preview" class="p-2.5 rounded-xl bg-slate-900 text-white text-xs space-y-1"></div>
         </form>
       `,
-      footerHtml: `<button type="button" id="sfc-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="sfc-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu</button>`,
+      footerHtml: `<button type="button" id="sfc-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="sfc-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu mức phí</button>`,
       onMount: (root, close) => {
+        const readCustomPeriodFees = () => {
+          const map = {};
+          root.querySelectorAll('.sfc-cpf-inp').forEach((el) => {
+            const raw = String(el.value || '').trim();
+            if (raw !== '' && !isNaN(Number(raw))) {
+              map[el.dataset.cpfPid] = Math.max(0, Number(raw));
+            }
+          });
+          return map;
+        };
         const update = () => {
           const fd = new FormData(root.querySelector('#sfc-form'));
           const mode = fd.get('feeMode') || 'group';
           root.querySelector('#sfc-custom-rate-wrap').classList.toggle('hidden', mode !== 'custom_rate');
           root.querySelector('#sfc-fixed-wrap').classList.toggle('hidden', mode !== 'fixed');
-          root.querySelector('#sfc-discount-wrap')?.classList.toggle('hidden', mode === 'exempt');
+          root.querySelector('#sfc-discount-toggle-box')?.classList.toggle('hidden', mode === 'exempt');
+          if (mode === 'exempt') root.querySelector('#sfc-discount-wrap')?.classList.add('hidden');
           const simStudent = {
             ...st,
             startDate: isoToVN(fd.get('startDateIso')),
             feeMode: mode,
             customRate: Number(fd.get('customRate')) || 0,
             fixedFee: Number(fd.get('fixedFee')) || 0,
+            customPeriodFees: readCustomPeriodFees(),
             discountPercent: Number(fd.get('discountPercent')) || 0,
             discountAmount: Number(fd.get('discountAmount')) || 0,
             discountReason: String(fd.get('discountReason') || '').trim()
@@ -6205,22 +6289,37 @@
           const sum = global.Store.getStudentTuitionSummary(simStudent);
           const pBreak = global.Store.getStudentPeriodBreakdown(simStudent);
           root.querySelector('#sfc-preview').innerHTML = `
-            <div>Từ <b>${esc(sum.startDate)}</b>: Đã học <b class="text-sky-300">${sum.attendedSessions} buổi</b> (Tính tiền: <b>${sum.billableSessions} buổi</b>)</div>
-            ${sum.discountSaved > 0 ? `<div class="text-amber-300 font-bold">★ Ưu đãi${sum.discountReason ? ` (${esc(sum.discountReason)})` : ''}: Giảm -${global.Store.formatMoney(sum.discountSaved)}</div>` : ''}
-            <div>HP theo buổi: <b class="text-amber-300">${global.Store.formatMoney(sum.expectedTotal)}</b> · Đã nộp: <b class="text-emerald-300">${global.Store.formatMoney(sum.tuitionPaid)}</b>${sum.extraPaid > 0 ? ` <span class="text-slate-300">(+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)</span>` : ''} · ${sum.remaining > 0 ? `<b class="text-rose-300">Thiếu ${global.Store.formatMoney(sum.remaining)}</b>` : '<b class="text-emerald-300">Đã đủ</b>'}</div>
-            ${pBreak.length > 0 && mode !== 'fixed' && mode !== 'exempt' ? `
-              <div class="pt-1.5 mt-1 border-t border-white/15 space-y-0.5 text-[11px] text-slate-200">
-                <div class="font-bold text-indigo-200">Dự thu các đợt (tự trừ buổi trước ngày vào học):</div>
+            <div>Từ <b>${esc(sum.startDate)}</b>: Đã học <b class="text-sky-300">${sum.attendedSessions}b</b> · Đã nộp <b class="text-emerald-300">${global.Store.formatMoney(sum.paidTotal)}</b></div>
+            ${pBreak.length > 0 ? `
+              <div class="pt-1 border-t border-white/15 space-y-0.5 text-[11px] text-slate-200">
                 ${pBreak.map((pb) => `
                   <div class="flex items-center justify-between gap-2">
-                    <span>${esc(pb.name)}: ${pb.missedWholePeriod ? '<span class="text-slate-400">0 buổi (Vào sau đợt)</span>' : `<b>${pb.plannedSessions}/${pb.groupPlannedSessions} buổi</b>${pb.missedBeforeStart > 0 ? ` <span class="text-amber-300">(trừ ${pb.missedBeforeStart}b)</span>` : ''}`}</span>
-                    <b class="${pb.expectedPerStudent > 0 ? 'text-emerald-300' : 'text-slate-400'}">${global.Store.formatMoney(pb.expectedPerStudent)}</b>
+                    <span>${esc(pb.name)}${pb.customPeriodFee ? ' <span class="text-violet-300 font-bold">(Mức riêng)</span>' : ''}:</span>
+                    <span>Cần thu <b class="${pb.expectedPerStudent > 0 ? 'text-amber-300' : 'text-slate-400'}">${global.Store.formatMoney(pb.expectedPerStudent)}</b> · ${pb.remainingInPeriod > 0 ? `<b class="text-rose-300">Thiếu ${global.Store.formatMoney(pb.remainingInPeriod)}</b>` : '<b class="text-emerald-300">✓ Đủ</b>'}</span>
                   </div>
                 `).join('')}
               </div>
             ` : ''}
           `;
         };
+        root.querySelector('#sfc-toggle-disc')?.addEventListener('click', (e) => {
+          const wrap = root.querySelector('#sfc-discount-wrap');
+          if (!wrap) return;
+          const hidden = wrap.classList.toggle('hidden');
+          e.currentTarget.textContent = hidden ? '+ Thêm ưu đãi / giảm học phí (tùy chọn)' : '▾ Ẩn ưu đãi / giảm học phí';
+        });
+        root.querySelectorAll('[data-cpf-zero]').forEach((b) => b.addEventListener('click', () => {
+          const inp = root.querySelector(`.sfc-cpf-inp[data-cpf-pid="${b.dataset.cpfZero}"]`);
+          if (inp) { inp.value = '0'; update(); }
+        }));
+        root.querySelectorAll('[data-cpf-clear]').forEach((b) => b.addEventListener('click', () => {
+          const inp = root.querySelector(`.sfc-cpf-inp[data-cpf-pid="${b.dataset.cpfClear}"]`);
+          if (inp) { inp.value = ''; update(); }
+        }));
+        root.querySelectorAll('[data-rate-preset]').forEach((b) => b.addEventListener('click', () => {
+          const inp = root.querySelector('#sfc-custom-rate');
+          if (inp) { inp.value = b.dataset.ratePreset; update(); }
+        }));
         root.querySelectorAll('[data-disc-preset]').forEach((b) => b.addEventListener('click', () => {
           const inp = root.querySelector('#sfc-disc-reason');
           if (inp) { inp.value = b.dataset.discPreset; update(); }
@@ -6238,20 +6337,14 @@
             feeMode: fd.get('feeMode') || 'group',
             customRate: Number(fd.get('customRate')) || 0,
             fixedFee: Number(fd.get('fixedFee')) || 0,
+            customPeriodFees: readCustomPeriodFees(),
             discountPercent: Math.min(100, Math.max(0, Number(fd.get('discountPercent')) || 0)),
             discountAmount: Math.max(0, Number(fd.get('discountAmount')) || 0),
             discountReason: String(fd.get('discountReason') || '').trim()
           };
-          confirmModal({
-            title: `Lưu cài đặt học phí — ${st.fullName}?`,
-            message: `Ngày bắt đầu học: ${payload.startDate}. Chế độ tính phí sẽ được cập nhật ngay.`,
-            confirmText: 'Lưu cài đặt',
-            onConfirm: () => {
-              global.Store.updateStudent(st.id, payload);
-              close();
-              showToast('Đã lưu cài đặt học phí cá nhân!');
-            }
-          });
+          global.Store.updateStudent(st.id, payload);
+          close();
+          showToast('Đã lưu mức học phí cá nhân!');
         });
       }
     });
@@ -9404,13 +9497,20 @@
   // ===== POPUP DANH SÁCH TẤT CẢ HS CÒN THIẾU HỌC PHÍ (TOÀN BỘ 7 NHÓM) =====
   function openAllDebtModal() {
     const groups = global.Store.data.groups || [];
+    const allPeriods = global.Store.data.periods || [];
     const canRevenue = global.Store.canViewRevenue();
     let filterGroup = 'all';
-    let mode = 'sessions'; // 'sessions' | 'periods'
+    let mode = 'periods'; // 'periods' | 'sessions'
+    // Mặc định chọn đợt gần nhất đã có người nộp (tránh lôi đợt mới mở chưa thu vào danh sách nợ!)
+    const activeStudentsAll = (global.Store.data.students || []).filter((s) => s.status === 'active');
+    const latestPaidPeriod = allPeriods.slice().reverse().find((p) =>
+      activeStudentsAll.some((s) => (Number(global.Store.getStudentPayment(s, p.id).amount) || 0) > 0)
+    );
+    let filterPeriod = latestPaidPeriod ? latestPaidPeriod.id : (allPeriods[0] ? allPeriods[0].id : 'all');
     let q = '';
 
     openModal({
-      title: 'Danh sách HS còn thiếu học phí — Toàn bộ các nhóm',
+      title: 'Danh sách HS còn thiếu học phí — Theo đợt / Theo buổi',
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
@@ -9420,15 +9520,20 @@
               ${groups.map((g) => `<button type="button" data-ad-grp="${esc(g.code)}" class="h-8 px-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate">${esc(g.code)}</button>`).join('')}
             </div>
             <div class="grid grid-cols-2 rounded-xl border border-slate-300 p-1 bg-slate-100 text-xs gap-1">
-              <button type="button" data-ad-mode="sessions" class="h-8 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate">Thiếu theo buổi</button>
-              <button type="button" data-ad-mode="periods" class="h-8 px-2 rounded-lg font-bold text-slate-600 w-full truncate">Thiếu theo đợt</button>
+              <button type="button" data-ad-mode="periods" class="h-8 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate">Thiếu theo từng đợt</button>
+              <button type="button" data-ad-mode="sessions" class="h-8 px-2 rounded-lg font-bold text-slate-600 w-full truncate">Thiếu theo buổi thực học</button>
+            </div>
+            <div id="ad-period-bar" class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500 mr-1">Chọn đợt:</span>
+              <button type="button" data-ad-period="all" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Tất cả đợt</button>
+              ${allPeriods.map((p) => `<button type="button" data-ad-period="${esc(p.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">${esc(p.name)}</button>`).join('')}
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="ad-search" placeholder="Tìm theo tên, mã HS..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             <div id="ad-summary" class="text-xs font-bold text-rose-700 tabular-nums"></div>
           </div>
-          <div id="ad-list" class="max-h-[56vh] overflow-y-auto p-2 list-zone space-y-2"></div>
+          <div id="ad-list" class="max-h-[54vh] overflow-y-auto p-2 list-zone space-y-2"></div>
         </div>
       `,
       footerHtml: `<button type="button" id="ad-close" class="btn-secondary">Đóng</button>`,
@@ -9446,6 +9551,14 @@
               ? 'h-8 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate'
               : 'h-8 px-2 rounded-lg font-bold text-slate-600 w-full truncate';
           });
+          const pBar = root.querySelector('#ad-period-bar');
+          if (pBar) pBar.classList.toggle('hidden', mode !== 'periods');
+          root.querySelectorAll('[data-ad-period]').forEach((b) => {
+            const on = b.dataset.adPeriod === filterPeriod;
+            b.className = on
+              ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition'
+              : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+          });
 
           const qLow = q.trim().toLowerCase();
           const rows = (global.Store.data.students || [])
@@ -9454,29 +9567,50 @@
             .filter((s) => !qLow || s.fullName.toLowerCase().includes(qLow) || String(s.studentCode || '').toLowerCase().includes(qLow))
             .map((s) => {
               const sum = global.Store.getStudentTuitionSummary(s);
-              const rem = mode === 'periods' ? Math.max(0, Number(sum.remainingByPeriods) || 0) : Math.max(0, Number(sum.remaining) || 0);
-              return { s, sum, rem };
+              let rem = 0;
+              let periodLabel = '';
+              if (mode === 'periods') {
+                const pBreak = global.Store.getStudentPeriodBreakdown(s);
+                if (filterPeriod === 'all') {
+                  rem = Math.max(0, Number(sum.remainingByPeriods) || 0);
+                  const unpaidNames = pBreak.filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0).map((x) => x.name);
+                  periodLabel = unpaidNames.join(' + ');
+                } else {
+                  const pb = pBreak.find((x) => x.id === filterPeriod);
+                  if (pb && !pb.missedWholePeriod && !pb.exempt && pb.remainingInPeriod > 0) {
+                    rem = pb.remainingInPeriod;
+                    periodLabel = pb.name;
+                  }
+                }
+              } else {
+                rem = Math.max(0, Number(sum.remaining) || 0);
+              }
+              return { s, sum, rem, periodLabel };
             })
             .filter((x) => x.rem > 0)
             .sort((a, b) => (b.rem - a.rem) || a.s.fullName.localeCompare(b.s.fullName, 'vi'));
 
           const totDebt = rows.reduce((acc, x) => acc + x.rem, 0);
+          const selPeriodObj = allPeriods.find((p) => p.id === filterPeriod);
+          const scopeTag = mode === 'periods' ? (filterPeriod === 'all' ? 'Tất cả đợt' : (selPeriodObj ? selPeriodObj.name : '')) : 'Theo buổi';
           root.querySelector('#ad-summary').textContent = canRevenue
-            ? `${rows.length} HS · Tổng còn thu: ${global.Store.formatMoney(totDebt)}`
-            : `${rows.length} HS còn thiếu học phí`;
+            ? `${rows.length} HS (${scopeTag}) · Tổng thiếu: ${global.Store.formatMoney(totDebt)}`
+            : `${rows.length} HS còn thiếu (${scopeTag})`;
 
           const listEl = root.querySelector('#ad-list');
           if (rows.length === 0) {
             listEl.innerHTML = `<div class="p-8 text-center text-xs font-bold text-emerald-700 bg-emerald-50/50 rounded-xl border border-emerald-200">Không có học sinh nào còn thiếu học phí ở bộ lọc này!</div>`;
             return;
           }
-          listEl.innerHTML = rows.map(({ s, sum, rem }, idx) => {
+          listEl.innerHTML = rows.map(({ s, sum, rem, periodLabel }, idx) => {
             const gPeriods = global.Store.getGroupPeriods(s.groupCode);
-            const targetP = gPeriods.find((p) => {
-              const pay = global.Store.getStudentPayment(s, p.id);
-              const sc = global.Store.getStudentPeriodConfig(s, p);
-              return !pay.exempt && !(pay.amount > 0) && !sc.missedWholePeriod && sc.expectedPerStudent > 0;
-            }) || gPeriods[gPeriods.length - 1] || (global.Store.data.periods || [])[0];
+            const targetP = (mode === 'periods' && filterPeriod !== 'all')
+              ? (gPeriods.find((p) => p.id === filterPeriod) || allPeriods.find((p) => p.id === filterPeriod))
+              : (gPeriods.find((p) => {
+                  const pay = global.Store.getStudentPayment(s, p.id);
+                  const sc = global.Store.getStudentPeriodConfig(s, p);
+                  return !pay.exempt && !(pay.amount > 0) && !sc.missedWholePeriod && sc.expectedPerStudent > 0;
+                }) || gPeriods[gPeriods.length - 1] || allPeriods[0]);
             return `
               <div class="list-card overflow-hidden status-bar-owing text-xs">
                 <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
@@ -9488,11 +9622,11 @@
                 </div>
                 <div class="p-2.5 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div class="text-[11px] text-slate-600">
-                    ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}Đã học ${sum.attendedSessions}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b>
+                    ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}Đã học ${sum.attendedSessions}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b>
                   </div>
                   <div class="grid ${targetP ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5 w-full sm:w-[196px] shrink-0">
                     ${targetP ? `<button type="button" data-ad-pay="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" class="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Thu tiền</button>` : ''}
-                    <button type="button" data-ad-qr="${esc(s.id)}" class="h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Zalo / QR</button>
+                    <button type="button" data-ad-qr="${esc(s.id)}" data-ad-pid="${esc(targetP ? targetP.id : '')}" class="h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Zalo / QR</button>
                   </div>
                 </div>
               </div>
@@ -9501,11 +9635,12 @@
 
           listEl.querySelectorAll('[data-ad-view]').forEach((b) => b.addEventListener('click', () => openStudentDetailModal(b.dataset.adView)));
           listEl.querySelectorAll('[data-ad-pay]').forEach((b) => b.addEventListener('click', () => openQuickMoneyModal(b.dataset.adPay, b.dataset.adPid)));
-          listEl.querySelectorAll('[data-ad-qr]').forEach((b) => b.addEventListener('click', () => openVietQrModal(b.dataset.adQr)));
+          listEl.querySelectorAll('[data-ad-qr]').forEach((b) => b.addEventListener('click', () => openVietQrModal(b.dataset.adQr, b.dataset.adPid ? { periodId: b.dataset.adPid } : {})));
         };
 
         root.querySelectorAll('[data-ad-grp]').forEach((b) => b.addEventListener('click', () => { filterGroup = b.dataset.adGrp; renderList(); }));
         root.querySelectorAll('[data-ad-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.adMode; renderList(); }));
+        root.querySelectorAll('[data-ad-period]').forEach((b) => b.addEventListener('click', () => { filterPeriod = b.dataset.adPeriod; renderList(); }));
         root.querySelector('#ad-search')?.addEventListener('input', (e) => { q = e.target.value; renderList(); });
         root.querySelector('#ad-close')?.addEventListener('click', close);
         renderList();

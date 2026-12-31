@@ -428,6 +428,7 @@
       }
       if (s.customRate === undefined) s.customRate = 0;
       if (s.fixedFee === undefined) s.fixedFee = 0;
+      if (!s.customPeriodFees || typeof s.customPeriodFees !== 'object') s.customPeriodFees = {};
     });
 
     return data;
@@ -1180,6 +1181,32 @@
             expectedPerStudent: 0,
             paidInPeriod: Number(pay.amount) || 0,
             remainingInPeriod: 0
+          };
+        }
+
+        // Mức thu riêng theo từng đợt (nếu GV đặt riêng cho đợt này)
+        const cpfMap = student.customPeriodFees && typeof student.customPeriodFees === 'object' ? student.customPeriodFees : null;
+        if (cpfMap && cpfMap[bk.id] !== undefined && cpfMap[bk.id] !== '' && cpfMap[bk.id] !== null) {
+          const customAmt = Math.max(0, Number(cpfMap[bk.id]) || 0);
+          const paidInP = Number(pay.amount) || 0;
+          return {
+            id: bk.id,
+            name: cfg.name,
+            groupPlannedSessions: groupPlanned,
+            plannedSessions: customAmt > 0 ? groupPlanned : 0,
+            missedBeforeStart: 0,
+            missedWholePeriod: false,
+            exempt: customAmt === 0,
+            customPeriodFee: true,
+            unitPrice: 0,
+            tuitionPerStudent: customAmt,
+            materialFeePerStudent: 0,
+            otherFeePerStudent: 0,
+            otherFeeNote: '',
+            extraFeePerStudent: 0,
+            expectedPerStudent: customAmt,
+            paidInPeriod: paidInP,
+            remainingInPeriod: Math.max(0, customAmt - paidInP)
           };
         }
 
@@ -2318,6 +2345,7 @@
         feeMode: student.feeMode || 'group',
         customRate: Number(student.customRate) || 0,
         fixedFee: Number(student.fixedFee) || 0,
+        customPeriodFees: (student.customPeriodFees && typeof student.customPeriodFees === 'object') ? { ...student.customPeriodFees } : {},
         joinedNote: student.joinedNote || '',
         transferNote: student.transferNote || '',
         lateSessions: Number(student.lateSessions) || 0,
@@ -2358,6 +2386,17 @@
       if (patch.guardianPhone !== undefined) next.guardianPhone = this.normalizePhone(patch.guardianPhone);
       if (patch.customRate !== undefined) next.customRate = Number(patch.customRate) || 0;
       if (patch.fixedFee !== undefined) next.fixedFee = Number(patch.fixedFee) || 0;
+      if (patch.customPeriodFees !== undefined) {
+        const cleaned = {};
+        if (patch.customPeriodFees && typeof patch.customPeriodFees === 'object') {
+          Object.entries(patch.customPeriodFees).forEach(([pid, val]) => {
+            if (val !== '' && val !== null && val !== undefined && !isNaN(Number(val))) {
+              cleaned[pid] = Math.max(0, Number(val));
+            }
+          });
+        }
+        next.customPeriodFees = cleaned;
+      }
       this.data.students[idx] = next;
       this.save();
       return next;
