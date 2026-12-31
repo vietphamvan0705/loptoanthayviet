@@ -784,7 +784,7 @@
               const k = b.dataset.smAct;
               close();
               if (k === 'view') global.Views.openStudentDetailModal(st.id, 'summary');
-              else if (k === 'pay' && lastPeriod) global.Views.openQuickMoneyModal(st.id, lastPeriod.id);
+              else if (k === 'pay') global.Views.openQuickMoneyModal(st.id);
               else if (k === 'fee') global.Views.openStudentFeeConfigModal(st.id);
               else if (k === 'report') global.Views.openReportCardModal(st.id);
               else if (k === 'zalo') openZaloRecipientPicker(st, '', `Nhắn tin Zalo — ${st.fullName}`);

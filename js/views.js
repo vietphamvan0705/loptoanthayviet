@@ -752,6 +752,9 @@
     if (period.id === 'p1' && groupCode === '10.3' && !sCfg.expectedPerStudent) {
       return `<button data-action="quick-money" data-id="${esc(s.id)}" data-period="${esc(period.id)}" class="${w} px-2 py-1.5 rounded-lg text-zinc-300 text-xs hover:bg-zinc-50">—</button>`;
     }
+    if (sCfg && sCfg.billingOpen === false) {
+      return `<button data-action="quick-money" data-id="${esc(s.id)}" data-period="${esc(period.id)}" class="${w} px-2 py-1.5 rounded-lg border border-dashed border-sky-200 bg-sky-50/50 text-sky-700 text-[11px] font-semibold hover:bg-sky-100 transition" title="Đợt này đang ở chế độ Đếm buổi · Chưa thu HP (bấm nếu phụ huynh đóng sớm)">Chưa thu</button>`;
+    }
     return `<button data-action="quick-money" data-id="${esc(s.id)}" data-period="${esc(period.id)}" class="${w} px-2.5 py-1.5 rounded-lg border border-dashed border-zinc-200 text-zinc-400 text-xs font-medium hover:border-zinc-900 hover:text-zinc-900 transition">+ Nhập</button>`;
   }
 
@@ -5531,11 +5534,7 @@
       const payBtn = e.target.closest('[data-gs-pay]');
       if (payBtn) {
         const st = allStudents.find((x) => x.id === payBtn.dataset.gsPay);
-        if (st) {
-          const periods = global.Store.getGroupPeriods(st.groupCode);
-          const targetP = periods[periods.length - 1] || (global.Store.data.periods || [])[0];
-          if (targetP) openQuickMoneyModal(st.id, targetP.id);
-        }
+        if (st) openQuickMoneyModal(st.id);
         return;
       }
       const qrBtn = e.target.closest('[data-gs-qr]');
@@ -6085,18 +6084,47 @@
     });
   }
 
+  function pickDefaultCollectPeriodId(st) {
+    if (!st) return '';
+    const gPeriods = global.Store.getGroupPeriods(st.groupCode);
+    const allPeriods = global.Store.data.periods || [];
+    const list = gPeriods.length > 0 ? gPeriods : allPeriods;
+    if (list.length === 0) return '';
+    const bds = global.Store.getStudentPeriodBreakdown(st) || [];
+    const bdMap = new Map(bds.map((b) => [b.id, b]));
+    // 1. Ưu tiên đợt ĐANG MỞ THU đầu tiên mà HS còn thiếu tiền
+    const firstOwingOpen = list.find((p) => {
+      const bd = bdMap.get(p.id);
+      return bd && bd.billingOpen !== false && !bd.missedWholePeriod && !bd.exempt && bd.remainingInPeriod > 0;
+    });
+    if (firstOwingOpen) return firstOwingOpen.id;
+    // 2. Tiếp theo lấy đợt ĐANG MỞ THU gần nhất (tránh nhảy sang đợt mới chưa tích Mở thu HP)
+    const openPeriods = list.filter((p) => global.Store.getGroupPeriodConfig(st.groupCode, p).billingOpen !== false);
+    if (openPeriods.length > 0) return openPeriods[openPeriods.length - 1].id;
+    // 3. Fallback
+    return list[0].id;
+  }
+
   function openQuickMoneyModal(studentId, periodId) {
     const st = global.Store.data.students.find((s) => s.id === studentId);
-    const period = (global.Store.data.periods || []).find((p) => p.id === periodId);
-    if (!st || !period) return;
+    if (!st) return;
+    const resolvedPid = periodId || pickDefaultCollectPeriodId(st);
+    const period = (global.Store.data.periods || []).find((p) => p.id === resolvedPid);
+    if (!period) return;
+    periodId = period.id;
+    const groupPeriods = global.Store.getGroupPeriods(st.groupCode);
+    const selectablePeriods = groupPeriods.length > 0 ? groupPeriods : (global.Store.data.periods || []);
     const cur = global.Store.getStudentPayment(st, periodId);
     const sum = global.Store.getStudentTuitionSummary(st);
     const periodCfg = global.Store.getStudentPeriodConfig(st, period);
+    const grpPeriodCfg = global.Store.getGroupPeriodConfig(st.groupCode, period);
+    const isBillingOpen = grpPeriodCfg.billingOpen !== false;
     const periodName = periodCfg.name || period.name;
     const allBreakdown = global.Store.getStudentPeriodBreakdown(st);
+    const bdByPid = new Map(allBreakdown.map((x) => [x.id, x]));
     const curIdx = allBreakdown.findIndex((x) => x.id === periodId);
     const priorDebts = curIdx > 0
-      ? allBreakdown.slice(0, curIdx).filter((x) => !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0)
+      ? allBreakdown.slice(0, curIdx).filter((x) => x.billingOpen !== false && !x.missedWholePeriod && !x.exempt && x.remainingInPeriod > 0)
       : [];
     const priorDebtSum = priorDebts.reduce((a, x) => a + x.remainingInPeriod, 0);
     const combinedTotal = priorDebtSum + (periodCfg.expectedPerStudent || 0);
@@ -6108,19 +6136,46 @@
     const initMaterial = cur.amount > 0 ? (cur.materialFee || 0) : (periodCfg.materialFeePerStudent || 0);
     const initOther = cur.amount > 0 ? (cur.otherFee || 0) : (periodCfg.otherFeePerStudent || 0);
     const initOtherNote = cur.amount > 0 ? (cur.otherFeeNote || '') : (periodCfg.otherFeeNote || '');
+    const fmtShortM = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(2).replace(/\.?0+$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
 
     openModal({
       title: `Thu tiền ${periodName} — ${st.fullName}`,
       size: 'sm',
       bodyHtml: `
         <form id="qm-form" class="space-y-3">
+          ${selectablePeriods.length > 1 ? `
+            <div class="p-1.5 rounded-xl bg-slate-100 border border-slate-200 flex flex-wrap items-center gap-1">
+              <span class="text-[10px] font-bold text-slate-500 px-1">Đợt nộp:</span>
+              ${selectablePeriods.map((p) => {
+                const on = p.id === periodId;
+                const pName = global.Store.getGroupPeriodName(st.groupCode, p);
+                const gCfg = global.Store.getGroupPeriodConfig(st.groupCode, p);
+                const bd = bdByPid.get(p.id);
+                const pay = global.Store.getStudentPayment(st, p.id);
+                const paidAmt = Number(pay.amount) || 0;
+                let tag = '';
+                if (pay.exempt || (bd && bd.exempt)) tag = ' (Miễn)';
+                else if (bd && bd.missedWholePeriod && paidAmt === 0) tag = ' (—)';
+                else if (gCfg.billingOpen === false && paidAmt === 0) tag = ' (Chưa thu)';
+                else if (bd && bd.remainingInPeriod <= 0 && (paidAmt > 0 || (bd.creditFromPrior || 0) > 0 || bd.expectedPerStudent > 0)) tag = ' ✓';
+                else if (bd && bd.remainingInPeriod > 0) tag = ` (-${fmtShortM(bd.remainingInPeriod)})`;
+                return `<button type="button" data-qm-switch-pid="${esc(p.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${on ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${esc(pName)}${esc(tag)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+          ${!isBillingOpen ? `
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 flex flex-wrap items-center justify-between gap-2">
+              <span>ℹ <b>${esc(periodName)}</b> hiện chưa tích <b>"Mở thu HP"</b> — chỉ nhập nếu phụ huynh chủ động đóng trước.</span>
+              ${priorDebts.length > 0 ? `<button type="button" data-qm-switch-pid="${esc(priorDebts[0].id)}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] shrink-0">→ Thu ${esc(priorDebts[0].name)}</button>` : ''}
+            </div>
+          ` : ''}
           ${priorDebts.length > 0 ? `
             <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-1.5">
               <div class="font-bold">Thiếu đợt cũ (tách riêng, không trộn vào ${esc(periodName)}):</div>
               <div class="space-y-0.5">
-                ${priorDebts.map((pd) => `<div>• <b>${esc(pd.name)}</b> (${pd.plannedSessions}b): còn thiếu <b class="text-rose-700">${global.Store.formatMoney(pd.remainingInPeriod)}</b></div>`).join('')}
+                ${priorDebts.map((pd) => `<div class="flex items-center justify-between gap-2"><span>• <b>${esc(pd.name)}</b> (${pd.plannedSessions}b): còn thiếu <b class="text-rose-700">${global.Store.formatMoney(pd.remainingInPeriod)}</b></span><button type="button" data-qm-switch-pid="${esc(pd.id)}" class="text-[10px] font-bold text-rose-700 underline shrink-0">Mở đợt này →</button></div>`).join('')}
               </div>
-              ${periodCfg.expectedPerStudent > 0 ? `
+              ${isBillingOpen && periodCfg.expectedPerStudent > 0 ? `
                 <div class="pt-1.5 border-t border-rose-200/80 space-y-1.5">
                   <div class="font-bold text-rose-950">Thu gộp 1 lần (${global.Store.formatMoney(combinedTotal)}) — Tự tách sổ ${priorDebts.length + 1} đợt:</div>
                   <div class="grid grid-cols-2 gap-1.5">
@@ -6195,9 +6250,9 @@
                 ${methods.map((m) => `<option value="${esc(m)}" ${(cur.method || 'Tiền mặt') === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nộp</label>
-              <input name="paidDateIso" type="date" value="${esc(defaultDateIso)}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input name="paidDateIso" type="date" value="${esc(defaultDateIso)}" class="w-full max-w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
             </div>
           </div>
           <label class="inline-flex items-center gap-2 text-xs font-bold text-purple-700 cursor-pointer">
@@ -6218,6 +6273,12 @@
           const o = Number(root.querySelector('#qm-other').value) || 0;
           root.querySelector('#qm-total-display').textContent = ex ? 'Miễn học phí (0 đ)' : global.Store.formatMoney(t + m + o);
         };
+        root.querySelectorAll('[data-qm-switch-pid]').forEach((btn) => btn.addEventListener('click', () => {
+          const nextPid = btn.dataset.qmSwitchPid;
+          if (!nextPid || nextPid === periodId) return;
+          close();
+          openQuickMoneyModal(st.id, nextPid);
+        }));
         root.querySelector('#qm-open-fee-cfg')?.addEventListener('click', () => {
           close();
           openStudentFeeConfigModal(st.id);
@@ -9463,9 +9524,11 @@
         return na.localeCompare(nb, 'vi') || a.fullName.localeCompare(b.fullName, 'vi');
       });
 
-    // Mặc định chọn đợt đầu tiên có học sinh chưa nộp
-    let selectedPeriodId = periods[0].id;
-    for (const p of periods) {
+    // Mặc định chọn đợt ĐANG MỞ THU đầu tiên có học sinh chưa nộp (tránh nhảy vào đợt mới chưa tích Mở thu HP)
+    const openBatchPeriods = periods.filter((p) => global.Store.getGroupPeriodConfig(groupCode, p).billingOpen !== false);
+    const candidateBatchPeriods = openBatchPeriods.length > 0 ? openBatchPeriods : periods;
+    let selectedPeriodId = candidateBatchPeriods[0].id;
+    for (const p of candidateBatchPeriods) {
       if (p.id === 'p1' && groupCode === '10.3') continue;
       const hasUnpaid = activeStudents.some((s) => {
         const pay = global.Store.getStudentPayment(s, p.id);
@@ -9796,11 +9859,7 @@
           const payBtn = e.target.closest('[data-gs-pay]');
           if (payBtn) {
             const st = allStudents.find((x) => x.id === payBtn.dataset.gsPay);
-            if (st) {
-              const periods = global.Store.getGroupPeriods(st.groupCode);
-              const targetP = periods[periods.length - 1] || (global.Store.data.periods || [])[0];
-              if (targetP) openQuickMoneyModal(st.id, targetP.id);
-            }
+            if (st) openQuickMoneyModal(st.id);
             return;
           }
           const qrBtn = e.target.closest('[data-gs-qr]');
@@ -10360,13 +10419,10 @@
           }
           listEl.innerHTML = rows.map(({ s, sum, rem, periodLabel, shownAttended, shownPaid, shownCredit }, idx) => {
             const gPeriods = global.Store.getGroupPeriods(s.groupCode);
+            const defaultPid = pickDefaultCollectPeriodId(s);
             const targetP = (mode === 'periods' && filterPeriod !== 'all')
               ? (gPeriods.find((p) => p.id === filterPeriod) || allPeriods.find((p) => p.id === filterPeriod))
-              : (gPeriods.find((p) => {
-                  const pay = global.Store.getStudentPayment(s, p.id);
-                  const sc = global.Store.getStudentPeriodConfig(s, p);
-                  return !pay.exempt && !sc.missedWholePeriod && sc.remainingInPeriod > 0;
-                }) || gPeriods[gPeriods.length - 1] || allPeriods[0]);
+              : (gPeriods.find((p) => p.id === defaultPid) || allPeriods.find((p) => p.id === defaultPid) || gPeriods[0] || allPeriods[0]);
             const targetPb = targetP ? (global.Store.getStudentPeriodBreakdown(s) || []).find((x) => x.id === targetP.id) : null;
             const targetPayAmt = targetPb ? (Number(targetPb.paidInPeriod) || 0) : (targetP ? (Number(global.Store.getStudentPayment(s, targetP.id).amount) || 0) : 0);
             const targetCreditAmt = targetPb ? (Number(targetPb.creditFromPrior) || 0) : 0;
