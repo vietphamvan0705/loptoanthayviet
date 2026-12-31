@@ -1157,7 +1157,7 @@
       const startDt = parseVNDate(student.startDate);
       const feeMode = student.feeMode || 'group';
 
-      return buckets.map((bk, idx) => {
+      const rows = buckets.map((bk, idx) => {
         const cfg = this.getGroupPeriodConfig(student.groupCode, bk.period);
         const pay = this.getStudentPayment(student, bk.id);
         const groupPlanned = cfg.plannedSessions;
@@ -1298,6 +1298,30 @@
           remainingInPeriod
         };
       });
+
+      // Tự động kết chuyển số tiền nộp thừa của đợt trước sang bù cho đợt sau (VD: Đợt 1 nộp thừa 300k → tự trừ vào Đợt 2)
+      let carryCredit = 0;
+      rows.forEach((row) => {
+        row.creditFromPrior = 0;
+        if (row.exempt) return;
+        const paid = Math.max(0, Number(row.paidInPeriod) || 0);
+        const exp = Math.max(0, Number(row.expectedPerStudent) || 0);
+        if (row.missedWholePeriod && exp === 0) {
+          if (paid > 0) carryCredit += paid;
+          return;
+        }
+        const rawDiff = exp - paid;
+        if (rawDiff > 0 && carryCredit > 0) {
+          const applied = Math.min(rawDiff, carryCredit);
+          row.creditFromPrior = applied;
+          row.remainingInPeriod = rawDiff - applied;
+          carryCredit -= applied;
+        } else if (rawDiff < 0) {
+          carryCredit += (-rawDiff);
+          row.remainingInPeriod = 0;
+        }
+      });
+      return rows;
     },
 
     getStudentPeriodConfig(student, periodOrId) {
