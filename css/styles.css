@@ -2409,23 +2409,66 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .card-head-rose    { background: #fef4f6 !important; border-bottom-color: #f4ccd5 !important; color: #9f1239 !important; }
 [data-theme="flat"] .card-head-amber   { background: #fef9ec !important; border-bottom-color: #f1dfb2 !important; color: #92400e !important; }
 
-/* Chữ trắng bên trong các header cũ tự chuyển sang chữ tối sắc nét */
-[data-theme="flat"] :is(.card-head-soft, .card-head-emerald, .card-head-rose, .card-head-amber, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white, .text-emerald-950, .text-rose-950):not(button.bg-emerald-600):not(button.bg-rose-600):not(.theme-accent-btn) {
+/* Chữ trắng bên trong các header cũ tự chuyển sang chữ tối sắc nét (đè toàn bộ rule !important gốc) */
+[data-theme="flat"] .card-head-soft h1,
+[data-theme="flat"] .card-head-soft h2,
+[data-theme="flat"] .card-head-soft > span:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft > div > span:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-white:not(button):not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-slate-900:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-indigo-950:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-blue-950:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-zinc-950:not([class*="bg-"]),
+[data-theme="flat"] .card-head-soft .text-slate-800:not([class*="bg-"]),
+[data-theme="flat"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
+[data-theme="flat"] .stu-card-head button.text-white,
+[data-theme="flat"] .att-card-head .text-white:not(button):not([class*="bg-"]),
+[data-theme="flat"] .modal-header h3,
+[data-theme="flat"] :is(.theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white):not(button.bg-emerald-600):not(button.bg-rose-600):not(.theme-accent-btn) {
   color: #0f172a !important;
   text-shadow: none !important;
 }
-[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-emerald-100, .text-white\/85, .text-white\/90) {
+[data-theme="flat"] .card-head-emerald h2,
+[data-theme="flat"] .card-head-emerald .text-emerald-950:not([class*="bg-"]),
+[data-theme="flat"] .card-head-emerald .text-slate-900:not([class*="bg-"]),
+[data-theme="flat"] .card-head-emerald .text-white:not(button):not([class*="bg-"]),
+[data-theme="flat"] .card-head-emerald .text-emerald-100 {
+  color: #065f46 !important;
+}
+[data-theme="flat"] .card-head-rose h2,
+[data-theme="flat"] .card-head-rose .text-rose-950:not([class*="bg-"]),
+[data-theme="flat"] .card-head-rose .text-slate-900:not([class*="bg-"]),
+[data-theme="flat"] .card-head-rose .text-white:not(button):not([class*="bg-"]),
+[data-theme="flat"] .card-head-rose .text-rose-100 {
+  color: #9f1239 !important;
+}
+[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-emerald-100, .text-white\/85, .text-white\/90, .text-slate-600:not([class*="bg-"]), .text-slate-500:not([class*="bg-"])) {
   color: #475569 !important;
 }
-[data-theme="flat"] .card-head-emerald :is(.text-emerald-100, .text-emerald-950, h2) { color: #065f46 !important; }
-[data-theme="flat"] .card-head-rose :is(.text-rose-100, .text-rose-950, h2) { color: #9f1239 !important; }
 
 /* Nhãn, nút đóng & icon hộp trong header phẳng */
-[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.bg-white\/15, .bg-white\/18, .bg-white\/20, .bg-white\/25) {
+[data-theme="flat"] .modal-header button,
+[data-theme="flat"] .card-head-soft span.bg-white,
+[data-theme="flat"] .card-head-soft span[class*="bg-white/"],
+[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.bg-white\/12, .bg-white\/15, .bg-white\/18, .bg-white\/20, .bg-white\/25) {
   background: #e6f4f1 !important;
   border-color: #b6dfd6 !important;
   color: #0f766e !important;
 }
+[data-theme="flat"] .card-head-emerald span.bg-white { background: #ecfdf5 !important; border-color: #a7f3d0 !important; color: #047857 !important; }
+[data-theme="flat"] .card-head-rose span.bg-white    { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #be123c !important; }
+[data-theme="flat"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
+[data-theme="flat"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
+  background: #f8faf9 !important;
+  border-bottom: 1px solid #dde5e3 !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
+  background: #fef4f6 !important;
+  border-bottom: 1px solid #f4ccd5 !important;
+  color: #9f1239 !important;
+}
+[data-theme="flat"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] span { color: #9f1239 !important; }
 [data-theme="flat"] .card-head-soft .section-title-accent { background: #0f766e !important; }
 [data-theme="flat"] .card-head-emerald .section-title-accent { background: #059669 !important; }
 [data-theme="flat"] .card-head-rose .section-title-accent { background: #be123c !important; }

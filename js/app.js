@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v224';
+  const APP_VERSION = 'v265';
   const VALID_THEMES = ['moc89', 'flat', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -802,29 +802,22 @@
     } else if (act === 'scroll-top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act === 'hard-refresh') {
-      showToast('🔄 Đang kiểm tra bản cập nhật & đồng bộ dữ liệu...', 'info');
+      showToast('🔄 Đang tải bản cập nhật giao diện & đồng bộ Cloud...', 'info');
       (async () => {
-        let hasNewSw = false;
-        let pulledOk = false;
         try {
           if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.enabled && global.CloudSync.pullFromCloud) {
-            await global.CloudSync.pullFromCloud(true).then(() => { pulledOk = true; }).catch(() => {});
+            await global.CloudSync.pullFromCloud(true).catch(() => {});
           }
           if ('serviceWorker' in navigator) {
             const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
-            await Promise.all(regs.map(async (r) => {
-              await r.update().catch(() => {});
-              if (r.waiting || r.installing) hasNewSw = true;
-            }));
+            await Promise.all(regs.map((r) => r.update().catch(() => {})));
+          }
+          if ('caches' in window) {
+            const keys = await caches.keys().catch(() => []);
+            await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
           }
         } catch {}
-        if (hasNewSw) {
-          showToast('✨ Phát hiện bản cập nhật mới — đang tải lại...', 'success');
-          setTimeout(() => window.location.reload(), 650);
-        } else {
-          render();
-          showToast(`✓ Đã là bản mới nhất (${APP_VERSION})${pulledOk ? ' · Dữ liệu Cloud đã đồng bộ!' : ' · Dữ liệu hiện hành mới nhất!'}`, 'success');
-        }
+        window.location.reload();
       })();
     } else if (act === 'open-activity-logs') {
       global.Views.openActivityLogsModal();
