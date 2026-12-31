@@ -5497,12 +5497,12 @@
           <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
             <div class="gsp-stu-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:text-teal-700 hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
-                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-700 font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
-                <span class="px-1.5 py-0.5 rounded-md bg-teal-700/10 border border-teal-700/20 text-teal-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
-                ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
+                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-sm text-white hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
+                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-white font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-md bg-white/95 text-rose-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
+                ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold text-[10px]">Đã nghỉ</span>` : ''}
               </div>
-              <span class="text-[10px] font-mono font-semibold text-slate-500 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
+              <span class="text-[10px] font-mono font-semibold text-rose-100 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
             </div>
             <div class="p-2.5 space-y-2 bg-white">
               <div class="text-[11px] text-slate-600 tabular-nums">

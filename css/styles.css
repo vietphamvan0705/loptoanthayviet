@@ -422,33 +422,26 @@ html:not([data-theme="twilight"]) .text-zinc-800 {
   background: linear-gradient(90deg, #253b61 0%, #1d2f4f 58%, #16243d 100%) !important;
 }
 
-/* 3 thanh phụ trên Trang chủ (Trang chủ, Ngày mai, Lịch 7 ngày tới) & Đầu thẻ HS ở tab Tất cả HS: pastel rõ sắc tôn nổi khối chính */
-.home-soft-head,
-.gsp-stu-head {
+/* 3 thanh phụ trên Trang chủ (Trang chủ, Ngày mai, Lịch 7 ngày tới): pastel rõ sắc tôn nổi khối chính */
+.home-soft-head {
   background: linear-gradient(90deg, #bfd8f5 0%, #d5e7fa 55%, #e9f2fd 100%) !important;
 }
-[data-theme="moc89"] .home-soft-head,
-[data-theme="moc89"] .gsp-stu-head {
+[data-theme="moc89"] .home-soft-head {
   background: linear-gradient(90deg, #b3e0d6 0%, #cceae3 55%, #e2f5f0 100%) !important;
 }
-[data-theme="minimal"] .home-soft-head,
-[data-theme="minimal"] .gsp-stu-head {
+[data-theme="minimal"] .home-soft-head {
   background: linear-gradient(90deg, #b6e3d4 0%, #cfede3 55%, #e4f6f0 100%) !important;
 }
-[data-theme="burgundy"] .home-soft-head,
-[data-theme="burgundy"] .gsp-stu-head {
+[data-theme="burgundy"] .home-soft-head {
   background: linear-gradient(90deg, #ebc0cc 0%, #f3d4dd 55%, #fae6ec 100%) !important;
 }
-[data-theme="royal"] .home-soft-head,
-[data-theme="royal"] .gsp-stu-head {
+[data-theme="royal"] .home-soft-head {
   background: linear-gradient(90deg, #cdc9f5 0%, #dedbf9 55%, #eeecfd 100%) !important;
 }
-[data-theme="graphite"] .home-soft-head,
-[data-theme="graphite"] .gsp-stu-head {
+[data-theme="graphite"] .home-soft-head {
   background: linear-gradient(90deg, #c7d0dd 0%, #d8dfe9 55%, #eaeef4 100%) !important;
 }
-[data-theme="twilight"] .home-soft-head,
-[data-theme="twilight"] .gsp-stu-head {
+[data-theme="twilight"] .home-soft-head {
   background: linear-gradient(90deg, #24385c 0%, #1d2e4c 55%, #17243d 100%) !important;
 }
 
@@ -573,17 +566,19 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-bottom: 1px solid #285280;
   color: #ffffff;
 }
-/* Đầu thẻ HS ở tab Tất cả HS: dùng chung màu pastel rõ sắc với thanh Ngày mai (.home-soft-head) */
+/* Đầu thẻ HS ở tab Tất cả HS: dùng đúng màu đỏ hoa hồng dịu của khối Cần chú ý (.card-head-rose) để tách hẳn khỏi khung tìm kiếm xanh ngọc */
 .gsp-stu-head {
-  border-bottom: 1px solid rgba(15, 23, 42, 0.11);
-  color: #0f172a;
+  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  border-bottom: 1px solid #8a1f3e;
+  color: #ffffff;
 }
-[data-theme="twilight"] .gsp-stu-head {
-  border-bottom-color: #334155;
-  color: #f1f5f9;
+[data-theme="bank"] .gsp-stu-head {
+  background: linear-gradient(90deg, #ffe4e6 0%, #fff1f2 100%);
+  border-bottom-color: #fecdd3;
+  color: #881337;
 }
-[data-theme="twilight"] .gsp-stu-head .text-slate-900 { color: #f8fafc !important; }
-[data-theme="twilight"] .gsp-stu-head .text-teal-900 { color: #99f6e4 !important; }
+[data-theme="bank"] .gsp-stu-head .text-white { color: #881337 !important; }
+[data-theme="bank"] .gsp-stu-head .text-rose-100 { color: #9f1239 !important; }
 [data-theme="twilight"] .stu-card-head {
   background: linear-gradient(90deg, #173585 0%, #1d4ed8 55%, #3b82f6 100%);
   border-bottom-color: #60a5fa;
