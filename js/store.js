@@ -419,7 +419,9 @@
       if (s.guardianName === undefined) s.guardianName = '';
       if (s.guardianPhone === undefined) s.guardianPhone = '';
       if (s.fatherName === undefined) s.fatherName = '';
+      if (s.fatherJob === undefined) s.fatherJob = '';
       if (s.motherName === undefined) s.motherName = '';
+      if (s.motherJob === undefined) s.motherJob = '';
       // Chế độ tính tiền học: 'group' | 'custom_rate' | 'fixed' | 'exempt'
       if (!s.feeMode) {
         s.feeMode = s.fee1Exempt ? 'exempt' : 'group';
@@ -2298,8 +2300,10 @@
         phone2: this.normalizePhone(student.motherPhone || student.phone2),
         studentPhone: this.normalizePhone(student.studentPhone),
         fatherName: student.fatherName || '',
+        fatherJob: student.fatherJob || '',
         fatherPhone: this.normalizePhone(student.fatherPhone || student.phone1),
         motherName: student.motherName || '',
+        motherJob: student.motherJob || '',
         motherPhone: this.normalizePhone(student.motherPhone || student.phone2),
         guardianName: student.guardianName || '',
         guardianPhone: this.normalizePhone(student.guardianPhone),
@@ -2507,7 +2511,7 @@
 
       // Bổ sung nhẹ thông tin mới nếu hồ sơ cũ đang trống (không ghi đè thông tin cũ đã có)
       const extra = opts.patch || {};
-      ['schoolClass', 'school', 'address', 'phone1', 'phone2', 'fatherName', 'fatherPhone', 'motherName', 'motherPhone', 'studentPhone', 'guardianName', 'guardianPhone'].forEach((k) => {
+      ['schoolClass', 'school', 'address', 'phone1', 'phone2', 'fatherName', 'fatherJob', 'fatherPhone', 'motherName', 'motherJob', 'motherPhone', 'studentPhone', 'guardianName', 'guardianPhone'].forEach((k) => {
         const val = String(extra[k] || '').trim();
         if (val && !String(st[k] || '').trim()) {
           patch[k] = val;
