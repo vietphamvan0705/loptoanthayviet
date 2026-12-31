@@ -1420,9 +1420,11 @@
         const expectedGroupRev = this.canViewRevenue()
           ? groupStudents.reduce((sum, s) => {
               const paid = Number(this.getStudentPayment(s, p.id).amount) || 0;
+              if (cfg.billingOpen === false) return sum + paid;
               if (s.status === 'active') {
-                const exp = this.getStudentPeriodConfig(s, p).expectedPerStudent || 0;
-                return sum + Math.max(exp, paid);
+                const sc = this.getStudentPeriodConfig(s, p);
+                const netExp = Math.max(0, (sc.expectedPerStudent || 0) - (sc.creditFromPrior || 0));
+                return sum + Math.max(netExp, paid);
               }
               return sum + paid;
             }, 0)
