@@ -502,7 +502,7 @@
             <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
           </button>
           <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0).length})</span>
+            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length})</span>
           </button>
           <button type="button" data-action="toggle-compact-students" class="md:hidden btn-secondary !h-9 px-2.5 text-xs inline-flex items-center justify-center gap-1.5 w-full ${uiState.compactStudents ? 'border-indigo-400 bg-indigo-50 text-indigo-800' : ''}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
             <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
@@ -3698,8 +3698,10 @@
     const allPeriods = global.Store.getGroupPeriods(groupCode);
     const grpStudentsActive = (global.Store.data.students || []).filter((s) => s.groupCode === groupCode && s.status === 'active');
     const progByPid = new Map(global.Store.getGroupPeriodProgress(groupCode).map((pp) => [pp.id, pp]));
-    // Chỉ tự tick đợt đã thu (có ít nhất 1 HS nộp) hoặc đã dạy; đợt mới mở chưa thu mặc định bỏ tick để tránh nhắc nhầm PH
+    // Chỉ tự tick đợt đang mở thu HP và đã có HS nộp hoặc đã dạy; đợt chưa mở thu mặc định bỏ tick để tránh nhắc nhầm PH
     const activeAutoIds = allPeriods.filter((p) => {
+      const cfg = global.Store.getGroupPeriodConfig(groupCode, p);
+      if (cfg.billingOpen === false) return false;
       const anyPaid = grpStudentsActive.some((s) => (Number(global.Store.getStudentPayment(s, p.id).amount) || 0) > 0);
       const prog = progByPid.get(p.id);
       return anyPaid || (prog && prog.taughtSessions > 0);
@@ -3708,6 +3710,7 @@
     let remindMode = initialMode; // 'periods' | 'sessions'
     let onlyUnremindedToday = false;
     const todayVN = isoToVN(isoToday(0));
+    const uncheckedStudentIds = new Set(); // Mặc định tích chọn tất cả HS đang lọc
 
     const getOwingList = () => global.Store.data.students
       .filter((s) => s.groupCode === groupCode && s.status === 'active')
@@ -3743,10 +3746,19 @@
               </div>
             ` : ''}
             <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-1.5">
+              <button type="button" id="br-export-qr-all" class="col-span-2 sm:col-span-1 h-9 sm:h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs truncate" title="Xuất mỗi HS 1 ảnh phiếu QR riêng để gửi vào nhóm Zalo">📷 Xuất phiếu QR (0)</button>
               <button type="button" id="br-filter-today" class="h-8 px-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 truncate">Chỉ chưa nhắc hôm nay</button>
               <button type="button" id="br-copy-all" class="h-8 px-2 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 truncate">Copy DS chưa đóng</button>
-              <button type="button" id="br-reset-today" class="${isMobileDevice() ? 'col-span-2 sm:col-span-1 ' : ''}h-8 px-2 rounded-lg bg-white border border-slate-200 font-semibold text-slate-500 hover:text-rose-600 truncate">Xóa dấu hôm nay</button>
-              ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden h-8 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold truncate">⚡ Gửi Zalo PC</button>` : ''}
+              <button type="button" id="br-reset-today" class="col-span-2 sm:col-span-1 h-8 px-2 rounded-lg bg-white border border-slate-200 font-semibold text-slate-500 hover:text-rose-600 truncate">Xóa dấu hôm nay</button>
+              ${!isMobileDevice() ? `<button type="button" id="br-pc-send-all" class="hidden h-8 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold truncate">⚡ Gửi Zalo PC</button>` : ''}
+            </div>
+            <div id="br-sel-bar" class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/80 text-[11px]">
+              <span id="br-sel-count" class="font-bold text-slate-600"></span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="br-sel-all" class="theme-accent-text font-bold hover:underline">Chọn tất cả</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" id="br-sel-none" class="text-slate-500 font-semibold hover:underline">Bỏ chọn</button>
+              </div>
             </div>
           </div>
           <div id="br-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
@@ -3754,6 +3766,23 @@
       `,
       onMount: (root) => {
         let bridgeReady = null;
+        const getVisibleOwing = () => {
+          const allOwing = getOwingList();
+          return onlyUnremindedToday ? allOwing.filter((x) => x.st.lastRemindedAt !== todayVN) : allOwing;
+        };
+        const syncSelectedCounters = (owing) => {
+          const selItems = owing.filter((x) => !uncheckedStudentIds.has(x.st.id));
+          const expBtn = root.querySelector('#br-export-qr-all');
+          if (expBtn) {
+            expBtn.textContent = `📷 Xuất phiếu QR (${selItems.length} HS)`;
+            expBtn.disabled = selItems.length === 0;
+            expBtn.classList.toggle('opacity-50', selItems.length === 0);
+          }
+          const cntEl = root.querySelector('#br-sel-count');
+          if (cntEl) cntEl.textContent = `Đang chọn ${selItems.length}/${owing.length} HS để xuất phiếu QR`;
+          const selBar = root.querySelector('#br-sel-bar');
+          if (selBar) selBar.classList.toggle('hidden', owing.length === 0);
+        };
         const renderBatch = () => {
           const allOwing = getOwingList();
           const owing = onlyUnremindedToday ? allOwing.filter((x) => x.st.lastRemindedAt !== todayVN) : allOwing;
@@ -3782,10 +3811,14 @@
                 ? unpaidPeriods.map((up) => `${up.name} (${up.plannedSessions}b)`).join(' + ')
                 : `Thực học ${sum.attendedSessions}b từ ${sum.startDate || '—'}`;
               const isToday = st.lastRemindedAt === todayVN;
+              const isChecked = !uncheckedStudentIds.has(st.id);
               return `
                 <div class="list-card overflow-hidden ${isToday ? 'status-bar-paid' : 'status-bar-owing'}">
                   <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
-                    <span class="font-bold text-sm text-white truncate">${i + 1}. ${esc(st.fullName)}</span>
+                    <label class="inline-flex items-center gap-2 min-w-0 cursor-pointer">
+                      <input type="checkbox" data-br-sel="${esc(st.id)}" ${isChecked ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded shrink-0" />
+                      <span class="font-bold text-sm text-white truncate">${i + 1}. ${esc(st.fullName)}</span>
+                    </label>
                     ${isToday
                       ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">✓ Đã nhắc hôm nay</span>'
                       : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold shrink-0">${global.Store.formatMoney(amt)}</span>`}
@@ -3806,6 +3839,15 @@
               `;
             }).join('');
           }
+
+          syncSelectedCounters(owing);
+          listEl.querySelectorAll('[data-br-sel]').forEach((chk) => {
+            chk.addEventListener('change', () => {
+              if (chk.checked) uncheckedStudentIds.delete(chk.dataset.brSel);
+              else uncheckedStudentIds.add(chk.dataset.brSel);
+              syncSelectedCounters(owing);
+            });
+          });
 
           listEl.querySelectorAll('[data-br-qr]').forEach((b) => {
             b.addEventListener('click', () => {
@@ -3853,6 +3895,21 @@
             else selectedBatchPeriodIds.delete(pid);
             renderBatch();
           });
+        });
+
+        root.querySelector('#br-sel-all')?.addEventListener('click', () => {
+          uncheckedStudentIds.clear();
+          renderBatch();
+        });
+        root.querySelector('#br-sel-none')?.addEventListener('click', () => {
+          getVisibleOwing().forEach((x) => uncheckedStudentIds.add(x.st.id));
+          renderBatch();
+        });
+        root.querySelector('#br-export-qr-all')?.addEventListener('click', () => {
+          const selItems = getVisibleOwing().filter((x) => !uncheckedStudentIds.has(x.st.id));
+          if (selItems.length === 0) return showToast('Vui lòng tích chọn ít nhất 1 học sinh.', 'warning');
+          if (!defaultBank) return showToast('Chưa cài đặt tài khoản ngân hàng (vào Cài đặt để thêm).', 'error');
+          openBatchQrExportModal(groupCode, selItems, remindMode, () => openBatchRemindModal(groupCode, remindMode));
         });
 
         root.querySelector('#br-filter-today')?.addEventListener('click', () => {
@@ -3909,6 +3966,412 @@
         }
 
         renderBatch();
+      }
+    });
+  }
+
+  // ===== 1B. XUẤT & GỬI HÀNG LOẠT PHIẾU QR RIÊNG TỪNG HS (MỖI HS 1 ẢNH PHIẾU) =====
+  function openBatchQrExportModal(groupCode, selectedItems, remindMode, onDoneBack) {
+    const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
+    let selectedBankIdx = 0;
+    let selectedBrand = getBrandName();
+    const BANK_BINS = {
+      MB: 970422, VCB: 970436, BIDV: 970418, ICB: 970415,
+      TCB: 970407, ACB: 970416, VPB: 970432, VBA: 970405,
+      TPB: 970423, STB: 970403, VIB: 970441, SHB: 970443,
+    };
+    const CHUNK_SIZE = 9;
+    let generatedList = []; // [{ st, amt, file, previewUrl, filename, error }]
+    let sentChunkIndices = new Set();
+    let buildToken = 0;
+
+    const wrapLines = (ctx, text, maxWidth, styleFn) => {
+      const out = [];
+      const paras = String(text || '').split(/\r?\n/);
+      for (const para of paras) {
+        if (!para.trim()) { out.push({ text: '', style: null }); continue; }
+        const stInfo = styleFn(para);
+        ctx.font = stInfo.font;
+        const words = para.split(/\s+/);
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            out.push({ text: line, style: stInfo });
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) out.push({ text: line, style: stInfo });
+      }
+      return out;
+    };
+
+    const drawSinglePosterBlob = (qrImg, item, bank, info, brand) => new Promise((resolve) => {
+      try {
+        const { st, sum, unpaidPeriods, amt } = item;
+        const W = 900;
+        const PAD = 36;
+        const FONT_STACK = "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        const cs = getComputedStyle(document.documentElement);
+        const acc1 = (cs.getPropertyValue('--accent') || '').trim() || '#1d7382';
+        const acc2 = (cs.getPropertyValue('--accent-2') || '').trim() || '#2c8c99';
+        const rawMsg = buildTuitionRemindMessage(st, sum, remindMode, amt, bank, info, '', unpaidPeriods);
+        const msgText = String(rawMsg || '')
+          .replace(/^.*https?:\/\/\S+.*$/gim, '')
+          .replace(/^[ \t]*[-•*]?\s*Mở\s*ảnh\s*QR[^\n]*$/gim, '')
+          .replace(/^(\s*[-•*]?\s*Số tài khoản\s*:\s*[^\n(]+?)\s*\(\s*([^-\n)]+?)\s*-\s*([^\n)]+?)\s*\)\s*$/gim, '$1 ($2)\n- Chủ tài khoản: $3')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        const measureCv = document.createElement('canvas');
+        const mCtx = measureCv.getContext('2d');
+        const getParaStyle = (para) => {
+          const lower = para.toLowerCase();
+          if (lower.includes('tổng số tiền cần nộp')) return { font: `700 22.5px ${FONT_STACK}`, color: acc1 };
+          if (lower.includes('thông tin chuyển khoản') || lower.includes('số tài khoản:') || lower.includes('chủ tài khoản:') || lower.includes('nội dung chuyển khoản:')) {
+            return { font: `700 21px ${FONT_STACK}`, color: '#0f172a' };
+          }
+          return { font: `500 21.5px ${FONT_STACK}`, color: '#1e293b' };
+        };
+        const wrapped = wrapLines(mCtx, msgText, W - PAD * 2 - 44, getParaStyle);
+        const lineH = 33;
+        const headerH = 122;
+        const msgPadY = 24;
+        const msgBoxH = Math.max(76, wrapped.length * lineH + msgPadY * 2);
+        const qrNaturalW = qrImg.naturalWidth || 540;
+        const qrNaturalH = qrImg.naturalHeight || 640;
+        const qrDrawW = 468;
+        const qrDrawH = Math.round(qrDrawW * (qrNaturalH / qrNaturalW));
+        const footerH = 54;
+        const H = headerH + 22 + msgBoxH + 20 + qrDrawH + 26 + footerH;
+
+        const cv = document.createElement('canvas');
+        cv.width = W;
+        cv.height = H;
+        const ctx = cv.getContext('2d');
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, W, H);
+
+        const hGrad = ctx.createLinearGradient(0, 0, W, 0);
+        hGrad.addColorStop(0, acc1);
+        hGrad.addColorStop(1, acc2);
+        ctx.fillStyle = hGrad;
+        ctx.fillRect(0, 0, W, headerH);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.font = `600 18px ${FONT_STACK}`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`${brand} · THÔNG BÁO HỌC PHÍ`, PAD, 45);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 32px ${FONT_STACK}`;
+        ctx.fillText(st.fullName, PAD, 90);
+
+        const badgeText = `${st.studentCode ? st.studentCode + ' · ' : ''}Nhóm ${st.groupCode}`;
+        ctx.font = `700 18px ${FONT_STACK}`;
+        const bw = ctx.measureText(badgeText).width + 32;
+        const bh = 38;
+        const bx = W - PAD - bw;
+        const by = Math.round((headerH - bh) / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 12);
+        else ctx.rect(bx, by, bw, bh);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, bx + bw / 2, by + 25);
+        ctx.textAlign = 'left';
+
+        const msgY = headerH + 22;
+        const msgX = PAD;
+        const msgW = W - PAD * 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(msgX, msgY, msgW, msgBoxH, 18);
+        else ctx.rect(msgX, msgY, msgW, msgBoxH);
+        ctx.fill();
+        ctx.stroke();
+
+        let ty = msgY + msgPadY + 22;
+        for (const it of wrapped) {
+          if (it.text && it.style) {
+            ctx.fillStyle = it.style.color;
+            ctx.font = it.style.font;
+            ctx.fillText(it.text, msgX + 22, ty);
+          }
+          ty += lineH;
+        }
+
+        const qrY = msgY + msgBoxH + 20;
+        const qrX = Math.round((W - qrDrawW) / 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(qrX - 16, qrY - 8, qrDrawW + 32, qrDrawH + 16, 20);
+        else ctx.rect(qrX - 16, qrY - 8, qrDrawW + 32, qrDrawH + 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.drawImage(qrImg, qrX, qrY, qrDrawW, qrDrawH);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `600 18px ${FONT_STACK}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(`Quét mã VietQR để chuyển khoản nhanh  ·  Ngày xuất: ${isoToVN(isoToday(0))}`, W / 2, H - 22);
+
+        const previewUrl = cv.toDataURL('image/jpeg', 0.9);
+        const cleanName = removeDiacritics(st.fullName).replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, ' ').trim();
+        const filename = `Phieu QR - ${cleanName} - ${st.groupCode}.jpg`;
+        if (cv.toBlob) {
+          cv.toBlob((blob) => {
+            const file = blob ? new File([blob], filename, { type: 'image/jpeg' }) : null;
+            resolve({ file, previewUrl, filename });
+          }, 'image/jpeg', 0.9);
+        } else {
+          resolve({ file: null, previewUrl, filename });
+        }
+      } catch (e) {
+        resolve({ error: e && e.message || 'Lỗi vẽ ảnh' });
+      }
+    });
+
+    const generateOne = async (item, bank, brand) => {
+      const { st, amt } = item;
+      const info = buildQrTransferInfo(st);
+      const acqId = BANK_BINS[String(bank && bank.bankId || '').toUpperCase()] || Number(bank && bank.bankId) || 0;
+      if (!bank || !bank.accountNo || !acqId) return { st, amt, error: 'Thiếu mã ngân hàng' };
+      try {
+        const res = await fetch('https://api.vietqr.io/v2/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            accountNo: String(bank.accountNo).replace(/\s+/g, ''),
+            accountName: removeDiacritics(bank.accountName || '').toUpperCase(),
+            acqId,
+            amount: Math.max(0, Number(amt) || 0),
+            addInfo: removeDiacritics(info || '').slice(0, 50),
+            format: 'text',
+            template: 'compact2',
+          }),
+        });
+        const json = await res.json();
+        const dataUrl = json && json.data && json.data.qrDataURL;
+        if (!(json && json.code === '00' && dataUrl && dataUrl.startsWith('data:image/'))) {
+          return { st, amt, error: (json && json.desc) || 'Lỗi tạo QR' };
+        }
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('Không tải được QR'));
+          im.src = dataUrl;
+        });
+        const built = await drawSinglePosterBlob(img, item, bank, info, brand);
+        return { st, amt, ...built };
+      } catch (err) {
+        return { st, amt, error: (err && err.message) || 'Lỗi mạng' };
+      }
+    };
+
+    openModal({
+      title: `Xuất ${selectedItems.length} phiếu QR riêng — Nhóm ${groupCode}`,
+      size: 'lg',
+      bodyHtml: `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Tài khoản nhận</label>
+              <select id="bq-bank" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                ${banks.map((b, idx) => `<option value="${idx}">${esc(b.label)} — ${esc(b.accountNo)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-1">Tiêu đề trên phiếu</label>
+              <select id="bq-brand" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                ${BRAND_OPTIONS.map((br) => `<option value="${esc(br)}" ${br === selectedBrand ? 'selected' : ''}>${esc(br)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div id="bq-progress-box" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+            <div class="flex items-center justify-between font-bold text-indigo-900">
+              <span id="bq-status-text">Đang tạo phiếu QR...</span>
+              <span id="bq-status-pct" class="tabular-nums">0%</span>
+            </div>
+            <div class="h-2 rounded-full bg-indigo-100 overflow-hidden">
+              <div id="bq-bar" class="h-full rounded-full theme-accent-bar transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="bq-actions" class="hidden space-y-2"></div>
+          <div id="bq-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[46vh] overflow-y-auto pr-1"></div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" id="bq-back" class="btn-secondary">Quay lại</button>
+        <button type="button" id="bq-mark-done" class="btn-primary">✓ Đánh dấu đã nhắc (${selectedItems.length} HS)</button>
+      `,
+      onMount: (root, close) => {
+        const renderReadyActions = () => {
+          const okList = generatedList.filter((x) => x.file);
+          const actEl = root.querySelector('#bq-actions');
+          if (!actEl) return;
+          if (okList.length === 0) {
+            actEl.classList.remove('hidden');
+            actEl.innerHTML = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-center">Không tạo được phiếu nào. Kiểm tra kết nối mạng rồi thử lại.</div>`;
+            return;
+          }
+          const canShareMulti = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && (() => {
+            try { return navigator.canShare({ files: [okList[0].file] }); } catch { return false; }
+          })();
+          const chunks = [];
+          for (let i = 0; i < okList.length; i += CHUNK_SIZE) {
+            chunks.push({ idx: chunks.length, start: i + 1, end: Math.min(okList.length, i + CHUNK_SIZE), items: okList.slice(i, i + CHUNK_SIZE) });
+          }
+          actEl.classList.remove('hidden');
+          actEl.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+              <div class="text-[11px] font-bold text-emerald-900">
+                ${canShareMulti
+                  ? `Đã tạo xong ${okList.length} phiếu QR riêng! Bấm nút bên dưới → chọn <b>Zalo</b> → chọn <b>nhóm lớp ${esc(groupCode)}</b> để gửi thẳng:`
+                  : `Đã tạo xong ${okList.length} phiếu QR riêng! Bấm tải bộ ảnh rồi kéo thả thẳng vào nhóm Zalo ${esc(groupCode)}:`}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${canShareMulti ? chunks.map((ch) => {
+                  const sent = sentChunkIndices.has(ch.idx);
+                  const lbl = chunks.length === 1
+                    ? `📤 Gửi tất cả (${okList.length} phiếu) sang Zalo`
+                    : `📤 Gửi lô ${ch.idx + 1} (HS ${ch.start}–${ch.end}) sang Zalo`;
+                  return `<button type="button" data-bq-share="${ch.idx}" class="h-9 px-3 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition ${sent ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'}">${sent ? '✓ Đã gửi lô ' + (ch.idx + 1) : lbl}</button>`;
+                }).join('') : ''}
+                <button type="button" id="bq-download-all" class="h-9 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs inline-flex items-center justify-center gap-1">⬇ Tải tất cả (${okList.length} ảnh)</button>
+              </div>
+            </div>
+          `;
+          actEl.querySelectorAll('[data-bq-share]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const ch = chunks[Number(btn.dataset.bqShare)];
+              if (!ch) return;
+              const files = ch.items.map((x) => x.file);
+              // Gọi đồng bộ trực tiếp trong click handler để iOS Safari / PWA luôn mở Share Sheet
+              try {
+                navigator.share({ files, title: `Phiếu học phí nhóm ${groupCode}` })
+                  .then(() => {
+                    sentChunkIndices.add(ch.idx);
+                    ch.items.forEach((x) => global.Store.markStudentReminded(x.st.id));
+                    showToast(`Đã gửi ${files.length} phiếu QR (HS ${ch.start}–${ch.end})!`);
+                    renderReadyActions();
+                  })
+                  .catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    showToast('Trình duyệt không hỗ trợ gửi nhiều ảnh cùng lúc, hãy bấm "Tải tất cả" nhé.', 'warning');
+                  });
+              } catch {
+                showToast('Không mở được menu chia sẻ, hãy bấm "Tải tất cả" nhé.', 'warning');
+              }
+            });
+          });
+          actEl.querySelector('#bq-download-all')?.addEventListener('click', () => {
+            okList.forEach((x, idx) => {
+              setTimeout(() => {
+                const a = document.createElement('a');
+                a.href = x.previewUrl;
+                a.download = x.filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+              }, idx * 220);
+            });
+            showToast(`Đang tải ${okList.length} ảnh phiếu QR...`);
+          });
+        };
+
+        const renderGrid = () => {
+          const grid = root.querySelector('#bq-grid');
+          if (!grid) return;
+          grid.innerHTML = generatedList.map((x, idx) => `
+            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+              <div class="px-2 py-1 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-1 text-[10px] font-bold">
+                <span class="truncate text-slate-800">${idx + 1}. ${esc(x.st.fullName)}</span>
+                <span class="text-rose-600 shrink-0 tabular-nums">${global.Store.formatMoney(x.amt)}</span>
+              </div>
+              ${x.previewUrl
+                ? `<a href="${x.previewUrl}" download="${esc(x.filename)}" class="block p-1.5 bg-slate-50/40 hover:opacity-90" title="Bấm để tải riêng phiếu này"><img src="${x.previewUrl}" alt="${esc(x.st.fullName)}" class="w-full h-auto rounded-lg border border-slate-200" /></a>`
+                : `<div class="p-4 text-center text-[10px] text-rose-600 font-semibold">${esc(x.error || 'Đang tạo...')}</div>`}
+            </div>
+          `).join('');
+        };
+
+        const runBuildAll = async () => {
+          const myToken = ++buildToken;
+          const bank = banks[selectedBankIdx] || banks[0];
+          generatedList = [];
+          sentChunkIndices = new Set();
+          root.querySelector('#bq-actions')?.classList.add('hidden');
+          root.querySelector('#bq-progress-box')?.classList.remove('hidden');
+          const statusEl = root.querySelector('#bq-status-text');
+          const pctEl = root.querySelector('#bq-status-pct');
+          const barEl = root.querySelector('#bq-bar');
+          renderGrid();
+
+          const total = selectedItems.length;
+          let done = 0;
+          const results = new Array(total);
+          const CONCURRENCY = 3;
+          let cursor = 0;
+          const worker = async () => {
+            while (cursor < total) {
+              const i = cursor++;
+              if (myToken !== buildToken) return;
+              results[i] = await generateOne(selectedItems[i], bank, selectedBrand);
+              if (myToken !== buildToken) return;
+              done++;
+              const pct = Math.round((done / total) * 100);
+              if (statusEl) statusEl.textContent = done < total ? `Đang tạo phiếu ${done}/${total}: ${selectedItems[i].st.fullName}...` : `Hoàn tất ${total}/${total} phiếu QR!`;
+              if (pctEl) pctEl.textContent = `${pct}%`;
+              if (barEl) barEl.style.width = `${pct}%`;
+              generatedList = results.filter(Boolean);
+              renderGrid();
+            }
+          };
+          await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker()));
+          if (myToken !== buildToken) return;
+          generatedList = results.filter(Boolean);
+          renderGrid();
+          renderReadyActions();
+        };
+
+        root.querySelector('#bq-bank')?.addEventListener('change', (e) => {
+          selectedBankIdx = Number(e.target.value) || 0;
+          runBuildAll();
+        });
+        root.querySelector('#bq-brand')?.addEventListener('change', (e) => {
+          selectedBrand = e.target.value || getBrandName();
+          if (global.Store.isAdmin() && global.Store.setReceiptBrandName) {
+            global.Store.setReceiptBrandName(selectedBrand);
+          }
+          runBuildAll();
+        });
+        root.querySelector('#bq-back')?.addEventListener('click', () => {
+          close();
+          if (typeof onDoneBack === 'function') onDoneBack();
+        });
+        root.querySelector('#bq-mark-done')?.addEventListener('click', () => {
+          selectedItems.forEach((x) => global.Store.markStudentReminded(x.st.id));
+          showToast(`Đã đánh dấu nhắc học phí hôm nay cho ${selectedItems.length} HS!`);
+          close();
+          if (typeof onDoneBack === 'function') onDoneBack();
+        });
+
+        runBuildAll();
       }
     });
   }
@@ -6796,7 +7259,7 @@
 
             ctx.fillStyle = '#ffffff';
             ctx.font = `700 32px ${FONT_STACK}`;
-            const titleLine = `${st.fullName}${st.schoolClass ? ` (${st.schoolClass})` : ''}`;
+            const titleLine = st.fullName;
             ctx.fillText(titleLine, PAD, 90);
 
             // Nhãn Mã HS & Nhóm căn phải cho cân đối 2 bên đầu phiếu
