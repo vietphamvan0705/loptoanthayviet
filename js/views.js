@@ -995,6 +995,29 @@
     });
     const weekRangeLabel = `${weekStrip[0].fullDate} – ${weekStrip[6].fullDate}`;
     const gridByCount = (n) => (n <= 1 ? 'grid-cols-1' : (n === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'));
+    const renderPeriodProgress = (prep, maxW = '200px', extraWrapCls = '') => {
+      if (!prep || !prep.periodText) return '';
+      const pct = Number(prep.periodPct) || 0;
+      const isUrgent = prep.hasPlanned && pct >= 95;
+      const isNear = prep.hasPlanned && pct >= 80 && pct < 95;
+      const textCls = isUrgent ? 'font-bold text-rose-700' : (isNear ? 'font-bold text-amber-700' : 'text-slate-500 font-medium');
+      const pctCls = isUrgent ? 'text-rose-700' : (isNear ? 'text-amber-700' : 'text-slate-400');
+      const barStyle = isUrgent
+        ? 'background:linear-gradient(90deg,#e11d48,#f43f5e);'
+        : isNear
+          ? 'background:linear-gradient(90deg,#d97706,#f59e0b);'
+          : '';
+      const barCls = (isUrgent || isNear) ? '' : 'theme-accent-bar';
+      return `
+        <div class="${extraWrapCls} pt-0.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]" style="max-width:${maxW}">
+            <span class="truncate ${textCls}">${esc(prep.periodText)}</span>
+            ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${pctCls}">${pct}%</span>` : ''}
+          </div>
+          ${prep.hasPlanned ? `<div class="mt-1 h-1.5 rounded-full bg-slate-200/80 overflow-hidden" style="max-width:${maxW}"><div class="h-full rounded-full ${barCls}" style="width:${pct}%;${barStyle}"></div></div>` : ''}
+        </div>
+      `;
+    };
     const fmtDur = (mins) => {
       const m = Math.max(1, Math.round(mins));
       if (m < 60) return `${m}p`;
@@ -1181,10 +1204,7 @@
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0 text-xs text-slate-600 font-medium">
                           <div class="tabular-nums font-semibold text-slate-800">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
-                          ${prep.periodText ? `
-                            <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(prep.periodText)}</div>
-                            ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[160px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
-                          ` : ''}
+                          ${renderPeriodProgress(prep, '180px')}
                           ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                         </div>
                         <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[192px]' : 'grid-cols-2 w-[184px]'} gap-1.5 shrink-0">
@@ -1263,15 +1283,7 @@
                           <span class="font-bold theme-accent-text tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
                           <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
                         </div>
-                        ${prep.periodText ? `
-                          <div class="pl-4 pt-0.5">
-                            <div class="flex items-center justify-between gap-2 text-[11px] max-w-[200px]">
-                              <span class="truncate ${prep.periodPct >= 90 ? 'font-bold text-amber-700' : 'text-slate-500 font-medium'}">${esc(prep.periodText)}</span>
-                              ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${prep.periodPct >= 90 ? 'text-amber-700' : 'text-slate-400'}">${prep.periodPct}%</span>` : ''}
-                            </div>
-                            ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[200px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
-                          </div>
-                        ` : ''}
+                        ${renderPeriodProgress(prep, '200px', 'pl-4')}
                       </button>
                       ${it.offRecord
                         ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 whitespace-nowrap">Đã báo nghỉ</button>`
@@ -1352,15 +1364,7 @@
                               <span class="theme-accent-text font-bold tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
                               <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
                             </div>
-                            ${prep.periodText ? `
-                              <div class="pl-4 pt-0.5">
-                                <div class="flex items-center justify-between gap-2 text-[11px] max-w-[200px]">
-                                  <span class="truncate ${prep.periodPct >= 90 ? 'font-bold text-amber-700' : 'text-slate-500 font-medium'}">${esc(prep.periodText)}</span>
-                                  ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${prep.periodPct >= 90 ? 'text-amber-700' : 'text-slate-400'}">${prep.periodPct}%</span>` : ''}
-                                </div>
-                                ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[200px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
-                              </div>
-                            ` : ''}
+                            ${renderPeriodProgress(prep, '200px', 'pl-4')}
                           </button>
                           ${it.offRecord
                             ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Đã nghỉ</button>`
