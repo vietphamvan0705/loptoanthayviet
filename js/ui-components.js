@@ -346,7 +346,7 @@
         <div class="modal-box modal-sm" role="dialog" aria-modal="true">
           <div class="modal-header">
             <h3 class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-xs ${danger ? 'bg-rose-100 text-rose-600' : 'border theme-accent-soft-btn'}">
+              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 ${danger ? 'bg-rose-500 text-white' : 'bg-white/20 text-white'}">
                 ${danger ? '!' : '?'}
               </span>
               <span>${esc(title || 'Xác nhận thao tác')}</span>
