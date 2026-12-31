@@ -2305,56 +2305,119 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   background: #f6f8f7 !important;
 }
 
-/* Sidebar phẳng sáng (kiểu Notion / Linear) */
-[data-theme="flat"] .sidebar-pro {
+/* Sidebar desktop phẳng sáng (kiểu Notion / Linear) — đúng class .app-sidebar */
+[data-theme="flat"] .app-sidebar {
   background: #ffffff !important;
   border-right: 1px solid #dde5e3 !important;
   box-shadow: none !important;
   color: #334155 !important;
 }
-[data-theme="flat"] .sidebar-pro .nav-item {
-  color: #334155 !important;
-  border-radius: 10px;
+[data-theme="flat"] .app-sidebar .sidebar-brand {
+  border-bottom: 1px solid #dde5e3 !important;
 }
-[data-theme="flat"] .sidebar-pro .nav-item:hover {
-  background: #f1f5f4 !important;
+[data-theme="flat"] .app-sidebar .sidebar-brand:hover {
+  background: #f6f8f7 !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-brand-title {
   color: #0f172a !important;
 }
-[data-theme="flat"] .sidebar-pro .nav-item.active {
-  background: #e6f4f1 !important;
-  color: #0f766e !important;
-  border: 1px solid #b6dfd6 !important;
-  box-shadow: none !important;
+[data-theme="flat"] .app-sidebar .sidebar-brand-sub,
+[data-theme="flat"] .app-sidebar .sidebar-section-label {
+  color: #64748b !important;
 }
-[data-theme="flat"] .sidebar-pro .sidebar-search {
+[data-theme="flat"] .app-sidebar .sidebar-divider {
+  border-color: #e6eeec !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-search {
   background: #f6f8f7 !important;
   border: 1px solid #dde5e3 !important;
   color: #475569 !important;
 }
-[data-theme="flat"] .sidebar-pro .sidebar-kbd {
+[data-theme="flat"] .app-sidebar .sidebar-search:hover {
+  background: #edf2f0 !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-kbd {
   background: #ffffff !important;
   border: 1px solid #dde5e3 !important;
   color: #64748b !important;
 }
-[data-theme="flat"] .sidebar-pro .text-white,
-[data-theme="flat"] .sidebar-pro .text-slate-100,
-[data-theme="flat"] .sidebar-pro .text-slate-200 {
+[data-theme="flat"] .app-sidebar .sidebar-user-card {
+  background: #f6f8f7 !important;
+  border: 1px solid #dde5e3 !important;
   color: #0f172a !important;
 }
-[data-theme="flat"] .sidebar-pro .text-blue-100,
-[data-theme="flat"] .sidebar-pro .text-blue-200,
-[data-theme="flat"] .sidebar-pro .text-sky-200,
-[data-theme="flat"] .sidebar-pro .text-slate-400 {
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-white,
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-slate-100,
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-slate-200 {
+  color: #0f172a !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-slate-300,
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-slate-400,
+[data-theme="flat"] .app-sidebar .sidebar-user-card .text-blue-200 {
   color: #64748b !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-add-btn {
+  border: 1px dashed #b8c9c4 !important;
+  color: #475569 !important;
+  background: transparent !important;
+}
+[data-theme="flat"] .app-sidebar .sidebar-add-btn:hover {
+  border-color: #0f766e !important;
+  color: #0f766e !important;
+  background: #e6f4f1 !important;
+}
+[data-theme="flat"] .app-sidebar .nav-item {
+  color: #334155 !important;
+  border-radius: 10px;
+}
+[data-theme="flat"] .app-sidebar .nav-item:hover {
+  background: #f1f5f4 !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .app-sidebar .nav-item.active {
+  background: #e6f4f1 !important;
+  color: #0f766e !important;
+  box-shadow: inset 0 0 0 1px #b6dfd6 !important;
+  font-weight: 700;
+}
+[data-theme="flat"] .app-sidebar .nav-item.active::before {
+  background: #0f766e !important;
+}
+[data-theme="flat"] .app-sidebar .nav-count {
+  background: #eef2f1 !important;
+  color: #475569 !important;
+}
+[data-theme="flat"] .app-sidebar .nav-item.active .nav-count {
+  background: #ccebe4 !important;
+  color: #0f766e !important;
+}
+[data-theme="flat"] .app-sidebar .nav-count[class*="bg-rose-"],
+[data-theme="flat"] .app-sidebar .nav-item.active .nav-count[class*="bg-rose-"] {
+  background: #f43f5e !important;
+  color: #ffffff !important;
+}
+[data-theme="flat"] .app-sidebar button[data-action="logout"] {
+  color: #64748b !important;
+}
+[data-theme="flat"] .app-sidebar button[data-action="logout"]:hover {
+  color: #be123c !important;
+  background: #fef2f2 !important;
 }
 
 /* Header & Bottom tab bar mobile phẳng */
-[data-theme="flat"] .mobile-topbar,
+[data-theme="flat"] .ios-header {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid #dde5e3 !important;
+  box-shadow: none !important;
+}
 [data-theme="flat"] .ios-tab-bar {
   background: #ffffff !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-color: #dde5e3 !important;
+  border-top: 1px solid #dde5e3 !important;
   box-shadow: none !important;
 }
 [data-theme="flat"] .ios-tab-btn.active { color: #0f766e !important; }
@@ -2367,13 +2430,22 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .gsp-flat-card,
 [data-theme="flat"] .group-row-card,
 [data-theme="flat"] .today-slot-card,
-[data-theme="flat"] .modal-panel,
 [data-theme="flat"] .login-card {
   background: #ffffff !important;
   border: 1px solid #dde5e3 !important;
   border-radius: 14px !important;
   box-shadow: none !important;
 }
+[data-theme="flat"] .modal-box,
+[data-theme="flat"] .custom-select-sheet {
+  background: #ffffff !important;
+  border: 1px solid #c8d4d1 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+}
+[data-theme="flat"] .status-bar-owing  { border-left: 4px solid #e11d48 !important; }
+[data-theme="flat"] .status-bar-paid   { border-left: 4px solid #059669 !important; }
+[data-theme="flat"] .status-bar-custom { border-left: 4px solid #7c3aed !important; }
+[data-theme="flat"] .status-bar-today  { border-left: 4px solid #0f766e !important; }
 [data-theme="flat"] .list-zone {
   background: #f1f5f4 !important;
   border-radius: 12px !important;
@@ -2409,7 +2481,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .card-head-rose    { background: #fef4f6 !important; border-bottom-color: #f4ccd5 !important; color: #9f1239 !important; }
 [data-theme="flat"] .card-head-amber   { background: #fef9ec !important; border-bottom-color: #f1dfb2 !important; color: #92400e !important; }
 
-/* Chữ trắng bên trong các header cũ tự chuyển sang chữ tối sắc nét (đè toàn bộ rule !important gốc) */
+/* Chữ bên trong các header chuyển sang chữ tối sắc nét (bảo toàn nút màu đặc) */
 [data-theme="flat"] .card-head-soft h1,
 [data-theme="flat"] .card-head-soft h2,
 [data-theme="flat"] .card-head-soft > span:not([class*="bg-"]),
@@ -2421,10 +2493,10 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .card-head-soft .text-zinc-950:not([class*="bg-"]),
 [data-theme="flat"] .card-head-soft .text-slate-800:not([class*="bg-"]),
 [data-theme="flat"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
-[data-theme="flat"] .stu-card-head button.text-white,
+[data-theme="flat"] .stu-card-head button.text-white:not([class*="bg-"]),
 [data-theme="flat"] .att-card-head .text-white:not(button):not([class*="bg-"]),
 [data-theme="flat"] .modal-header h3,
-[data-theme="flat"] :is(.theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white):not(button.bg-emerald-600):not(button.bg-rose-600):not(.theme-accent-btn) {
+[data-theme="flat"] :is(.theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white):not(button[class*="bg-"]):not(.theme-accent-btn):not(.btn-primary) {
   color: #0f172a !important;
   text-shadow: none !important;
 }
@@ -2432,18 +2504,31 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .card-head-emerald .text-emerald-950:not([class*="bg-"]),
 [data-theme="flat"] .card-head-emerald .text-slate-900:not([class*="bg-"]),
 [data-theme="flat"] .card-head-emerald .text-white:not(button):not([class*="bg-"]),
-[data-theme="flat"] .card-head-emerald .text-emerald-100 {
+[data-theme="flat"] .card-head-emerald .text-emerald-100,
+[data-theme="flat"] .card-head-emerald .text-slate-600:not([class*="bg-"]),
+[data-theme="flat"] .card-head-emerald .text-slate-500:not([class*="bg-"]) {
   color: #065f46 !important;
 }
 [data-theme="flat"] .card-head-rose h2,
 [data-theme="flat"] .card-head-rose .text-rose-950:not([class*="bg-"]),
 [data-theme="flat"] .card-head-rose .text-slate-900:not([class*="bg-"]),
 [data-theme="flat"] .card-head-rose .text-white:not(button):not([class*="bg-"]),
-[data-theme="flat"] .card-head-rose .text-rose-100 {
+[data-theme="flat"] .card-head-rose .text-rose-100,
+[data-theme="flat"] .card-head-rose .text-slate-600:not([class*="bg-"]),
+[data-theme="flat"] .card-head-rose .text-slate-500:not([class*="bg-"]) {
   color: #9f1239 !important;
 }
-[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-emerald-100, .text-white\/85, .text-white\/90, .text-slate-600:not([class*="bg-"]), .text-slate-500:not([class*="bg-"])) {
+[data-theme="flat"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-white\/80, .text-white\/85, .text-white\/90, .text-\[\#d7f5ee\], .text-slate-600:not([class*="bg-"]), .text-slate-500:not([class*="bg-"])) {
   color: #475569 !important;
+}
+[data-theme="flat"] .card-head-soft .bg-emerald-500\/20 {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+[data-theme="flat"] .card-head-soft .text-emerald-100,
+[data-theme="flat"] .card-head-soft .text-emerald-200,
+[data-theme="flat"] .card-head-soft .text-emerald-300 {
+  color: #065f46 !important;
 }
 
 /* Nhãn, nút đóng & icon hộp trong header phẳng */
@@ -2495,6 +2580,20 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 
 /* Nút phẳng màu đặc, bỏ gradient & bóng đổ */
+[data-theme="flat"] .set-act-btn {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+[data-theme="flat"] .set-act-teal {
+  background: #f0fdfa !important;
+  border-color: #99f6e4 !important;
+  color: #115e59 !important;
+}
+[data-theme="flat"] .set-act-amber {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
 [data-theme="flat"] .btn-primary,
 [data-theme="flat"] .theme-accent-btn,
 [data-theme="flat"] .set-act-primary {
@@ -2517,7 +2616,3 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 [data-theme="flat"] .theme-accent-text { color: #0f766e !important; }
 [data-theme="flat"] .theme-accent-bar { background: #0f766e !important; }
-[data-theme="flat"] .set-act-btn {
-  background: #ffffff !important;
-  box-shadow: none !important;
-}

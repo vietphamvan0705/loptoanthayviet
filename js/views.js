@@ -1934,9 +1934,9 @@
               <button type="button" data-action="edit-all-weekly-schedules" class="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
                 <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-900"><i data-lucide="calendar-days" class="w-4 h-4 shrink-0 text-amber-600"></i> <span class="truncate">TKB tất cả nhóm</span></div>
               </button>
-              <button type="button" data-action="cycle-theme" class="col-span-2 lg:col-span-4 p-3 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100/60 text-left transition flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-teal-950"><i data-lucide="palette" class="w-4 h-4 shrink-0 text-teal-700"></i> <span class="truncate">Đổi giao diện hiển thị (Phẳng tối giản, Đại Lâm Mộc, OLED...)</span></div>
-                <span class="text-[11px] font-bold text-teal-700 shrink-0">Chọn →</span>
+              <button type="button" data-action="cycle-theme" class="col-span-2 lg:col-span-4 p-3 rounded-xl border border-teal-200 bg-teal-50/60 hover:bg-teal-100/60 text-left transition flex items-center justify-between gap-2 min-w-0 overflow-hidden">
+                <div class="flex items-center gap-2 font-bold text-xs sm:text-sm text-teal-950 min-w-0"><i data-lucide="palette" class="w-4 h-4 shrink-0 text-teal-700"></i> <span class="truncate">Đổi giao diện hiển thị</span></div>
+                <span class="text-[11px] font-bold text-teal-700 shrink-0 whitespace-nowrap">Chọn →</span>
               </button>
             ` : `
               <button type="button" data-action="manage-slots" class="col-span-2 lg:col-span-1 p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-left transition">
