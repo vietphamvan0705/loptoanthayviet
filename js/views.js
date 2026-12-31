@@ -5488,25 +5488,24 @@
         resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
         return;
       }
+      const grpColorMap = new Map((global.Store.data.groups || []).map((g) => [g.code, g.color || '#1d7382']));
       resBox.innerHTML = matched.map((s) => {
         const sum = global.Store.getStudentTuitionSummary(s);
         const dropped = s.status === 'dropped';
         const zaloCnt = global.Store.getStudentZaloContacts(s).length;
         const remPer = Math.max(0, Number(sum.remainingByPeriods) || 0);
-        const headStateCls = dropped ? 'is-dropped' : (remPer > 0 ? 'is-owing' : '');
-        const grpPillCls = dropped
-          ? 'bg-white/90 text-slate-800'
-          : (remPer > 0 ? 'bg-white/95 text-rose-900' : 'bg-white/95 text-sky-950');
+        const gColor = dropped ? '#94a3b8' : (grpColorMap.get(s.groupCode) || '#1d7382');
         return `
-          <div class="list-card overflow-hidden ${dropped ? 'opacity-85' : ''} text-xs">
-            <div class="gsp-stu-head ${headStateCls} px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
+          <div style="border-left: 4px solid ${gColor};" class="gsp-flat-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
+            <div class="gsp-flat-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-sm text-white hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
-                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-white font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
-                <span class="px-1.5 py-0.5 rounded-md ${grpPillCls} font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
-                ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold text-[10px]">Đã nghỉ</span>` : ''}
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${gColor}"></span>
+                <button type="button" data-gs-view="${esc(s.id)}" class="font-bold text-sm text-slate-900 theme-hover-accent hover:underline text-left">${highlightMatch(s.fullName, rawQ)}</button>
+                ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px]">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
+                ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
               </div>
-              <span class="gsp-code-txt text-[10px] font-mono font-semibold text-white/85 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
+              <span class="text-[10px] font-mono font-semibold text-slate-400 shrink-0">${highlightMatch(s.studentCode || '', rawQ)}</span>
             </div>
             <div class="p-2.5 space-y-2 bg-white">
               <div class="text-[11px] text-slate-600 tabular-nums">
