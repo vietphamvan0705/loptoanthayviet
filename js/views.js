@@ -12610,6 +12610,24 @@
     if (!global.Store.isAdmin()) return;
     let activeTab = initialTab; // 'live' | 'sms' | 'setup'
     let smsParsed = [];
+    let smsInputText = '';
+    let ocrBusyText = '';
+
+    const ensureTesseractLoaded = () => new Promise((resolve, reject) => {
+      if (global.Tesseract && typeof global.Tesseract.recognize === 'function') return resolve(global.Tesseract);
+      const existing = document.getElementById('tesseract-cdn-script');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(global.Tesseract));
+        existing.addEventListener('error', () => reject(new Error('Không tải được thư viện đọc ảnh OCR')));
+        return;
+      }
+      const sc = document.createElement('script');
+      sc.id = 'tesseract-cdn-script';
+      sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      sc.onload = () => (global.Tesseract ? resolve(global.Tesseract) : reject(new Error('OCR chưa sẵn sàng')));
+      sc.onerror = () => reject(new Error('Không tải được thư viện đọc ảnh OCR (kiểm tra mạng)'));
+      document.head.appendChild(sc);
+    });
 
     const allActiveStudents = () => (global.Store.data.students || [])
       .filter((s) => s.status === 'active')
@@ -12701,13 +12719,26 @@
         return `
           <div class="space-y-3 text-xs">
             ${tabsHtml}
-            <p class="text-slate-600">Dán 1 hoặc nhiều dòng thông báo biến động số dư (Agribank, MB, Vietcombank...) vào ô dưới đây để tự tách tiền và khớp học sinh hàng loạt:</p>
-            <textarea id="aqr-sms-input" rows="5" placeholder="VD: +1,300,000 VND ND: HS0018 12.1 Nguyen Hai Anh&#10;+1.500.000d ND: 12.1 Ha Thi Minh Chau" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs"></textarea>
-            <div class="flex items-center justify-between gap-2">
-              <button type="button" id="aqr-parse-sms" class="btn-primary text-xs">Phân tích tự động</button>
+            <p class="text-slate-600">Dán tin nhắn biến động số dư hoặc <b>tải ảnh chụp bill / biến động số dư</b> (Agribank, MB, VCB...) để tự tách tiền, khớp HS và đúng đợt:</p>
+            <textarea id="aqr-sms-input" rows="5" placeholder="VD: +1,200,000 VND ND: HS0071 11.0 Khong Hong Ngan Dot 2&#10;Hoặc bấm nút Quét từ ảnh chụp bên dưới..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${esc(smsInputText)}</textarea>
+            <input type="file" id="aqr-ocr-file" accept="image/*" multiple class="hidden" />
+            ${ocrBusyText ? `
+              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-2">
+                <span class="inline-block w-3.5 h-3.5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <span>${esc(ocrBusyText)}</span>
+              </div>
+            ` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="aqr-ocr-btn" ${ocrBusyText ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold inline-flex items-center gap-1.5 ${ocrBusyText ? 'opacity-50' : ''}">📷 Quét từ ảnh chụp</button>
+                <button type="button" id="aqr-parse-sms" class="btn-primary text-xs">Phân tích tự động</button>
+              </div>
               ${smsParsed.length > 0 ? `<button type="button" id="aqr-apply-sms-all" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✓ Xác nhận gạch nợ (${smsParsed.filter((x) => x.student && x.periodId).length} HS)</button>` : ''}
             </div>
             ${smsParsed.length > 0 ? `
+              <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
+                Vui lòng liếc kiểm tra lại <b>Số tiền · Học sinh · Đợt</b> bên dưới trước khi bấm <b>Xác nhận gạch nợ</b>.
+              </div>
               <div class="space-y-2 max-h-60 overflow-y-auto">
                 ${smsParsed.map((item, idx) => `
                   <div class="p-2.5 rounded-xl border ${item.student ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} space-y-1.5">
@@ -12847,9 +12878,56 @@
             showToast('Đã bỏ qua giao dịch.', 'info');
             rerender();
           }));
+          root.querySelector('#aqr-sms-input')?.addEventListener('input', (e) => {
+            smsInputText = e.target.value || '';
+          });
+          root.querySelector('#aqr-ocr-btn')?.addEventListener('click', () => {
+            root.querySelector('#aqr-ocr-file')?.click();
+          });
+          root.querySelector('#aqr-ocr-file')?.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            try {
+              ocrBusyText = 'Đang tải bộ nhận diện chữ OCR (chỉ tải lần đầu)...';
+              rerender();
+              const Tesseract = await ensureTesseractLoaded();
+              const texts = [];
+              for (let i = 0; i < files.length; i++) {
+                ocrBusyText = `Đang đọc ảnh ${i + 1}/${files.length}: ${files[i].name}...`;
+                rerender();
+                const res = await Tesseract.recognize(files[i], 'vie+eng', {
+                  logger: (m) => {
+                    if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                      const pct = Math.round(m.progress * 100);
+                      const busyEl = root.querySelector('#aqr-root .animate-spin')?.nextElementSibling;
+                      if (busyEl) busyEl.textContent = `Đang đọc ảnh ${i + 1}/${files.length} (${pct}%)...`;
+                    }
+                  }
+                });
+                const cleanTxt = String((res && res.data && res.data.text) || '').trim();
+                if (cleanTxt) texts.push(cleanTxt);
+              }
+              ocrBusyText = '';
+              if (texts.length > 0) {
+                const joined = texts.join('\n---\n');
+                smsInputText = smsInputText.trim() ? `${smsInputText.trim()}\n---\n${joined}` : joined;
+                smsParsed = global.CloudSync.parseBankSmsLines(smsInputText);
+                showToast(smsParsed.length > 0
+                  ? `Đã đọc ${files.length} ảnh và nhận diện ${smsParsed.length} giao dịch! Hãy kiểm tra lại trước khi gạch nợ.`
+                  : 'Đã đọc chữ từ ảnh nhưng chưa thấy dòng tiền rõ ràng — bạn có thể sửa nhẹ trong ô văn bản rồi bấm Phân tích.', smsParsed.length > 0 ? 'success' : 'warning');
+              } else {
+                showToast('Không đọc được chữ từ ảnh. Hãy chọn ảnh chụp rõ nét hơn nhé.', 'warning');
+              }
+              rerender();
+            } catch (err) {
+              ocrBusyText = '';
+              showToast('Lỗi đọc ảnh OCR: ' + ((err && err.message) || 'Kiểm tra kết nối mạng'), 'error');
+              rerender();
+            }
+          });
           root.querySelector('#aqr-parse-sms')?.addEventListener('click', () => {
-            const txt = root.querySelector('#aqr-sms-input')?.value || '';
-            smsParsed = global.CloudSync.parseBankSmsLines(txt);
+            smsInputText = root.querySelector('#aqr-sms-input')?.value || '';
+            smsParsed = global.CloudSync.parseBankSmsLines(smsInputText);
             if (smsParsed.length === 0) showToast('Không tìm thấy dòng tiền vào nào (VD: +1,300,000 VND ...).', 'warning');
             rerender();
           });

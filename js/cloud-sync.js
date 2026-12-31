@@ -1026,23 +1026,47 @@ end $$;`;
     },
 
     parseBankSmsLines(rawText) {
-      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 6);
+      const blocks = String(rawText || '').split(/\r?\n\s*---+\s*\r?\n/);
       const results = [];
-      lines.forEach((line, idx) => {
-        // Tìm số tiền dương dạng +1,300,000 hoặc +1.300.000 hoặc 1,300,000 VND
-        const amtM = /\+\s*([0-9][0-9.,]{3,14})|([0-9]{1,3}(?:[.,][0-9]{3})+)\s*(?:vnd|đ|d\b)/i.exec(line);
-        if (!amtM) return;
-        const numStr = (amtM[1] || amtM[2] || '').replace(/[.,]/g, '');
-        const amount = Number(numStr) || 0;
-        if (amount < 10000) return;
-        const m = this.matchStudentForBankTx(line, amount);
-        results.push({
-          idx,
-          amount,
-          content: line,
-          student: m.student,
-          periodId: m.periodId,
-          confidence: m.confidence
+      const amtRegex = /\+\s*([0-9][0-9.,]{3,14})|([0-9]{1,3}(?:[.,][0-9]{3})+)\s*(?:vnd|vnđ|đ|d\b)/i;
+
+      blocks.forEach((blockText) => {
+        const lines = blockText.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 2);
+        const amtLines = [];
+        lines.forEach((line, idx) => {
+          // Bỏ qua dòng Số dư (SD / So du) để tránh nhận nhầm số dư tài khoản thành tiền nộp
+          if (/^\s*(?:sd|so\s*du|số\s*dư)\b/i.test(line) && !/\+/.test(line)) return;
+          const amtM = amtRegex.exec(line);
+          if (!amtM) return;
+          const numStr = (amtM[1] || amtM[2] || '').replace(/[.,]/g, '');
+          const amount = Number(numStr) || 0;
+          if (amount < 10000) return;
+          amtLines.push({ idx, line, amount });
+        });
+
+        amtLines.forEach((entry, k) => {
+          const nextIdx = k + 1 < amtLines.length ? amtLines[k + 1].idx : lines.length;
+          // Thử khớp trên chính dòng có số tiền trước
+          let content = entry.line;
+          let m = this.matchStudentForBankTx(content, entry.amount);
+          // Nếu dòng tiền không chứa tên/mã HS (VD: ảnh bill CK có tiền ở trên, nội dung CK ở dưới), gom các dòng kế tiếp trong cùng giao dịch
+          if (!m.student) {
+            const sliceEnd = amtLines.length === 1 ? lines.length : Math.min(nextIdx, entry.idx + 8);
+            const combined = lines.slice(entry.idx, sliceEnd).join(' | ');
+            const m2 = this.matchStudentForBankTx(combined, entry.amount);
+            if (m2.student || m2.periodId) {
+              content = combined;
+              m = m2;
+            }
+          }
+          results.push({
+            idx: results.length,
+            amount: entry.amount,
+            content,
+            student: m.student,
+            periodId: m.periodId,
+            confidence: m.confidence
+          });
         });
       });
       return results;
