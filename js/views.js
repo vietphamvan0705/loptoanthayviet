@@ -9646,12 +9646,8 @@
     const canRevenue = global.Store.canViewRevenue();
     let filterGroup = 'all';
     let mode = 'periods'; // 'periods' | 'sessions'
-    // Mặc định chọn đợt gần nhất đã có người nộp (tránh lôi đợt mới mở chưa thu vào danh sách nợ!)
-    const activeStudentsAll = (global.Store.data.students || []).filter((s) => s.status === 'active');
-    const latestPaidPeriod = allPeriods.slice().reverse().find((p) =>
-      activeStudentsAll.some((s) => (Number(global.Store.getStudentPayment(s, p.id).amount) || 0) > 0)
-    );
-    let filterPeriod = latestPaidPeriod ? latestPaidPeriod.id : (allPeriods[0] ? allPeriods[0].id : 'all');
+    // Mặc định "Tất cả đợt" đang bật để khớp 100% với số lượng & tổng thiếu trên KPI Trang chủ
+    let filterPeriod = 'all';
     let q = '';
 
     openModal({

@@ -3114,7 +3114,8 @@
       const groupDebtMap = new Map();
       active.forEach((s) => {
         const sum = this.getStudentTuitionSummary(s);
-        const rem = Math.max(0, Number(sum.remaining) || 0);
+        // Tính thiếu học phí theo các đợt đang bật (đợt chưa bật sẽ không bị tính thiếu)
+        const rem = Math.max(0, Number(sum.remainingByPeriods) || 0);
         if (rem > 0) {
           unpaidActiveCount++;
           totalRemainingDebt += rem;
