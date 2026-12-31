@@ -5923,11 +5923,13 @@
     });
   }
 
-  function openManagePeriodsModal() {
-    const periods = global.Store.data.periods || [];
-    const defaultUnit = (global.Store.data.groups && global.Store.data.groups[0] && Number(global.Store.data.groups[0].pricePerSession)) || 50000;
-    const calcRowTotal = (sess, unit, mat, oth) => {
-      const effUnit = unit > 0 ? unit : defaultUnit;
+  function openManagePeriodsModal(initialScope = 'all') {
+    const groups = global.Store.data.groups || [];
+    const defaultUnit = (groups[0] && Number(groups[0].pricePerSession)) || 50000;
+    let scope = initialScope || 'all';
+
+    const calcRowTotal = (sess, unit, mat, oth, fallbackUnit = defaultUnit) => {
+      const effUnit = unit > 0 ? unit : fallbackUnit;
       const tuition = sess * effUnit;
       const total = tuition + mat + oth;
       const parts = [`${sess}b × ${global.Store.formatMoney(effUnit)}`];
@@ -5940,215 +5942,342 @@
       };
     };
 
-    openModal({
-      title: `Quản lý các đợt nộp tiền & Phí theo từng đợt (${periods.length} đợt)`,
-      size: 'lg',
-      bodyHtml: `
-        <div class="space-y-4">
-          <form id="mp-add-form" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-            <div class="text-xs font-bold text-blue-900">Thêm đợt nộp mới</div>
-            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-              <div class="col-span-2 sm:col-span-3">
-                <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tên đợt mới *</label>
-                <input id="mp-new-name" required placeholder="VD: Đợt 3..." class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Số buổi</label>
-                <input id="mp-new-sessions" type="number" min="0" value="24" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tiền / buổi</label>
-                <input id="mp-new-unit" type="number" step="1000" min="0" value="${defaultUnit}" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" title="Nhập 0 để lấy theo đơn giá từng nhóm" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Photo tài liệu</label>
-                <input id="mp-new-mat" type="number" step="1000" min="0" value="0" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
-              </div>
-              <div class="col-span-2 sm:col-span-3">
-                <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Phí khác (VNĐ)</label>
-                <input id="mp-new-oth" type="number" step="1000" min="0" value="0" class="w-full px-2 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
-              </div>
-              <div class="col-span-2 sm:col-span-9">
-                <input id="mp-new-othnote" placeholder="Tên phí khác (VD: Sách bài tập, Đề cương, Điện nước...)" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs" />
-              </div>
-              <div class="col-span-2 sm:col-span-3">
-                <button type="submit" class="w-full py-1.5 rounded-lg theme-accent-btn text-xs font-bold">+ Thêm đợt</button>
-              </div>
-            </div>
-            <div id="mp-new-preview" class="text-[11px] font-bold text-blue-800">
-              Tự tính: 24b × ${global.Store.formatMoney(defaultUnit)} = ${global.Store.formatMoney(24 * defaultUnit)} / HS
-            </div>
-          </form>
+    const renderBody = () => {
+      const periods = global.Store.data.periods || [];
+      const isGlobal = scope === 'all';
+      const curGrp = isGlobal ? null : groups.find((g) => g.code === scope);
+      const grpUnit = curGrp ? (Number(curGrp.pricePerSession) || defaultUnit) : defaultUnit;
 
-          <div class="space-y-2.5">
-            ${periods.map((p, idx) => {
-              const sess = Number(p.plannedSessions) || 0;
-              const unit = Number(p.pricePerSession) || 0;
-              const mat = p.materialFeePerStudent !== undefined ? (Number(p.materialFeePerStudent) || 0) : (Number(p.extraFeePerStudent) || 0);
-              const oth = Number(p.otherFeePerStudent) || 0;
-              const othNote = p.otherFeeNote || '';
-              const calc = calcRowTotal(sess, unit, mat, oth);
-              return `
-              <form class="mp-edit-row p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2" data-pid="${esc(p.id)}">
-                <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
-                  <div class="col-span-2 sm:col-span-3">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Đợt ${idx + 1}</label>
-                    <input name="name" value="${esc(p.name)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Số buổi</label>
-                    <input name="plannedSessions" type="number" min="0" value="${sess}" class="mp-sess-inp w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold tabular-nums" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tiền / buổi</label>
-                    <input name="pricePerSession" type="number" step="1000" min="0" value="${unit}" placeholder="${defaultUnit}" class="mp-unit-inp w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold theme-accent-text tabular-nums" title="Nhập 0 để tự lấy theo đơn giá riêng của từng nhóm" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Photo tài liệu</label>
-                    <input name="materialFeePerStudent" type="number" step="1000" min="0" value="${mat}" class="mp-mat-inp w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 tabular-nums" />
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Phí khác</label>
-                    <input name="otherFeePerStudent" type="number" step="1000" min="0" value="${oth}" class="mp-oth-inp w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-amber-800 tabular-nums" />
-                  </div>
-                  <div class="sm:col-span-1 flex justify-end">
-                    ${periods.length > 1 ? `<button type="button" data-mp-del="${esc(p.id)}" data-cur="${esc(p.name)}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Xóa</button>` : ''}
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                  <input name="otherFeeNote" value="${esc(othNote)}" placeholder="Tên phí khác đợt này (VD: Sách chuyên đề, Đề thi thử...)" class="flex-1 min-w-[180px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px]" />
-                  <div class="mp-row-preview px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 tabular-nums shrink-0" title="${esc(calc.sub)}">
-                    Tổng: ${global.Store.formatMoney(calc.total)} / HS
-                  </div>
-                </div>
-              </form>
-            `;
-            }).join('')}
+      return `
+        <div class="space-y-3.5">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-600">Chọn phạm vi cấu hình đợt học phí:</div>
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+              <button type="button" data-mp-scope="all" class="h-8 px-2 rounded-lg text-xs font-bold transition truncate ${isGlobal ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">Chung</button>
+              ${groups.map((g) => `
+                <button type="button" data-mp-scope="${esc(g.code)}" class="h-8 px-2 rounded-lg text-xs font-bold transition truncate ${scope === g.code ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(g.code)}</button>
+              `).join('')}
+            </div>
           </div>
+
+          ${isGlobal ? `
+            <form id="mp-add-form" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+              <div class="text-xs font-bold text-blue-900">Thêm đợt nộp mới (dùng chung cho hệ thống)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                <div class="col-span-2 sm:col-span-3">
+                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tên đợt mới *</label>
+                  <input id="mp-new-name" required placeholder="VD: Đợt 3..." class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Số buổi</label>
+                  <input id="mp-new-sessions" type="number" min="0" value="24" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tiền / buổi</label>
+                  <input id="mp-new-unit" type="number" step="1000" min="0" value="${defaultUnit}" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Photo tài liệu</label>
+                  <input id="mp-new-mat" type="number" step="1000" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Phí khác (VNĐ)</label>
+                  <input id="mp-new-oth" type="number" step="1000" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                </div>
+                <div class="col-span-2 sm:col-span-9">
+                  <input id="mp-new-othnote" placeholder="Tên phí khác (VD: Sách bài tập, Đề cương...)" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs" />
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                  <button type="submit" class="w-full py-1.5 rounded-lg theme-accent-btn text-xs font-bold">+ Thêm đợt</button>
+                </div>
+              </div>
+              <div id="mp-new-preview" class="text-[11px] font-bold text-blue-800">
+                Tự tính: 24b × ${global.Store.formatMoney(defaultUnit)} = ${global.Store.formatMoney(24 * defaultUnit)} / HS
+              </div>
+            </form>
+
+            <div class="space-y-2.5">
+              ${periods.map((p, idx) => {
+                const sess = Number(p.plannedSessions) || 0;
+                const unit = Number(p.pricePerSession) || 0;
+                const mat = p.materialFeePerStudent !== undefined ? (Number(p.materialFeePerStudent) || 0) : (Number(p.extraFeePerStudent) || 0);
+                const oth = Number(p.otherFeePerStudent) || 0;
+                const othNote = p.otherFeeNote || '';
+                const calc = calcRowTotal(sess, unit, mat, oth);
+                return `
+                <form class="mp-edit-row p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2" data-pid="${esc(p.id)}">
+                  <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                    <div class="col-span-2 sm:col-span-3">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Đợt ${idx + 1} (mặc định)</label>
+                      <input name="name" value="${esc(p.name)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Số buổi</label>
+                      <input name="plannedSessions" type="number" min="0" value="${sess}" class="mp-sess-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tiền / buổi</label>
+                      <input name="pricePerSession" type="number" step="1000" min="0" value="${unit}" placeholder="${defaultUnit}" class="mp-unit-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold theme-accent-text tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Photo tài liệu</label>
+                      <input name="materialFeePerStudent" type="number" step="1000" min="0" value="${mat}" class="mp-mat-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Phí khác</label>
+                      <input name="otherFeePerStudent" type="number" step="1000" min="0" value="${oth}" class="mp-oth-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-amber-800 tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-1 flex justify-end">
+                      ${periods.length > 1 ? `<button type="button" data-mp-del="${esc(p.id)}" data-cur="${esc(p.name)}" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100">Xóa</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                    <input name="otherFeeNote" value="${esc(othNote)}" placeholder="Tên phí khác đợt này..." class="flex-1 min-w-[180px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                    <div class="mp-row-preview px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700 tabular-nums shrink-0" title="${esc(calc.sub)}">
+                      Tổng: ${global.Store.formatMoney(calc.total)} / HS
+                    </div>
+                  </div>
+                </form>
+              `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
+              <span>Đang cấu hình riêng cho <b>${esc(curGrp ? curGrp.name : scope)}</b> (Đơn giá nhóm: <b>${global.Store.formatMoney(grpUnit)}/buổi</b>)</span>
+              <span class="text-[11px] text-emerald-700 font-semibold">Bỏ tick đợt nếu nhóm này chưa thu</span>
+            </div>
+            <div class="space-y-2.5">
+              ${periods.map((p) => {
+                const ov = (p.groupOverrides && p.groupOverrides[scope]) || {};
+                const disabled = !!ov.disabled;
+                const cfg = global.Store.getGroupPeriodConfig(scope, p);
+                const sess = ov.plannedSessions !== undefined ? (Number(ov.plannedSessions) || 0) : cfg.plannedSessions;
+                const unit = ov.pricePerSession !== undefined ? (Number(ov.pricePerSession) || 0) : cfg.unitPrice;
+                const mat = ov.materialFeePerStudent !== undefined ? (Number(ov.materialFeePerStudent) || 0) : cfg.materialFeePerStudent;
+                const oth = ov.otherFeePerStudent !== undefined ? (Number(ov.otherFeePerStudent) || 0) : cfg.otherFeePerStudent;
+                const othNote = ov.otherFeeNote !== undefined ? ov.otherFeeNote : cfg.otherFeeNote;
+                const customName = ov.customName || p.name;
+                const calc = calcRowTotal(sess, unit, mat, oth, grpUnit);
+                return `
+                <form class="mp-grp-row p-3 rounded-xl border ${disabled ? 'border-slate-200 bg-slate-100/80 opacity-75' : 'border-emerald-200/80 bg-white'} space-y-2" data-pid="${esc(p.id)}">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${disabled ? 'text-slate-500' : 'text-emerald-900'}">
+                      <input type="checkbox" name="enabled" ${disabled ? '' : 'checked'} class="mp-grp-en w-4 h-4 accent-emerald-600" />
+                      <span>Áp dụng ${esc(p.name)}</span>
+                    </label>
+                    <div class="mp-row-preview px-2.5 py-0.5 rounded-lg ${disabled ? 'bg-slate-200 text-slate-500' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'} text-[11px] font-bold tabular-nums">
+                      ${disabled ? 'Đã tắt cho nhóm này' : `Tổng: ${global.Store.formatMoney(calc.total)} / HS`}
+                    </div>
+                  </div>
+                  <div class="mp-grp-fields grid grid-cols-2 sm:grid-cols-12 gap-2 items-end ${disabled ? 'hidden' : ''}">
+                    <div class="col-span-2 sm:col-span-4">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tên hiển thị riêng nhóm ${esc(scope)}</label>
+                      <input name="customName" value="${esc(customName)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Số buổi</label>
+                      <input name="plannedSessions" type="number" min="0" value="${sess}" class="mp-sess-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tiền / buổi</label>
+                      <input name="pricePerSession" type="number" step="1000" min="0" value="${unit}" class="mp-unit-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold theme-accent-text tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Photo tài liệu</label>
+                      <input name="materialFeePerStudent" type="number" step="1000" min="0" value="${mat}" class="mp-mat-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 tabular-nums" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Phí khác</label>
+                      <input name="otherFeePerStudent" type="number" step="1000" min="0" value="${oth}" class="mp-oth-inp w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-amber-800 tabular-nums" />
+                    </div>
+                    <div class="col-span-2 sm:col-span-12">
+                      <input name="otherFeeNote" value="${esc(othNote)}" placeholder="Tên phí khác (VD: Đề cương, Sách bài tập...)" class="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px]" />
+                    </div>
+                  </div>
+                </form>
+              `;
+              }).join('')}
+            </div>
+          `}
+
           <div id="mp-grand-summary" class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-indigo-900 tabular-nums"></div>
-          <p class="text-[11px] text-slate-500">Công thức tự động: <b>Dự thu đợt / HS = (Số buổi × Tiền/buổi) + Photo tài liệu + Phí khác</b>. Nếu muốn đặt mức riêng cho 1 nhóm cụ thể thì vào <b>Cài đặt nhóm</b>.</p>
         </div>
-      `,
+      `;
+    };
+
+    openModal({
+      title: 'Quản lý các đợt học phí (Chung & Riêng từng nhóm)',
+      size: 'lg',
+      bodyHtml: `<div id="mp-root">${renderBody()}</div>`,
       footerHtml: `
         <button type="button" id="mp-close" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
-        <button type="button" id="mp-save-all" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu tất cả</button>
+        <button type="button" id="mp-save-all" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu cấu hình</button>
       `,
       onMount: (root, close) => {
-        root.querySelector('#mp-close')?.addEventListener('click', close);
-        const updateAddPreview = () => {
-          const s = Number(root.querySelector('#mp-new-sessions')?.value) || 0;
-          const u = Number(root.querySelector('#mp-new-unit')?.value) || 0;
-          const m = Number(root.querySelector('#mp-new-mat')?.value) || 0;
-          const o = Number(root.querySelector('#mp-new-oth')?.value) || 0;
-          const c = calcRowTotal(s, u, m, o);
-          const el = root.querySelector('#mp-new-preview');
-          if (el) el.textContent = `Tự tính: ${c.sub} = ${c.text}`;
-        };
-        root.querySelector('#mp-add-form')?.addEventListener('input', updateAddPreview);
+        const bindScopeContent = () => {
+          const isGlobal = scope === 'all';
+          const curGrp = isGlobal ? null : groups.find((g) => g.code === scope);
+          const grpUnit = curGrp ? (Number(curGrp.pricePerSession) || defaultUnit) : defaultUnit;
 
-        const updateGrandSummary = () => {
-          let totSess = 0;
-          let totMoney = 0;
-          root.querySelectorAll('.mp-edit-row').forEach((form) => {
-            const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
-            const u = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
-            const m = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
-            const o = Number(form.querySelector('.mp-oth-inp')?.value) || 0;
-            totSess += s;
-            totMoney += calcRowTotal(s, u, m, o).total;
-          });
-          const box = root.querySelector('#mp-grand-summary');
-          if (box) {
-            box.innerHTML = `<span>Tổng chung (${root.querySelectorAll('.mp-edit-row').length} đợt): <b>${totSess} buổi</b></span><span>Tổng dự thu / 1 HS: <b class="text-emerald-700">${global.Store.formatMoney(totMoney)}</b></span>`;
-          }
-        };
+          const saveBtn = root.querySelector('#mp-save-all');
+          if (saveBtn) saveBtn.textContent = isGlobal ? 'Lưu cấu hình chung' : `Lưu riêng nhóm ${scope}`;
 
-        root.querySelectorAll('.mp-edit-row').forEach((form) => {
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            root.querySelector('#mp-save-all')?.click();
+          root.querySelectorAll('[data-mp-scope]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              scope = btn.dataset.mpScope;
+              root.querySelector('#mp-root').innerHTML = renderBody();
+              bindScopeContent();
+            });
           });
-          const updatePreview = () => {
-            const sess = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
-            const unit = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
-            const mat = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
-            const oth = Number(form.querySelector('.mp-oth-inp')?.value) || 0;
-            const c = calcRowTotal(sess, unit, mat, oth);
-            const prev = form.querySelector('.mp-row-preview');
-            if (prev) {
-              prev.textContent = `Tổng: ${global.Store.formatMoney(c.total)} / HS`;
-              prev.title = c.sub;
+
+          const updateGrandSummary = () => {
+            let totSess = 0;
+            let totMoney = 0;
+            let activeCnt = 0;
+            const selector = isGlobal ? '.mp-edit-row' : '.mp-grp-row';
+            root.querySelectorAll(selector).forEach((form) => {
+              if (!isGlobal && !form.querySelector('.mp-grp-en')?.checked) return;
+              activeCnt++;
+              const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
+              const u = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
+              const m = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
+              const o = Number(form.querySelector('.mp-oth-inp')?.value) || 0;
+              totSess += s;
+              totMoney += calcRowTotal(s, u, m, o, grpUnit).total;
+            });
+            const box = root.querySelector('#mp-grand-summary');
+            if (box) {
+              const lbl = isGlobal ? `Tổng chung (${activeCnt} đợt)` : `Tổng nhóm ${scope} (${activeCnt} đợt đang bật)`;
+              box.innerHTML = `<span>${lbl}: <b>${totSess} buổi</b></span><span>Tổng dự thu / 1 HS: <b class="text-emerald-700">${global.Store.formatMoney(totMoney)}</b></span>`;
             }
-            updateGrandSummary();
           };
-          form.addEventListener('input', updatePreview);
-        });
-        updateGrandSummary();
 
-        root.querySelector('#mp-add-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (!global.Store.isAdmin()) return showToast('Chỉ tài khoản Giáo viên mới được sửa đợt nộp.', 'error');
-          const name = root.querySelector('#mp-new-name').value.trim();
-          const planned = Number(root.querySelector('#mp-new-sessions').value) || 0;
-          const unit = Number(root.querySelector('#mp-new-unit').value) || 0;
-          const mat = Number(root.querySelector('#mp-new-mat').value) || 0;
-          const oth = Number(root.querySelector('#mp-new-oth').value) || 0;
-          const othNote = root.querySelector('#mp-new-othnote').value.trim();
-          if (!name) return;
-          const c = calcRowTotal(planned, unit, mat, oth);
-          confirmModal({
-            title: `Thêm đợt nộp "${name}"?`,
-            message: `${c.sub} = ${c.text}.`,
-            confirmText: 'Thêm đợt',
-            onConfirm: () => {
-              global.Store.addPaymentPeriod(name, planned, unit, mat, oth, othNote);
-              showToast(`Đã thêm "${name}" (${planned} buổi)!`);
-              openManagePeriodsModal();
-            }
-          });
-        });
+          if (isGlobal) {
+            const updateAddPreview = () => {
+              const s = Number(root.querySelector('#mp-new-sessions')?.value) || 0;
+              const u = Number(root.querySelector('#mp-new-unit')?.value) || 0;
+              const m = Number(root.querySelector('#mp-new-mat')?.value) || 0;
+              const o = Number(root.querySelector('#mp-new-oth')?.value) || 0;
+              const c = calcRowTotal(s, u, m, o);
+              const el = root.querySelector('#mp-new-preview');
+              if (el) el.textContent = `Tự tính: ${c.sub} = ${c.text}`;
+            };
+            root.querySelector('#mp-add-form')?.addEventListener('input', updateAddPreview);
+            root.querySelector('#mp-add-form')?.addEventListener('submit', (e) => {
+              e.preventDefault();
+              if (!global.Store.isAdmin()) return showToast('Chỉ tài khoản Giáo viên mới được sửa đợt nộp.', 'error');
+              const name = root.querySelector('#mp-new-name').value.trim();
+              const planned = Number(root.querySelector('#mp-new-sessions').value) || 0;
+              const unit = Number(root.querySelector('#mp-new-unit').value) || 0;
+              const mat = Number(root.querySelector('#mp-new-mat').value) || 0;
+              const oth = Number(root.querySelector('#mp-new-oth').value) || 0;
+              const othNote = root.querySelector('#mp-new-othnote').value.trim();
+              if (!name) return;
+              const c = calcRowTotal(planned, unit, mat, oth);
+              confirmModal({
+                title: `Thêm đợt nộp "${name}"?`,
+                message: `${c.sub} = ${c.text}.`,
+                confirmText: 'Thêm đợt',
+                onConfirm: () => {
+                  global.Store.addPaymentPeriod(name, planned, unit, mat, oth, othNote);
+                  showToast(`Đã thêm "${name}" (${planned} buổi)!`);
+                  openManagePeriodsModal('all');
+                }
+              });
+            });
+            root.querySelectorAll('.mp-edit-row').forEach((form) => {
+              form.addEventListener('submit', (e) => { e.preventDefault(); root.querySelector('#mp-save-all')?.click(); });
+              form.addEventListener('input', () => {
+                const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
+                const u = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
+                const m = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
+                const o = Number(form.querySelector('.mp-oth-inp')?.value) || 0;
+                const c = calcRowTotal(s, u, m, o);
+                const prev = form.querySelector('.mp-row-preview');
+                if (prev) { prev.textContent = `Tổng: ${global.Store.formatMoney(c.total)} / HS`; prev.title = c.sub; }
+                updateGrandSummary();
+              });
+            });
+            root.querySelectorAll('[data-mp-del]').forEach((b) => b.addEventListener('click', () => {
+              const pid = b.dataset.mpDel;
+              const curName = b.dataset.cur;
+              confirmModal({
+                title: `Xóa đợt nộp "${curName}"?`,
+                message: 'Cột đợt nộp này sẽ bị xóa khỏi danh sách các đợt thu.',
+                confirmText: 'Xóa đợt',
+                danger: true,
+                onConfirm: () => {
+                  global.Store.deletePaymentPeriod(pid);
+                  showToast(`Đã xóa đợt "${curName}".`, 'info');
+                  openManagePeriodsModal('all');
+                }
+              });
+            }));
+          } else {
+            root.querySelectorAll('.mp-grp-row').forEach((form) => {
+              const refreshGrpRow = () => {
+                const en = !!form.querySelector('.mp-grp-en')?.checked;
+                form.querySelector('.mp-grp-fields')?.classList.toggle('hidden', !en);
+                form.className = `mp-grp-row p-3 rounded-xl border ${en ? 'border-emerald-200/80 bg-white' : 'border-slate-200 bg-slate-100/80 opacity-75'} space-y-2`;
+                const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
+                const u = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
+                const m = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
+                const o = Number(form.querySelector('.mp-oth-inp')?.value) || 0;
+                const c = calcRowTotal(s, u, m, o, grpUnit);
+                const prev = form.querySelector('.mp-row-preview');
+                if (prev) {
+                  prev.className = `mp-row-preview px-2.5 py-0.5 rounded-lg ${en ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-slate-200 text-slate-500'} text-[11px] font-bold tabular-nums`;
+                  prev.textContent = en ? `Tổng: ${global.Store.formatMoney(c.total)} / HS` : 'Đã tắt cho nhóm này';
+                }
+                updateGrandSummary();
+              };
+              form.addEventListener('input', refreshGrpRow);
+              form.addEventListener('change', refreshGrpRow);
+            });
+          }
+          updateGrandSummary();
+        };
+
+        root.querySelector('#mp-close')?.addEventListener('click', close);
         root.querySelector('#mp-save-all')?.addEventListener('click', () => {
           if (!global.Store.isAdmin()) return showToast('Chỉ tài khoản Giáo viên mới được sửa đợt nộp.', 'error');
-          const rows = Array.from(root.querySelectorAll('.mp-edit-row')).map((form) => {
-            const fd = new FormData(form);
-            return {
-              pid: form.dataset.pid,
-              patch: {
-                name: fd.get('name'),
+          if (scope === 'all') {
+            const rows = Array.from(root.querySelectorAll('.mp-edit-row')).map((form) => {
+              const fd = new FormData(form);
+              return {
+                pid: form.dataset.pid,
+                patch: {
+                  name: fd.get('name'),
+                  plannedSessions: Number(fd.get('plannedSessions')) || 0,
+                  pricePerSession: Number(fd.get('pricePerSession')) || 0,
+                  materialFeePerStudent: Number(fd.get('materialFeePerStudent')) || 0,
+                  otherFeePerStudent: Number(fd.get('otherFeePerStudent')) || 0,
+                  otherFeeNote: String(fd.get('otherFeeNote') || '').trim()
+                }
+              };
+            });
+            rows.forEach((r) => global.Store.updatePaymentPeriod(r.pid, r.patch));
+            showToast('Đã lưu cấu hình chung các đợt học phí!');
+          } else {
+            const overrides = {};
+            root.querySelectorAll('.mp-grp-row').forEach((form) => {
+              const fd = new FormData(form);
+              const enabled = !!form.querySelector('.mp-grp-en')?.checked;
+              overrides[form.dataset.pid] = {
+                disabled: !enabled,
+                customName: String(fd.get('customName') || '').trim(),
                 plannedSessions: Number(fd.get('plannedSessions')) || 0,
                 pricePerSession: Number(fd.get('pricePerSession')) || 0,
                 materialFeePerStudent: Number(fd.get('materialFeePerStudent')) || 0,
                 otherFeePerStudent: Number(fd.get('otherFeePerStudent')) || 0,
                 otherFeeNote: String(fd.get('otherFeeNote') || '').trim()
-              }
-            };
-          });
-          confirmModal({
-            title: 'Lưu thay đổi tất cả đợt nộp?',
-            message: `Cập nhật số buổi, đơn giá, tiền photo & phí khác cho ${rows.length} đợt nộp và tự tính lại cột HP dự thu đợt.`,
-            confirmText: 'Lưu tất cả',
-            onConfirm: () => {
-              rows.forEach((r) => global.Store.updatePaymentPeriod(r.pid, r.patch));
-              showToast('Đã lưu và cập nhật học phí & phí các đợt!');
-              close();
-            }
-          });
+              };
+            });
+            global.Store.setGroupPeriodOverrides(scope, overrides);
+            showToast(`Đã lưu các đợt học phí riêng cho nhóm ${scope}!`);
+          }
         });
-        root.querySelectorAll('[data-mp-del]').forEach((b) => b.addEventListener('click', () => {
-          const pid = b.dataset.mpDel;
-          const curName = b.dataset.cur;
-          confirmModal({
-            title: `Xóa đợt nộp "${curName}"?`,
-            message: 'Cột đợt nộp này sẽ bị xóa khỏi danh sách các đợt thu.',
-            confirmText: 'Xóa đợt',
-            danger: true,
-            onConfirm: () => {
-              global.Store.deletePaymentPeriod(pid);
-              showToast(`Đã xóa đợt "${curName}".`, 'info');
-              openManagePeriodsModal();
-            }
-          });
-        }));
+        bindScopeContent();
       }
     });
   }
@@ -6189,15 +6318,18 @@
               <div class="space-y-1.5">
                 ${groupPeriods.map((p) => {
                   const gCfg = global.Store.getGroupPeriodConfig(st.groupCode, p);
+                  const pay = global.Store.getStudentPayment(st, p.id);
+                  const paidAmt = Number(pay.amount) || 0;
                   const val = curCpf[p.id] !== undefined && curCpf[p.id] !== null && curCpf[p.id] !== '' ? curCpf[p.id] : '';
                   return `
-                    <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
+                    <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
                       <div class="min-w-0 flex-1">
                         <div class="text-xs font-bold text-slate-800 truncate">${esc(gCfg.name)}</div>
-                        <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)}</div>
+                        <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)} · ${paidAmt > 0 ? `<b class="text-emerald-700">Đã nộp: ${global.Store.formatMoney(paidAmt)}</b>` : 'Chưa nộp'}</div>
                       </div>
                       <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
-                        class="sfc-cpf-inp w-[118px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
+                        class="sfc-cpf-inp w-[112px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
+                      ${paidAmt > 0 && paidAmt !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${paidAmt}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp">=Đã nộp</button>` : ''}
                       <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
                       <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
                     </div>
@@ -6308,6 +6440,10 @@
           const hidden = wrap.classList.toggle('hidden');
           e.currentTarget.textContent = hidden ? '+ Thêm ưu đãi / giảm học phí (tùy chọn)' : '▾ Ẩn ưu đãi / giảm học phí';
         });
+        root.querySelectorAll('[data-cpf-paid]').forEach((b) => b.addEventListener('click', () => {
+          const inp = root.querySelector(`.sfc-cpf-inp[data-cpf-pid="${b.dataset.cpfPaid}"]`);
+          if (inp) { inp.value = b.dataset.paidVal; update(); }
+        }));
         root.querySelectorAll('[data-cpf-zero]').forEach((b) => b.addEventListener('click', () => {
           const inp = root.querySelector(`.sfc-cpf-inp[data-cpf-pid="${b.dataset.cpfZero}"]`);
           if (inp) { inp.value = '0'; update(); }
