@@ -566,19 +566,37 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   border-bottom: 1px solid #285280;
   color: #ffffff;
 }
-/* Đầu thẻ HS ở tab Tất cả HS: dùng đúng màu đỏ hoa hồng dịu của khối Cần chú ý (.card-head-rose) để tách hẳn khỏi khung tìm kiếm xanh ngọc */
+/* Đầu thẻ HS ở tab Tất cả HS: phân 3 màu dịu theo trạng thái (Đủ HP: Xanh lam đá · Thiếu HP: Đỏ hoa hồng · Đã nghỉ: Xám đá) */
 .gsp-stu-head {
-  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
-  border-bottom: 1px solid #8a1f3e;
+  background: linear-gradient(90deg, #355d87 0%, #4a76a3 55%, #638fb8 100%);
+  border-bottom: 1px solid #2d5075;
   color: #ffffff;
 }
+.gsp-stu-head.is-owing {
+  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
+  border-bottom-color: #8a1f3e;
+}
+.gsp-stu-head.is-dropped {
+  background: linear-gradient(90deg, #5b6b7f 0%, #728397 55%, #8b9bb0 100%);
+  border-bottom-color: #4b596b;
+}
 [data-theme="bank"] .gsp-stu-head {
+  background: linear-gradient(90deg, #e0ecf8 0%, #eef5fc 100%);
+  border-bottom-color: #bfdbfe;
+  color: #1e3a5f;
+}
+[data-theme="bank"] .gsp-stu-head.is-owing {
   background: linear-gradient(90deg, #ffe4e6 0%, #fff1f2 100%);
   border-bottom-color: #fecdd3;
   color: #881337;
 }
-[data-theme="bank"] .gsp-stu-head .text-white { color: #881337 !important; }
-[data-theme="bank"] .gsp-stu-head .text-rose-100 { color: #9f1239 !important; }
+[data-theme="bank"] .gsp-stu-head.is-dropped {
+  background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 100%);
+  border-bottom-color: #cbd5e1;
+  color: #334155;
+}
+[data-theme="bank"] .gsp-stu-head .text-white { color: inherit !important; }
+[data-theme="bank"] .gsp-stu-head .gsp-code-txt { color: #475569 !important; }
 [data-theme="twilight"] .stu-card-head {
   background: linear-gradient(90deg, #173585 0%, #1d4ed8 55%, #3b82f6 100%);
   border-bottom-color: #60a5fa;
