@@ -1020,10 +1020,18 @@
           ? 'background:linear-gradient(90deg,#d97706,#f59e0b);'
           : '';
       const barCls = (isUrgent || isNear) ? '' : 'theme-accent-bar';
+      const billBadge = prep.hasPlanned
+        ? (prep.billingOpen === false
+          ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9px] font-bold shrink-0">Chưa thu HP</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold shrink-0">Đang thu</span>`)
+        : '';
       return `
         <div class="${extraWrapCls} pt-0.5">
-          <div class="flex items-center justify-between gap-2 text-[11px]" style="max-width:${maxW}">
-            <span class="truncate ${textCls}">${esc(prep.periodText)}</span>
+          <div class="flex items-center justify-between gap-1.5 text-[11px]" style="max-width:${maxW}">
+            <span class="inline-flex items-center gap-1 min-w-0">
+              <span class="truncate ${textCls}">${esc(prep.periodText)}</span>
+              ${billBadge}
+            </span>
             ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${pctCls}">${pct}%</span>` : ''}
           </div>
           ${prep.hasPlanned ? `<div class="mt-1 h-1.5 rounded-full bg-slate-200/80 overflow-hidden" style="max-width:${maxW}"><div class="h-full rounded-full ${barCls}" style="width:${pct}%;${barStyle}"></div></div>` : ''}
@@ -1093,6 +1101,7 @@
           : (gSessions.length > 0 ? `Đã dạy ${gSessions.length}b` : ''),
         periodPct: pct,
         hasPlanned: !!(curP && curP.plannedSessions > 0),
+        billingOpen: curP ? (curP.billingOpen !== false) : true,
         lastTopic: lastTopicSess ? `B${lastTopicSess.sessionNumber}: ${lastTopicSess.lessonTopic}` : ''
       };
     };
@@ -1689,10 +1698,15 @@
                       </button>
                     </td>
                     <td class="py-2.5 px-2 text-center font-bold text-slate-800">${row.activeCount} <span class="font-medium text-slate-400">HS</span></td>
-                    <td class="py-2.5 px-3 min-w-[160px]">
-                      <div class="flex items-center justify-between text-[11px] mb-1">
-                        <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}</b> buổi</span>
-                        ${row.periodPlanned > 0 ? `<span class="font-bold ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ buổi'}</span>` : ''}
+                    <td class="py-2.5 px-3 min-w-[190px]">
+                      <div class="flex items-center justify-between gap-1.5 text-[11px] mb-1">
+                        <span class="inline-flex items-center gap-1.5 min-w-0">
+                          <span class="font-semibold text-slate-600 truncate">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}</b> buổi</span>
+                          ${row.periodPlanned > 0 ? (row.periodBillingOpen === false
+                            ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9px] font-bold shrink-0">Chưa thu HP</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold shrink-0">Đang thu</span>`) : ''}
+                        </span>
+                        ${row.periodPlanned > 0 ? `<span class="font-bold shrink-0 ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ buổi'}</span>` : ''}
                       </div>
                       <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                         <div class="h-full rounded-full ${row.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${row.periodPct}%"></div>
@@ -1730,9 +1744,14 @@
                   <div class="text-[11px] text-slate-600 font-medium leading-snug">${esc(row.group.scheduleLabel || 'Chưa đặt lịch cố định')}</div>
                   <div class="grid grid-cols-12 gap-2.5 items-center pt-1.5 border-t border-slate-200">
                     <div class="col-span-7">
-                      <div class="flex items-center justify-between text-[11px] mb-1">
-                        <span class="font-semibold text-slate-600">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
-                        ${row.periodPlanned > 0 ? `<span class="font-bold ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ'}</span>` : ''}
+                      <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+                        <span class="inline-flex items-center gap-1 min-w-0">
+                          <span class="font-semibold text-slate-600 truncate">${esc(row.periodName || 'Tổng')}: <b>${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b></span>
+                          ${row.periodPlanned > 0 ? (row.periodBillingOpen === false
+                            ? `<span class="px-1 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9px] font-bold shrink-0">Chưa thu</span>`
+                            : `<span class="px-1 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold shrink-0">Đang thu</span>`) : ''}
+                        </span>
+                        ${row.periodPlanned > 0 ? `<span class="font-bold shrink-0 ${row.periodRemaining <= 2 ? 'text-amber-700' : 'text-slate-500'}">${row.periodRemaining > 0 ? `Còn ${row.periodRemaining}b` : 'Đủ'}</span>` : ''}
                       </div>
                       <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden">
                         <div class="h-full rounded-full ${row.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${row.periodPct}%"></div>

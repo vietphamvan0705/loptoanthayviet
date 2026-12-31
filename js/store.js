@@ -1431,6 +1431,7 @@
         return {
           id: p.id,
           name: cfg.name,
+          billingOpen: cfg.billingOpen,
           plannedSessions: planned,
           expectedPerStudent: cfg.expectedPerStudent,
           taughtSessions: taught,
@@ -3158,6 +3159,7 @@
           activeCount,
           totalSessions,
           periodName: curPeriod ? curPeriod.name : '',
+          periodBillingOpen: curPeriod ? (curPeriod.billingOpen !== false) : true,
           periodTaught: curPeriod ? curPeriod.taughtSessions : totalSessions,
           periodPlanned: curPeriod ? curPeriod.plannedSessions : 0,
           periodRemaining: curPeriod ? curPeriod.remainingSessions : 0,
