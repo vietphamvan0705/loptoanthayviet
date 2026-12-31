@@ -2499,6 +2499,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><span class="text-slate-400">Lớp:</span> <b>${esc(st.schoolClass || '—')}</b></div>
               <div><span class="text-slate-400">Trường:</span> <b>${esc(st.school || '—')}</b></div>
+              <div><span class="text-slate-400">Ngày sinh:</span> <b>${esc(st.birthday || st.dob || '—')}</b></div>
+              ${st.rejoinDate ? `<div><span class="text-slate-400">Học lại từ:</span> <b class="text-emerald-700">${esc(st.rejoinDate)}</b></div>` : `<div><span class="text-slate-400">Ngày nhập học:</span> <b>${esc(st.startDate || '—')}</b></div>`}
               <div class="sm:col-span-2"><span class="text-slate-400">Địa chỉ:</span> <b>${esc(st.address || '—')}</b></div>
               <div><span class="text-slate-400">Zalo Học sinh:</span> ${st.studentPhone ? phoneButtons(st.studentPhone) : '<span class="text-slate-400">—</span>'}</div>
               <div><span class="text-slate-400">Bố (${esc(st.fatherName || '—')}):</span> ${st.fatherPhone ? phoneButtons(st.fatherPhone) : '<span class="text-slate-400">—</span>'}</div>
