@@ -6319,25 +6319,31 @@
                 <span class="text-[10px] text-violet-700 font-semibold">Để trống = tự tính theo nhóm</span>
               </div>
               <div class="space-y-1.5">
-                ${groupPeriods.map((p) => {
-                  const gCfg = global.Store.getGroupPeriodConfig(st.groupCode, p);
-                  const pay = global.Store.getStudentPayment(st, p.id);
-                  const paidAmt = Number(pay.amount) || 0;
-                  const val = curCpf[p.id] !== undefined && curCpf[p.id] !== null && curCpf[p.id] !== '' ? curCpf[p.id] : '';
-                  return `
-                    <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
-                      <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-slate-800 truncate">${esc(gCfg.name)}</div>
-                        <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)} · ${paidAmt > 0 ? `<b class="text-emerald-700">Đã nộp: ${global.Store.formatMoney(paidAmt)}</b>` : 'Chưa nộp'}</div>
+                ${(() => {
+                  const stBreak = global.Store.getStudentPeriodBreakdown(st) || [];
+                  return groupPeriods.map((p) => {
+                    const gCfg = global.Store.getGroupPeriodConfig(st.groupCode, p);
+                    const pb = stBreak.find((x) => x.id === p.id);
+                    const pay = global.Store.getStudentPayment(st, p.id);
+                    const paidAmt = Number(pay.amount) || 0;
+                    const creditAmt = pb ? (Number(pb.creditFromPrior) || 0) : 0;
+                    const settleVal = paidAmt + creditAmt;
+                    const val = curCpf[p.id] !== undefined && curCpf[p.id] !== null && curCpf[p.id] !== '' ? curCpf[p.id] : '';
+                    return `
+                      <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-bold text-slate-800 truncate">${esc(gCfg.name)}</div>
+                          <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)} · ${paidAmt > 0 ? `<b class="text-emerald-700">Đã nộp: ${global.Store.formatMoney(paidAmt)}</b>` : 'Chưa nộp'}${creditAmt > 0 ? ` <b class="text-teal-700">(+ bù ${global.Store.formatMoney(creditAmt)})</b>` : ''}</div>
+                        </div>
+                        <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
+                          class="sfc-cpf-inp w-[112px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
+                        ${settleVal > 0 && settleVal !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${settleVal}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp${creditAmt > 0 ? ' + tiền bù đợt trước' : ''}">=Đã nộp</button>` : ''}
+                        <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
+                        <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
                       </div>
-                      <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
-                        class="sfc-cpf-inp w-[112px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
-                      ${paidAmt > 0 && paidAmt !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${paidAmt}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp">=Đã nộp</button>` : ''}
-                      <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
-                      <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
-                    </div>
-                  `;
-                }).join('')}
+                    `;
+                  }).join('');
+                })()}
               </div>
             </div>
           ` : ''}
@@ -9757,8 +9763,11 @@
                   const sc = global.Store.getStudentPeriodConfig(s, p);
                   return !pay.exempt && !sc.missedWholePeriod && sc.remainingInPeriod > 0;
                 }) || gPeriods[gPeriods.length - 1] || allPeriods[0]);
-            const targetPayAmt = targetP ? (Number(global.Store.getStudentPayment(s, targetP.id).amount) || 0) : 0;
-            const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetPayAmt > 0;
+            const targetPb = targetP ? (global.Store.getStudentPeriodBreakdown(s) || []).find((x) => x.id === targetP.id) : null;
+            const targetPayAmt = targetPb ? (Number(targetPb.paidInPeriod) || 0) : (targetP ? (Number(global.Store.getStudentPayment(s, targetP.id).amount) || 0) : 0);
+            const targetCreditAmt = targetPb ? (Number(targetPb.creditFromPrior) || 0) : 0;
+            const targetSettleAmt = targetPayAmt + targetCreditAmt;
+            const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetSettleAmt > 0;
             return `
               <div class="list-card overflow-hidden status-bar-owing text-xs">
                 <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
@@ -9773,7 +9782,7 @@
                     ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}Đã học ${shownAttended}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(shownPaid)}</b>${shownCredit > 0 ? ` <span class="text-teal-700 font-semibold">(+ bù ${global.Store.formatMoney(shownCredit)})</span>` : ''}
                   </div>
                   <div class="grid ${canSettlePeriod ? 'grid-cols-3 sm:w-[292px]' : targetP ? 'grid-cols-2 sm:w-[196px]' : 'grid-cols-1 sm:w-[120px]'} gap-1.5 w-full shrink-0">
-                    ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" class="h-8 px-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate" title="Chốt đủ đợt bằng đúng số tiền đã nộp (giữ nguyên doanh thu)">✓ Chốt đủ đợt</button>` : ''}
+                    ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" data-ad-credit="${targetCreditAmt}" class="h-8 px-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate" title="Chốt đủ đợt bằng đúng số tiền đã nộp${targetCreditAmt > 0 ? ' + tiền bù đợt trước' : ''} (giữ nguyên doanh thu)">✓ Chốt đủ đợt</button>` : ''}
                     ${targetP ? `<button type="button" data-ad-pay="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" class="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Thu tiền</button>` : ''}
                     <button type="button" data-ad-qr="${esc(s.id)}" data-ad-pid="${esc(targetP ? targetP.id : '')}" class="h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Zalo / QR</button>
                   </div>
@@ -9787,18 +9796,23 @@
             const sid = b.dataset.adSettle;
             const pid = b.dataset.adPid;
             const paidAmt = Number(b.dataset.adPaid) || 0;
+            const creditAmt = Number(b.dataset.adCredit) || 0;
+            const settleAmt = paidAmt + creditAmt;
             const st = (global.Store.data.students || []).find((x) => x.id === sid);
             const pObj = allPeriods.find((x) => x.id === pid);
             if (!st || !pObj) return;
             const pName = global.Store.getGroupPeriodName(st.groupCode, pObj);
+            const detailAmt = creditAmt > 0
+              ? `${global.Store.formatMoney(settleAmt)} (gồm ${global.Store.formatMoney(paidAmt)} đã nộp + ${global.Store.formatMoney(creditAmt)} bù thừa đợt trước)`
+              : global.Store.formatMoney(settleAmt);
             confirmModal({
               title: `Chốt đủ ${pName} — ${st.fullName}?`,
-              message: `Đặt mức cần thu ${pName} đúng bằng số tiền đã nộp (${global.Store.formatMoney(paidAmt)}).\n→ Học sinh sẽ chuyển sang "Đã nộp đủ" và doanh thu giữ nguyên ${global.Store.formatMoney(paidAmt)} (không cộng thêm).`,
+              message: `Đặt mức cần thu ${pName} đúng bằng ${detailAmt}.\n→ Học sinh sẽ chuyển sang "Đã nộp đủ" và doanh thu giữ nguyên (không cộng thêm).`,
               confirmText: '✓ Chốt đủ đợt',
               onConfirm: () => {
-                const nextCpf = { ...((st.customPeriodFees && typeof st.customPeriodFees === 'object') ? st.customPeriodFees : {}), [pid]: paidAmt };
+                const nextCpf = { ...((st.customPeriodFees && typeof st.customPeriodFees === 'object') ? st.customPeriodFees : {}), [pid]: settleAmt };
                 global.Store.updateStudent(st.id, { customPeriodFees: nextCpf });
-                showToast(`Đã chốt đủ ${pName} cho ${st.fullName} (${global.Store.formatMoney(paidAmt)})!`);
+                showToast(`Đã chốt đủ ${pName} cho ${st.fullName} (${global.Store.formatMoney(settleAmt)})!`);
                 renderList();
               }
             });
