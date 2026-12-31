@@ -545,10 +545,11 @@
                             <button data-action="quick-note" data-id="${esc(s.id)}" class="${s.note ? 'px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-semibold max-w-[160px] truncate' : 'px-1 py-0.5 rounded text-zinc-300 hover:text-amber-600 hover:bg-amber-50 text-[10px] font-semibold'}" title="${s.note ? esc(s.note) + ' (bấm để sửa nhanh)' : 'Thêm ghi chú nhanh'}">${s.note ? `📝 ${esc(s.note)}` : '📝'}</button>
                             ${absences.length > 0 ? `<button data-action="view-absences" data-id="${esc(s.id)}" class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md hover:bg-rose-100">Vắng ${absences.length}b</button>` : ''}
                           </div>
-                          <div class="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                          <div class="text-xs text-zinc-400 mt-0.5 tabular-nums flex flex-wrap items-center gap-1.5">
                             <button data-action="config-student-fee" data-id="${esc(s.id)}" class="hover:text-zinc-700 hover:underline">
                               Từ ${esc(sum.startDate)} · ${sum.attendedSessions} buổi
                             </button>
+                            ${s.rejoinDate ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Học lại: ${esc(s.rejoinDate)}</span>` : ''}
                           </div>
                         </div>
                       </div>
@@ -618,6 +619,7 @@
                         ${idx + 1}. ${esc(s.fullName)}
                       </button>
                       ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/25 text-white text-[10px] font-bold shrink-0">${esc(s.schoolClass)}</span>` : ''}
+                      ${s.rejoinDate ? `<span class="px-1.5 py-0.5 rounded bg-emerald-400/25 border border-emerald-200/40 text-emerald-100 text-[10px] font-bold shrink-0">Học lại: ${esc(s.rejoinDate)}</span>` : ''}
                       ${renderPriorityBadge(s.priorityTag)}
                       ${renderCustomFeeBadge(s)}
                     </div>
@@ -2544,7 +2546,176 @@
     });
   }
 
-  // ===== POPUP THÊM HỌC SINH MỚI (GỌN 4 Ô + MỞ RỘNG THÔNG TIN CÁ NHÂN NẾU CẦN) =====
+  // ===== POPUP CHO HỌC SINH ĐÃ NGHỈ ĐI HỌC LẠI (CÓ NGÀY/THÁNG/NĂM NHẬP HỌC LẠI) =====
+  function openRejoinStudentModal(studentId, defaultGroupCode, optionalPatch, onDone) {
+    const st = (global.Store.data.students || []).find((s) => s.id === studentId);
+    if (!st) return;
+    const groups = global.Store.data.groups || [];
+    const targetGrpDefault = defaultGroupCode || st.groupCode;
+    const totalPaid = global.Store.getStudentTotalPaid(st);
+
+    openModal({
+      title: `Cho học sinh đi học lại`,
+      size: 'sm',
+      bodyHtml: `
+        <form id="rejoin-form" class="space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-emerald-950">${esc(st.fullName)}</span>
+              <span class="text-[11px] font-mono text-emerald-700 bg-white px-2 py-0.5 rounded-lg border border-emerald-200">${esc(st.studentCode)}</span>
+            </div>
+            <div class="text-xs text-emerald-800">
+              Nhóm cũ: <b>${esc(st.groupCode)}</b>${st.schoolClass ? ` · Lớp ${esc(st.schoolClass)}` : ''}${st.dropDate ? ` · Đã nghỉ từ <b>${esc(st.dropDate)}</b>` : ''}
+            </div>
+            <div class="text-xs text-emerald-800">
+              Học phí đã nộp trước đây: <b>${global.Store.formatMoney(totalPaid)}</b> (được giữ nguyên 100%)
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày tháng năm nhập học lại *</label>
+            <input name="rejoinDateIso" type="date" required value="${esc(isoToday(0))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm font-bold text-slate-800" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nhóm nhập học lại</label>
+            <select name="targetGroupCode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm font-bold text-slate-800 bg-white">
+              ${groups.map((g) => `<option value="${esc(g.code)}" ${g.code === targetGrpDefault ? 'selected' : ''}>Nhóm ${esc(g.code)} — ${esc(g.name || '')}</option>`).join('')}
+            </select>
+          </div>
+
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Hệ thống sẽ khôi phục đúng mã <b>${esc(st.studentCode)}</b>, lưu ngày nhập học lại và tự động <b>không tính buổi/học phí</b> cho khoảng thời gian em đã nghỉ trước đó.
+          </p>
+        </form>
+      `,
+      footerHtml: `
+        <button type="button" id="rj-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Hủy</button>
+        <button type="button" id="rj-confirm" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Xác nhận cho đi học lại</button>
+      `,
+      onMount: (root, close) => {
+        root.querySelector('#rj-cancel')?.addEventListener('click', close);
+        root.querySelector('#rj-confirm')?.addEventListener('click', () => {
+          const fd = new FormData(root.querySelector('#rejoin-form'));
+          const iso = String(fd.get('rejoinDateIso') || '').trim() || isoToday(0);
+          const rejoinDate = isoToVN(iso);
+          const targetGroupCode = String(fd.get('targetGroupCode') || '').trim() || st.groupCode;
+          global.Store.restoreActive(st.id, {
+            rejoinDate,
+            targetGroupCode,
+            patch: optionalPatch || {}
+          });
+          close();
+          showToast(`Đã cho "${st.fullName}" đi học lại nhóm ${targetGroupCode} từ ngày ${rejoinDate}!`);
+          if (typeof onDone === 'function') onDone();
+        });
+      }
+    });
+  }
+
+  // ===== DỰNG KHỐI CẢNH BÁO TRÙNG HỌC SINH (DÙNG CHUNG CHO POPUP THÊM & FORM NHANH) =====
+  function buildDuplicateCardsHtml(matches, targetGroupCode, defaultDateIso) {
+    const todayIso = defaultDateIso || isoToday(0);
+    return matches.map((m) => {
+      const s = m.student;
+      const phone = s.fatherPhone || s.motherPhone || s.studentPhone || s.phone1 || s.phone2 || '';
+      const isDropped = m.isDropped;
+      const reasonStr = (m.reasons || []).join(' · ');
+      return `
+        <div class="p-2.5 rounded-xl border ${isDropped ? 'bg-amber-50/90 border-amber-300' : 'bg-rose-50/85 border-rose-200'} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-xs text-slate-900">${esc(s.fullName)}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${esc(s.studentCode)}</span>
+                ${isDropped
+                  ? `<span class="px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 text-[10px] font-bold">Đã nghỉ${s.dropDate ? ` (${esc(s.dropDate)})` : ''}</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-rose-200/80 text-rose-900 text-[10px] font-bold">Đang học</span>`}
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">
+                Nhóm <b>${esc(s.groupCode)}</b>${s.schoolClass ? ` · Lớp ${esc(s.schoolClass)}` : ''}${phone ? ` · SĐT: <b>${esc(phone)}</b>` : ''}
+              </div>
+              <div class="text-[11px] font-bold ${isDropped ? 'text-amber-800' : 'text-rose-700'} mt-0.5">
+                ⚠ ${esc(reasonStr)}
+              </div>
+            </div>
+            ${!isDropped ? `
+              <button type="button" data-dup-view="${esc(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-rose-300 text-rose-700 text-[11px] font-bold shrink-0">
+                Xem hồ sơ
+              </button>
+            ` : ''}
+          </div>
+          ${isDropped ? `
+            <div class="pt-2 border-t border-amber-200/80 flex flex-wrap items-center gap-2">
+              <label class="text-[11px] font-bold text-amber-900 shrink-0">Ngày học lại:</label>
+              <input type="date" data-dup-date="${esc(s.id)}" value="${esc(todayIso)}" class="px-2 py-1 rounded-lg border border-amber-300 bg-white text-xs font-bold text-slate-800" />
+              <button type="button" data-dup-rejoin="${esc(s.id)}" class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm">
+                ✓ Cho đi học lại (${esc(targetGroupCode)})
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== POPUP CẢNH BÁO TRÙNG KHI BẤM THÊM NHANH HOẶC XÁC NHẬN LƯU =====
+  function openDuplicateWarningModal({ matches, groupCode, pendingStudent, defaultDateIso, onForceAdd, onRejoined }) {
+    const hasDropped = matches.some((m) => m.isDropped);
+    openModal({
+      title: `Cảnh báo: Phát hiện ${matches.length} HS có khả năng trùng`,
+      size: 'md',
+      bodyHtml: `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            Bạn đang thêm <b>${esc(pendingStudent.fullName)}</b> vào nhóm <b>${esc(groupCode)}</b>.
+            ${hasDropped
+              ? 'Hệ thống tìm thấy HS cũ <b>đã nghỉ học</b> trùng khớp — thầy có thể chọn ngày và bấm <b>Cho đi học lại</b> ngay bên dưới để giữ nguyên mã HS &amp; lịch sử học phí.'
+              : 'Hệ thống tìm thấy HS <b>đang học</b> có khả năng trùng — thầy kiểm tra lại tránh tạo 2 hồ sơ trùng nhau.'}
+          </div>
+          <div id="dup-warn-list" class="space-y-2 max-h-[50vh] overflow-y-auto pr-0.5">
+            ${buildDuplicateCardsHtml(matches, groupCode, defaultDateIso)}
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" id="dw-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Quay lại</button>
+        <button type="button" id="dw-force" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Vẫn thêm mới (khác người)</button>
+      `,
+      onMount: (root, close) => {
+        root.querySelector('#dw-cancel')?.addEventListener('click', close);
+        root.querySelector('#dw-force')?.addEventListener('click', () => {
+          close();
+          if (typeof onForceAdd === 'function') onForceAdd();
+        });
+        root.querySelectorAll('[data-dup-view]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-dup-view');
+            close();
+            openStudentDetailModal(sid, 'summary');
+          });
+        });
+        root.querySelectorAll('[data-dup-rejoin]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-dup-rejoin');
+            const dateInput = root.querySelector(`[data-dup-date="${sid}"]`);
+            const rejoinIso = dateInput ? dateInput.value : (defaultDateIso || isoToday(0));
+            const rejoinDate = isoToVN(rejoinIso || isoToday(0));
+            const st = global.Store.restoreActive(sid, {
+              rejoinDate,
+              targetGroupCode: groupCode,
+              patch: pendingStudent || {}
+            });
+            close();
+            if (st) showToast(`Đã cho "${st.fullName}" đi học lại nhóm ${groupCode} từ ngày ${rejoinDate}!`);
+            if (typeof onRejoined === 'function') onRejoined(st);
+          });
+        });
+      }
+    });
+  }
+
+  // ===== POPUP THÊM HỌC SINH MỚI (GỌN 4 Ô + CẢNH BÁO TRÙNG THỜI GIAN THỰC + MỞ RỘNG THÔNG TIN CÁ NHÂN) =====
   function openAddStudentModal(groupCode) {
     openModal({
       title: `Thêm học sinh vào nhóm ${groupCode}`,
@@ -2552,11 +2723,13 @@
       bodyHtml: `
         <form id="as-form" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Họ tên học sinh *</label><input name="fullName" required autofocus class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" /></div>
-            <div><label class="block text-xs font-bold text-slate-700 mb-1">Lớp trường</label><input name="schoolClass" placeholder="10A5..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu học</label><input name="startDateIso" type="date" value="${esc(isoToday(0))}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">SĐT / Zalo phụ huynh</label><input name="phone1" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Họ tên học sinh *</label><input name="fullName" required autofocus class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Lớp trường</label><input name="schoolClass" placeholder="10A5..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu học</label><input name="startDateIso" type="date" value="${esc(isoToday(0))}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-bold" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">SĐT / Zalo phụ huynh</label><input name="phone1" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm" /></div>
           </div>
+
+          <div id="as-dup-box" class="hidden space-y-2"></div>
 
           <button type="button" id="as-toggle-more" class="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1">
             + Nhập thêm thông tin cá nhân (tùy chọn)
@@ -2578,6 +2751,64 @@
       `,
       footerHtml: `<button type="button" id="as-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="as-save" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Thêm học sinh</button>`,
       onMount: (root, close) => {
+        const form = root.querySelector('#as-form');
+        const dupBox = root.querySelector('#as-dup-box');
+        let liveTimer = null;
+
+        const getFormPayload = () => {
+          const fd = new FormData(form);
+          const p = Object.fromEntries(fd.entries());
+          p.groupCode = groupCode;
+          return p;
+        };
+
+        const refreshLiveDuplicates = () => {
+          const p = getFormPayload();
+          const matches = global.Store.findPossibleDuplicateStudents(p);
+          if (!matches.length) {
+            dupBox.classList.add('hidden');
+            dupBox.innerHTML = '';
+            return;
+          }
+          dupBox.classList.remove('hidden');
+          dupBox.innerHTML = `
+            <div class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+              <span>⚠ Phát hiện ${matches.length} HS cũ có khả năng trùng — kiểm tra trước khi thêm mới:</span>
+            </div>
+            ${buildDuplicateCardsHtml(matches, groupCode, p.startDateIso || isoToday(0))}
+          `;
+          dupBox.querySelectorAll('[data-dup-view]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-dup-view');
+              close();
+              openStudentDetailModal(sid, 'summary');
+            });
+          });
+          dupBox.querySelectorAll('[data-dup-rejoin]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-dup-rejoin');
+              const dateInput = dupBox.querySelector(`[data-dup-date="${sid}"]`);
+              const rejoinIso = dateInput ? dateInput.value : (p.startDateIso || isoToday(0));
+              const rejoinDate = isoToVN(rejoinIso || isoToday(0));
+              const curPatch = getFormPayload();
+              const st = global.Store.restoreActive(sid, {
+                rejoinDate,
+                targetGroupCode: groupCode,
+                patch: curPatch
+              });
+              close();
+              if (st) showToast(`Đã cho "${st.fullName}" đi học lại nhóm ${groupCode} từ ngày ${rejoinDate}!`);
+            });
+          });
+        };
+
+        ['fullName', 'phone1', 'fatherPhone', 'motherPhone', 'studentPhone', 'guardianPhone'].forEach((fname) => {
+          form.querySelector(`[name="${fname}"]`)?.addEventListener('input', () => {
+            clearTimeout(liveTimer);
+            liveTimer = setTimeout(refreshLiveDuplicates, 140);
+          });
+        });
+
         root.querySelector('#as-toggle-more')?.addEventListener('click', (e) => {
           const box = root.querySelector('#as-more');
           const hidden = box.classList.toggle('hidden');
@@ -2585,12 +2816,28 @@
         });
         root.querySelector('#as-cancel')?.addEventListener('click', close);
         root.querySelector('#as-save')?.addEventListener('click', () => {
-          const fd = new FormData(root.querySelector('#as-form'));
-          const p = Object.fromEntries(fd.entries());
+          const p = getFormPayload();
           if (!String(p.fullName || '').trim()) return showToast('Vui lòng nhập họ tên.', 'error');
-          p.groupCode = groupCode;
-          p.startDate = isoToVN(p.startDateIso || isoToday(0));
+          const startDateIso = p.startDateIso || isoToday(0);
+          p.startDate = isoToVN(startDateIso);
           delete p.startDateIso;
+
+          const matches = global.Store.findPossibleDuplicateStudents(p);
+          if (matches.length > 0) {
+            close();
+            openDuplicateWarningModal({
+              matches,
+              groupCode,
+              pendingStudent: p,
+              defaultDateIso: startDateIso,
+              onForceAdd: () => {
+                global.Store.addStudent(p);
+                showToast(`Đã thêm "${p.fullName.trim()}" vào nhóm ${groupCode}!`);
+              }
+            });
+            return;
+          }
+
           confirmModal({
             title: 'Xác nhận thêm học sinh mới?',
             message: `Thêm "${p.fullName.trim()}" vào nhóm ${groupCode} (bắt đầu từ ${p.startDate}).`,
@@ -11881,6 +12128,8 @@
     openManageTimeSlotsModal,
     openStudentDetailModal,
     openAddStudentModal,
+    openRejoinStudentModal,
+    openDuplicateWarningModal,
     openAttendanceModal,
     openAbsenceHistoryModal,
     openBatchRemindModal,

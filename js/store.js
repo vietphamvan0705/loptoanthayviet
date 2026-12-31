@@ -702,6 +702,18 @@
       return next;
     },
 
+    // Kiểm tra 1 ngày buổi học có nằm trong khoảng thời gian HS đã tạm nghỉ trước khi nhập học lại hay không
+    isDateInPauseRanges(student, dt) {
+      if (!dt || !student || !Array.isArray(student.pauseRanges) || student.pauseRanges.length === 0) return false;
+      return student.pauseRanges.some((rg) => {
+        if (!rg) return false;
+        const fDt = parseVNDate(rg.from);
+        const tDt = parseVNDate(rg.to);
+        if (!fDt || !tDt) return false;
+        return dt >= fDt && dt < tDt;
+      });
+    },
+
     // ===== TÍNH SỐ BUỔI HỌC & TIỀN HỌC CỦA TỪNG HỌC SINH =====
     getStudentTuitionSummary(student) {
       const grp = this.getGroup(student.groupCode);
@@ -720,6 +732,7 @@
         const bDt = parseVNDate(b.dateStr);
         if (bDt && startDt && bDt < startDt) return;
         if (bDt && dropDt && bDt > dropDt) return;
+        if (bDt && this.isDateInPauseRanges(student, bDt)) return;
         inRangeSessions++;
         const stAtt = b.attendance && b.attendance[student.id];
         if (stAtt === 'absent') absentCount++;
@@ -1286,6 +1299,7 @@
           const bDt = parseVNDate(b.dateStr);
           if (bDt && startDt && bDt < startDt) return;
           if (bDt && dropDt && bDt > dropDt) return;
+          if (bDt && this.isDateInPauseRanges(student, bDt)) return;
           inRange++;
           const stAtt = b.attendance && b.attendance[student.id];
           if (stAtt === 'absent') {
@@ -1518,6 +1532,7 @@
         // 1. Chỉ tính HS đã nhập học và chưa nghỉ ở ngày dạy buổi đó
         if (sDt && startDt && sDt < startDt) return;
         if (sDt && dropDt && sDt > dropDt) return;
+        if (sDt && this.isDateInPauseRanges(st, sDt)) return;
 
         // 2. Bỏ qua HS miễn học phí (cấu hình HS hoặc miễn riêng đợt chứa buổi này)
         //    và HS đã nghỉ học mà đợt chứa buổi học đó chưa nhập tiền -> coi như không thu, không tính doanh thu
@@ -2150,6 +2165,113 @@
       return code;
     },
 
+    // ===== PHÁT HIỆN HỌC SINH CÓ KHẢ NĂNG TRÙNG (ĐANG HỌC HOẶC ĐÃ NGHỈ) =====
+    findPossibleDuplicateStudents(input = {}) {
+      const toneMap = [
+        ['oà', 'òa'], ['oá', 'óa'], ['oả', 'ỏa'], ['oã', 'õa'], ['oạ', 'ọa'],
+        ['oè', 'òe'], ['oé', 'óe'], ['oẻ', 'ỏe'], ['oẽ', 'õe'], ['oẹ', 'ọe'],
+        ['uỳ', 'ùy'], ['uý', 'úy'], ['uỷ', 'ủy'], ['uỹ', 'ũy'], ['uỵ', 'ụy']
+      ];
+      const normVN = (s) => {
+        let x = String(s || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+        toneMap.forEach(([a, b]) => { x = x.split(a).join(b); });
+        return x;
+      };
+      const stripVN = (s) => normVN(s)
+        .replace(/đ/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const normPhone = (p) => {
+        let d = String(p || '').replace(/\D/g, '');
+        if (d.length === 9 && /^[35789]/.test(d)) d = '0' + d;
+        else if (d.length === 11 && d.startsWith('84')) d = '0' + d.slice(2);
+        return d;
+      };
+
+      const inNameVN = normVN(input.fullName);
+      const inNamePlain = stripVN(input.fullName);
+      const inWords = inNamePlain ? inNamePlain.split(' ') : [];
+      const inPhones = new Set(
+        [input.phone1, input.phone2, input.fatherPhone, input.motherPhone, input.studentPhone, input.guardianPhone]
+          .map(normPhone)
+          .filter((p) => p.length >= 9)
+      );
+      const targetGrp = input.groupCode ? this.getGroup(input.groupCode) : null;
+      const targetGrade = targetGrp ? Number(targetGrp.grade) : (input.grade ? Number(input.grade) : null);
+
+      if (!inNamePlain && inPhones.size === 0) return [];
+
+      const results = [];
+      (this.data.students || []).forEach((st) => {
+        if (input.excludeId && st.id === input.excludeId) return;
+        const stNameVN = normVN(st.fullName);
+        const stNamePlain = stripVN(st.fullName);
+        const stWords = stNamePlain ? stNamePlain.split(' ') : [];
+        const stPhones = [st.phone1, st.phone2, st.fatherPhone, st.motherPhone, st.studentPhone, st.guardianPhone]
+          .map(normPhone)
+          .filter((p) => p.length >= 9);
+
+        const reasons = [];
+        let level = 0; // 3 = phone match, 2 = exact name, 1 = similar name
+
+        // 1. Trùng SĐT
+        const hitPhones = stPhones.filter((p) => inPhones.has(p));
+        if (hitPhones.length > 0) {
+          level = Math.max(level, 3);
+          reasons.push(`Trùng SĐT ${hitPhones[0]}`);
+        }
+
+        // 2. Trùng chính xác họ tên (có dấu hoặc không dấu)
+        const sameGrade = Boolean(targetGrade && Number(st.grade) === targetGrade);
+        const sameGroup = Boolean(input.groupCode && st.groupCode === input.groupCode);
+        if (inNamePlain && inNamePlain.length >= 2) {
+          if (stNameVN === inNameVN) {
+            level = Math.max(level, 2);
+            reasons.push('Trùng họ tên');
+          } else if (stNamePlain === inNamePlain) {
+            level = Math.max(level, 2);
+            reasons.push('Trùng họ tên (khác dấu)');
+          } else if (sameGrade || !targetGrade) {
+            // 3. Gần trùng tên trong cùng khối: cùng họ + tên (khác đệm) hoặc tên rút gọn
+            const sameFirstLast = inWords.length >= 2 && stWords.length >= 2
+              && inWords[0] === stWords[0]
+              && inWords[inWords.length - 1] === stWords[stWords.length - 1];
+            const suffixMatch = (inWords.length >= 2 && stNamePlain.endsWith(' ' + inNamePlain))
+              || (stWords.length >= 2 && inNamePlain.endsWith(' ' + stNamePlain));
+            const singleWordLast = inWords.length === 1 && inNamePlain.length >= 3
+              && stWords.length >= 2 && stWords[stWords.length - 1] === inNamePlain && sameGrade;
+            if (sameFirstLast || suffixMatch || singleWordLast) {
+              level = Math.max(level, 1);
+              reasons.push('Gần trùng tên cùng khối');
+            }
+          }
+        }
+
+        if (level > 0) {
+          results.push({
+            student: st,
+            level,
+            reasons,
+            sameGrade,
+            sameGroup,
+            isDropped: st.status === 'dropped'
+          });
+        }
+      });
+
+      results.sort((a, b) => {
+        if (b.level !== a.level) return b.level - a.level;
+        if (a.isDropped !== b.isDropped) return a.isDropped ? -1 : 1; // ưu tiên HS đã nghỉ lên đầu để gợi ý học lại
+        if (a.sameGroup !== b.sameGroup) return a.sameGroup ? -1 : 1;
+        if (a.sameGrade !== b.sameGrade) return a.sameGrade ? -1 : 1;
+        return String(a.student.fullName || '').localeCompare(String(b.student.fullName || ''), 'vi');
+      });
+
+      return results.slice(0, 6);
+    },
+
     addStudent(student) {
       const code = String(student.studentCode || '').trim() || this.generateNextStudentCode();
       const id = 'HS' + String(this.data.students.length + 1).padStart(4, '0') + '-' + Date.now().toString(36).slice(-3);
@@ -2274,8 +2396,54 @@
       });
     },
 
-    restoreActive(id) {
-      return this.updateStudent(id, { status: 'active', dropDate: '' });
+    restoreActive(id, opts = {}) {
+      const st = this.data.students.find((s) => s.id === id);
+      if (!st) return null;
+      const rejoinDate = String(opts.rejoinDate || '').trim() || formatVNDate(new Date());
+      const targetGroupCode = String(opts.targetGroupCode || '').trim() || st.groupCode;
+      const grp = this.getGroup(targetGroupCode);
+
+      const pauseRanges = Array.isArray(st.pauseRanges) ? [...st.pauseRanges] : [];
+      if (st.dropDate) {
+        pauseRanges.push({ from: st.dropDate, to: rejoinDate });
+      }
+      const rejoinHistory = Array.isArray(st.rejoinHistory) ? [...st.rejoinHistory] : [];
+      rejoinHistory.push({
+        dropDate: st.dropDate || '',
+        rejoinDate,
+        fromGroup: st.groupCode,
+        toGroup: targetGroupCode
+      });
+
+      const groupMoved = targetGroupCode !== st.groupCode;
+      const rejoinNote = groupMoved
+        ? `Học lại từ ${rejoinDate} (${st.groupCode} → ${targetGroupCode})`
+        : `Học lại từ ${rejoinDate}`;
+
+      const patch = {
+        status: 'active',
+        dropDate: '',
+        rejoinDate,
+        pauseRanges,
+        rejoinHistory,
+        groupCode: targetGroupCode,
+        grade: grp ? grp.grade : st.grade,
+        note: st.note ? `${st.note} · ${rejoinNote}` : rejoinNote
+      };
+      if (groupMoved) {
+        patch.transferNote = `Học lại: ${st.groupCode} → ${targetGroupCode} (${rejoinDate})`;
+      }
+
+      // Bổ sung nhẹ thông tin mới nếu hồ sơ cũ đang trống (không ghi đè thông tin cũ đã có)
+      const extra = opts.patch || {};
+      ['schoolClass', 'school', 'address', 'phone1', 'phone2', 'fatherName', 'fatherPhone', 'motherName', 'motherPhone', 'studentPhone', 'guardianName', 'guardianPhone'].forEach((k) => {
+        const val = String(extra[k] || '').trim();
+        if (val && !String(st[k] || '').trim()) {
+          patch[k] = val;
+        }
+      });
+
+      return this.updateStudent(id, patch);
     },
 
     transferGroup(id, newGroupCode) {

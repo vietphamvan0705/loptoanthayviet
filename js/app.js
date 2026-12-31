@@ -399,22 +399,39 @@
       const fd = new FormData(e.target);
       const fullName = String(fd.get('fullName') || '').trim();
       if (!fullName) return showToast('Vui lòng nhập họ tên học sinh.', 'error');
-      const startIso = fd.get('startDateIso');
-      const startDate = startIso ? global.Views.isoToVN(startIso) : global.Views.isoToVN(global.Views.isoToday(0));
+      const startIso = String(fd.get('startDateIso') || '').trim() || global.Views.isoToday(0);
+      const startDate = global.Views.isoToVN(startIso);
       const schoolClass = String(fd.get('schoolClass') || '').trim();
       const phone1 = String(fd.get('phone1') || '').trim();
+      const payload = {
+        fullName,
+        groupCode: uiState.activeGroup,
+        schoolClass,
+        phone1,
+        startDate
+      };
+
+      const matches = global.Store.findPossibleDuplicateStudents(payload);
+      if (matches.length > 0) {
+        global.Views.openDuplicateWarningModal({
+          matches,
+          groupCode: uiState.activeGroup,
+          pendingStudent: payload,
+          defaultDateIso: startIso,
+          onForceAdd: () => {
+            global.Store.addStudent(payload);
+            showToast(`Đã thêm "${fullName}" vào nhóm ${uiState.activeGroup} (từ ${startDate})!`);
+          }
+        });
+        return;
+      }
+
       confirmModal({
         title: 'Xác nhận thêm học sinh mới?',
         message: `Thêm "${fullName}" vào nhóm ${uiState.activeGroup} (học từ ngày ${startDate}).`,
         confirmText: 'Thêm học sinh',
         onConfirm: () => {
-          global.Store.addStudent({
-            fullName,
-            groupCode: uiState.activeGroup,
-            schoolClass,
-            phone1,
-            startDate
-          });
+          global.Store.addStudent(payload);
           showToast(`Đã thêm "${fullName}" vào nhóm ${uiState.activeGroup} (từ ${startDate})!`);
         }
       });
@@ -963,15 +980,7 @@
     } else if (act === 'restore-student') {
       const st = global.Store.data.students.find((s) => s.id === btn.dataset.id);
       if (!st) return;
-      confirmModal({
-        title: `Cho "${st.fullName}" học lại?`,
-        message: `Học sinh sẽ quay lại danh sách đang học của nhóm ${st.groupCode}.`,
-        confirmText: 'Cho học lại',
-        onConfirm: () => {
-          global.Store.restoreActive(st.id);
-          showToast(`Đã cho "${st.fullName}" quay lại danh sách đang học.`);
-        }
-      });
+      global.Views.openRejoinStudentModal(st.id, st.groupCode);
     } else if (act === 'quick-transfer') {
       global.Views.openTransferModal(btn.dataset.id);
     } else if (act === 'view-student') {
