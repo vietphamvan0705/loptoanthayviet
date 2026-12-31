@@ -1606,24 +1606,24 @@
                       </div>
                     ` : ''}
                     ${alerts.endingGroups.length > 0 ? `
-                      <div class="rounded-xl bg-white border border-amber-200/90 overflow-hidden">
+                      <div class="${alerts.highAbsenceStudents.length === 0 ? 'md:col-span-2' : ''} rounded-xl bg-white border border-amber-200/90 overflow-hidden">
                         <div class="px-3 py-2 bg-amber-50 border-b border-amber-200/80 font-bold text-amber-950">Nhóm sắp dạy hết buổi đợt (còn ≤ 2 buổi):</div>
-                        <div class="p-3 space-y-1">
+                        <div class="p-3 ${alerts.highAbsenceStudents.length === 0 ? 'grid grid-cols-1 md:grid-cols-2 gap-2' : 'space-y-1.5'}">
                           ${alerts.endingGroups.map((eg) => `
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/40 border border-amber-100">
                               <span>Nhóm <b>${esc(eg.groupCode)}</b> (${esc(eg.periodName)})</span>
-                              <span class="font-bold text-amber-700">${eg.taught}/${eg.planned}b · Còn ${eg.remaining}b</span>
+                              <span class="font-bold text-amber-700 shrink-0">${eg.taught}/${eg.planned}b · Còn ${eg.remaining}b</span>
                             </div>
                           `).join('')}
                         </div>
                       </div>
                     ` : ''}
                     ${alerts.highAbsenceStudents.length > 0 ? `
-                      <div class="rounded-xl bg-white border border-rose-200/90 overflow-hidden">
+                      <div class="${alerts.endingGroups.length === 0 ? 'md:col-span-2' : ''} rounded-xl bg-white border border-rose-200/90 overflow-hidden">
                         <div class="px-3 py-2 bg-rose-50 border-b border-rose-200/80 font-bold text-rose-950">HS vắng nhiều (≥ 2 buổi · ${alerts.highAbsenceStudents.length} em):</div>
-                        <div class="p-3 space-y-1.5">
-                          ${alerts.highAbsenceStudents.slice(0, 6).map((x) => `
-                          <div class="flex items-center justify-between gap-2">
+                        <div class="p-3 ${alerts.endingGroups.length === 0 ? 'grid grid-cols-1 md:grid-cols-2 gap-2' : 'space-y-1.5'}">
+                          ${alerts.highAbsenceStudents.slice(0, alerts.endingGroups.length === 0 ? 12 : 6).map((x) => `
+                          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50/70 border border-slate-200/70">
                             <button data-action="view-student" data-id="${esc(x.student.id)}" class="font-semibold text-blue-700 hover:underline text-left truncate">${esc(x.student.fullName)} (${esc(x.student.groupCode)})</button>
                             <div class="flex items-center gap-1.5 shrink-0">
                               <span class="font-bold text-rose-600">Vắng ${x.count}b</span>
