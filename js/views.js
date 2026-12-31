@@ -6044,12 +6044,13 @@
           ` : `
             <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
               <span>Đang cấu hình riêng cho <b>${esc(curGrp ? curGrp.name : scope)}</b> (Đơn giá nhóm: <b>${global.Store.formatMoney(grpUnit)}/buổi</b>)</span>
-              <span class="text-[11px] text-emerald-700 font-semibold">Bỏ tick đợt nếu nhóm này chưa thu</span>
+              <span class="text-[11px] text-emerald-700 font-semibold">Bỏ tick "Mở thu HP" để vẫn đếm buổi đợt mới mà chưa báo thiếu HP</span>
             </div>
             <div class="space-y-2.5">
               ${periods.map((p) => {
                 const ov = (p.groupOverrides && p.groupOverrides[scope]) || {};
                 const disabled = !!ov.disabled;
+                const billingOpen = ov.billingOpen !== false;
                 const cfg = global.Store.getGroupPeriodConfig(scope, p);
                 const sess = ov.plannedSessions !== undefined ? (Number(ov.plannedSessions) || 0) : cfg.plannedSessions;
                 const unit = ov.pricePerSession !== undefined ? (Number(ov.pricePerSession) || 0) : cfg.unitPrice;
@@ -6059,14 +6060,20 @@
                 const customName = ov.customName || p.name;
                 const calc = calcRowTotal(sess, unit, mat, oth, grpUnit);
                 return `
-                <form class="mp-grp-row p-3 rounded-xl border ${disabled ? 'border-slate-200 bg-slate-100/80 opacity-75' : 'border-emerald-200/80 bg-white'} space-y-2" data-pid="${esc(p.id)}">
+                <form class="mp-grp-row p-3 rounded-xl border ${disabled ? 'border-slate-200 bg-slate-100/80 opacity-75' : (billingOpen ? 'border-emerald-200/80 bg-white' : 'border-sky-200 bg-sky-50/30')} space-y-2" data-pid="${esc(p.id)}">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${disabled ? 'text-slate-500' : 'text-emerald-900'}">
-                      <input type="checkbox" name="enabled" ${disabled ? '' : 'checked'} class="mp-grp-en w-4 h-4 accent-emerald-600" />
-                      <span>Áp dụng <span class="mp-grp-title">${esc(customName)}</span></span>
-                    </label>
-                    <div class="mp-row-preview px-2.5 py-0.5 rounded-lg ${disabled ? 'bg-slate-200 text-slate-500' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'} text-[11px] font-bold tabular-nums">
-                      ${disabled ? 'Đã tắt cho nhóm này' : `Tổng: ${global.Store.formatMoney(calc.total)} / HS`}
+                    <div class="flex flex-wrap items-center gap-3">
+                      <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${disabled ? 'text-slate-500' : 'text-emerald-900'}">
+                        <input type="checkbox" name="enabled" ${disabled ? '' : 'checked'} class="mp-grp-en w-4 h-4 accent-emerald-600" />
+                        <span>Áp dụng <span class="mp-grp-title">${esc(customName)}</span></span>
+                      </label>
+                      <label class="mp-grp-bill-wrap inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold px-2 py-0.5 rounded-lg border ${billingOpen ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-sky-50 border-sky-200 text-sky-800'} ${disabled ? 'hidden' : ''}" title="Tắt để vẫn đếm buổi học đợt mới nhưng chưa tính vào danh sách thiếu học phí">
+                        <input type="checkbox" name="billingOpen" ${billingOpen ? 'checked' : ''} class="mp-grp-bill w-3.5 h-3.5 accent-emerald-600" />
+                        <span>Mở thu HP</span>
+                      </label>
+                    </div>
+                    <div class="mp-row-preview px-2.5 py-0.5 rounded-lg ${disabled ? 'bg-slate-200 text-slate-500' : (billingOpen ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-sky-100 border border-sky-200 text-sky-800')} text-[11px] font-bold tabular-nums">
+                      ${disabled ? 'Đã tắt cho nhóm này' : (billingOpen ? `Tổng: ${global.Store.formatMoney(calc.total)} / HS` : `Đếm buổi · Chưa thu HP (${global.Store.formatMoney(calc.total)})`)}
                     </div>
                   </div>
                   <div class="mp-grp-fields grid grid-cols-2 sm:grid-cols-12 gap-2 items-end ${disabled ? 'hidden' : ''}">
@@ -6217,11 +6224,17 @@
             root.querySelectorAll('.mp-grp-row').forEach((form) => {
               const refreshGrpRow = () => {
                 const en = !!form.querySelector('.mp-grp-en')?.checked;
+                const bill = !!form.querySelector('.mp-grp-bill')?.checked;
                 const titleEl = form.querySelector('.mp-grp-title');
                 const customNameVal = String(form.querySelector('input[name="customName"]')?.value || '').trim();
                 if (titleEl && customNameVal) titleEl.textContent = customNameVal;
                 form.querySelector('.mp-grp-fields')?.classList.toggle('hidden', !en);
-                form.className = `mp-grp-row p-3 rounded-xl border ${en ? 'border-emerald-200/80 bg-white' : 'border-slate-200 bg-slate-100/80 opacity-75'} space-y-2`;
+                const billWrap = form.querySelector('.mp-grp-bill-wrap');
+                if (billWrap) {
+                  billWrap.classList.toggle('hidden', !en);
+                  billWrap.className = `mp-grp-bill-wrap inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold px-2 py-0.5 rounded-lg border ${bill ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-sky-50 border-sky-200 text-sky-800'} ${en ? '' : 'hidden'}`;
+                }
+                form.className = `mp-grp-row p-3 rounded-xl border ${en ? (bill ? 'border-emerald-200/80 bg-white' : 'border-sky-200 bg-sky-50/30') : 'border-slate-200 bg-slate-100/80 opacity-75'} space-y-2`;
                 const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
                 const u = Number(form.querySelector('.mp-unit-inp')?.value) || 0;
                 const m = Number(form.querySelector('.mp-mat-inp')?.value) || 0;
@@ -6229,8 +6242,8 @@
                 const c = calcRowTotal(s, u, m, o, grpUnit);
                 const prev = form.querySelector('.mp-row-preview');
                 if (prev) {
-                  prev.className = `mp-row-preview px-2.5 py-0.5 rounded-lg ${en ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-slate-200 text-slate-500'} text-[11px] font-bold tabular-nums`;
-                  prev.textContent = en ? `Tổng: ${global.Store.formatMoney(c.total)} / HS` : 'Đã tắt cho nhóm này';
+                  prev.className = `mp-row-preview px-2.5 py-0.5 rounded-lg ${en ? (bill ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-sky-100 border border-sky-200 text-sky-800') : 'bg-slate-200 text-slate-500'} text-[11px] font-bold tabular-nums`;
+                  prev.textContent = !en ? 'Đã tắt cho nhóm này' : (bill ? `Tổng: ${global.Store.formatMoney(c.total)} / HS` : `Đếm buổi · Chưa thu HP (${global.Store.formatMoney(c.total)})`);
                 }
                 updateGrandSummary();
               };
@@ -6266,8 +6279,10 @@
             root.querySelectorAll('.mp-grp-row').forEach((form) => {
               const fd = new FormData(form);
               const enabled = !!form.querySelector('.mp-grp-en')?.checked;
+              const billingOpen = !!form.querySelector('.mp-grp-bill')?.checked;
               overrides[form.dataset.pid] = {
                 disabled: !enabled,
+                billingOpen,
                 customName: String(fd.get('customName') || '').trim(),
                 plannedSessions: Number(fd.get('plannedSessions')) || 0,
                 pricePerSession: Number(fd.get('pricePerSession')) || 0,

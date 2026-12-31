@@ -837,14 +837,20 @@
       const remaining = expectedTotal - tuitionPaid;
 
       // Cột 2 (HP dự thu đợt): tự động trừ các buổi đã dạy trước Ngày bắt đầu học của từng HS
+      // Các đợt đang bật đếm buổi nhưng chưa mở thu (billingOpen === false) sẽ không tính vào thiếu học phí
       let expectedByPeriods = 0;
       let extraExpectedByPeriods = 0;
+      let pausedPaidTotal = 0;
       if (feeMode === 'exempt') {
         expectedByPeriods = 0;
       } else if (feeMode === 'fixed') {
         expectedByPeriods = applyDiscount(Number(student.fixedFee) || 0);
       } else {
         this.getStudentPeriodBreakdown(student).forEach((pb) => {
+          if (pb.billingOpen === false) {
+            pausedPaidTotal += Number(pb.paidInPeriod) || 0;
+            return;
+          }
           expectedByPeriods += pb.expectedPerStudent;
           extraExpectedByPeriods += pb.extraFeePerStudent;
         });
@@ -852,7 +858,7 @@
           expectedByPeriods = Math.max(0, expectedByPeriods - discountAmount);
         }
       }
-      const comparedPaidForPeriods = extraExpectedByPeriods > 0 ? paidTotal : tuitionPaid;
+      const comparedPaidForPeriods = Math.max(0, (extraExpectedByPeriods > 0 ? paidTotal : tuitionPaid) - pausedPaidTotal);
       const remainingByPeriods = expectedByPeriods - comparedPaidForPeriods;
 
       return {
@@ -1015,6 +1021,7 @@
       const grp = this.getGroup(groupCode);
       const ov = (period && period.groupOverrides && period.groupOverrides[groupCode]) || null;
       const disabled = !!(ov && ov.disabled === true);
+      const billingOpen = !(ov && ov.billingOpen === false);
       const customName = (ov && ov.customName) ? String(ov.customName).trim() : '';
       const resolvedName = customName || (period && period.name) || '';
       const groupUnit = grp ? (Number(grp.pricePerSession) || 50000) : 50000;
@@ -1064,6 +1071,7 @@
         name: resolvedName,
         customName,
         disabled,
+        billingOpen,
         plannedSessions: effPlanned,
         rawPlannedSessions: plannedSessions,
         unitPrice,
@@ -1094,6 +1102,7 @@
           const customName = rawCustomName && rawCustomName !== p.name ? rawCustomName : '';
           p.groupOverrides[groupCode] = {
             disabled,
+            billingOpen: item.billingOpen !== false,
             customName,
             plannedSessions: sess,
             pricePerSession: unit,
@@ -1138,6 +1147,7 @@
           period: p,
           id: p.id,
           name: cfg.name,
+          billingOpen: cfg.billingOpen,
           plannedSessions: planned,
           unitPrice: cfg.unitPrice,
           extraFeePerStudent: cfg.extraFeePerStudent,
@@ -1167,6 +1177,7 @@
           return {
             id: bk.id,
             name: cfg.name,
+            billingOpen: cfg.billingOpen,
             groupPlannedSessions: groupPlanned,
             plannedSessions: 0,
             missedBeforeStart: 0,
@@ -1192,6 +1203,7 @@
           return {
             id: bk.id,
             name: cfg.name,
+            billingOpen: cfg.billingOpen,
             groupPlannedSessions: groupPlanned,
             plannedSessions: customAmt > 0 ? groupPlanned : 0,
             missedBeforeStart: 0,
@@ -1217,6 +1229,7 @@
           return {
             id: bk.id,
             name: cfg.name,
+            billingOpen: cfg.billingOpen,
             groupPlannedSessions: groupPlanned,
             plannedSessions: isFirstActive ? groupPlanned : 0,
             missedBeforeStart: 0,
@@ -1282,6 +1295,7 @@
         return {
           id: bk.id,
           name: cfg.name,
+          billingOpen: cfg.billingOpen,
           groupPlannedSessions: groupPlanned,
           plannedSessions: billablePlanned,
           missedBeforeStart,
@@ -1304,6 +1318,10 @@
       rows.forEach((row) => {
         row.creditFromPrior = 0;
         if (row.exempt) return;
+        if (row.billingOpen === false) {
+          row.remainingInPeriod = 0;
+          return;
+        }
         const paid = Math.max(0, Number(row.paidInPeriod) || 0);
         const exp = Math.max(0, Number(row.expectedPerStudent) || 0);
         if (row.missedWholePeriod && exp === 0) {
