@@ -1243,6 +1243,7 @@
               <div class="p-2 sm:p-3 list-zone rounded-t-none grid ${gridByCount(tomorrowBundle.items.length)} gap-2">
                 ${tomorrowBundle.items.map((it) => {
                   const [stM] = parseRangeMin(it.defaultSlot);
+                  const prep = getPrepInfo(it.group.code);
                   const shiftTag = stM < 12 * 60
                     ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
                     : stM < 17 * 60
@@ -1251,7 +1252,7 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-300/80'} text-slate-900 border shadow-xs transition flex items-center justify-between gap-2.5 text-xs">
+                    <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-300/80'} text-slate-900 border shadow-xs transition flex items-center justify-between gap-2.5 text-xs">
                       <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
                         <div class="flex items-center gap-1.5 min-w-0">
                           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
@@ -1262,6 +1263,15 @@
                           <span class="font-bold theme-accent-text tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
                           <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
                         </div>
+                        ${prep.periodText ? `
+                          <div class="pl-4 pt-0.5">
+                            <div class="flex items-center justify-between gap-2 text-[11px] max-w-[200px]">
+                              <span class="truncate ${prep.periodPct >= 90 ? 'font-bold text-amber-700' : 'text-slate-500 font-medium'}">${esc(prep.periodText)}</span>
+                              ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${prep.periodPct >= 90 ? 'text-amber-700' : 'text-slate-400'}">${prep.periodPct}%</span>` : ''}
+                            </div>
+                            ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[200px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
+                          </div>
+                        ` : ''}
                       </button>
                       ${it.offRecord
                         ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-[11px] shrink-0 whitespace-nowrap">Đã báo nghỉ</button>`
@@ -1320,18 +1330,44 @@
                       <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
                     </div>
                     <div class="p-2.5 grid ${gridByCount(ud.items.length)} gap-2.5 bg-white">
-                      ${ud.items.map((it) => `
-                        <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2.5 rounded-lg ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-300/80'} text-slate-900 border flex items-center justify-between gap-2 text-xs w-full">
-                          <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 theme-hover-accent'}">${esc(it.group.name)}</button>
-                            <span class="theme-accent-text font-bold tabular-nums shrink-0 text-[11px]">${esc(it.defaultSlot || '')}</span>
-                          </div>
+                      ${ud.items.map((it) => {
+                        const [stM] = parseRangeMin(it.defaultSlot);
+                        const prep = getPrepInfo(it.group.code);
+                        const shiftTag = stM < 12 * 60
+                          ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                          : stM < 17 * 60
+                            ? { lbl: 'Chiều', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                            : stM < 19 * 60 + 15
+                              ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
+                              : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
+                        return `
+                        <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2.5 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-300/80'} text-slate-900 border flex items-center justify-between gap-2.5 text-xs w-full">
+                          <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                              <span class="font-bold truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 theme-hover-accent'}">${esc(it.group.name)}</span>
+                              <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
+                            </div>
+                            <div class="text-[11px] whitespace-nowrap truncate pl-4">
+                              <span class="theme-accent-text font-bold tabular-nums">${esc(it.defaultSlot || it.group.scheduleLabel)}</span>
+                              <span class="text-slate-500 font-semibold"> · ${it.activeCount} HS</span>
+                            </div>
+                            ${prep.periodText ? `
+                              <div class="pl-4 pt-0.5">
+                                <div class="flex items-center justify-between gap-2 text-[11px] max-w-[200px]">
+                                  <span class="truncate ${prep.periodPct >= 90 ? 'font-bold text-amber-700' : 'text-slate-500 font-medium'}">${esc(prep.periodText)}</span>
+                                  ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${prep.periodPct >= 90 ? 'text-amber-700' : 'text-slate-400'}">${prep.periodPct}%</span>` : ''}
+                                </div>
+                                ${prep.hasPlanned ? `<div class="mt-1 h-1.5 max-w-[200px] rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full ${prep.periodPct >= 90 ? 'bg-amber-500' : 'theme-accent-bar'}" style="width:${prep.periodPct}%"></div></div>` : ''}
+                              </div>
+                            ` : ''}
+                          </button>
                           ${it.offRecord
-                            ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-7 w-[72px] rounded-lg bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Đã nghỉ</button>`
-                            : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-7 w-[72px] rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Nghỉ</button>`}
+                            ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-lg bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Đã nghỉ</button>`
+                            : `<button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(ud.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 w-[64px] rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center shrink-0 whitespace-nowrap">Nghỉ</button>`}
                         </div>
-                      `).join('')}
+                      `;
+                      }).join('')}
                     </div>
                   </div>
                 `).join('') : `<div class="p-3 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">Không có ca dạy nào của Khối ${esc(upGrade)} trong 7 ngày tới.</div>`}
