@@ -10228,27 +10228,27 @@
       title: 'Danh sách HS còn thiếu học phí — Theo đợt / Theo buổi',
       size: 'lg',
       bodyHtml: `
-        <div class="space-y-3">
-          <div class="space-y-2">
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="ad-grp-pills">
-              <button type="button" data-ad-grp="all" class="h-8 px-2 rounded-lg text-xs font-bold theme-accent-btn w-full truncate">Tất cả</button>
-              ${groups.map((g) => `<button type="button" data-ad-grp="${esc(g.code)}" class="h-8 px-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate">${esc(g.code)}</button>`).join('')}
+        <div class="space-y-2.5">
+          <div class="sticky -top-4 sm:-top-5 z-10 bg-white/95 backdrop-blur-xs -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2 border-b border-slate-200/90 space-y-1.5">
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1" id="ad-grp-pills">
+              <button type="button" data-ad-grp="all" class="h-7 px-1.5 rounded-lg text-[11px] font-bold theme-accent-btn w-full truncate">Tất cả</button>
+              ${groups.map((g) => `<button type="button" data-ad-grp="${esc(g.code)}" class="h-7 px-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate">${esc(g.code)}</button>`).join('')}
             </div>
-            <div class="grid grid-cols-2 rounded-xl border border-slate-300 p-1 bg-slate-100 text-xs gap-1">
-              <button type="button" data-ad-mode="periods" class="h-8 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate">Thiếu theo từng đợt</button>
-              <button type="button" data-ad-mode="sessions" class="h-8 px-2 rounded-lg font-bold text-slate-600 w-full truncate">Thiếu theo buổi thực học</button>
+            <div class="grid grid-cols-2 rounded-xl border border-slate-300 p-0.5 bg-slate-100 text-[11px] gap-1">
+              <button type="button" data-ad-mode="periods" class="h-7 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate">Thiếu theo từng đợt</button>
+              <button type="button" data-ad-mode="sessions" class="h-7 px-2 rounded-lg font-bold text-slate-600 w-full truncate">Thiếu theo buổi thực học</button>
             </div>
-            <div id="ad-period-bar" class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[11px] font-bold text-slate-500 mr-1">Chọn đợt:</span>
-              <button type="button" data-ad-period="all" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Tất cả đợt</button>
-              ${allPeriods.map((p) => `<button type="button" data-ad-period="${esc(p.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">${esc(p.name)}</button>`).join('')}
+            <div id="ad-period-bar" class="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-[10px] font-bold text-slate-500 mr-0.5">Đợt:</span>
+              <button type="button" data-ad-period="all" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition">Tất cả</button>
+              ${allPeriods.map((p) => `<button type="button" data-ad-period="${esc(p.id)}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition">${esc(p.name)}</button>`).join('')}
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="ad-search" placeholder="Tìm theo tên, mã HS..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
             <div id="ad-summary" class="text-xs font-bold text-rose-700 tabular-nums"></div>
           </div>
-          <div id="ad-list" class="max-h-[54vh] overflow-y-auto p-2 list-zone space-y-2"></div>
+          <div id="ad-list" class="p-2 list-zone space-y-2"></div>
         </div>
       `,
       footerHtml: `<button type="button" id="ad-close" class="btn-secondary">Đóng</button>`,
@@ -10257,22 +10257,22 @@
           root.querySelectorAll('[data-ad-grp]').forEach((b) => {
             const on = b.dataset.adGrp === filterGroup;
             b.className = on
-              ? 'h-8 px-2 rounded-lg text-xs font-bold theme-accent-btn w-full truncate'
-              : 'h-8 px-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate';
+              ? 'h-7 px-1.5 rounded-lg text-[11px] font-bold theme-accent-btn w-full truncate'
+              : 'h-7 px-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate';
           });
           root.querySelectorAll('[data-ad-mode]').forEach((b) => {
             const on = b.dataset.adMode === mode;
             b.className = on
-              ? 'h-8 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate'
-              : 'h-8 px-2 rounded-lg font-bold text-slate-600 w-full truncate';
+              ? 'h-7 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate'
+              : 'h-7 px-2 rounded-lg font-bold text-slate-600 w-full truncate';
           });
           const pBar = root.querySelector('#ad-period-bar');
           if (pBar) pBar.classList.toggle('hidden', mode !== 'periods');
           root.querySelectorAll('[data-ad-period]').forEach((b) => {
             const on = b.dataset.adPeriod === filterPeriod;
             b.className = on
-              ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition'
-              : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+              ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition'
+              : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
           });
 
           const qLow = q.trim().toLowerCase();
