@@ -7552,6 +7552,10 @@
         root.querySelectorAll('.qr-mode-btn').forEach((b) => b.addEventListener('click', () => {
           selectedMode = b.dataset.qrMode;
           root.querySelector('#qr-amt').value = selectedMode === 'periods' ? String(getSelectedPeriodsTotal()) : b.dataset.qrAmt;
+          const infoEl = root.querySelector('#qr-info');
+          if (infoEl && !infoEl.dataset.manualEdit) {
+            infoEl.value = buildQrTransferInfo(st, selectedMode === 'periods' ? getSelectedPeriods() : null);
+          }
           upd();
         }));
         upd();
@@ -12613,6 +12617,27 @@
     let smsInputText = '';
     let ocrBusyText = '';
 
+    const enrichSmsItems = (rawItems) => {
+      const pList = global.Store.data.periods || [];
+      return (rawItems || []).map((it) => {
+        const st = it.student || null;
+        const pid = it.periodId || (pList[0] ? pList[0].id : '');
+        let alreadySettled = false;
+        if (st && pid) {
+          const pay = global.Store.getStudentPayment(st, pid);
+          const pb = (global.Store.getStudentPeriodBreakdown(st) || []).find((x) => x.id === pid);
+          const paidAmt = Number(pay.amount) || 0;
+          if (paidAmt > 0 && pb && pb.remainingInPeriod <= 0) alreadySettled = true;
+        }
+        return {
+          ...it,
+          student: st,
+          periodId: pid,
+          checked: Boolean(st && pid && !alreadySettled)
+        };
+      });
+    };
+
     const ensureTesseractLoaded = () => new Promise((resolve, reject) => {
       if (global.Tesseract && typeof global.Tesseract.recognize === 'function') return resolve(global.Tesseract);
       const existing = document.getElementById('tesseract-cdn-script');
@@ -12716,6 +12741,7 @@
       }
 
       if (activeTab === 'sms') {
+        const readyCnt = smsParsed.filter((x) => x.checked && x.student && x.periodId).length;
         return `
           <div class="space-y-3 text-xs">
             ${tabsHtml}
@@ -12733,30 +12759,43 @@
                 <button type="button" id="aqr-ocr-btn" ${ocrBusyText ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold inline-flex items-center gap-1.5 ${ocrBusyText ? 'opacity-50' : ''}">📷 Quét từ ảnh chụp</button>
                 <button type="button" id="aqr-parse-sms" class="btn-primary text-xs">Phân tích tự động</button>
               </div>
-              ${smsParsed.length > 0 ? `<button type="button" id="aqr-apply-sms-all" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✓ Xác nhận gạch nợ (${smsParsed.filter((x) => x.student && x.periodId).length} HS)</button>` : ''}
+              ${smsParsed.length > 0 ? `<button type="button" id="aqr-apply-sms-all" ${readyCnt === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ${readyCnt === 0 ? 'opacity-50' : ''}">✓ Xác nhận gạch nợ (${readyCnt} HS)</button>` : ''}
             </div>
             ${smsParsed.length > 0 ? `
               <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
                 Vui lòng liếc kiểm tra lại <b>Số tiền · Học sinh · Đợt</b> bên dưới trước khi bấm <b>Xác nhận gạch nợ</b>.
               </div>
               <div class="space-y-2 max-h-60 overflow-y-auto">
-                ${smsParsed.map((item, idx) => `
-                  <div class="p-2.5 rounded-xl border ${item.student ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} space-y-1.5">
+                ${smsParsed.map((item, idx) => {
+                  const st = item.student;
+                  const pid = item.periodId;
+                  const existingPay = (st && pid) ? global.Store.getStudentPayment(st, pid) : null;
+                  const existingAmt = existingPay ? (Number(existingPay.amount) || 0) : 0;
+                  const pb = (st && pid) ? (global.Store.getStudentPeriodBreakdown(st) || []).find((x) => x.id === pid) : null;
+                  const isDupSettled = existingAmt > 0 && pb && pb.remainingInPeriod <= 0;
+                  return `
+                  <div class="p-2.5 rounded-xl border ${isDupSettled ? 'border-rose-300 bg-rose-50/50' : (st ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40')} space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-emerald-700 tabular-nums">+${global.Store.formatMoney(item.amount)}</span>
+                      <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                        <input type="checkbox" data-sms-chk="${idx}" ${item.checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+                        <span class="font-bold text-emerald-700 tabular-nums">+${global.Store.formatMoney(item.amount)}</span>
+                      </label>
                       <span class="text-[11px] text-slate-600 truncate flex-1">${esc(item.content)}</span>
+                      <button type="button" data-sms-del="${idx}" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-slate-400 font-bold inline-flex items-center justify-center shrink-0" title="Bỏ dòng này">×</button>
                     </div>
+                    ${isDupSettled ? `<div class="text-[11px] font-bold text-rose-700">⚠ Đợt này đã nộp đủ (${global.Store.formatMoney(existingAmt)}) — đã tự bỏ tick để tránh gạch trùng bill cũ!</div>` : (existingAmt > 0 ? `<div class="text-[11px] font-semibold text-amber-800">Đã nộp trước ${global.Store.formatMoney(existingAmt)} · Cộng thêm sẽ thành ${global.Store.formatMoney(existingAmt + item.amount)}</div>` : '')}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       <select data-sms-st="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
                         <option value="">-- Chọn học sinh --</option>
-                        ${students.map((s) => `<option value="${esc(s.id)}" ${item.student && item.student.id === s.id ? 'selected' : ''}>[${esc(s.groupCode)}] ${esc(s.fullName)} (${esc(s.studentCode)})</option>`).join('')}
+                        ${students.map((s) => `<option value="${esc(s.id)}" ${st && st.id === s.id ? 'selected' : ''}>[${esc(s.groupCode)}] ${esc(s.fullName)} (${esc(s.studentCode)})</option>`).join('')}
                       </select>
                       <select data-sms-per="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
-                        ${periods.map((p) => `<option value="${esc(p.id)}" ${item.periodId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+                        ${periods.map((p) => `<option value="${esc(p.id)}" ${pid === p.id ? 'selected' : ''}>${esc(st ? global.Store.getGroupPeriodName(st.groupCode, p) : p.name)}</option>`).join('')}
                       </select>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             ` : ''}
           </div>
@@ -12911,7 +12950,7 @@
               if (texts.length > 0) {
                 const joined = texts.join('\n---\n');
                 smsInputText = smsInputText.trim() ? `${smsInputText.trim()}\n---\n${joined}` : joined;
-                smsParsed = global.CloudSync.parseBankSmsLines(smsInputText);
+                smsParsed = enrichSmsItems(global.CloudSync.parseBankSmsLines(smsInputText));
                 showToast(smsParsed.length > 0
                   ? `Đã đọc ${files.length} ảnh và nhận diện ${smsParsed.length} giao dịch! Hãy kiểm tra lại trước khi gạch nợ.`
                   : 'Đã đọc chữ từ ảnh nhưng chưa thấy dòng tiền rõ ràng — bạn có thể sửa nhẹ trong ô văn bản rồi bấm Phân tích.', smsParsed.length > 0 ? 'success' : 'warning');
@@ -12927,18 +12966,40 @@
           });
           root.querySelector('#aqr-parse-sms')?.addEventListener('click', () => {
             smsInputText = root.querySelector('#aqr-sms-input')?.value || '';
-            smsParsed = global.CloudSync.parseBankSmsLines(smsInputText);
+            smsParsed = enrichSmsItems(global.CloudSync.parseBankSmsLines(smsInputText));
             if (smsParsed.length === 0) showToast('Không tìm thấy dòng tiền vào nào (VD: +1,300,000 VND ...).', 'warning');
             rerender();
           });
+          root.querySelectorAll('[data-sms-chk]').forEach((chk) => chk.addEventListener('change', () => {
+            const idx = Number(chk.dataset.smsChk);
+            if (smsParsed[idx]) smsParsed[idx].checked = chk.checked;
+            rerender();
+          }));
+          root.querySelectorAll('[data-sms-del]').forEach((btn) => btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.smsDel);
+            smsParsed.splice(idx, 1);
+            rerender();
+          }));
+          root.querySelectorAll('[data-sms-st]').forEach((sel) => sel.addEventListener('change', () => {
+            const idx = Number(sel.dataset.smsSt);
+            if (!smsParsed[idx]) return;
+            const st = (global.Store.data.students || []).find((s) => s.id === sel.value) || null;
+            smsParsed[idx] = enrichSmsItems([{ ...smsParsed[idx], student: st }])[0];
+            rerender();
+          }));
+          root.querySelectorAll('[data-sms-per]').forEach((sel) => sel.addEventListener('change', () => {
+            const idx = Number(sel.dataset.smsPer);
+            if (!smsParsed[idx]) return;
+            smsParsed[idx] = enrichSmsItems([{ ...smsParsed[idx], periodId: sel.value }])[0];
+            rerender();
+          }));
           root.querySelector('#aqr-apply-sms-all')?.addEventListener('click', () => {
             let appliedCnt = 0;
-            smsParsed.forEach((item, idx) => {
-              const stId = root.querySelector(`[data-sms-st="${idx}"]`)?.value;
-              const perId = root.querySelector(`[data-sms-per="${idx}"]`)?.value;
-              if (!stId || !perId) return;
-              const st = (global.Store.data.students || []).find((s) => s.id === stId);
+            smsParsed.forEach((item) => {
+              if (!item.checked || !item.student || !item.periodId) return;
+              const st = (global.Store.data.students || []).find((s) => s.id === item.student.id);
               if (!st) return;
+              const perId = item.periodId;
               const curPay = global.Store.getStudentPayment(st, perId);
               global.Store.saveStudentPayment(st.id, perId, {
                 amount: (Number(curPay.amount) || 0) + item.amount,
@@ -12949,11 +13010,11 @@
               appliedCnt++;
             });
             if (appliedCnt > 0) {
-              smsParsed = [];
+              smsParsed = smsParsed.filter((item) => !(item.checked && item.student && item.periodId));
               showToast(`Đã gạch nợ thành công cho ${appliedCnt} học sinh!`);
               rerender();
             } else {
-              showToast('Chưa chọn học sinh nào để gạch nợ.', 'warning');
+              showToast('Chưa tích chọn học sinh nào để gạch nợ.', 'warning');
             }
           });
           root.querySelector('#aqr-save-secret')?.addEventListener('click', () => {

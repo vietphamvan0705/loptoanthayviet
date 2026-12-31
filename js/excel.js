@@ -134,9 +134,9 @@
     const d = new Date();
     const todayVN = formatDateVN(d);
     const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    const scopeTag = groupCodeFilter ? `Nhom_${groupCodeFilter}_` : '';
+    const scopeTag = groupCodeFilter ? `Nhom ${groupCodeFilter} - ` : '';
     const safeTerm = String(data.termName || '2026-2027').replace(/[^\w\-]+/g, '-');
-    const filename = `QuanLyLopHocThem_${scopeTag}${safeTerm}_${tag}.xlsx`;
+    const filename = `Quan ly lop hoc them - ${scopeTag}${safeTerm} - ${tag}.xlsx`;
 
     if (global.ExcelJS) {
       try {
@@ -249,7 +249,8 @@
             sumExpSess += Number(sum.expectedTotal) || 0;
             sumExpPer += Number(sum.expectedByPeriods) || 0;
             sumPaid += Number(sum.paidTotal) || 0;
-            if (sum.remaining > 0) sumRemain += Number(sum.remaining) || 0;
+            const remByPer = s.status === 'active' ? Math.max(0, Number(sum.remainingByPeriods) || 0) : 0;
+            if (remByPer > 0) sumRemain += remByPer;
             const r = {
               stt: idx + 1,
               code: s.studentCode || '',
@@ -262,7 +263,7 @@
               expSess: sum.expectedTotal,
               expPer: sum.expectedByPeriods,
               paid: sum.paidTotal,
-              remain: Math.max(0, sum.remaining),
+              remain: remByPer,
               phone: s.studentPhone || s.fatherPhone || s.motherPhone || s.phone1 || '',
               note: [s.joinedNote, s.transferNote, s.note].filter(Boolean).join(' | ')
             };
@@ -446,8 +447,9 @@
           'Đã học': sum.attendedSessions,
           'Vắng': sum.absentCount + sum.excusedCount,
           'HP theo buổi': sum.expectedTotal,
+          'HP dự thu đợt': sum.expectedByPeriods,
           'Đã nộp': sum.paidTotal,
-          'Còn thiếu': Math.max(0, sum.remaining)
+          'Còn thiếu': s.status === 'active' ? Math.max(0, Number(sum.remainingByPeriods) || 0) : 0
         };
         grpPeriods.forEach((p) => {
           r[global.Store.getGroupPeriodName(grp.code, p)] = global.Store.getStudentPayment(s, p.id).amount || 0;
@@ -491,7 +493,8 @@
 
     const rows = grpStudents.map((s, idx) => {
       const sum = global.Store.getStudentTuitionSummary(s);
-      const bdMap = new Map((sum.periodBreakdown || []).map((b) => [b.periodId, b]));
+      const pBreak = global.Store.getStudentPeriodBreakdown(s) || [];
+      const bdMap = new Map(pBreak.map((b) => [b.id, b]));
       const r = {
         stt: idx + 1,
         name: s.fullName,
@@ -502,13 +505,17 @@
       grpPeriods.forEach((p) => {
         const pay = global.Store.getStudentPayment(s, p.id);
         const bd = bdMap.get(p.id);
-        if (pay.exempt) {
+        const paidAmt = Number(pay.amount) || 0;
+        const creditAmt = bd ? (Number(bd.creditFromPrior) || 0) : 0;
+        if (pay.exempt || (bd && bd.exempt)) {
           r['p_' + p.id] = 'Miễn HP';
-        } else if (bd && bd.expected === 0 && pay.amount === 0) {
+        } else if (bd && bd.missedWholePeriod && paidAmt === 0) {
           r['p_' + p.id] = '—';
-        } else if (bd && bd.remaining <= 0 && (pay.amount > 0 || bd.expected > 0)) {
+        } else if (bd && bd.billingOpen === false && paidAmt === 0) {
+          r['p_' + p.id] = 'Chưa thu';
+        } else if (bd && bd.remainingInPeriod <= 0 && (paidAmt > 0 || creditAmt > 0 || bd.expectedPerStudent > 0)) {
           r['p_' + p.id] = 'Đã nộp đủ';
-        } else if (pay.amount > 0) {
+        } else if (paidAmt > 0 || creditAmt > 0) {
           r['p_' + p.id] = 'Đóng 1 phần';
         } else {
           r['p_' + p.id] = 'Chưa nộp';
@@ -517,7 +524,7 @@
       return r;
     });
 
-    const filename = `BangTheoDoi_${grp.code.replace(/[^\w\-]+/g, '_')}_${tag}.xlsx`;
+    const filename = `Bang theo doi Nhom ${grp.code.replace(/[^\w.\-]+/g, '-')} - ${tag}.xlsx`;
     if (global.ExcelJS) {
       try {
         const wb = new global.ExcelJS.Workbook();
