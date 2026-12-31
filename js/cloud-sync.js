@@ -870,9 +870,21 @@ end $$;`;
       let periodId = '';
       if (matched && global.Store && typeof global.Store.getStudentPeriodBreakdown === 'function') {
         const bds = global.Store.getStudentPeriodBreakdown(matched);
-        const unpaid = bds.find((b) => !b.missedWholePeriod && !b.exempt && b.remainingInPeriod > 0);
-        if (unpaid) periodId = unpaid.id;
-        else if (bds.length > 0) periodId = bds[bds.length - 1].id;
+        // Ưu tiên nhận diện rõ tên/số đợt trong nội dung CK (VD: "Dot 2", "D2", "Đợt 2")
+        const dotM = /\b(?:dot|d)\s*([1-9])\b/i.exec(norm);
+        if (dotM) {
+          const targetNum = dotM[1];
+          const byNum = bds.find((b) => {
+            const bn = stripVN(b.name || '');
+            return new RegExp(`\\bdot\\s*${targetNum}\\b`, 'i').test(bn) || String(b.id) === `p${targetNum}`;
+          }) || bds[Number(targetNum) - 1];
+          if (byNum) periodId = byNum.id;
+        }
+        if (!periodId) {
+          const unpaid = bds.find((b) => !b.missedWholePeriod && !b.exempt && b.remainingInPeriod > 0);
+          if (unpaid) periodId = unpaid.id;
+          else if (bds.length > 0) periodId = bds[bds.length - 1].id;
+        }
       }
       return { student: matched, periodId, confidence };
     },

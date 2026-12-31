@@ -1551,7 +1551,7 @@
             <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
             <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
           </summary>
-          <div class="p-2.5 sm:p-3 bg-white grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-2">
+          <div class="p-2.5 sm:p-3 bg-white grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-5' : 'sm:grid-cols-3'} gap-2">
             <button data-action="open-curriculum" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="So sánh tiến độ bài dạy giữa các nhóm cùng khối">
               <i data-lucide="notebook-pen" class="w-3.5 h-3.5 shrink-0 text-violet-600"></i><span class="truncate">Sổ đầu bài</span>
             </button>
@@ -1564,6 +1564,9 @@
             ${isAdmin ? `
               <button data-action="open-payment-logs" class="btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Mở Sổ Thu–Chi">
                 <i data-lucide="book-open" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i><span class="truncate">Sổ Thu–Chi</span>
+              </button>
+              <button data-action="open-sms-reconcile" class="col-span-2 sm:col-span-1 btn-secondary !h-9 px-2 text-xs inline-flex items-center justify-center gap-1.5 w-full border-indigo-200 bg-indigo-50/50 text-indigo-800 hover:bg-indigo-100" title="Dán tin nhắn biến động số dư để tự khớp HS và cập nhật học phí">
+                <i data-lucide="message-square-text" class="w-3.5 h-3.5 shrink-0 text-indigo-600"></i><span class="truncate">Dán SMS gạch nợ</span>
               </button>
             ` : ''}
           </div>
@@ -3864,7 +3867,7 @@
               const item = owing.find((x) => x.st.id === b.dataset.brSend);
               if (!item) return;
               const { st, sum, unpaidPeriods, amt } = item;
-              const info = buildQrTransferInfo(st);
+              const info = buildQrTransferInfo(st, remindMode === 'periods' ? unpaidPeriods : null);
               const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
               const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
               openZaloRecipientPicker(st, msg, `Nhắc học phí Zalo — ${st.fullName}`, () => {
@@ -3940,7 +3943,7 @@
               const items = owing.map(({ st, sum, unpaidPeriods, amt }) => {
                 const c = global.Store.getStudentZaloContacts(st)[0];
                 if (!c || !normalizeZaloPhone(c.phone)) return null;
-                const info = buildQrTransferInfo(st);
+                const info = buildQrTransferInfo(st, remindMode === 'periods' ? unpaidPeriods : null);
                 const qrUrl = defaultBank ? buildVietQrUrl(defaultBank, amt, info) : '';
                 const msg = buildTuitionRemindMessage(st, sum, remindMode, amt, defaultBank, info, qrUrl, unpaidPeriods);
                 return { sid: st.id, name: st.fullName, phone: normalizeZaloPhone(c.phone), message: msg };
@@ -4228,8 +4231,8 @@
     });
 
     const generateOne = async (item, bank, brand) => {
-      const { st, amt } = item;
-      const info = buildQrTransferInfo(st);
+      const { st, amt, unpaidPeriods } = item;
+      const info = buildQrTransferInfo(st, remindMode === 'periods' ? unpaidPeriods : null);
       const acqId = BANK_BINS[String(bank && bank.bankId || '').toUpperCase()] || Number(bank && bank.bankId) || 0;
       if (!bank || !bank.accountNo || !acqId) return { st, amt, error: 'Thiếu mã ngân hàng' };
       try {
@@ -7156,7 +7159,7 @@
               </div>
               <input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700 tabular-nums" />
             </div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st, selectedMode === 'periods' ? unpaidPeriods.filter((up) => initialPeriodSet.has(up.id)) : null))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
           </div>
           ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="Phiếu VietQR" class="max-h-80 w-auto rounded-lg object-contain shadow-xs" /></div>` : ''}
           ${zHintButtons ? `<div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2 py-1.5"><span class="text-[10px] font-semibold text-slate-500">Chạm copy SĐT Zalo:</span>${zHintButtons}</div>` : ''}
@@ -7539,8 +7542,13 @@
           syncPeriodSummary();
           selectedMode = 'periods';
           root.querySelector('#qr-amt').value = String(getSelectedPeriodsTotal());
+          const infoEl = root.querySelector('#qr-info');
+          if (infoEl && !infoEl.dataset.manualEdit) {
+            infoEl.value = buildQrTransferInfo(st, getSelectedPeriods());
+          }
           upd();
         }));
+        root.querySelector('#qr-info')?.addEventListener('input', (e) => { e.target.dataset.manualEdit = '1'; });
         root.querySelectorAll('.qr-mode-btn').forEach((b) => b.addEventListener('click', () => {
           selectedMode = b.dataset.qrMode;
           root.querySelector('#qr-amt').value = selectedMode === 'periods' ? String(getSelectedPeriodsTotal()) : b.dataset.qrAmt;
@@ -12560,12 +12568,41 @@
     }, 250);
   }
 
-  // Tạo nội dung chuyển khoản chuẩn kèm Mã HS (VD: HS0018 12.1 Nguyen Van A) để SePay tự động gạch nợ chính xác 100%
-  function buildQrTransferInfo(st) {
+  // Tạo nội dung chuyển khoản chuẩn kèm Mã HS & Đợt (VD: HS0018 12.1 Nguyen Van A Dot 2) để tự động gạch nợ chính xác 100%
+  function buildQrTransferInfo(st, periodsOrLabel = null) {
     if (!st) return '';
     const code = String(st.studentCode || '').trim().toUpperCase();
-    const parts = [code, st.groupCode, st.fullName].filter(Boolean).join(' ');
-    return removeDiacritics(parts).replace(/\s+/g, ' ').trim().slice(0, 48);
+    const grp = String(st.groupCode || '').trim();
+    const cleanName = removeDiacritics(String(st.fullName || '')).replace(/\s+/g, ' ').trim();
+
+    let periodTag = '';
+    if (typeof periodsOrLabel === 'string' && periodsOrLabel.trim()) {
+      periodTag = removeDiacritics(periodsOrLabel).replace(/\s+/g, ' ').trim();
+    } else if (periodsOrLabel) {
+      const arr = Array.isArray(periodsOrLabel) ? periodsOrLabel : [periodsOrLabel];
+      const nums = [];
+      arr.forEach((p) => {
+        const nm = removeDiacritics(String((p && p.name) || '')).trim();
+        const m = /\bdot\s*(\d+)/i.exec(nm) || /^p(\d+)$/i.exec(String((p && p.id) || ''));
+        if (m) {
+          if (!nums.includes(m[1])) nums.push(m[1]);
+        } else if (nm && nums.length === 0) {
+          nums.push(nm.split(/[\/\-]/)[0].trim().slice(0, 10));
+        }
+      });
+      if (nums.length > 0) {
+        const allDigits = nums.every((x) => /^\d+$/.test(x));
+        periodTag = allDigits ? `Dot ${nums.join(' ')}` : nums[0];
+      }
+    }
+
+    const prefix = [code, grp].filter(Boolean).join(' ');
+    const suffix = periodTag ? ` ${periodTag}` : '';
+    const maxLen = 48;
+    const availName = maxLen - prefix.length - (prefix ? 1 : 0) - suffix.length;
+    const trimmedName = availName > 4 ? cleanName.slice(0, availName).trim() : '';
+    const full = [prefix, trimmedName].filter(Boolean).join(' ') + suffix;
+    return full.replace(/\s+/g, ' ').trim().slice(0, maxLen);
   }
 
   // ===== TỰ ĐỘNG GẠCH NỢ KHI PHỤ HUYNH QUÉT QR (SEPAY REALTIME + DÁN SMS NGÂN HÀNG) =====
