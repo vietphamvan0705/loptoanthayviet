@@ -8931,9 +8931,9 @@
                 ${methods.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
               </select>
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-3 min-w-0">
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Ngày nộp</label>
-              <input id="bc-date" type="date" value="${esc(isoToday(0))}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <input id="bc-date" type="date" value="${esc(isoToday(0))}" class="w-full max-w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
             </div>
           </div>
 
@@ -8950,7 +8950,7 @@
         </div>
       `,
       footerHtml: `
-        <div id="bc-footer-sum" class="mr-auto text-xs font-bold text-emerald-700 tabular-nums"></div>
+        <div id="bc-footer-sum" class="modal-footer-summary mr-auto text-xs font-bold text-emerald-700 tabular-nums"></div>
         <button type="button" id="bc-cancel" class="btn-secondary">Đóng</button>
         <button type="button" id="bc-save" class="btn-primary">Xác nhận thu tiền</button>
       `,
