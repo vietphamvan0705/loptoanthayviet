@@ -6371,7 +6371,7 @@
                         </div>
                         <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
                           class="sfc-cpf-inp w-[112px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
-                        ${settleVal > 0 && settleVal !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${settleVal}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp${creditAmt > 0 ? ' + tiền bù đợt trước' : ''}">=Đã nộp</button>` : ''}
+                        ${paidAmt > 0 && settleVal !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${settleVal}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp${creditAmt > 0 ? ' + tiền bù đợt trước' : ''}">=Đã nộp</button>` : ''}
                         <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
                         <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
                       </div>
@@ -9796,8 +9796,8 @@
             const targetPb = targetP ? (global.Store.getStudentPeriodBreakdown(s) || []).find((x) => x.id === targetP.id) : null;
             const targetPayAmt = targetPb ? (Number(targetPb.paidInPeriod) || 0) : (targetP ? (Number(global.Store.getStudentPayment(s, targetP.id).amount) || 0) : 0);
             const targetCreditAmt = targetPb ? (Number(targetPb.creditFromPrior) || 0) : 0;
-            const targetSettleAmt = targetPayAmt + targetCreditAmt;
-            const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetSettleAmt > 0;
+            // Chỉ hiện nút "Chốt đủ đợt" khi HS đã thực sự nộp tiền trong đợt này (tránh hiện cho HS Đã nộp 0 đ chỉ có tiền bù đợt trước)
+            const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetPayAmt > 0;
             return `
               <div class="list-card overflow-hidden status-bar-owing text-xs">
                 <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
