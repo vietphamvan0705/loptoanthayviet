@@ -3970,6 +3970,89 @@
     });
   }
 
+  // Tạo file ZIP chuẩn (STORE + CRC32, không cần thư viện ngoài — mở mượt trên Windows/macOS/iOS)
+  function buildUncompressedZipBlob(entries) {
+    const encoder = new TextEncoder();
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    const crc32 = (bytes) => {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+      const crc = crc32(data);
+      const size = data.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE (JPG đã nén sẵn)
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, data);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + size;
+    }
+
+    const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+
   // ===== 1B. XUẤT & GỬI HÀNG LOẠT PHIẾU QR RIÊNG TỪNG HS (MỖI HS 1 ẢNH PHIẾU) =====
   function openBatchQrExportModal(groupCode, selectedItems, remindMode, onDoneBack) {
     const banks = (global.Store.data.bankAccounts || []).filter((b) => b.accountNo);
@@ -4252,7 +4335,7 @@
                     : `📤 Gửi lô ${ch.idx + 1} (HS ${ch.start}–${ch.end}) sang Zalo`;
                   return `<button type="button" data-bq-share="${ch.idx}" class="h-9 px-3 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition ${sent ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'}">${sent ? '✓ Đã gửi lô ' + (ch.idx + 1) : lbl}</button>`;
                 }).join('') : ''}
-                <button type="button" id="bq-download-all" class="h-9 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs inline-flex items-center justify-center gap-1">⬇ Tải tất cả (${okList.length} ảnh)</button>
+                <button type="button" id="bq-download-zip" class="h-9 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs inline-flex items-center justify-center gap-1.5">📦 Tải file ZIP (${okList.length} phiếu)</button>
               </div>
             </div>
           `;
@@ -4272,25 +4355,33 @@
                   })
                   .catch((err) => {
                     if (err && err.name === 'AbortError') return;
-                    showToast('Trình duyệt không hỗ trợ gửi nhiều ảnh cùng lúc, hãy bấm "Tải tất cả" nhé.', 'warning');
+                    showToast('Trình duyệt không hỗ trợ gửi nhiều ảnh cùng lúc, hãy bấm "Tải file ZIP" nhé.', 'warning');
                   });
               } catch {
-                showToast('Không mở được menu chia sẻ, hãy bấm "Tải tất cả" nhé.', 'warning');
+                showToast('Không mở được menu chia sẻ, hãy bấm "Tải file ZIP" nhé.', 'warning');
               }
             });
           });
-          actEl.querySelector('#bq-download-all')?.addEventListener('click', () => {
-            okList.forEach((x, idx) => {
-              setTimeout(() => {
-                const a = document.createElement('a');
-                a.href = x.previewUrl;
-                a.download = x.filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-              }, idx * 220);
-            });
-            showToast(`Đang tải ${okList.length} ảnh phiếu QR...`);
+          actEl.querySelector('#bq-download-zip')?.addEventListener('click', async () => {
+            try {
+              const entries = await Promise.all(okList.map(async (x, idx) => {
+                const buf = new Uint8Array(await x.file.arrayBuffer());
+                const padIdx = String(idx + 1).padStart(2, '0');
+                return { name: `${padIdx} - ${x.filename}`, data: buf };
+              }));
+              const zipBlob = buildUncompressedZipBlob(entries);
+              const url = URL.createObjectURL(zipBlob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `Phieu QR Nhom ${groupCode} (${okList.length} HS).zip`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 4000);
+              showToast(`Đã tải file ZIP gồm ${okList.length} phiếu QR riêng!`);
+            } catch (e) {
+              showToast('Không tạo được file ZIP: ' + (e && e.message || 'Lỗi'), 'error');
+            }
           });
         };
 
