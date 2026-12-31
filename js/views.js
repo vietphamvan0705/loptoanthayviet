@@ -6063,7 +6063,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold ${disabled ? 'text-slate-500' : 'text-emerald-900'}">
                       <input type="checkbox" name="enabled" ${disabled ? '' : 'checked'} class="mp-grp-en w-4 h-4 accent-emerald-600" />
-                      <span>Áp dụng ${esc(p.name)}</span>
+                      <span>Áp dụng <span class="mp-grp-title">${esc(customName)}</span></span>
                     </label>
                     <div class="mp-row-preview px-2.5 py-0.5 rounded-lg ${disabled ? 'bg-slate-200 text-slate-500' : 'bg-emerald-50 border border-emerald-200 text-emerald-700'} text-[11px] font-bold tabular-nums">
                       ${disabled ? 'Đã tắt cho nhóm này' : `Tổng: ${global.Store.formatMoney(calc.total)} / HS`}
@@ -6217,6 +6217,9 @@
             root.querySelectorAll('.mp-grp-row').forEach((form) => {
               const refreshGrpRow = () => {
                 const en = !!form.querySelector('.mp-grp-en')?.checked;
+                const titleEl = form.querySelector('.mp-grp-title');
+                const customNameVal = String(form.querySelector('input[name="customName"]')?.value || '').trim();
+                if (titleEl && customNameVal) titleEl.textContent = customNameVal;
                 form.querySelector('.mp-grp-fields')?.classList.toggle('hidden', !en);
                 form.className = `mp-grp-row p-3 rounded-xl border ${en ? 'border-emerald-200/80 bg-white' : 'border-slate-200 bg-slate-100/80 opacity-75'} space-y-2`;
                 const s = Number(form.querySelector('.mp-sess-inp')?.value) || 0;
