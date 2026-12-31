@@ -1507,25 +1507,60 @@
         note: payObj.note || ''
       };
       st.payments[periodId] = clean;
-      if (clean.amount > 0 && clean.amount !== prevAmt) {
+      if (!Array.isArray(this.data.paymentLogs)) this.data.paymentLogs = [];
+      if (clean.amount <= 0) {
+        // Khi xóa/đặt về 0 đ hoặc miễn HP đợt này -> gỡ luôn log thu tiền cũ của đợt đó để Sổ Thu–Chi & Thực thu tháng không bị cộng ảo
+        if (prevAmt > 0) {
+          this.data.paymentLogs = this.data.paymentLogs.filter((l) => !(l && l.type !== 'refund' && l.studentId === st.id && l.periodId === periodId));
+          const periodObj = (this.data.periods || []).find((p) => p.id === periodId);
+          this.logActivity('payment', `Xóa khoản thu (về 0 đ) — ${st.fullName}`, `${st.groupCode} · ${periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId}`, false);
+        }
+      } else if (clean.amount !== prevAmt) {
         const periodObj = (this.data.periods || []).find((p) => p.id === periodId);
-        if (!Array.isArray(this.data.paymentLogs)) this.data.paymentLogs = [];
-        this.data.paymentLogs.unshift({
-          id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
-          timeIso: new Date().toISOString(),
-          dateStr: clean.paidDate || formatVNDate(new Date()),
-          collectorRole: this.user ? this.user.role : 'admin',
-          collectorName: this.user ? this.user.name : 'Giáo viên',
-          studentId: st.id,
-          studentName: st.fullName,
-          groupCode: st.groupCode,
-          periodId,
-          periodName: periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId,
-          amount: clean.amount,
-          method: clean.method || 'Tiền mặt',
-          prevPayment: prevPay
-        });
-        this.logActivity('payment', `Thu ${this.formatMoney(clean.amount)} — ${st.fullName}`, `${st.groupCode} · ${periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId} (${clean.method || 'Tiền mặt'})`, false);
+        const pLabel = periodObj ? this.getGroupPeriodName(st.groupCode, periodObj) : periodId;
+        const existingPeriodLogs = this.data.paymentLogs.filter((l) => l && l.type !== 'refund' && l.studentId === st.id && l.periodId === periodId);
+        const existingSum = existingPeriodLogs.reduce((a, l) => a + (Number(l.amount) || 0), 0);
+        const isInstallmentTopUp = prevAmt > 0 && clean.amount > prevAmt && existingSum === prevAmt
+          && clean.paidDate && prevPay.paidDate && clean.paidDate !== prevPay.paidDate;
+        if (isInstallmentTopUp) {
+          const delta = clean.amount - prevAmt;
+          this.data.paymentLogs.unshift({
+            id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+            timeIso: new Date().toISOString(),
+            dateStr: clean.paidDate || formatVNDate(new Date()),
+            collectorRole: this.user ? this.user.role : 'admin',
+            collectorName: this.user ? this.user.name : 'Giáo viên',
+            studentId: st.id,
+            studentName: st.fullName,
+            groupCode: st.groupCode,
+            periodId,
+            periodName: pLabel,
+            amount: delta,
+            method: clean.method || 'Tiền mặt',
+            prevPayment: prevPay
+          });
+          this.logActivity('payment', `Thu thêm ${this.formatMoney(delta)} — ${st.fullName}`, `${st.groupCode} · ${pLabel} (tổng ${this.formatMoney(clean.amount)})`, false);
+        } else {
+          if (existingPeriodLogs.length > 0) {
+            this.data.paymentLogs = this.data.paymentLogs.filter((l) => !(l && l.type !== 'refund' && l.studentId === st.id && l.periodId === periodId));
+          }
+          this.data.paymentLogs.unshift({
+            id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+            timeIso: new Date().toISOString(),
+            dateStr: clean.paidDate || formatVNDate(new Date()),
+            collectorRole: this.user ? this.user.role : 'admin',
+            collectorName: this.user ? this.user.name : 'Giáo viên',
+            studentId: st.id,
+            studentName: st.fullName,
+            groupCode: st.groupCode,
+            periodId,
+            periodName: pLabel,
+            amount: clean.amount,
+            method: clean.method || 'Tiền mặt',
+            prevPayment: prevPay
+          });
+          this.logActivity('payment', `Thu ${this.formatMoney(clean.amount)} — ${st.fullName}`, `${st.groupCode} · ${pLabel} (${clean.method || 'Tiền mặt'})`, false);
+        }
       }
       if (periodId === 'p1') {
         st.fee1Amount = clean.amount;

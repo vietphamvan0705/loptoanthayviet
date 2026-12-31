@@ -6206,9 +6206,10 @@
           `}
 
           <div class="flex flex-wrap gap-1.5">
-            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" class="qm-preset px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">HP đợt: ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
-            ${remainingBeforeThis > 0 ? `<button type="button" data-preset="${remainingBeforeThis}" class="qm-preset px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Thiếu theo buổi: ${global.Store.formatMoney(remainingBeforeThis)}</button>` : ''}
-            <button type="button" data-preset="0" class="qm-preset px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">0 đ</button>
+            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" data-preset-mat="${periodCfg.materialFeePerStudent || 0}" data-preset-oth="${periodCfg.otherFeePerStudent || 0}" class="qm-preset px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">HP đợt: ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
+            ${remainingBeforeThis > 0 ? `<button type="button" data-preset="${remainingBeforeThis}" data-preset-mat="0" data-preset-oth="0" class="qm-preset px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Thiếu theo buổi: ${global.Store.formatMoney(remainingBeforeThis)}</button>` : ''}
+            <button type="button" data-preset="0" data-preset-zero="1" class="qm-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold">0 đ</button>
+            ${cur.amount > 0 ? `<button type="button" id="qm-clear-saved" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">✕ Xóa đã nộp đợt này</button>` : ''}
           </div>
 
           <!-- Nhập nhanh 1 ô chính, tách photo/phí khác thu gọn -->
@@ -6295,8 +6296,35 @@
         });
         root.querySelectorAll('.qm-preset').forEach((btn) => btn.addEventListener('click', () => {
           root.querySelector('#qm-tuition').value = btn.dataset.preset;
+          const matEl = root.querySelector('#qm-material');
+          const othEl = root.querySelector('#qm-other');
+          const noteEl = root.querySelector('input[name="otherFeeNote"]');
+          const exEl = root.querySelector('#qm-exempt');
+          if (btn.dataset.presetZero === '1' || Number(btn.dataset.preset) === 0) {
+            if (matEl) matEl.value = '0';
+            if (othEl) othEl.value = '0';
+            if (noteEl) noteEl.value = '';
+            if (exEl) exEl.checked = false;
+          } else {
+            if (matEl && btn.dataset.presetMat !== undefined) matEl.value = btn.dataset.presetMat;
+            if (othEl && btn.dataset.presetOth !== undefined) othEl.value = btn.dataset.presetOth;
+          }
           refreshTotal();
         }));
+        root.querySelector('#qm-clear-saved')?.addEventListener('click', () => {
+          global.Store.saveStudentPayment(st.id, periodId, {
+            tuitionFee: 0,
+            materialFee: 0,
+            otherFee: 0,
+            otherFeeNote: '',
+            method: '',
+            exempt: false,
+            paidDate: '',
+            note: ''
+          });
+          showToast(`Đã xóa khoản thu ${periodName} của ${st.fullName} (về 0 đ)!`);
+          close();
+        });
         root.querySelectorAll('.qm-quick-combined').forEach((btn) => btn.addEventListener('click', () => {
           const method = btn.dataset.quickCombined;
           const paidDate = isoToVN(root.querySelector('input[name="paidDateIso"]')?.value || isoToday(0));
