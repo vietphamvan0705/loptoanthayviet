@@ -9748,8 +9748,10 @@
               : (gPeriods.find((p) => {
                   const pay = global.Store.getStudentPayment(s, p.id);
                   const sc = global.Store.getStudentPeriodConfig(s, p);
-                  return !pay.exempt && !(pay.amount > 0) && !sc.missedWholePeriod && sc.expectedPerStudent > 0;
+                  return !pay.exempt && !sc.missedWholePeriod && sc.remainingInPeriod > 0;
                 }) || gPeriods[gPeriods.length - 1] || allPeriods[0]);
+            const targetPayAmt = targetP ? (Number(global.Store.getStudentPayment(s, targetP.id).amount) || 0) : 0;
+            const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetPayAmt > 0;
             return `
               <div class="list-card overflow-hidden status-bar-owing text-xs">
                 <div class="stu-card-head px-3 py-2 flex items-center justify-between gap-2">
@@ -9763,7 +9765,8 @@
                   <div class="text-[11px] text-slate-600">
                     ${s.studentCode ? `<span class="font-mono font-bold text-slate-500 mr-1.5">${esc(s.studentCode)}</span>· ` : ''}${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}Đã học ${sum.attendedSessions}b · Đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b>
                   </div>
-                  <div class="grid ${targetP ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5 w-full sm:w-[196px] shrink-0">
+                  <div class="grid ${canSettlePeriod ? 'grid-cols-3 sm:w-[292px]' : targetP ? 'grid-cols-2 sm:w-[196px]' : 'grid-cols-1 sm:w-[120px]'} gap-1.5 w-full shrink-0">
+                    ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" class="h-8 px-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate" title="Chốt đủ đợt bằng đúng số tiền đã nộp (giữ nguyên doanh thu)">✓ Chốt đủ đợt</button>` : ''}
                     ${targetP ? `<button type="button" data-ad-pay="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" class="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Thu tiền</button>` : ''}
                     <button type="button" data-ad-qr="${esc(s.id)}" data-ad-pid="${esc(targetP ? targetP.id : '')}" class="h-8 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] inline-flex items-center justify-center w-full truncate">Zalo / QR</button>
                   </div>
@@ -9773,6 +9776,26 @@
           }).join('');
 
           listEl.querySelectorAll('[data-ad-view]').forEach((b) => b.addEventListener('click', () => openStudentDetailModal(b.dataset.adView)));
+          listEl.querySelectorAll('[data-ad-settle]').forEach((b) => b.addEventListener('click', () => {
+            const sid = b.dataset.adSettle;
+            const pid = b.dataset.adPid;
+            const paidAmt = Number(b.dataset.adPaid) || 0;
+            const st = (global.Store.data.students || []).find((x) => x.id === sid);
+            const pObj = allPeriods.find((x) => x.id === pid);
+            if (!st || !pObj) return;
+            const pName = global.Store.getGroupPeriodName(st.groupCode, pObj);
+            confirmModal({
+              title: `Chốt đủ ${pName} — ${st.fullName}?`,
+              message: `Đặt mức cần thu ${pName} đúng bằng số tiền đã nộp (${global.Store.formatMoney(paidAmt)}).\n→ Học sinh sẽ chuyển sang "Đã nộp đủ" và doanh thu giữ nguyên ${global.Store.formatMoney(paidAmt)} (không cộng thêm).`,
+              confirmText: '✓ Chốt đủ đợt',
+              onConfirm: () => {
+                const nextCpf = { ...((st.customPeriodFees && typeof st.customPeriodFees === 'object') ? st.customPeriodFees : {}), [pid]: paidAmt };
+                global.Store.updateStudent(st.id, { customPeriodFees: nextCpf });
+                showToast(`Đã chốt đủ ${pName} cho ${st.fullName} (${global.Store.formatMoney(paidAmt)})!`);
+                renderList();
+              }
+            });
+          }));
           listEl.querySelectorAll('[data-ad-pay]').forEach((b) => b.addEventListener('click', () => openQuickMoneyModal(b.dataset.adPay, b.dataset.adPid)));
           listEl.querySelectorAll('[data-ad-qr]').forEach((b) => b.addEventListener('click', () => openVietQrModal(b.dataset.adQr, b.dataset.adPid ? { periodId: b.dataset.adPid } : {})));
         };
