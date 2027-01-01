@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v289';
+  const APP_VERSION = 'v290';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -11,6 +11,7 @@
     scheduleWeekOffset: 0,
     homeWeekOffset: 0,
     homeDayOffset: 0,
+    homeSubMode: 'day',
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
@@ -662,6 +663,9 @@
       uiState.homeWeekOffset = 0;
       uiState.homeDayOffset = 0;
       window.scrollTo(0, 0);
+      render();
+    } else if (act === 'home-sub') {
+      uiState.homeSubMode = btn.dataset.sub || 'day';
       render();
     } else if (act === 'select-home-day') {
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
