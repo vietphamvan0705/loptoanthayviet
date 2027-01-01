@@ -303,6 +303,69 @@ html.is-standalone .app-shell-root {
   transition: background 0.16s ease;
 }
 
+/* ===== DANH SÁCH TỐI GIẢN CHUẨN iOS 27 (GROUPED INSET LIST) ===== */
+.ios-inset-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ios-inset-list > .ios-list-row + .ios-list-row,
+.ios-inset-list > .ios-debt-row + .ios-debt-row {
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+[data-theme="twilight"] .ios-inset-list > .ios-list-row + .ios-list-row,
+[data-theme="twilight"] .ios-inset-list > .ios-debt-row + .ios-debt-row {
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+.ios-list-row {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.62rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.ios-list-row:hover {
+  background: rgba(15, 23, 42, 0.035);
+}
+.ios-list-row:active {
+  background: rgba(15, 23, 42, 0.07);
+}
+[data-theme="twilight"] .ios-list-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.ios-list-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.ios-chevron {
+  color: #94a3b8;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ios-debt-row {
+  padding: 0.65rem 0.85rem;
+  background: transparent;
+  transition: background 0.14s ease;
+}
+.ios-debt-row:hover {
+  background: rgba(15, 23, 42, 0.025);
+}
+
 /* ===== THẺ BỀ MẶT SÁNG NGỌC (BO GÓC ĐỒNG TÂM CHUẨN iOS 27) ===== */
 .card-pro {
   background: var(--surface);
