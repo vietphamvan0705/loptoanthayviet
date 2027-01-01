@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v301';
+  const APP_VERSION = 'v302';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -12,6 +12,7 @@
     homeWeekOffset: 0,
     homeDayOffset: 0,
     homeSubMode: 'day',
+    showHomeOffSessions: localStorage.getItem('ql_home_show_off_v1') === '1',
     overviewSubMode: 'stats',
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
@@ -667,6 +668,10 @@
       render();
     } else if (act === 'home-sub') {
       uiState.homeSubMode = btn.dataset.sub || 'day';
+      render();
+    } else if (act === 'toggle-home-off') {
+      uiState.showHomeOffSessions = !uiState.showHomeOffSessions;
+      localStorage.setItem('ql_home_show_off_v1', uiState.showHomeOffSessions ? '1' : '0');
       render();
     } else if (act === 'overview-sub') {
       uiState.overviewSubMode = btn.dataset.sub || 'stats';

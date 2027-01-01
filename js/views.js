@@ -1094,7 +1094,9 @@
     const todayBundle = getDayScheduleBundle(0);
     const canRevenue = global.Store.canViewRevenue();
     const homeHeroTitle = isAdmin ? 'Chào thầy Việt!' : 'Chào Trợ giảng!';
-    const homeHeroSub = `${todayBundle.dayLabel}, ${todayBundle.dateVN} · ${todayBundle.items.length > 0 ? `${todayBundle.items.length} ca hôm nay` : 'Hôm nay trống lịch'}`;
+    const todayActiveCnt = (todayBundle.items || []).filter((it) => !it.offRecord).length;
+    const todayOffCnt = (todayBundle.items || []).length - todayActiveCnt;
+    const homeHeroSub = `${todayBundle.dayLabel}, ${todayBundle.dateVN} · ${todayActiveCnt > 0 ? `${todayActiveCnt} ca dạy` : (todayOffCnt > 0 ? 'Nghỉ toàn bộ' : 'Trống lịch')}${todayOffCnt > 0 && todayActiveCnt > 0 ? ` · ${todayOffCnt} nghỉ` : ''}`;
     const selTitle = selectedOffset === 0
       ? 'Hôm nay'
       : selectedOffset === 1
@@ -1199,115 +1201,147 @@
           </div>
         ` : ''}
 
-        <!-- DANH SÁCH CA DẠY TRONG NGÀY (THOÁNG SẠCH, KHÔNG LỒNG KHUNG) -->
-        ${selBundle.items.length > 0 ? `
-          <div class="grid ${gridByCount(selBundle.items.length)} gap-2.5">
-            ${selBundle.items.map((it) => {
-              const [stM, enM] = parseRangeMin(it.defaultSlot);
-              const isTodayView = selectedOffset === 0;
-              const isInClass = isTodayView && nowMin >= stM && nowMin <= enM;
-              const isAboutToStart = isTodayView && nowMin >= stM - 15 && nowMin < stM;
-              const isLive = isInClass || isAboutToStart;
-              const isUpcoming = isTodayView && nowMin < stM - 15;
-              const minsToStart = stM - nowMin;
-              const prep = getPrepInfo(it.group.code);
-              const todayShiftTag = stM < 12 * 60
-                ? { lbl: 'Sáng', cls: 'bg-amber-50 text-amber-700' }
-                : stM < 17 * 60
-                  ? { lbl: 'Chiều', cls: 'bg-emerald-50 text-emerald-700' }
-                  : stM < 19 * 60 + 15
-                    ? { lbl: 'Tối', cls: 'bg-sky-50 text-sky-700' }
-                    : { lbl: 'Ca muộn', cls: 'bg-violet-50 text-violet-700' };
-              const statusBadge = it.todaySession
-                ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đã điểm danh</span>'
-                : it.offRecord
-                  ? '<span class="text-[11px] font-bold text-rose-600">Nghỉ nhóm</span>'
-                  : isInClass
-                    ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Đang dạy · ${fmtDur(enM - nowMin)}</span>`
-                    : isAboutToStart
-                      ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
-                      : isUpcoming
-                        ? `<span class="text-[11px] font-bold text-amber-700 tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
-                        : selectedOffset > 0
-                          ? '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>'
-                          : '<span class="text-[11px] font-semibold text-slate-500">Chưa điểm danh</span>';
-              const cardTint = it.todaySession
-                ? '#10b981'
-                : it.offRecord
-                  ? '#f43f5e'
-                  : isLive
-                    ? '#f59e0b'
-                    : '#0d9488';
-              const topicLine = (it.todaySession && it.todaySession.lessonTopic)
-                ? `Bài dạy: ${it.todaySession.lessonTopic}`
-                : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
-              const attSummaryHtml = (() => {
-                if (!it.todaySession) return '';
-                const vals = Object.values(it.todaySession.attendance || {});
-                if (vals.length === 0) return '';
-                const presentCnt = vals.filter((v) => v === 'present' || v === 'late' || v === 'makeup').length;
-                const lateCnt = vals.filter((v) => v === 'late').length;
-                const absentCnt = vals.filter((v) => v === 'absent' || v === 'excused').length;
-                const totalCnt = Math.max(vals.length, it.activeCount || 0);
-                return `
-                  <div class="text-[11px] font-semibold flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
-                    <span class="text-emerald-700">✓ Có mặt ${presentCnt}/${totalCnt}</span>
-                    ${absentCnt > 0 ? `<span class="text-rose-600">· Vắng ${absentCnt}</span>` : ''}
-                    ${lateCnt > 0 ? `<span class="text-amber-700">· Muộn ${lateCnt}</span>` : ''}
-                  </div>
-                `;
-              })();
-              const nextNoteHtml = (!it.todaySession && !it.offRecord && prep.nextNote)
-                ? `<div class="pt-1 text-[11px] font-semibold text-teal-800 truncate" title="${esc(prep.nextNote)}">📌 Buổi này: ${esc(prep.nextNote)}</div>`
-                : '';
+        <!-- DANH SÁCH CA DẠY TRONG NGÀY (TÁCH RIÊNG CA ĐÃ BÁO NGHỈ CÓ THỂ ẨN/HIỆN) -->
+        ${(() => {
+          if (selBundle.items.length === 0) {
+            return `<div class="card-pro p-6 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`;
+          }
+          const activeDayItems = selBundle.items.filter((it) => !it.offRecord);
+          const offDayItems = selBundle.items.filter((it) => !!it.offRecord);
+          const showOff = !!uiState.showHomeOffSessions;
+          const renderDaySlotCard = (it) => {
+            const [stM, enM] = parseRangeMin(it.defaultSlot);
+            const isTodayView = selectedOffset === 0;
+            const isInClass = isTodayView && nowMin >= stM && nowMin <= enM;
+            const isAboutToStart = isTodayView && nowMin >= stM - 15 && nowMin < stM;
+            const isLive = isInClass || isAboutToStart;
+            const isUpcoming = isTodayView && nowMin < stM - 15;
+            const minsToStart = stM - nowMin;
+            const prep = getPrepInfo(it.group.code);
+            const todayShiftTag = stM < 12 * 60
+              ? { lbl: 'Sáng', cls: 'bg-amber-50 text-amber-700' }
+              : stM < 17 * 60
+                ? { lbl: 'Chiều', cls: 'bg-emerald-50 text-emerald-700' }
+                : stM < 19 * 60 + 15
+                  ? { lbl: 'Tối', cls: 'bg-sky-50 text-sky-700' }
+                  : { lbl: 'Ca muộn', cls: 'bg-violet-50 text-violet-700' };
+            const statusBadge = it.todaySession
+              ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đã điểm danh</span>'
+              : it.offRecord
+                ? '<span class="text-[11px] font-bold text-rose-600">Nghỉ nhóm</span>'
+                : isInClass
+                  ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Đang dạy · ${fmtDur(enM - nowMin)}</span>`
+                  : isAboutToStart
+                    ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
+                    : isUpcoming
+                      ? `<span class="text-[11px] font-bold text-amber-700 tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
+                      : selectedOffset > 0
+                        ? '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>'
+                        : '<span class="text-[11px] font-semibold text-slate-500">Chưa điểm danh</span>';
+            const cardTint = it.todaySession
+              ? '#10b981'
+              : it.offRecord
+                ? '#f43f5e'
+                : isLive
+                  ? '#f59e0b'
+                  : '#0d9488';
+            const topicLine = (it.todaySession && it.todaySession.lessonTopic)
+              ? `Bài dạy: ${it.todaySession.lessonTopic}`
+              : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
+            const attSummaryHtml = (() => {
+              if (!it.todaySession) return '';
+              const vals = Object.values(it.todaySession.attendance || {});
+              if (vals.length === 0) return '';
+              const presentCnt = vals.filter((v) => v === 'present' || v === 'late' || v === 'makeup').length;
+              const lateCnt = vals.filter((v) => v === 'late').length;
+              const absentCnt = vals.filter((v) => v === 'absent' || v === 'excused').length;
+              const totalCnt = Math.max(vals.length, it.activeCount || 0);
               return `
-                <div style="--card-tint: ${cardTint};" class="glass-tint-card text-slate-900 overflow-hidden">
-                  <div class="px-3.5 pt-2.5 pb-1 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-[15px] text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
-                      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
-                    </div>
-                    <div class="shrink-0">${statusBadge}</div>
-                  </div>
-                  <div class="px-3.5 pb-2.5 pt-0.5 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="min-w-0 text-xs text-slate-600 font-medium">
-                        <div class="tabular-nums font-semibold text-slate-800 whitespace-nowrap">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
-                        ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
-                      </div>
-                      <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[186px]' : 'grid-cols-2 w-[172px]'} gap-1.5 shrink-0">
-                        ${it.todaySession
-                          ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
-                          : it.offRecord
-                            ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="col-span-2 h-8 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Chi tiết nghỉ</button>`
-                            : selectedOffset === 0
-                              ? `
-                                <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này">Nghỉ</button>
-                                <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
-                              `
-                              : selectedOffset > 0
-                                ? `
-                                  <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl border theme-accent-soft-btn text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nhắc</button>
-                                  <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nghỉ</button>
-                                  <button data-action="open-new-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl theme-accent-btn text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mở</button>
-                                `
-                                : `
-                                  <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nghỉ</button>
-                                  <button data-action="open-new-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
-                                `}
-                      </div>
-                    </div>
-                    ${attSummaryHtml}
-                    ${renderPeriodProgress(prep, '100%')}
-                    ${nextNoteHtml}
-                    ${topicLine ? `<div class="pt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 truncate" title="${esc(topicLine)}">📝 ${esc(topicLine)}</div>` : ''}
-                  </div>
+                <div class="text-[11px] font-semibold flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                  <span class="text-emerald-700">✓ Có mặt ${presentCnt}/${totalCnt}</span>
+                  ${absentCnt > 0 ? `<span class="text-rose-600">· Vắng ${absentCnt}</span>` : ''}
+                  ${lateCnt > 0 ? `<span class="text-amber-700">· Muộn ${lateCnt}</span>` : ''}
                 </div>
               `;
-            }).join('')}
-          </div>
-        ` : `<div class="card-pro p-6 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`}
+            })();
+            const nextNoteHtml = (!it.todaySession && !it.offRecord && prep.nextNote)
+              ? `<div class="pt-1 text-[11px] font-semibold text-teal-800 truncate" title="${esc(prep.nextNote)}">📌 Buổi này: ${esc(prep.nextNote)}</div>`
+              : '';
+            return `
+              <div style="--card-tint: ${cardTint};" class="glass-tint-card text-slate-900 overflow-hidden">
+                <div class="px-3.5 pt-2.5 pb-1 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                    <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-[15px] text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
+                  </div>
+                  <div class="shrink-0">${statusBadge}</div>
+                </div>
+                <div class="px-3.5 pb-2.5 pt-0.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0 text-xs text-slate-600 font-medium">
+                      <div class="tabular-nums font-semibold text-slate-800 whitespace-nowrap">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
+                      ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
+                    </div>
+                    <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[186px]' : 'grid-cols-2 w-[172px]'} gap-1.5 shrink-0">
+                      ${it.todaySession
+                        ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
+                        : it.offRecord
+                          ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="col-span-2 h-8 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Chi tiết nghỉ</button>`
+                          : selectedOffset === 0
+                            ? `
+                              <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này">Nghỉ</button>
+                              <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
+                            `
+                            : selectedOffset > 0
+                              ? `
+                                <button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl border theme-accent-soft-btn text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nhắc</button>
+                                <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nghỉ</button>
+                                <button data-action="open-new-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl theme-accent-btn text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mở</button>
+                              `
+                              : `
+                                <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nghỉ</button>
+                                <button data-action="open-new-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selBundle.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-1 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
+                              `}
+                    </div>
+                  </div>
+                  ${attSummaryHtml}
+                  ${renderPeriodProgress(prep, '100%')}
+                  ${nextNoteHtml}
+                  ${topicLine ? `<div class="pt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 truncate" title="${esc(topicLine)}">📝 ${esc(topicLine)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          };
+
+          return `
+            <div class="space-y-2.5">
+              ${activeDayItems.length > 0 ? `
+                <div class="grid ${gridByCount(activeDayItems.length)} gap-2.5">
+                  ${activeDayItems.map(renderDaySlotCard).join('')}
+                </div>
+              ` : `
+                <div class="card-pro p-4 text-center text-xs text-slate-600 bg-white">
+                  Ngày này đã báo nghỉ toàn bộ <b class="text-rose-600">${offDayItems.length} ca</b>.
+                </div>
+              `}
+
+              ${offDayItems.length > 0 ? `
+                <div class="space-y-2">
+                  <button type="button" data-action="toggle-home-off" class="w-full px-3.5 py-2 rounded-2xl bg-rose-50/85 hover:bg-rose-100/80 border border-rose-200/90 flex items-center justify-between gap-2 text-xs transition">
+                    <span class="font-bold text-rose-800">Đã báo nghỉ (${offDayItems.length} ca)</span>
+                    <span class="text-[11px] font-bold text-rose-600 shrink-0">${showOff ? 'Ẩn ▴' : 'Hiện ▾'}</span>
+                  </button>
+                  ${showOff ? `
+                    <div class="grid ${gridByCount(offDayItems.length)} gap-2.5">
+                      ${offDayItems.map(renderDaySlotCard).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        })()}
       </div>
     `;
 
