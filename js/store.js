@@ -36,9 +36,13 @@
   };
   const OLD_DEFAULT_TUITION_TPL = 'Kính chào Quý phụ huynh em {HoTen} (Nhóm {Nhom}),\n\nThầy xin trân trọng gửi thông báo học phí của em ({SoBuoi} buổi học từ ngày {NgayVaoHoc}): {SoTien}.{ChiTietDot}{ThongTinCK}\n\nTrân trọng cảm ơn Quý phụ huynh!';
   const OLD_DEFAULT_ABSENT_TPL = 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em {HoTen} đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!';
+  const OLD_DEFAULT_CANCEL_TPLS = [
+    'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học Toán {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nLịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!',
+    'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nBuổi nghỉ này không tính vào số buổi học và học phí của các em. Lịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!'
+  ];
   const DEFAULT_MESSAGE_TEMPLATES = {
     session_notice: 'THÔNG BÁO TÌNH HÌNH ĐIỂM DANH — NHÓM {Nhom}\nKính gửi Quý phụ huynh,\n\nThầy xin trân trọng thông báo tình hình học tập buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}) của Nhóm {Nhom}:\n- Sĩ số có mặt: {SiSo} học sinh.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
-    cancel_group: 'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin trân trọng thông báo: buổi học {TenNhom} ngày {Ngay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\nBuổi nghỉ này không tính vào số buổi học và học phí của các em. Lịch học bù (nếu có) thầy sẽ thông báo cụ thể sau.\n\nKính mong Quý phụ huynh và các em nắm thông tin.\nTrân trọng cảm ơn Quý phụ huynh!',
+    cancel_group: 'THÔNG BÁO LỊCH NGHỈ HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin thông báo: buổi học {TenNhom} vào {ThuNgay}{KhungGioText} sẽ tạm nghỉ{LyDoText}.\n\nKính mong Quý phụ huynh và các em nắm thông tin. Trân trọng cảm ơn!',
     reschedule_group: 'THÔNG BÁO ĐỔI LỊCH / DẠY BÙ — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin thông báo điều chỉnh lịch học nhóm {TenNhom}{LyDoText}:\n- Lịch cũ: {NgayCu}{KhungGioCuText}\n- Lịch mới: {NgayMoi}{KhungGioMoiText}\n\nKính mong Quý phụ huynh và các em sắp xếp thời gian tham gia đầy đủ. Trân trọng cảm ơn!',
     schedule_remind: 'THÔNG BÁO NHẮC LỊCH HỌC — {TenNhomHoa}\nKính gửi Quý phụ huynh và các em học sinh,\n\nThầy xin nhắc lịch học buổi tới của {TenNhom}:\n- Thời gian: {Thu}, ngày {Ngay}{KhungGioText}{DanDoText}{TaiLieuText}\n\nKính mong Quý phụ huynh nhắc nhở các em chuẩn bị bài vở và đi học đúng giờ. Trân trọng cảm ơn!',
     absent: 'Kính chào Quý phụ huynh em {HoTen},\n\nThầy xin trân trọng thông báo: trong buổi học Toán Nhóm {Nhom} ngày {Ngay} (khung giờ {KhungGio}), em đã {TrangThai}.{ChiTietBai}\n\nKính mong Quý phụ huynh nắm thông tin và nhắc nhở em bổ sung bài vở đầy đủ.\nTrân trọng cảm ơn Quý phụ huynh!',
@@ -47,7 +51,7 @@
   };
   const STUDENT_MESSAGE_TEMPLATES = {
     session_notice: 'THÔNG BÁO ĐIỂM DANH — NHÓM {Nhom}\nChào các em Nhóm {Nhom},\n\nThầy cập nhật tình hình buổi {BuoiSo} (ngày {Ngay}, khung giờ {KhungGio}):\n- Sĩ số có mặt: {SiSo} bạn.{BaiHoc}{TaiLieu}\n\n{DanhSachLuuY}',
-    cancel_group: 'THÔNG BÁO LỊCH NGHỈ — {TenNhomHoa}\nChào các em {TenNhom},\n\nBuổi học Toán ngày {Ngay}{KhungGioText} lớp mình tạm nghỉ{LyDoText} nhé.\nBuổi nghỉ này không tính vào số buổi và học phí. Lịch học bù (nếu có) thầy sẽ báo lại trên nhóm sau nhé!',
+    cancel_group: 'THÔNG BÁO LỊCH NGHỈ — {TenNhomHoa}\nChào các em {TenNhom},\n\nBuổi học vào {ThuNgay}{KhungGioText} lớp mình tạm nghỉ{LyDoText} nhé!',
     reschedule_group: 'THÔNG BÁO ĐỔI LỊCH / DẠY BÙ — {TenNhomHoa}\nChào các em {TenNhom},\n\nThầy báo lịch học điều chỉnh của nhóm mình{LyDoText}:\n- Lịch cũ: {NgayCu}{KhungGioCuText}\n- Lịch mới: {NgayMoi}{KhungGioMoiText}\n\nCác em chú ý sắp xếp đi học đúng giờ nhé!',
     schedule_remind: 'NHẮC LỊCH HỌC — {TenNhomHoa}\nChào các em {TenNhom},\n\nThầy nhắc lịch học buổi tới của lớp mình:\n- Thời gian: {Thu}, ngày {Ngay}{KhungGioText}{DanDoText}{TaiLieuText}\n\nCác em chuẩn bị bài vở, tài liệu đầy đủ và đi học đúng giờ nhé!',
     absent: 'Chào em {HoTen},\n\nBuổi học Toán Nhóm {Nhom} ngày {Ngay} ({KhungGio}) hôm nay em {TrangThai}.{ChiTietBai}\n\nEm nhớ chép bài và làm bài tập đầy đủ, cần học bù thì báo thầy sắp lịch nhé!',
@@ -270,6 +274,9 @@
       }
       if (data.messageTemplates.absent === OLD_DEFAULT_ABSENT_TPL) {
         data.messageTemplates.absent = DEFAULT_MESSAGE_TEMPLATES.absent;
+      }
+      if (OLD_DEFAULT_CANCEL_TPLS.includes(data.messageTemplates.cancel_group)) {
+        data.messageTemplates.cancel_group = DEFAULT_MESSAGE_TEMPLATES.cancel_group;
       }
       Object.keys(DEFAULT_MESSAGE_TEMPLATES).forEach((k) => {
         if (!data.messageTemplates[k]) data.messageTemplates[k] = DEFAULT_MESSAGE_TEMPLATES[k];
@@ -523,7 +530,7 @@
           return vars[name] !== undefined && vars[name] !== null ? String(vars[name]) : '';
         }
         return match;
-      });
+      }).replace(/\bToán\s+Toán\b/gi, 'Toán');
     },
 
     getDefaultMessageSnippets() {

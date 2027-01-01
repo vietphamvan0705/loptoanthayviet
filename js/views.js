@@ -9983,21 +9983,39 @@
     const initDateIso = presetDateIso || isoToday(0);
     const defSlot = presetSlot || (global.Store.getDefaultSlotForGroup(groupCode).slot) || '';
 
-    const buildOffNotice = (dateVN, slotStr, reason) => global.Store.renderMessageTemplate('cancel_group', {
-      TenNhom: grp.name,
-      TenNhomHoa: grp.name.toUpperCase(),
-      Ngay: dateVN,
-      KhungGio: slotStr || '',
-      KhungGioText: slotStr ? ` (khung giờ ${slotStr})` : '',
-      LyDo: reason || '',
-      LyDoText: reason ? ` do ${reason}` : ''
-    });
+    const vnDateToWeekday = (dateVN) => {
+      const parts = String(dateVN || '').split('/').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return '';
+      const dt = new Date(parts[2], parts[1] - 1, parts[0]);
+      if (Number.isNaN(dt.getTime())) return '';
+      return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][dt.getDay()] || '';
+    };
+
+    const buildOffNotice = (dateVN, slotStr, reason) => {
+      const thu = vnDateToWeekday(dateVN);
+      const thuNgay = thu ? `${thu}, ngày ${dateVN}` : `ngày ${dateVN}`;
+      return global.Store.renderMessageTemplate('cancel_group', {
+        TenNhom: grp.name,
+        TenNhomHoa: grp.name.toUpperCase(),
+        Thu: thu,
+        Ngay: dateVN,
+        ThuNgay: thuNgay,
+        KhungGio: slotStr || '',
+        KhungGioText: slotStr ? ` (${slotStr})` : '',
+        LyDo: reason || '',
+        LyDoText: reason ? ` do ${reason}` : ''
+      });
+    };
 
     openModal({
       title: `Báo nghỉ cả nhóm — ${grp.name}`,
       size: 'md',
       bodyHtml: `
         <form id="off-form" class="space-y-3">
+          <div id="off-saved-banner" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+            <span>✓</span>
+            <span id="off-saved-text">Đã ghi nhận nghỉ buổi. Bấm Copy bên dưới để gửi nhóm Zalo!</span>
+          </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Ngày nghỉ</label>
@@ -10060,8 +10078,22 @@
             danger: true,
             onConfirm: () => {
               global.Store.markGroupSessionOff(groupCode, dVN, sl, rs);
-              close();
-              showToast(`Đã ghi nhận ${grp.name} nghỉ ngày ${dVN}.`, 'info');
+              // Giữ lại popup để thầy copy tin nhắn báo nghỉ gửi nhóm Zalo trước khi đóng
+              const banner = root.querySelector('#off-saved-banner');
+              const bannerTxt = root.querySelector('#off-saved-text');
+              if (banner) banner.classList.remove('hidden');
+              if (bannerTxt) bannerTxt.textContent = `Đã ghi nhận ${grp.name} nghỉ ngày ${dVN}. Bấm Copy bên dưới để gửi nhóm Zalo!`;
+              const saveBtn = root.querySelector('#off-save');
+              if (saveBtn) saveBtn.classList.add('hidden');
+              const copyBtn = root.querySelector('#off-copy');
+              if (copyBtn) {
+                copyBtn.className = 'px-3.5 h-9 rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold';
+              }
+              ['#off-date', '#off-slot', '#off-reason'].forEach((sel) => {
+                const el = root.querySelector(sel);
+                if (el) el.disabled = true;
+              });
+              showToast(`Đã ghi nhận ${grp.name} nghỉ ngày ${dVN}. Bấm Copy để gửi tin báo nghỉ nhé!`, 'success');
             }
           });
         });
@@ -10073,12 +10105,18 @@
     const rec = (global.Store.data.cancelledSessions || []).find((c) => c.id === offId);
     if (!rec) return;
     const grp = global.Store.getGroup(rec.groupCode) || { name: `Nhóm ${rec.groupCode}` };
+    const p = String(rec.dateStr || '').split('/').map(Number);
+    const dt = (p.length === 3 && p[0] && p[1] && p[2]) ? new Date(p[2], p[1] - 1, p[0]) : null;
+    const thu = (dt && !Number.isNaN(dt.getTime())) ? ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][dt.getDay()] : '';
+    const thuNgay = thu ? `${thu}, ngày ${rec.dateStr}` : `ngày ${rec.dateStr}`;
     const noticeText = global.Store.renderMessageTemplate('cancel_group', {
       TenNhom: grp.name,
       TenNhomHoa: grp.name.toUpperCase(),
+      Thu: thu,
       Ngay: rec.dateStr,
+      ThuNgay: thuNgay,
       KhungGio: rec.timeSlot || '',
-      KhungGioText: rec.timeSlot ? ` (khung giờ ${rec.timeSlot})` : '',
+      KhungGioText: rec.timeSlot ? ` (${rec.timeSlot})` : '',
       LyDo: rec.reason || '',
       LyDoText: rec.reason ? ` do ${rec.reason}` : ''
     });
@@ -11286,6 +11324,7 @@
         vars: [
           ['{TenNhom}', 'Tên nhóm'],
           ['{TenNhomHoa}', 'Tên nhóm IN HOA'],
+          ['{ThuNgay}', 'Thứ và ngày nghỉ'],
           ['{Ngay}', 'Ngày nghỉ'],
           ['{KhungGioText}', 'Khung giờ (tự kèm ngoặc)'],
           ['{LyDoText}', 'Lý do (tự kèm chữ "do ...")']
@@ -11293,9 +11332,11 @@
         sample: {
           TenNhom: 'Toán 12.2',
           TenNhomHoa: 'TOÁN 12.2',
+          Thu: 'Thứ 6',
           Ngay: '18/12/2026',
+          ThuNgay: 'Thứ 6, ngày 18/12/2026',
           KhungGio: '19:15 - 21:15',
-          KhungGioText: ' (khung giờ 19:15 - 21:15)',
+          KhungGioText: ' (19:15 - 21:15)',
           LyDo: 'lịch thi học kỳ',
           LyDoText: ' do lịch thi học kỳ'
         }
