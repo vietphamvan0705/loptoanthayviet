@@ -323,9 +323,9 @@
             `;
           })()}
 
-          <!-- TAB CON KIỂU iOS 27 SEGMENTED CONTROL -->
-          <div class="px-2.5 py-2 bg-slate-50/75 border-t border-slate-200/80">
-            <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-2xl bg-slate-200/65 text-[11px] sm:text-xs">
+          <!-- TAB CON KIỂU iOS 27 PILL SEGMENTED CONTROL -->
+          <div class="px-2.5 py-2 bg-white/90 border-t border-slate-200/80">
+            <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-full bg-teal-900/10 text-[11px] sm:text-xs">
               ${[
                 ['students', `HS (${activeAll.length})`],
                 ['info', `Thông tin`],
@@ -334,7 +334,7 @@
                 ...(grp.grade === 10 ? [['school-scores', 'Trường']] : [])
               ].map(([id, lbl]) => `
                 <button data-action="group-sub" data-sub="${id}"
-                  class="py-1.5 px-1 rounded-xl font-bold whitespace-nowrap truncate transition ${subMode === id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                  class="py-1.5 px-1 rounded-full font-bold whitespace-nowrap truncate transition ${subMode === id ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
                   ${lbl}
                 </button>
               `).join('')}
@@ -1490,10 +1490,10 @@
             <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
           </div>
           <div class="p-1.5 bg-white/90">
-            <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-teal-900/10">
-              <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">Theo ngày</button>
-              <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">TKB tuần</button>
-              <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10">
+              <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Theo ngày</button>
+              <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">TKB tuần</button>
+              <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full ${homeSub === 'alerts' ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'} text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
             </div>
           </div>
         </div>
@@ -1806,10 +1806,10 @@
             <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
           </div>
           <div class="p-1.5 bg-white/90">
-            <div class="grid ${canRevenue ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-0.5 rounded-xl bg-teal-900/10">
-              <button type="button" data-action="overview-sub" data-sub="stats" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${ovSub === 'stats' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">Số liệu</button>
-              ${canRevenue ? `<button type="button" data-action="overview-sub" data-sub="revenue" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${ovSub === 'revenue' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">Doanh thu</button>` : ''}
-              <button type="button" data-action="overview-sub" data-sub="tools" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${ovSub === 'tools' ? 'bg-white text-teal-800 shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">Công cụ</button>
+            <div class="grid ${canRevenue ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-full bg-teal-900/10">
+              <button type="button" data-action="overview-sub" data-sub="stats" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'stats' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Số liệu</button>
+              ${canRevenue ? `<button type="button" data-action="overview-sub" data-sub="revenue" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'revenue' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Doanh thu</button>` : ''}
+              <button type="button" data-action="overview-sub" data-sub="tools" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'tools' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Công cụ</button>
             </div>
           </div>
         </div>
@@ -2676,10 +2676,10 @@
 
       return `
         <div class="space-y-3">
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/90">
-            <button type="button" data-sd-tab="overview" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'overview' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Tổng quan</button>
-            <button type="button" data-sd-tab="tuition" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${activeTab === 'tuition' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Học phí${hasTuitionDebt ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}</button>
-            <button type="button" data-sd-tab="study" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'study' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Học tập${studyCount > 0 ? ` (${studyCount})` : ''}</button>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10">
+            <button type="button" data-sd-tab="overview" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'overview' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Tổng quan</button>
+            <button type="button" data-sd-tab="tuition" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${activeTab === 'tuition' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Học phí${hasTuitionDebt ? `<span class="w-1.5 h-1.5 rounded-full ${activeTab === 'tuition' ? 'bg-white' : 'bg-rose-500'}"></span>` : ''}</button>
+            <button type="button" data-sd-tab="study" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${activeTab === 'study' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Học tập${studyCount > 0 ? ` (${studyCount})` : ''}</button>
           </div>
           ${activeTab === 'tuition' ? tuitionHtml : activeTab === 'study' ? studyHtml : overviewHtml}
         </div>
