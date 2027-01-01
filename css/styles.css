@@ -1473,13 +1473,30 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 
 /* Khung thẻ kính mờ Liquid Glass bo đồng tâm iOS 27, viền sáng gương tách rõ trên nền */
-[data-theme="minimal"] .card-pro {
-  background: rgba(255, 255, 255, 0.78) !important;
+[data-theme="minimal"] .card-pro:not(.theme-hero-head) {
+  background: rgba(255, 255, 255, 0.80) !important;
   backdrop-filter: blur(20px) saturate(195%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(195%) !important;
   border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
   box-shadow: var(--shadow-card);
+}
+[data-theme="minimal"] .card-pro.theme-hero-head {
+  background: var(--th-hero1) !important;
+  backdrop-filter: blur(22px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(200%) !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: 0 10px 26px -8px rgba(10, 58, 52, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+}
+[data-theme="minimal"] .card-pro.theme-hero-head h1,
+[data-theme="minimal"] .card-pro.theme-hero-head .text-white {
+  color: #ffffff !important;
+}
+[data-theme="minimal"] .card-pro.theme-hero-head p,
+[data-theme="minimal"] .card-pro.theme-hero-head .text-sky-100 {
+  color: #d7f5ee !important;
 }
 [data-theme="minimal"] .list-zone {
   background: rgba(212, 232, 226, 0.52);
@@ -1488,22 +1505,22 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="minimal"] .list-card,
 [data-theme="minimal"] .att-card,
 [data-theme="minimal"] .today-slot-card {
-  background: rgba(255, 255, 255, 0.86) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(12px) saturate(170%);
   -webkit-backdrop-filter: blur(12px) saturate(170%);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.90) !important;
-  box-shadow: 0 4px 14px -4px rgba(10, 58, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 4px 14px -4px rgba(10, 58, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 [data-theme="minimal"] .modal-box,
 [data-theme="minimal"] .custom-select-sheet {
-  background: rgba(255, 255, 255, 0.88) !important;
+  background: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(28px) saturate(210%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
 }
 [data-theme="minimal"] .home-soft-head {
-  background: linear-gradient(90deg, rgba(176, 224, 212, 0.72) 0%, rgba(206, 238, 230, 0.68) 55%, rgba(232, 248, 244, 0.66) 100%) !important;
+  background: linear-gradient(90deg, rgba(176, 224, 212, 0.74) 0%, rgba(206, 238, 230, 0.70) 55%, rgba(232, 248, 244, 0.68) 100%) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -1511,6 +1528,43 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-theme="minimal"] .app-sidebar .sidebar-brand-sub,
+[data-theme="minimal"] .app-sidebar .sidebar-section-label {
+  color: #99f6e4;
+}
+[data-theme="minimal"] .app-sidebar .nav-item.active {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.26), rgba(16, 185, 129, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(153, 246, 228, 0.34);
+}
+[data-theme="minimal"] .app-sidebar .nav-item.active::before {
+  background: #5eead4;
+}
+/* Nút bấm kính mờ bo tròn mềm chuẩn iOS 27 */
+[data-theme="minimal"] .btn-primary,
+[data-theme="minimal"] .theme-accent-btn,
+[data-theme="minimal"] .set-act-primary {
+  border-radius: 14px;
+  box-shadow: 0 5px 15px -3px rgba(18, 115, 102, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+[data-theme="minimal"] .btn-secondary,
+[data-theme="minimal"] .btn-soft {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(18, 115, 102, 0.16) !important;
+  border-radius: 14px;
+  color: #0d423a !important;
+  box-shadow: 0 2px 8px -2px rgba(10, 58, 52, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+[data-theme="minimal"] .theme-accent-soft-btn {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(18, 115, 102, 0.22) !important;
+  border-radius: 14px;
+  color: #0e5e54 !important;
+  box-shadow: 0 2px 10px -3px rgba(10, 58, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+[data-theme="minimal"] .set-act-btn {
+  border-radius: 15px;
+  box-shadow: 0 3px 10px -3px rgba(10, 58, 52, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
 /* Phân tầng đầu thẻ kính mờ đồng điệu Đại Lâm Mộc (Thủy sinh Mộc) */
