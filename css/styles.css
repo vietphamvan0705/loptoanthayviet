@@ -1182,19 +1182,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Che vùng tai thỏ / đồng hồ iOS để thẻ không bao giờ trôi xuyên qua cột sóng & giờ */
+/* Để thanh .ios-header kính mờ tràn liền mạch từ đỉnh màn hình qua cả đồng hồ & cột sóng iOS */
 @media (max-width: 1023px) {
-  body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: env(safe-area-inset-top, 0px);
-    background: var(--bg);
-    z-index: 45;
-    pointer-events: none;
-  }
   html.kbd-open .ios-tab-bar,
   html.kbd-open #btn-scroll-top {
     display: none !important;
