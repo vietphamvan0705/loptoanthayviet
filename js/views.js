@@ -1211,42 +1211,42 @@
               const minsToStart = stM - nowMin;
               const prep = getPrepInfo(it.group.code);
               const todayShiftTag = stM < 12 * 60
-                ? { lbl: 'Sáng', cls: 'bg-amber-100 text-amber-800 border-amber-200' }
+                ? { lbl: 'Sáng' }
                 : stM < 17 * 60
-                  ? { lbl: 'Chiều', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                  ? { lbl: 'Chiều' }
                   : stM < 19 * 60 + 15
-                    ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
-                    : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
+                    ? { lbl: 'Tối' }
+                    : { lbl: 'Ca muộn' };
               const statusBadge = it.todaySession
-                ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200/80 text-[10px] font-bold">✓ Đã điểm danh</span>'
+                ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-emerald-800 text-[10px] font-bold shadow-xs">✓ Đã điểm danh</span>'
                 : it.offRecord
-                  ? '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-bold">Nghỉ nhóm</span>'
+                  ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold shadow-xs">Nghỉ nhóm</span>'
                   : isInClass
-                    ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-bold tabular-nums">● Đang dạy · còn ${fmtDur(enM - nowMin)}</span>`
+                    ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold tabular-nums shadow-xs">● Đang dạy · còn ${fmtDur(enM - nowMin)}</span>`
                     : isAboutToStart
-                      ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-bold tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
+                      ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold tabular-nums shadow-xs">● Còn ${fmtDur(minsToStart)}</span>`
                       : isUpcoming
-                        ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200/80 text-[10px] font-bold tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-amber-800 text-[10px] font-bold tabular-nums shadow-xs">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
                         : selectedOffset > 0
-                          ? '<span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold">Dự kiến</span>'
-                          : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
+                          ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-teal-800 text-[10px] font-bold shadow-xs">Dự kiến</span>'
+                          : '<span class="px-2 py-0.5 rounded-md bg-white/90 text-slate-700 text-[10px] font-bold shadow-xs">Chưa điểm danh</span>';
               const slotHeadCls = it.todaySession
-                ? 'today-slot-head-done'
+                ? 'card-head-emerald'
                 : it.offRecord
-                  ? 'today-slot-head-off'
+                  ? 'card-head-rose'
                   : isLive
-                    ? 'today-slot-head-live'
-                    : 'today-slot-head-default';
+                    ? 'card-head-amber'
+                    : 'card-head-soft';
               const topicLine = (it.todaySession && it.todaySession.lessonTopic)
                 ? `Bài dạy: ${it.todaySession.lessonTopic}`
                 : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
               return `
-                <div style="border-left: 4px solid ${it.group.color};" class="card-pro today-slot-card text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-300/80'} ${(it.todaySession || it.offRecord) ? 'opacity-90' : ''}">
-                  <div class="px-3 py-1.5 ${slotHeadCls} border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="card-pro today-slot-card bg-white text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-300/80'}">
+                  <div class="px-3 py-2 ${slotHeadCls} flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
-                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/80" style="background:${it.group.color}"></span>
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-white hover:underline truncate">${esc(it.group.name)}</button>
+                      <span class="px-1.5 py-0.5 rounded-md bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">${todayShiftTag.lbl}</span>
                     </div>
                     <div class="shrink-0">${statusBadge}</div>
                   </div>
@@ -1337,9 +1337,9 @@
 
           ${filteredDays.length > 0 ? filteredDays.map((ud) => `
             <div class="card-pro overflow-hidden bg-white">
-              <div class="px-3.5 py-2 today-slot-head-default border-b border-slate-200/80 flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-900 truncate">${esc(ud.dayLabel)} · ${esc(ud.dateVN)}</span>
-                <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
+              <div class="px-3.5 py-2 card-head-soft flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white truncate">${esc(ud.dayLabel)} · ${esc(ud.dateVN)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0 whitespace-nowrap">${ud.items.length} ca</span>
               </div>
               <div class="p-2.5 grid ${gridByCount(ud.items.length)} gap-2 bg-white">
                 ${ud.items.map((it) => {
