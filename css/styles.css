@@ -535,10 +535,10 @@ html:not([data-theme="twilight"]) .text-zinc-800 {
   background: linear-gradient(90deg, #e5effb 0%, #f3f8fe 100%);
 }
 [data-theme="moc89"] .today-slot-head-default {
-  background: linear-gradient(90deg, #dff3ee 0%, #f1faf8 100%);
+  background: linear-gradient(90deg, #c6ece2 0%, #dff5ef 100%);
 }
 [data-theme="minimal"] .today-slot-head-default {
-  background: linear-gradient(90deg, #e0f4ed 0%, #f2faf7 100%);
+  background: linear-gradient(90deg, #c8eee2 0%, #e1f6ef 100%);
 }
 [data-theme="burgundy"] .today-slot-head-default {
   background: linear-gradient(90deg, #f8e7ec 0%, #fcf3f5 100%);
@@ -553,19 +553,19 @@ html:not([data-theme="twilight"]) .text-zinc-800 {
   background: linear-gradient(90deg, #253759 0%, #1d2b45 100%) !important;
 }
 .today-slot-head-live {
-  background: linear-gradient(90deg, #fef0c7 0%, #fff9e6 100%);
+  background: linear-gradient(90deg, #fde6a6 0%, #fef4d4 100%);
 }
 [data-theme="twilight"] .today-slot-head-live {
   background: linear-gradient(90deg, #423212 0%, #2e2412 100%) !important;
 }
 .today-slot-head-done {
-  background: linear-gradient(90deg, #dcf5e8 0%, #effbf4 100%);
+  background: linear-gradient(90deg, #c8f0dc 0%, #e4f8ee 100%);
 }
 [data-theme="twilight"] .today-slot-head-done {
   background: linear-gradient(90deg, #103b2c 0%, #132d26 100%) !important;
 }
 .today-slot-head-off {
-  background: linear-gradient(90deg, #fce7ec 0%, #fff4f6 100%);
+  background: linear-gradient(90deg, #fad6df 0%, #fde9ee 100%);
 }
 [data-theme="twilight"] .today-slot-head-off {
   background: linear-gradient(90deg, #441624 0%, #2e1520 100%) !important;

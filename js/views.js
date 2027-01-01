@@ -1149,15 +1149,15 @@
 
     const dayTabHtml = `
       <div class="space-y-2.5">
-        <!-- DẢI LỊCH TUẦN MINI T2 -> CN -->
+        <!-- DẢI LỊCH TUẦN MINI T2 -> CN (ĐẦU THẺ NGỌC LỤC BẢO SÂU LÀM ĐIỂM NEO) -->
         <div class="card-pro overflow-hidden bg-white">
-          <div class="home-soft-head px-2 py-1 border-b border-slate-200/80 flex items-center justify-between gap-1">
-            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
-            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-white/60 text-[11px] sm:text-xs font-bold text-slate-900 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
+          <div class="card-head-soft px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-white/18 hover:bg-white/30 text-white border border-white/25 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
+            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-white/15 text-xs font-bold text-white inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
               <span class="tabular-nums truncate">Tuần ${esc(weekRangeLabel)}</span>
-              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] shrink-0">Hôm nay</span>` : ''}
+              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-300 text-amber-950 text-[10px] shrink-0">Hôm nay</span>` : ''}
             </button>
-            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-white/70 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
+            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-white/18 hover:bg-white/30 text-white border border-white/25 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
           </div>
           <div class="px-2 py-1.5 grid grid-cols-7 gap-1 tabular-nums">
             ${weekStrip.map((d) => {
@@ -1449,12 +1449,12 @@
 
     return `
       <div class="space-y-2.5">
-        <!-- THANH TAB CON TRANG CHỦ KIỂU iOS 27 (3 TAB) -->
-        <div class="card-pro p-1 bg-white/85">
-          <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-slate-200/65">
-            <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Theo ngày</button>
-            <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">TKB tuần</button>
-            <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
+        <!-- THANH TAB CON TRANG CHỦ KIỂU iOS 27 (3 TAB NỔI MÀU) -->
+        <div class="card-pro p-1 bg-white/90">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-teal-900/10 border border-teal-800/10">
+            <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Theo ngày</button>
+            <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">TKB tuần</button>
+            <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-lg text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full ${homeSub === 'alerts' ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'} text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
           </div>
         </div>
 
