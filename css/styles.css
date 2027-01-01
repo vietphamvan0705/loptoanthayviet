@@ -1457,8 +1457,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --danger: #be123c;
   --shadow-card: 0 6px 18px rgba(6, 40, 31, 0.10), 0 1px 3px rgba(6, 40, 31, 0.06);
   --shadow-card-hover: 0 12px 26px -6px rgba(6, 40, 31, 0.16);
-  --th-hero1: linear-gradient(90deg, #0b4f41 0%, #136e5b 55%, #1e8f77 100%);
-  --th-hero1-bdr: #083d32;
+  --th-hero1: linear-gradient(90deg, #0c4f3e 0%, #146f59 55%, #208f73 100%);
+  --th-hero1-bdr: #093f31;
 }
 
 /* Khung thẻ bo đồng tâm iOS 27, viền & bóng tương phản rõ ràng tách hẳn từng khối trên nền */
@@ -1479,19 +1479,19 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   box-shadow: 0 3px 10px rgba(6, 40, 31, 0.08);
 }
 
-/* Phân tầng màu tiêu đề rõ rệt trong Ngọc Lục Bảo (Hero ngọc đậm ↔ Khối chính lam ngọc ↔ Doanh thu lục bảo tươi ↔ Cảnh báo đỏ mận) */
+/* Phân tầng tiêu đề đồng điệu Đại Lâm Mộc (Thủy sinh Mộc: Hero ngọc sâu ↔ Khối chính lam ngọc chuyển lục bảo ↔ Doanh thu lục bảo tươi) */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
 [data-theme="minimal"] .att-card-head,
 [data-theme="minimal"] .modal-header {
-  background: linear-gradient(90deg, #1b4f6e 0%, #276e94 55%, #3d8fb8 100%) !important;
-  border-bottom: 1px solid #154059 !important;
+  background: linear-gradient(90deg, #15666e 0%, #1d8378 55%, #2ea189 100%) !important;
+  border-bottom: 1px solid #11545b !important;
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: linear-gradient(90deg, #127858 0%, #1d9670 55%, #32b58b 100%) !important;
-  border-bottom: 1px solid #0e6348 !important;
+  background: linear-gradient(90deg, #167c5c 0%, #239c76 55%, #38ba91 100%) !important;
+  border-bottom: 1px solid #12664c !important;
   border-left: none;
   color: #ffffff !important;
 }
@@ -1610,8 +1610,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
-  background: linear-gradient(90deg, #1b4f6e 0%, #276e94 55%, #3d8fb8 100%) !important;
-  border-bottom: 1px solid #154059 !important;
+  background: linear-gradient(90deg, #15666e 0%, #1d8378 55%, #2ea189 100%) !important;
+  border-bottom: 1px solid #11545b !important;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
