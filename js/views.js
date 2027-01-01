@@ -1187,16 +1187,16 @@
           </div>
         </div>
 
-        <!-- TIÊU ĐỀ NGÀY ĐANG CHỌN GỌN 1 HÀNG -->
-        <div class="px-1 pt-0.5 flex items-center justify-between gap-2">
-          <div class="flex items-baseline gap-2 min-w-0">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">${esc(selTitle)}</h2>
-            <span class="text-xs font-medium text-slate-500 tabular-nums truncate">${esc(selSub)}</span>
+        <!-- TIÊU ĐỀ NGÀY CHỈ HIỆN KHI XEM NGÀY KHÁC HÔM NAY (TRÁNH LẶP VỚI BANNER) -->
+        ${selectedOffset !== 0 ? `
+          <div class="px-1 pt-0.5 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-2 min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">${esc(selTitle)}</h2>
+              <span class="text-xs font-medium text-slate-500 tabular-nums truncate">${esc(selSub)}</span>
+            </div>
+            <button type="button" data-action="select-home-day" data-offset="0" class="h-7 px-2.5 rounded-full border theme-accent-soft-btn text-[11px] font-bold shrink-0 whitespace-nowrap transition">← Hôm nay</button>
           </div>
-          ${selectedOffset !== 0
-            ? `<button type="button" data-action="select-home-day" data-offset="0" class="h-7 px-2.5 rounded-full border theme-accent-soft-btn text-[11px] font-bold shrink-0 whitespace-nowrap transition">← Hôm nay</button>`
-            : `<span class="px-2.5 py-0.5 rounded-full bg-white/90 border border-slate-200/90 text-[11px] font-bold theme-accent-text shrink-0 whitespace-nowrap">${selBundle.items.length > 0 ? `${selBundle.items.length} ca dạy` : 'Trống lịch'}</span>`}
-        </div>
+        ` : ''}
 
         <!-- DANH SÁCH CA DẠY TRONG NGÀY (THOÁNG SẠCH, KHÔNG LỒNG KHUNG) -->
         ${selBundle.items.length > 0 ? `
