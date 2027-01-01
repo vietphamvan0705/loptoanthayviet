@@ -223,40 +223,53 @@ html.is-standalone .app-shell-root {
   color: #ffffff;
 }
 
-/* ===== HEADER KÍNH MỜ & BOTTOM TAB BAR CHUẨN iOS ===== */
+/* ===== HEADER KÍNH MỜ & FLOATING PILL TAB BAR CHUẨN iOS 27 (LIQUID GLASS) ===== */
 .ios-header {
-  background: var(--surface-glass);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-bottom: 0;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.045);
+}
+.ios-header button.rounded-full {
+  background: rgba(255, 255, 255, 0.74) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme="twilight"] .ios-header {
+  background: rgba(8, 13, 26, 0.78);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+[data-theme="twilight"] .ios-header button.rounded-full {
+  background: rgba(30, 41, 59, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none;
 }
 
 .ios-tab-bar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  max-width: 520px;
+  margin: 0 auto;
   z-index: 38;
-  background: var(--surface-glass);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-top: 0;
-  padding: 0.35rem 0.5rem calc(env(safe-area-inset-bottom, 0px) + 0.38rem);
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  border-radius: 28px;
+  padding: 5px 6px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
-  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
-.ios-tab-bar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 120px;
-  background: inherit;
-  pointer-events: none;
+[data-theme="twilight"] .ios-tab-bar {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .ios-tab-btn {
   display: flex;
@@ -264,24 +277,25 @@ html.is-standalone .app-shell-root {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 0.32rem 0.25rem;
-  border-radius: 12px;
+  padding: 0.34rem 0.2rem;
+  border-radius: 22px;
   color: var(--muted);
   font-size: 10px;
   font-weight: 600;
-  transition: color 0.15s ease, transform 0.12s ease;
+  transition: color 0.16s ease, background 0.18s ease, transform 0.12s ease;
 }
 .ios-tab-btn:active { transform: scale(0.92); }
 .ios-tab-btn.active {
   color: var(--accent);
+  background: var(--accent-soft);
   font-weight: 700;
 }
 .ios-tab-btn.active .ios-tab-icon-wrap {
-  background: var(--accent-soft);
+  background: transparent;
 }
 .ios-tab-icon-wrap {
-  width: 40px;
-  height: 26px;
+  width: 36px;
+  height: 22px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -289,11 +303,11 @@ html.is-standalone .app-shell-root {
   transition: background 0.16s ease;
 }
 
-/* ===== THẺ BỀ MẶT SÁNG NGỌC ===== */
+/* ===== THẺ BỀ MẶT SÁNG NGỌC (BO GÓC ĐỒNG TÂM CHUẨN iOS 27) ===== */
 .card-pro {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: var(--shadow-card);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
 }
@@ -310,28 +324,28 @@ button.card-pro:active { transform: scale(0.985); }
   background: linear-gradient(90deg, #275382 0%, #3a70a8 55%, #558ec7 100%);
   border-bottom: 1px solid #244c78;
   padding: 0.78rem 1rem;
-  border-radius: 17px 17px 0 0;
+  border-radius: 19px 19px 0 0;
   color: #ffffff;
 }
 .card-head-emerald {
   background: linear-gradient(90deg, #166e64 0%, #218c80 55%, #34ab9d 100%);
   border-bottom: 1px solid #14635a;
   padding: 0.78rem 1rem;
-  border-radius: 17px 17px 0 0;
+  border-radius: 19px 19px 0 0;
   color: #ffffff;
 }
 .card-head-amber {
   background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
   border-bottom: 1px solid #eab308;
   padding: 0.78rem 1rem;
-  border-radius: 17px 17px 0 0;
+  border-radius: 19px 19px 0 0;
   color: #78350f;
 }
 .card-head-rose {
   background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
   border-bottom: 1px solid #8a1f3e;
   padding: 0.78rem 1rem;
-  border-radius: 17px 17px 0 0;
+  border-radius: 19px 19px 0 0;
   color: #ffffff;
 }
 .from-\[\#1e3a5f\].to-\[\#2c5b8f\] {
@@ -1191,7 +1205,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 
 .safe-top { padding-top: env(safe-area-inset-top, 0px); }
-.safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem); }
+.safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.4rem); }
 
 .gsp-mobile-shell {
   display: flex;
@@ -1259,7 +1273,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   display: flex; flex-direction: column; gap: 0.5rem; max-width: calc(100vw - 2rem);
 }
 @media (max-width: 640px) {
-  .toast-container { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 5.2rem); left: 1rem; right: 1rem; }
+  .toast-container { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 5.8rem); left: 1rem; right: 1rem; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
   select,
   textarea {
@@ -1267,11 +1281,30 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   }
   .modal-backdrop { padding: 0; align-items: flex-end; }
   .modal-box {
+    position: relative;
     max-height: calc(100dvh - 1.25rem - env(safe-area-inset-top, 0px));
-    border-radius: 24px 24px 0 0;
+    border-radius: 28px 28px 0 0;
     border-bottom: 0;
   }
-  .modal-header { padding: 0.95rem 1.1rem; }
+  .modal-box::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    z-index: 5;
+    pointer-events: none;
+  }
+  [data-theme="flat"] .modal-box::before,
+  [data-theme="bank"] .modal-box::before,
+  [data-theme="ios27"] .modal-box::before {
+    background: rgba(15, 23, 42, 0.16);
+  }
+  .modal-header { padding: 1.1rem 1.1rem 0.9rem; }
   .modal-body { padding: 1rem 1.1rem; -webkit-overflow-scrolling: touch; }
   .modal-footer { padding: 0.85rem 1.1rem calc(0.85rem + env(safe-area-inset-bottom, 0px)); }
 }
@@ -2432,12 +2465,12 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   box-shadow: none !important;
 }
 [data-theme="flat"] .ios-tab-bar {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
-  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12) !important;
 }
-[data-theme="flat"] .ios-tab-btn.active { color: #0f766e !important; }
-[data-theme="flat"] .ios-tab-btn.active .ios-tab-icon-wrap { background: #eff6f5 !important; }
+[data-theme="flat"] .ios-tab-btn.active { color: #0f766e !important; background: #eff6f5 !important; }
+[data-theme="flat"] .ios-tab-btn.active .ios-tab-icon-wrap { background: transparent !important; }
 
 /* 3. TIÊU ĐỀ TRANG ĐỨNG THẲNG TRÊN NỀN (BỎ KHUNG THẺ BỌC THỪA — ĐẶC TRƯNG LINEAR/STRIPE) */
 [data-theme="flat"] .card-pro.theme-hero-head {
@@ -2744,3 +2777,344 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="flat"] .theme-accent-text { color: #0f766e !important; }
 [data-theme="flat"] .theme-accent-bar { background: #0f766e !important; }
 [data-theme="flat"] .section-title { border-bottom-color: rgba(15, 23, 42, 0.07) !important; }
+
+/* =====================================================================
+   GIAO DIỆN MỚI #10: iOS 27 LIQUID GLASS ([data-theme="ios27"])
+   Nền khí quyển sáng dịu, thẻ kính mờ viền sáng gương, xanh hệ thống Apple #007aff
+   Bảo lưu 100% 9 giao diện cũ — chuyển qua lại 1 chạm
+   ===================================================================== */
+[data-theme="ios27"] {
+  --bg: #eef3f9;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-2: rgba(241, 246, 252, 0.88);
+  --surface-elevated: rgba(255, 255, 255, 0.92);
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --sidebar-bg: rgba(255, 255, 255, 0.72);
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --ink-soft: #475569;
+  --muted: #64748b;
+  --border: rgba(255, 255, 255, 0.86);
+  --border-strong: rgba(15, 23, 42, 0.10);
+  --accent: #007aff;
+  --accent-2: #0a84ff;
+  --accent-hover: #0066d6;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --accent-glow: rgba(0, 122, 255, 0.24);
+  --success: #059669;
+  --danger: #e11d48;
+  --shadow-card: 0 6px 24px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-card-hover: 0 10px 28px -8px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+[data-theme="ios27"] body,
+[data-theme="ios27"] .app-shell-root {
+  background-color: #eef3f9 !important;
+  background-image:
+    radial-gradient(ellipse 65% 48% at 12% 0%, rgba(147, 197, 253, 0.34), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 92% 14%, rgba(167, 243, 208, 0.26), transparent 58%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(196, 181, 253, 0.20), transparent 62%) !important;
+  background-attachment: fixed !important;
+}
+
+/* Sidebar kính mờ chuẩn macOS / iPadOS 27 */
+[data-theme="ios27"] .app-sidebar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 4px 0 24px -10px rgba(15, 23, 42, 0.07) !important;
+  color: #334155 !important;
+}
+[data-theme="ios27"] .app-sidebar .sidebar-brand {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+[data-theme="ios27"] .app-sidebar .sidebar-brand-title { color: #0f172a !important; }
+[data-theme="ios27"] .app-sidebar .sidebar-brand-sub,
+[data-theme="ios27"] .app-sidebar .sidebar-section-label { color: #64748b !important; }
+[data-theme="ios27"] .app-sidebar .sidebar-divider { border-color: rgba(15, 23, 42, 0.06) !important; }
+[data-theme="ios27"] .app-sidebar .sidebar-search {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #475569 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+[data-theme="ios27"] .app-sidebar .sidebar-kbd {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 0 !important;
+  color: #64748b !important;
+}
+[data-theme="ios27"] .app-sidebar .sidebar-user-card {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+}
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-white,
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-slate-100,
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-slate-200 { color: #0f172a !important; }
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-slate-300,
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-slate-400,
+[data-theme="ios27"] .app-sidebar .sidebar-user-card .text-blue-200 { color: #64748b !important; }
+[data-theme="ios27"] .app-sidebar .sidebar-add-btn {
+  border: 1px dashed rgba(0, 122, 255, 0.30) !important;
+  color: #007aff !important;
+  background: rgba(0, 122, 255, 0.05) !important;
+}
+[data-theme="ios27"] .app-sidebar .nav-item {
+  color: #334155 !important;
+  border-radius: 12px;
+}
+[data-theme="ios27"] .app-sidebar .nav-item:hover {
+  background: rgba(255, 255, 255, 0.65) !important;
+  color: #0f172a !important;
+}
+[data-theme="ios27"] .app-sidebar .nav-item.active {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #007aff !important;
+  box-shadow: 0 3px 12px -4px rgba(0, 122, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  font-weight: 700;
+}
+[data-theme="ios27"] .app-sidebar .nav-item.active::before { display: none !important; }
+[data-theme="ios27"] .app-sidebar .nav-count {
+  background: rgba(15, 23, 42, 0.06) !important;
+  color: #475569 !important;
+}
+[data-theme="ios27"] .app-sidebar .nav-item.active .nav-count {
+  background: rgba(0, 122, 255, 0.12) !important;
+  color: #007aff !important;
+}
+[data-theme="ios27"] .app-sidebar .nav-count[class*="bg-rose-"],
+[data-theme="ios27"] .app-sidebar .nav-item.active .nav-count[class*="bg-rose-"] {
+  background: #ff3b30 !important;
+  color: #ffffff !important;
+}
+[data-theme="ios27"] .app-sidebar button[data-action="logout"] { color: #64748b !important; }
+[data-theme="ios27"] .app-sidebar button[data-action="logout"]:hover { color: #ff3b30 !important; background: rgba(255, 59, 48, 0.08) !important; }
+
+/* Header & Floating Tab Bar Liquid Glass đặc trưng iOS 27 */
+[data-theme="ios27"] .ios-header {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(30px) saturate(215%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(215%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+}
+[data-theme="ios27"] .ios-tab-bar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(32px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(220%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+[data-theme="ios27"] .ios-tab-btn.active {
+  color: #007aff !important;
+  background: rgba(0, 122, 255, 0.12) !important;
+}
+
+/* Tiêu đề trang kiểu iOS Large Title đứng thẳng trên nền khí quyển */
+[data-theme="ios27"] .card-pro.theme-hero-head {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.2rem 0.15rem 0.3rem !important;
+}
+[data-theme="ios27"] .card-pro.theme-hero-head h1 {
+  font-size: 1.32rem !important;
+  letter-spacing: -0.025em !important;
+  color: #0f172a !important;
+}
+[data-theme="ios27"] .card-pro.theme-hero-head p { color: #475569 !important; }
+[data-theme="ios27"] .card-pro.theme-hero-head span[class*="bg-white/"],
+[data-theme="ios27"] .card-pro.theme-hero-head span.bg-white,
+[data-theme="ios27"] .card-pro.theme-hero-head button[class*="bg-white/"],
+[data-theme="ios27"] .card-pro.theme-hero-head a[class*="bg-white/"] {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+/* Thẻ kính mờ trong suốt đồng tâm chuẩn iOS 27 */
+[data-theme="ios27"] .card-pro {
+  background: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+[data-theme="ios27"] .list-card,
+[data-theme="ios27"] .att-card,
+[data-theme="ios27"] .gsp-flat-card,
+[data-theme="ios27"] .group-row-card,
+[data-theme="ios27"] .today-slot-card,
+[data-theme="ios27"] .login-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+[data-theme="ios27"] .modal-box,
+[data-theme="ios27"] .custom-select-sheet {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.24) !important;
+}
+[data-theme="ios27"] .list-zone {
+  background: rgba(235, 241, 248, 0.55) !important;
+  border-radius: 0 0 21px 21px !important;
+}
+[data-theme="ios27"] .card-pro > .grid.grid-cols-2.lg\:grid-cols-4 > * {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-left-width: 1px !important;
+  border-radius: 15px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Đầu thẻ kính sáng sạch, bỏ gradient tối cũ */
+[data-theme="ios27"] .card-head-soft,
+[data-theme="ios27"] .card-head-emerald,
+[data-theme="ios27"] .card-head-rose,
+[data-theme="ios27"] .card-head-amber,
+[data-theme="ios27"] .stu-card-head,
+[data-theme="ios27"] .att-card-head,
+[data-theme="ios27"] .modal-header,
+[data-theme="ios27"] .home-soft-head,
+[data-theme="ios27"] .today-slot-head-default,
+[data-theme="ios27"] .from-\[\#1e3a5f\].to-\[\#2c5b8f\],
+[data-theme="ios27"] .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\],
+[data-theme="ios27"] .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\],
+[data-theme="ios27"] .from-\[\#2c5282\].to-\[\#3b6ca8\] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+}
+[data-theme="ios27"] details:not([open]) > summary { border-bottom-color: transparent !important; }
+[data-theme="ios27"] .today-slot-head-live { background: rgba(254, 243, 199, 0.65) !important; border-bottom: 1px solid rgba(217, 119, 6, 0.14) !important; }
+[data-theme="ios27"] .today-slot-head-done { background: rgba(220, 252, 231, 0.65) !important; border-bottom: 1px solid rgba(5, 150, 105, 0.14) !important; }
+[data-theme="ios27"] .today-slot-head-off  { background: rgba(255, 228, 230, 0.65) !important; border-bottom: 1px solid rgba(225, 29, 72, 0.14) !important; }
+
+/* Chữ tương phản cao trong các header iOS 27 */
+[data-theme="ios27"] .card-head-soft h1,
+[data-theme="ios27"] .card-head-soft h2,
+[data-theme="ios27"] .card-head-soft > span:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft > div > span:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-white:not(button):not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-slate-900:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-indigo-950:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-blue-950:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-zinc-950:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-soft .text-slate-800:not([class*="bg-"]),
+[data-theme="ios27"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
+[data-theme="ios27"] .stu-card-head button.text-white:not([class*="bg-"]),
+[data-theme="ios27"] .att-card-head .text-white:not(button):not([class*="bg-"]),
+[data-theme="ios27"] .modal-header h3,
+[data-theme="ios27"] :is(.theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(h1, h2, h3, .text-white):not(button[class*="bg-"]):not(.theme-accent-btn):not(.btn-primary) {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+[data-theme="ios27"] .card-head-emerald h2,
+[data-theme="ios27"] .card-head-emerald .text-emerald-950:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-emerald .text-slate-900:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-emerald .text-white:not(button):not([class*="bg-"]) { color: #0f172a !important; }
+[data-theme="ios27"] .card-head-rose h2,
+[data-theme="ios27"] .card-head-rose .text-rose-950:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-rose .text-slate-900:not([class*="bg-"]),
+[data-theme="ios27"] .card-head-rose .text-white:not(button):not([class*="bg-"]) { color: #be123c !important; }
+[data-theme="ios27"] :is(.card-head-soft, .card-head-emerald, .card-head-rose, .stu-card-head, .att-card-head, .modal-header, .theme-hero-head, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\], .from-\[\#1e3a5f\].to-\[\#2c5b8f\], .from-\[\#164e63\].via-\[\#1a6274\].to-\[\#1f7a8c\], .from-\[\#2c5282\].to-\[\#3b6ca8\]) :is(.text-sky-100, .text-sky-200, .text-blue-100, .text-emerald-100, .text-rose-100, .text-white\/80, .text-white\/85, .text-white\/90, .text-\[\#d7f5ee\], .text-slate-600:not([class*="bg-"]), .text-slate-500:not([class*="bg-"])) {
+  color: #475569 !important;
+}
+[data-theme="ios27"] .card-head-soft .bg-emerald-500\/20 {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(5, 150, 105, 0.18) !important;
+}
+[data-theme="ios27"] .card-head-soft .text-emerald-100,
+[data-theme="ios27"] .card-head-soft .text-emerald-200,
+[data-theme="ios27"] .card-head-soft .text-emerald-300 { color: #047857 !important; }
+
+[data-theme="ios27"] .modal-header button,
+[data-theme="ios27"] .card-head-soft span.bg-white,
+[data-theme="ios27"] .card-head-soft span[class*="bg-white/"],
+[data-theme="ios27"] :is(.card-head-soft, .stu-card-head, .att-card-head, .modal-header, .from-\[\#1f6b85\].via-\[\#26897c\].to-\[\#37ab82\]) :is(.bg-white\/12, .bg-white\/15, .bg-white\/18, .bg-white\/20, .bg-white\/25) {
+  background: rgba(0, 122, 255, 0.10) !important;
+  border: 1px solid rgba(0, 122, 255, 0.14) !important;
+  color: #007aff !important;
+}
+[data-theme="ios27"] .card-head-emerald span.bg-white { background: rgba(16, 185, 129, 0.12) !important; border: 0 !important; color: #059669 !important; }
+[data-theme="ios27"] .card-head-rose span.bg-white    { background: rgba(255, 59, 48, 0.12) !important; border: 0 !important; color: #e11d48 !important; }
+[data-theme="ios27"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
+[data-theme="ios27"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  color: #0f172a !important;
+}
+[data-theme="ios27"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  color: #be123c !important;
+}
+[data-theme="ios27"] .card-pro > .px-3.py-2.bg-\[\#9f1239\] span { color: #be123c !important; }
+[data-theme="ios27"] .card-head-soft .section-title-accent { width: 3.5px; height: 15px; background: #007aff !important; }
+[data-theme="ios27"] .card-head-emerald .section-title-accent { width: 3.5px; height: 15px; background: #059669 !important; }
+[data-theme="ios27"] .card-head-rose .section-title-accent { width: 3.5px; height: 15px; background: #ff3b30 !important; }
+[data-theme="ios27"] .stu-card-head span.bg-white,
+[data-theme="ios27"] .stu-card-head span.bg-white\/90 {
+  background: rgba(0, 122, 255, 0.10) !important;
+  border: 0 !important;
+  color: #007aff !important;
+}
+
+/* Thẻ HS vắng / cần lưu ý trên nền kính sáng */
+[data-theme="ios27"] .att-alert-head.is-absent { background: rgba(255, 241, 242, 0.85) !important; border-bottom: 1px solid rgba(225, 29, 72, 0.12) !important; border-left: 3.5px solid #ff3b30 !important; color: #9f1239 !important; }
+[data-theme="ios27"] .att-alert-head.is-warn   { background: rgba(255, 251, 235, 0.85) !important; border-bottom: 1px solid rgba(217, 119, 6, 0.14) !important; border-left: 3.5px solid #f59e0b !important; color: #92400e !important; }
+[data-theme="ios27"] .att-alert-head.is-excused{ background: rgba(239, 246, 255, 0.85) !important; border-bottom: 1px solid rgba(0, 122, 255, 0.14) !important; border-left: 3.5px solid #007aff !important; color: #1d4ed8 !important; }
+[data-theme="ios27"] .att-alert-head.is-makeup { background: rgba(240, 253, 250, 0.85) !important; border-bottom: 1px solid rgba(15, 118, 110, 0.14) !important; border-left: 3.5px solid #0f766e !important; color: #115e59 !important; }
+[data-theme="ios27"] .att-alert-head.is-other  { background: rgba(248, 250, 252, 0.85) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important; border-left: 3.5px solid #64748b !important; color: #334155 !important; }
+[data-theme="ios27"] .att-alert-head button,
+[data-theme="ios27"] .att-alert-head span { color: inherit !important; }
+[data-theme="ios27"] .att-alert-head span.bg-white\/20 {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 0 !important;
+}
+
+/* Nút bấm & ô nhập chuẩn Apple System Blue #007aff */
+[data-theme="ios27"] .btn-primary,
+[data-theme="ios27"] .theme-accent-btn,
+[data-theme="ios27"] .set-act-primary {
+  background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%) !important;
+  border: 1px solid rgba(0, 102, 214, 0.35) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -4px rgba(0, 122, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+[data-theme="ios27"] .btn-primary:hover,
+[data-theme="ios27"] .theme-accent-btn:hover,
+[data-theme="ios27"] .set-act-primary:hover {
+  filter: brightness(1.05);
+}
+[data-theme="ios27"] .theme-accent-soft-btn {
+  background: rgba(0, 122, 255, 0.10) !important;
+  border: 1px solid rgba(0, 122, 255, 0.16) !important;
+  color: #007aff !important;
+  box-shadow: none !important;
+}
+[data-theme="ios27"] .theme-accent-text { color: #007aff !important; }
+[data-theme="ios27"] .theme-accent-bar  { background: linear-gradient(90deg, #007aff, #5ac8fa) !important; }
+[data-theme="ios27"] .btn-secondary,
+[data-theme="ios27"] .btn-soft,
+[data-theme="ios27"] .set-act-btn {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+[data-theme="ios27"] .set-act-teal  { background: rgba(230, 244, 241, 0.85) !important; color: #0f766e !important; }
+[data-theme="ios27"] .set-act-amber { background: rgba(254, 243, 199, 0.82) !important; color: #92400e !important; }
+[data-theme="ios27"] .set-act-primary {
+  background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%) !important;
+  color: #ffffff !important;
+}
