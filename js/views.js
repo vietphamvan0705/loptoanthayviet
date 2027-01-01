@@ -2843,6 +2843,39 @@
           root.querySelector('#sd-fee')?.addEventListener('click', () => openStudentFeeConfigModal(st.id));
         };
         bindTabEvents();
+        // Vuốt trái/phải trong popup Hồ sơ học sinh để chuyển nhanh giữa 3 tab con
+        const sdTabs = ['overview', 'tuition', 'study'];
+        const sdBody = root.querySelector('.modal-body');
+        if (sdBody) {
+          let sx = 0, sy = 0, st = 0, tracking = false;
+          sdBody.addEventListener('touchstart', (e) => {
+            tracking = false;
+            if (!e.touches || e.touches.length !== 1) return;
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+            st = Date.now();
+            tracking = true;
+          }, { passive: true });
+          sdBody.addEventListener('touchend', (e) => {
+            if (!tracking) return;
+            tracking = false;
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            if (Date.now() - st > 650) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+            const cur = sdTabs.indexOf(activeTab);
+            const next = cur + (dx < 0 ? 1 : -1);
+            if (next < 0 || next >= sdTabs.length) return;
+            activeTab = sdTabs[next];
+            const sdRoot = root.querySelector('#sd-root');
+            if (sdRoot) {
+              sdRoot.innerHTML = renderBody();
+              if (global.lucide) global.lucide.createIcons();
+              bindTabEvents();
+            }
+          }, { passive: true });
+        }
         root.querySelector('#sd-pay')?.addEventListener('click', () => openQuickMoneyModal(st.id));
         root.querySelector('#sd-report')?.addEventListener('click', () => openReportCardModal(st.id));
         root.querySelector('#sd-qr')?.addEventListener('click', () => openVietQrModal(st.id));

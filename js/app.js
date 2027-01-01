@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v298';
+  const APP_VERSION = 'v299';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1278,9 +1278,10 @@
     document.addEventListener('touchcancel', endPull, { passive: true });
   })();
 
-  // Vuốt trái/phải trên mobile để chuyển nhanh giữa 5 tab chính
+  // Vuốt trái/phải trên mobile để chuyển mượt giữa các tab con trước, hết biên mới sang tab chính tiếp theo
   (function initSwipeTabs() {
     const TAB_ORDER = ['home', 'overview', 'groups', 'search', 'settings'];
+    const HOME_SUBS = ['day', 'week', 'alerts'];
     let sx = 0, sy = 0, st = 0, tracking = false;
     const isScrollableX = (node) => {
       let el = node;
@@ -1306,12 +1307,18 @@
         m.classList.add(cls);
       });
     };
+    const getGroupSubs = () => {
+      const grp = global.Store.getGroup(uiState.activeGroup);
+      return grp && grp.grade === 10
+        ? ['students', 'info', 'sessions', 'scores', 'school-scores']
+        : ['students', 'info', 'sessions', 'scores'];
+    };
     document.addEventListener('touchstart', (e) => {
       tracking = false;
       if (window.innerWidth >= 1024) return;
       if (!global.Store || !global.Store.user) return;
       if (document.querySelector('.modal-backdrop')) return;
-      if (!TAB_ORDER.includes(uiState.mode)) return;
+      if (!TAB_ORDER.includes(uiState.mode) && uiState.mode !== 'group') return;
       if (!e.touches || e.touches.length !== 1) return;
       const t = e.touches[0];
       if (t.clientX < 28 || t.clientX > window.innerWidth - 28) return;
@@ -1329,10 +1336,44 @@
       const t = e.changedTouches[0];
       const dx = t.clientX - sx;
       const dy = t.clientY - sy;
-      if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      const idx = TAB_ORDER.indexOf(uiState.mode);
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      const dir = dx < 0 ? 1 : -1; // vuốt sang trái -> tiến sang phải (+1); vuốt sang phải -> lùi sang trái (-1)
+      const animCls = dx < 0 ? 'tab-swipe-left' : 'tab-swipe-right';
+
+      // 1. Ưu tiên chuyển tab con trong Trang chủ (Theo ngày -> TKB tuần -> Lưu ý)
+      if (uiState.mode === 'home') {
+        const curSub = HOME_SUBS.includes(uiState.homeSubMode) ? uiState.homeSubMode : 'day';
+        const subIdx = HOME_SUBS.indexOf(curSub);
+        const nextSubIdx = subIdx + dir;
+        if (nextSubIdx >= 0 && nextSubIdx < HOME_SUBS.length) {
+          uiState.homeSubMode = HOME_SUBS[nextSubIdx];
+          window.scrollTo(0, 0);
+          render();
+          animateMain(animCls);
+          return;
+        }
+      }
+
+      // 2. Ưu tiên chuyển tab con trong Nhóm lớp (HS -> Thông tin -> Buổi -> Điểm [-> Trường])
+      if (uiState.mode === 'group') {
+        const subs = getGroupSubs();
+        const curSub = subs.includes(uiState.groupSubMode) ? uiState.groupSubMode : 'students';
+        const subIdx = subs.indexOf(curSub);
+        const nextSubIdx = subIdx + dir;
+        if (nextSubIdx >= 0 && nextSubIdx < subs.length) {
+          uiState.groupSubMode = subs[nextSubIdx];
+          window.scrollTo(0, 0);
+          render();
+          animateMain(animCls);
+          return;
+        }
+      }
+
+      // 3. Hết tab con ở biên thì mới chuyển sang tab chính kế tiếp
+      const curMain = uiState.mode === 'group' ? 'groups' : uiState.mode;
+      const idx = TAB_ORDER.indexOf(curMain);
       if (idx === -1) return;
-      const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+      const nextIdx = idx + dir;
       if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
       const nextMode = TAB_ORDER[nextIdx];
       uiState.mode = nextMode;
@@ -1342,7 +1383,7 @@
       }
       window.scrollTo(0, 0);
       render();
-      animateMain(dx < 0 ? 'tab-swipe-left' : 'tab-swipe-right');
+      animateMain(animCls);
     }, { passive: true });
     document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
   })();
