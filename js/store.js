@@ -2919,7 +2919,7 @@
       };
     },
 
-    updateSessionInfo(sessionId, timeSlot, dateStr, lessonTopic, materialLink) {
+    updateSessionInfo(sessionId, timeSlot, dateStr, lessonTopic, materialLink, nextLessonNote) {
       const sess = this.data.sessions.find((s) => s.id === sessionId);
       if (!sess) return null;
       const slot = String(timeSlot || sess.timeSlot || sess.shift).trim();
@@ -2930,6 +2930,7 @@
       sess.rawCode = `${slot} · ${dStr}`;
       if (lessonTopic !== undefined) sess.lessonTopic = String(lessonTopic || '').trim();
       if (materialLink !== undefined) sess.materialLink = String(materialLink || '').trim();
+      if (nextLessonNote !== undefined) sess.nextLessonNote = String(nextLessonNote || '').trim();
       this.save();
       return sess;
     },

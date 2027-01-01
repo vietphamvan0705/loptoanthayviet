@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v299';
+  const APP_VERSION = 'v300';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -12,6 +12,7 @@
     homeWeekOffset: 0,
     homeDayOffset: 0,
     homeSubMode: 'day',
+    overviewSubMode: 'stats',
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
@@ -666,6 +667,9 @@
       render();
     } else if (act === 'home-sub') {
       uiState.homeSubMode = btn.dataset.sub || 'day';
+      render();
+    } else if (act === 'overview-sub') {
+      uiState.overviewSubMode = btn.dataset.sub || 'stats';
       render();
     } else if (act === 'select-home-day') {
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
@@ -1354,7 +1358,22 @@
         }
       }
 
-      // 2. Ưu tiên chuyển tab con trong Nhóm lớp (HS -> Thông tin -> Buổi -> Điểm [-> Trường])
+      // 2. Ưu tiên chuyển tab con trong Tổng hợp (Số liệu -> Doanh thu -> Công cụ)
+      if (uiState.mode === 'overview') {
+        const ovSubs = global.Store.canViewRevenue() ? ['stats', 'revenue', 'tools'] : ['stats', 'tools'];
+        const curSub = ovSubs.includes(uiState.overviewSubMode) ? uiState.overviewSubMode : 'stats';
+        const subIdx = ovSubs.indexOf(curSub);
+        const nextSubIdx = subIdx + dir;
+        if (nextSubIdx >= 0 && nextSubIdx < ovSubs.length) {
+          uiState.overviewSubMode = ovSubs[nextSubIdx];
+          window.scrollTo(0, 0);
+          render();
+          animateMain(animCls);
+          return;
+        }
+      }
+
+      // 3. Ưu tiên chuyển tab con trong Nhóm lớp (HS -> Thông tin -> Buổi -> Điểm [-> Trường])
       if (uiState.mode === 'group') {
         const subs = getGroupSubs();
         const curSub = subs.includes(uiState.groupSubMode) ? uiState.groupSubMode : 'students';
