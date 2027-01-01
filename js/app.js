@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v281';
+  const APP_VERSION = 'v282';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -35,7 +35,7 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
         const colors = {
-          moc89: '#ffffff',
+          moc89: '#e4f1f0',
           flat: '#f7f8fa',
           hybrid: '#f4f7fb',
           bank: '#ffffff',
@@ -597,7 +597,7 @@
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
       const themes = [
-        { id: 'moc89', name: 'Đại Lâm Mộc (1989)', desc: 'Thủy sinh Mộc: lam biển chuyển xanh rừng dịu (mặc định)', swatch: ['#1a5c78', '#26897c', '#37ab82'] },
+        { id: 'moc89', name: 'Đại Lâm Mộc (1989) · Glass', desc: 'Thủy sinh Mộc Liquid Glass iOS 27: lam biển chuyển xanh rừng (mặc định)', swatch: ['#1a5c78', '#26897c', '#37ab82'] },
         { id: 'minimal', name: 'Ngọc Lục Bảo · Glass', desc: 'Kính mờ Liquid Glass iOS 27 theo chủ đề Đại Lâm Mộc', swatch: ['#0d5c56', '#218c7d', '#c7efe6'] },
         { id: 'flat', name: 'Phẳng tối giản', desc: 'Không bóng đổ, nền sáng sạch, viền mảnh, nhấn xanh ngọc dịu', swatch: ['#f7f8fa', '#ffffff', '#0f766e'] },
         { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh navy dịu sáng dần sang xanh trời', swatch: ['#244f7d', '#3a70a8', '#558ec7'] },

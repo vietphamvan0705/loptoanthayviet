@@ -1882,46 +1882,159 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --th-icon-ink: #42536b;
 }
 
-/* GIAO DIỆN ĐẠI LÂM MỘC 1989 (THỦY SINH MỘC: LAM BIỂN -> NGỌC -> XANH RỪNG DỊU) */
+/* GIAO DIỆN ĐẠI LÂM MỘC 1989 · iOS 27 LIQUID GLASS (THỦY SINH MỘC: LAM BIỂN -> NGỌC -> XANH RỪNG DỊU) */
 [data-theme="moc89"] {
-  --bg: #f1f7f6;
-  --surface: #ffffff;
-  --surface-2: #eaf4f2;
-  --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #123e4f 0%, #175753 100%);
-  --ink: #114b57;
-  --ink-2: #1d5d69;
-  --ink-soft: #2f6e78;
-  --muted: #46686e;
-  --border: #bdd4cf;
-  --border-strong: #99bab3;
-  --accent: #1d7382;
-  --accent-2: #2b9c7a;
-  --accent-hover: #175f6c;
-  --accent-soft: rgba(29, 115, 130, 0.12);
-  --accent-glow: rgba(29, 115, 130, 0.26);
-  --success: #059669;
+  --bg: #e4f1f0;
+  --surface: rgba(255, 255, 255, 0.80);
+  --surface-2: rgba(232, 245, 243, 0.78);
+  --surface-elevated: rgba(255, 255, 255, 0.90);
+  --surface-glass: rgba(255, 255, 255, 0.70);
+  --sidebar-bg: linear-gradient(180deg, rgba(16, 58, 74, 0.92) 0%, rgba(22, 84, 80, 0.90) 100%);
+  --ink: #0f4552;
+  --ink-2: #195866;
+  --ink-soft: #2a6a75;
+  --muted: #42646b;
+  --border: rgba(255, 255, 255, 0.86);
+  --border-strong: rgba(25, 91, 120, 0.24);
+  --accent: #1a6f82;
+  --accent-2: #289978;
+  --accent-hover: #145b6b;
+  --accent-soft: rgba(26, 111, 130, 0.14);
+  --accent-glow: rgba(26, 111, 130, 0.30);
+  --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 5px 16px rgba(15, 58, 66, 0.06), 0 1px 3px rgba(15, 58, 66, 0.04);
-  --shadow-card-hover: 0 12px 26px -6px rgba(15, 58, 66, 0.13);
-  --th-list-bg: #e4f0ed;
-  --th-head: linear-gradient(90deg, #1f6b85 0%, #26897c 55%, #37ab82 100%);
-  --th-head-bdr: #1a5c73;
-  --th-rose-head: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%);
-  --th-rose-bdr: #8a1f3e;
+  --shadow-card: 0 8px 26px -6px rgba(15, 58, 70, 0.13), 0 1px 3px rgba(15, 58, 70, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-card-hover: 0 14px 32px -6px rgba(15, 58, 70, 0.19), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --th-list-bg: rgba(212, 232, 229, 0.54);
+  --th-head: linear-gradient(90deg, rgba(28, 102, 128, 0.88) 0%, rgba(36, 134, 122, 0.84) 55%, rgba(52, 168, 128, 0.80) 100%);
+  --th-head-bdr: rgba(255, 255, 255, 0.26);
+  --th-rose-head: linear-gradient(90deg, rgba(156, 37, 71, 0.88) 0%, rgba(189, 56, 92, 0.84) 55%, rgba(214, 85, 118, 0.80) 100%);
+  --th-rose-bdr: rgba(255, 255, 255, 0.24);
   --th-sub: #d7f5ee;
   --th-accent-bar: linear-gradient(180deg, #99f6e4, #ffffff);
-  --th-hero1: linear-gradient(90deg, #195b78 0%, #207d74 55%, #2f9e75 100%);
-  --th-hero1-bdr: #154d66;
-  --th-hero2: linear-gradient(90deg, #1a5c78 0%, #207d74 55%, #2f9e75 100%);
-  --th-hero2-bdr: #164e66;
-  --th-hero3: linear-gradient(90deg, #25758f 0%, #2c9487 55%, #3fb58b 100%);
-  --th-hero3-bdr: #1f667d;
-  --th-btn-pri: linear-gradient(90deg, #1d7382 0%, #2b9c7a 100%);
-  --th-btn-bdr: #18626f;
-  --th-icon-ink: #1d7382;
+  --th-hero1: linear-gradient(90deg, rgba(22, 86, 116, 0.90) 0%, rgba(30, 122, 114, 0.86) 55%, rgba(45, 156, 116, 0.84) 100%);
+  --th-hero1-bdr: rgba(255, 255, 255, 0.34);
+  --th-hero2: linear-gradient(90deg, rgba(24, 88, 118, 0.88) 0%, rgba(30, 122, 114, 0.84) 55%, rgba(45, 156, 116, 0.82) 100%);
+  --th-hero2-bdr: rgba(255, 255, 255, 0.30);
+  --th-hero3: linear-gradient(90deg, rgba(35, 114, 140, 0.86) 0%, rgba(42, 144, 132, 0.82) 55%, rgba(60, 178, 136, 0.78) 100%);
+  --th-hero3-bdr: rgba(255, 255, 255, 0.28);
+  --th-btn-pri: linear-gradient(90deg, #1a6f82 0%, #289978 100%);
+  --th-btn-bdr: rgba(255, 255, 255, 0.28);
+  --th-icon-ink: #1a6f82;
 }
+[data-theme="moc89"] body,
+[data-theme="moc89"] .app-shell-root {
+  background-color: #e4f1f0 !important;
+  background-image:
+    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.28), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 92% 14%, rgba(52, 211, 153, 0.26), transparent 58%),
+    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.20), transparent 62%) !important;
+  background-attachment: fixed !important;
+}
+[data-theme="moc89"] .card-pro:not(.theme-hero-head) {
+  background: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(20px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(195%) !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+[data-theme="moc89"] .card-pro.theme-hero-head {
+  background: var(--th-hero1) !important;
+  backdrop-filter: blur(22px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(200%) !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow: 0 10px 26px -8px rgba(15, 58, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+}
+[data-theme="moc89"] .list-card,
+[data-theme="moc89"] .att-card,
+[data-theme="moc89"] .today-slot-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 4px 14px -4px rgba(15, 58, 70, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+[data-theme="moc89"] .modal-box,
+[data-theme="moc89"] .custom-select-sheet {
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+}
+[data-theme="moc89"] .home-soft-head {
+  background: linear-gradient(90deg, rgba(174, 224, 216, 0.74) 0%, rgba(204, 238, 232, 0.70) 55%, rgba(230, 248, 245, 0.68) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+[data-theme="moc89"] .card-head-soft,
+[data-theme="moc89"] .stu-card-head,
+[data-theme="moc89"] .att-card-head,
+[data-theme="moc89"] .modal-header,
+[data-theme="moc89"] .card-head-emerald,
+[data-theme="moc89"] .card-head-rose {
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+[data-theme="moc89"] .ios-header {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(215%);
+  -webkit-backdrop-filter: blur(28px) saturate(215%);
+  border-bottom-color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="moc89"] .ios-tab-bar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(32px) saturate(225%);
+  -webkit-backdrop-filter: blur(32px) saturate(225%);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  box-shadow: 0 12px 34px -8px rgba(15, 58, 70, 0.20), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+[data-theme="moc89"] .ios-tab-btn.active {
+  color: #1a6f82 !important;
+  background: rgba(26, 111, 130, 0.14) !important;
+}
+[data-theme="moc89"] .ios-tab-btn.active .ios-tab-icon-wrap { background: transparent !important; }
+[data-theme="moc89"] .btn-primary,
+[data-theme="moc89"] .theme-accent-btn,
+[data-theme="moc89"] .set-act-primary {
+  border-radius: 14px;
+  box-shadow: 0 5px 15px -3px rgba(26, 111, 130, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+[data-theme="moc89"] .btn-secondary,
+[data-theme="moc89"] .btn-soft {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(26, 111, 130, 0.18) !important;
+  border-radius: 14px;
+  color: #0f4552 !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 58, 70, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+[data-theme="moc89"] .theme-accent-soft-btn {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(26, 111, 130, 0.22) !important;
+  border-radius: 14px;
+  color: #145b6b !important;
+  box-shadow: 0 2px 10px -3px rgba(15, 58, 70, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+[data-theme="moc89"] .set-act-btn {
+  border-radius: 15px;
+  box-shadow: 0 3px 10px -3px rgba(15, 58, 70, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+[data-theme="moc89"] .app-sidebar {
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-theme="moc89"] .app-sidebar .sidebar-brand-sub,
+[data-theme="moc89"] .app-sidebar .sidebar-section-label { color: #99f6e4; }
+[data-theme="moc89"] .app-sidebar .nav-item.active {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.26), rgba(56, 189, 248, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(153, 246, 228, 0.34);
+}
+[data-theme="moc89"] .app-sidebar .nav-item.active::before { background: #5eead4; }
 
 :is([data-theme="moc89"], [data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .card-pro {
   border-radius: 18px;
