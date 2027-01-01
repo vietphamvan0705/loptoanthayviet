@@ -2648,9 +2648,9 @@
 
       return `
         <div class="space-y-3">
-          <div class="inline-flex rounded-xl bg-slate-100 p-1">
-            <button type="button" data-sd-mode="summary" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${viewMode === 'summary' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500'}">Tóm tắt (Quan trọng)</button>
-            <button type="button" data-sd-mode="full" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${viewMode === 'full' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500'}">Xem đầy đủ</button>
+          <div class="inline-flex rounded-2xl bg-slate-100/90 border border-slate-300/80 p-1 shadow-xs">
+            <button type="button" data-sd-mode="summary" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${viewMode === 'summary' ? 'bg-white text-teal-800 border border-slate-200/90 shadow-xs' : 'text-slate-600'}">Tóm tắt (Quan trọng)</button>
+            <button type="button" data-sd-mode="full" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${viewMode === 'full' ? 'bg-white text-teal-800 border border-slate-200/90 shadow-xs' : 'text-slate-600'}">Xem đầy đủ</button>
           </div>
           ${viewMode === 'full' ? fullHtml : summaryHtml}
         </div>
@@ -2662,9 +2662,10 @@
       size: 'md',
       bodyHtml: `<div id="sd-root">${renderBody()}</div>`,
       footerHtml: `
-        <button type="button" id="sd-report" class="mr-auto px-3 py-2 rounded-xl bg-indigo-50 theme-accent-text text-xs font-bold hover:bg-indigo-100">🖼 Ảnh phiếu báo</button>
-        <button type="button" id="sd-qr" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100">VietQR</button>
-        <button type="button" id="sd-fee" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Mức phí</button>
+        <button type="button" id="sd-pay" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💰 Thu tiền</button>
+        <button type="button" id="sd-qr" class="px-3 py-2 rounded-xl bg-white border border-blue-300 text-blue-700 text-xs font-bold hover:bg-blue-50">VietQR</button>
+        <button type="button" id="sd-report" class="px-3 py-2 rounded-xl bg-white border border-indigo-300 theme-accent-text text-xs font-bold hover:bg-indigo-50">🖼 Phiếu báo</button>
+        <button type="button" id="sd-fee" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50">Mức phí</button>
         <button type="button" id="sd-edit" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold">Sửa TT</button>
       `,
       onMount: (root) => {
@@ -2682,6 +2683,7 @@
           });
         };
         bindToggle();
+        root.querySelector('#sd-pay')?.addEventListener('click', () => openQuickMoneyModal(st.id));
         root.querySelector('#sd-report')?.addEventListener('click', () => openReportCardModal(st.id));
         root.querySelector('#sd-qr')?.addEventListener('click', () => openVietQrModal(st.id));
         root.querySelector('#sd-fee')?.addEventListener('click', () => openStudentFeeConfigModal(st.id));
