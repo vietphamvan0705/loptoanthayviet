@@ -1227,11 +1227,10 @@
                     <div class="px-3 py-2 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0 text-xs text-slate-600 font-medium">
-                          <div class="tabular-nums font-semibold text-slate-800">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
-                          ${renderPeriodProgress(prep, '180px')}
+                          <div class="tabular-nums font-semibold text-slate-800 whitespace-nowrap">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
                           ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
                         </div>
-                        <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[192px]' : 'grid-cols-2 w-[184px]'} gap-1.5 shrink-0">
+                        <div class="grid ${(!it.todaySession && !it.offRecord && selectedOffset > 0) ? 'grid-cols-3 w-[186px]' : 'grid-cols-2 w-[172px]'} gap-1.5 shrink-0">
                           ${it.todaySession
                             ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="col-span-2 h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">✓ Buổi ${it.todaySession.sessionNumber}</button>`
                             : it.offRecord
@@ -1239,7 +1238,7 @@
                               : selectedOffset === 0
                                 ? `
                                   <button data-action="cancel-session-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap" title="Báo nghỉ nhóm buổi này">Nghỉ</button>
-                                  <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
+                                  <button data-action="quick-attend-today" data-group="${esc(it.group.code)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Điểm danh</button>
                                 `
                                 : selectedOffset > 0
                                   ? `
@@ -1253,6 +1252,7 @@
                                   `}
                         </div>
                       </div>
+                      ${renderPeriodProgress(prep, '100%')}
                       ${topicLine ? `<div class="pt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 truncate" title="${esc(topicLine)}">📝 ${esc(topicLine)}</div>` : ''}
                     </div>
                   </div>
@@ -1455,7 +1455,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-action="toggle-all-ov-sections" data-open="${ovAllOpen ? '0' : '1'}" class="px-2.5 py-1 rounded-lg bg-white/18 hover:bg-white/28 border border-white/25 text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">${ovAllOpen ? 'Thu gọn hết' : 'Mở hết'}</button>
+            <button type="button" data-action="toggle-all-ov-sections" data-open="${ovAllOpen ? '0' : '1'}" class="px-2 py-1 rounded-lg bg-white/18 hover:bg-white/28 border border-white/25 text-white text-[11px] font-bold shrink-0 whitespace-nowrap transition">${ovAllOpen ? 'Thu gọn' : 'Mở hết'}</button>
             <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
           </div>
         </div>

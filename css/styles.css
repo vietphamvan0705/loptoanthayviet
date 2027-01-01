@@ -807,6 +807,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .data-table tbody tr:hover { background: rgba(37, 99, 235, 0.055); }
 
 /* ===== NÂNG CHUẨN CỠ CHỮ TO RÕ, PHÂN CẤP CÂN ĐỐI TOÀN APP ===== */
+.text-\[9px\] { font-size: 10.5px !important; line-height: 1.3 !important; }
 .text-\[10px\] { font-size: 11.5px !important; line-height: 1.38 !important; }
 .text-\[11px\] { font-size: 12.5px !important; line-height: 1.42 !important; }
 .text-xs { font-size: 13px !important; line-height: 1.45 !important; }
@@ -815,9 +816,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .font-extrabold, .font-black { font-weight: 700 !important; }
 .ios-tab-btn { font-size: 10.5px !important; }
 :root:not([data-theme="twilight"]) main .text-slate-400,
-:root:not([data-theme="twilight"]) main .text-zinc-400 { color: #52637a !important; }
+:root:not([data-theme="twilight"]) main .text-zinc-400 { color: #475a70 !important; }
 :root:not([data-theme="twilight"]) main .text-slate-500,
-:root:not([data-theme="twilight"]) main .text-zinc-500 { color: #3f5068 !important; }
+:root:not([data-theme="twilight"]) main .text-zinc-500 { color: #384a61 !important; }
+:root:not([data-theme="twilight"]) main .text-emerald-600 { color: #047857 !important; }
+:root:not([data-theme="twilight"]) .home-soft-head .theme-accent-text { color: #0f4c5c !important; }
 :root:not([data-theme="twilight"]) main .bg-gradient-to-br .text-slate-300\/80,
 :root:not([data-theme="twilight"]) main .bg-gradient-to-br .text-zinc-400 { color: #cbd5e1 !important; }
 :root:not([data-theme="twilight"]) input:focus,
@@ -2377,13 +2380,13 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.55rem;
+  gap: 0.5rem;
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 0.45rem 0.72rem;
+  padding: 0.44rem 0.62rem;
   border-radius: 14px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.25;
   border: 1.5px solid var(--border-strong);
@@ -2393,6 +2396,17 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
   cursor: pointer;
   text-align: left;
+}
+@media (max-width: 639px) {
+  .set-act-btn {
+    gap: 0.38rem;
+    padding: 0.4rem 0.48rem;
+    font-size: 11.5px;
+  }
+  .set-act-ico {
+    width: 25px;
+    height: 25px;
+  }
 }
 .set-act-btn:hover {
   transform: translateY(-1.5px);
