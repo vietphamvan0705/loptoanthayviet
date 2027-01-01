@@ -2560,155 +2560,274 @@
     return it ? `<span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${it.cls}">${it.lbl}</span>` : '';
   }
 
-  function openStudentDetailModal(studentId, initialView = 'summary') {
+  function openStudentDetailModal(studentId, initialView = 'overview') {
     const st = global.Store.data.students.find((s) => s.id === studentId);
     if (!st) return;
     const sum = global.Store.getStudentTuitionSummary(st);
     const absences = global.Store.getStudentAbsences(st.id);
+    const unmadeAbsences = absences.filter((a) => a.type !== 'makeup');
     const periods = (global.Store.data.periods || []).filter((p) => {
       if (global.Store.isGroupPeriodEnabled(st.groupCode, p)) return true;
       const pay = global.Store.getStudentPayment(st, p.id);
       return pay && (pay.amount > 0 || pay.exempt);
     });
     const scores = (global.Store.data.scores || []).filter((sc) => sc.studentName.trim().toLowerCase() === st.fullName.trim().toLowerCase());
-    let viewMode = initialView; // 'summary' | 'full'
+    const zaloContacts = global.Store.getStudentZaloContacts(st);
+    const feeModeLabel = sum.feeMode === 'group' ? 'Theo nhóm'
+      : sum.feeMode === 'custom_rate' ? 'Đơn giá riêng'
+      : sum.feeMode === 'fixed' ? 'Trọn gói' : 'Miễn phí';
+    let activeTab = (initialView === 'tuition' || initialView === 'study') ? initialView : 'overview';
+
+    function renderInfoRow(label, valueHtml) {
+      return `
+        <div class="flex items-start justify-between gap-3 px-3.5 py-2.5 text-xs">
+          <span class="text-slate-500 shrink-0">${label}</span>
+          <div class="text-right font-semibold text-slate-900 min-w-0 break-words">${valueHtml}</div>
+        </div>
+      `;
+    }
 
     function renderBody() {
-      const phoneMain = st.phone1 || st.phone2;
-      const summaryHtml = `
+      const hasTuitionDebt = sum.remaining > 0 || sum.remainingByPeriods > 0;
+      const studyCount = absences.length + scores.length;
+
+      const overviewHtml = `
         <div class="space-y-3">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3 text-xs">
-            <div><span class="text-slate-400 block">Mã HS / Nhóm / Lớp</span><b class="text-slate-900 text-sm">${esc(st.studentCode)} · ${esc(st.groupCode)}${st.schoolClass ? ' · ' + esc(st.schoolClass) : ''}</b><div class="text-[11px] text-slate-500">${esc(st.school || '')}</div></div>
-            <div><span class="text-slate-400 block">Trạng thái</span><div class="flex flex-wrap items-center gap-1.5 mt-0.5">${st.status === 'active' ? '<span class="badge bg-emerald-100 text-emerald-800">Đang học</span>' : '<span class="badge bg-rose-100 text-rose-700">Đã nghỉ</span>'}${renderPriorityBadge(st.priorityTag)}</div></div>
-            <div><span class="text-slate-400 block">Ngày bắt đầu · Số buổi</span><b class="text-blue-700">Từ ${esc(sum.startDate || '—')} · ${sum.attendedSessions} buổi</b>${absences.length ? ` <span class="text-rose-600">(Vắng ${absences.length}b)</span>` : ''}</div>
-            <div>
-              <span class="text-slate-400 block">Liên hệ Zalo (${global.Store.getStudentZaloContacts(st).length} số)</span>
-              ${global.Store.getStudentZaloContacts(st).length > 0
-                ? `<button type="button" id="sd-zalo-pick" class="mt-0.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Chọn gửi Zalo...</button>`
-                : '<span class="text-slate-400">Chưa có SĐT</span>'}
+          <!-- 1. DÒNG NHẬN DIỆN GỌN -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/90 text-xs">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-mono font-bold text-slate-700">${esc(st.studentCode)}</span>
+              <span class="text-slate-300">·</span>
+              <span class="font-bold theme-accent-text">Nhóm ${esc(st.groupCode)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${st.status === 'active'
+                ? '<span class="badge bg-emerald-100 text-emerald-800">Đang học</span>'
+                : '<span class="badge bg-rose-100 text-rose-700">Đã nghỉ</span>'}
+              ${renderPriorityBadge(st.priorityTag)}
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-1.5 text-xs tabular-nums">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-slate-500">HP theo buổi (${sum.feeMode === 'group' ? 'Theo nhóm' : sum.feeMode === 'custom_rate' ? 'Đơn giá riêng' : sum.feeMode === 'fixed' ? 'Trọn gói' : 'Miễn phí'})</div>
-                <div class="text-sm font-bold text-slate-900 mt-0.5">Phải đóng: ${global.Store.formatMoney(sum.expectedTotal)} · HP đã nộp: <span class="text-emerald-700">${global.Store.formatMoney(sum.tuitionPaid)}</span>${sum.extraPaid > 0 ? ` <span class="text-xs font-semibold text-slate-500">(+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác)</span>` : ''}</div>
+          <!-- 2. THẺ HỌC PHÍ 2 CỘT SỐ LIỆU CĂN THẲNG -->
+          <div class="rounded-2xl border ${hasTuitionDebt ? 'border-rose-200/90 bg-rose-50/40' : 'border-emerald-200/90 bg-emerald-50/40'} p-3 space-y-2.5 tabular-nums">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-600">Học phí · ${esc(feeModeLabel)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${sum.remaining > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
+                ${sum.remaining > 0 ? 'Thiếu ' + global.Store.formatMoney(sum.remaining) : '✓ Đã đủ buổi'}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-white/90 border border-slate-200/80 px-3 py-2">
+                <div class="text-[11px] text-slate-500">Phải đóng (${sum.attendedSessions}b)</div>
+                <div class="text-sm font-bold text-slate-900 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.expectedTotal)}</div>
               </div>
-              <div class="font-bold text-sm ${sum.remaining > 0 ? 'text-rose-600' : 'text-emerald-700'}">
-                ${sum.remaining > 0 ? 'Thiếu ' + global.Store.formatMoney(sum.remaining) : '✓ Đã đủ'}
+              <div class="rounded-xl bg-white/90 border border-slate-200/80 px-3 py-2">
+                <div class="text-[11px] text-slate-500">HP đã nộp</div>
+                <div class="text-sm font-bold text-emerald-700 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.tuitionPaid)}</div>
+                ${sum.extraPaid > 0 ? `<div class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác</div>` : ''}
               </div>
             </div>
-            <div class="pt-1.5 border-t border-blue-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span class="text-indigo-800 font-semibold">HP dự thu các đợt: <b>${global.Store.formatMoney(sum.expectedByPeriods)}</b> · Tổng đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b></span>
-              <span class="font-bold ${sum.remainingByPeriods > 0 ? 'text-amber-700' : 'text-emerald-700'}">${sum.remainingByPeriods > 0 ? 'Còn thiếu đợt: ' + global.Store.formatMoney(sum.remainingByPeriods) : '✓ Đủ các đợt'}</span>
+            <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-600 truncate">Theo đợt: <b class="text-slate-900 whitespace-nowrap">${global.Store.formatMoney(sum.paidTotal)}</b> / <span class="whitespace-nowrap">${global.Store.formatMoney(sum.expectedByPeriods)}</span></span>
+              <span class="font-bold whitespace-nowrap shrink-0 ${sum.remainingByPeriods > 0 ? 'text-amber-700' : 'text-emerald-700'}">
+                ${sum.remainingByPeriods > 0 ? 'Thiếu ' + global.Store.formatMoney(sum.remainingByPeriods) : '✓ Đủ các đợt'}
+              </span>
             </div>
           </div>
 
-          ${(st.academicGoal || st.note || st.joinedNote) ? `
-            <div class="p-3 rounded-xl border border-slate-200 text-xs space-y-1">
-              ${st.academicGoal ? `<div><span class="text-slate-400">Học lực / Mục tiêu:</span> <b class="text-slate-800">${esc(st.academicGoal)}</b></div>` : ''}
-              ${(st.joinedNote || st.note) ? `<div><span class="text-slate-400">Ghi chú:</span> <span class="text-slate-700">${esc([st.joinedNote, st.note].filter(Boolean).join(' · '))}</span></div>` : ''}
+          <!-- 3. THÔNG TIN CÁ NHÂN (iOS GROUPED LIST — KHÔNG LẶP) -->
+          <div>
+            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Thông tin cá nhân</div>
+            <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              ${renderInfoRow('Lớp · Trường', esc([st.schoolClass, st.school].filter(Boolean).join(' · ') || '—'))}
+              ${renderInfoRow('Ngày sinh', esc(st.birthday || st.dob || '—'))}
+              ${st.rejoinDate
+                ? renderInfoRow('Học lại từ', `<span class="text-emerald-700">${esc(st.rejoinDate)}</span> · ${sum.attendedSessions} buổi${unmadeAbsences.length ? ` <span class="text-rose-600">(Vắng ${unmadeAbsences.length}b)</span>` : ''}`)
+                : renderInfoRow('Nhập học', `${esc(sum.startDate || st.startDate || '—')} · ${sum.attendedSessions} buổi${unmadeAbsences.length ? ` <span class="text-rose-600">(Vắng ${unmadeAbsences.length}b)</span>` : ''}`)}
+              ${st.address ? renderInfoRow('Địa chỉ', esc(st.address)) : ''}
+              ${st.academicGoal ? renderInfoRow('Mục tiêu', esc(st.academicGoal)) : ''}
+              ${(st.joinedNote || st.note) ? renderInfoRow('Ghi chú', `<span class="font-normal text-slate-700">${esc([st.joinedNote, st.note].filter(Boolean).join(' · '))}</span>`) : ''}
+              ${st.transferNote ? renderInfoRow('Chuyển nhóm', `<span class="text-purple-700">${esc(st.transferNote)}</span>`) : ''}
+              ${st.extraInfo ? renderInfoRow('Thông tin thêm', `<span class="font-normal text-slate-700">${esc(st.extraInfo)}</span>`) : ''}
             </div>
-          ` : ''}
+          </div>
+
+          <!-- 4. LIÊN HỆ ZALO (iOS GROUPED LIST) -->
+          <div>
+            <div class="px-1 mb-1 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Liên hệ Zalo (${zaloContacts.length} số)</span>
+              ${zaloContacts.length > 0 ? `<button type="button" id="sd-zalo-pick" class="px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition">Gửi Zalo...</button>` : ''}
+            </div>
+            <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              ${st.studentPhone ? renderInfoRow('Học sinh', phoneButtons(st.studentPhone)) : ''}
+              ${(st.fatherPhone || st.fatherName) ? renderInfoRow(
+                `Bố${st.fatherName ? ` (${esc(st.fatherName)})` : ''}`,
+                `${st.fatherPhone ? phoneButtons(st.fatherPhone) : '<span class="text-slate-400">—</span>'}${st.fatherJob ? (/mất/i.test(st.fatherJob) ? ` <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 ml-1">${esc(st.fatherJob)}</span>` : `<div class="text-[10px] font-normal text-slate-500 mt-0.5">${esc(st.fatherJob)}</div>`) : ''}`
+              ) : ''}
+              ${(st.motherPhone || st.motherName) ? renderInfoRow(
+                `Mẹ${st.motherName ? ` (${esc(st.motherName)})` : ''}`,
+                `${st.motherPhone ? phoneButtons(st.motherPhone) : '<span class="text-slate-400">—</span>'}${st.motherJob ? (/mất/i.test(st.motherJob) ? ` <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 ml-1">${esc(st.motherJob)}</span>` : `<div class="text-[10px] font-normal text-slate-500 mt-0.5">${esc(st.motherJob)}</div>`) : ''}`
+              ) : ''}
+              ${(st.guardianPhone || st.guardianName) ? renderInfoRow(
+                `Bảo hộ${st.guardianName ? ` (${esc(st.guardianName)})` : ''}`,
+                st.guardianPhone ? phoneButtons(st.guardianPhone) : '<span class="text-slate-400">—</span>'
+              ) : ''}
+              ${(!st.studentPhone && !st.fatherPhone && !st.fatherName && !st.motherPhone && !st.motherName && !st.guardianPhone && !st.guardianName)
+                ? `<div class="px-3.5 py-3 text-xs text-slate-400 text-center">Chưa cập nhật số điện thoại / Zalo</div>` : ''}
+            </div>
+          </div>
         </div>
       `;
 
-      const fullHtml = `
-        <div class="space-y-3.5 text-xs">
-          ${summaryHtml}
+      const tuitionHtml = `
+        <div class="space-y-3 tabular-nums">
+          <!-- CHẾ ĐỘ PHÍ & NÚT CHỈNH MỨC PHÍ RIÊNG -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="text-[11px] text-slate-500">Chế độ học phí</div>
+              <div class="font-bold text-slate-900 mt-0.5">${esc(feeModeLabel)}</div>
+            </div>
+            <button type="button" id="sd-fee" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 shadow-xs">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Mức phí riêng</span>
+            </button>
+          </div>
 
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-            <div class="font-bold text-slate-800 uppercase tracking-wide text-[11px]">Thông tin cá nhân & Liên hệ Zalo</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div><span class="text-slate-400">Lớp:</span> <b>${esc(st.schoolClass || '—')}</b></div>
-              <div><span class="text-slate-400">Trường:</span> <b>${esc(st.school || '—')}</b></div>
-              <div><span class="text-slate-400">Ngày sinh:</span> <b>${esc(st.birthday || st.dob || '—')}</b></div>
-              ${st.rejoinDate ? `<div><span class="text-slate-400">Học lại từ:</span> <b class="text-emerald-700">${esc(st.rejoinDate)}</b></div>` : `<div><span class="text-slate-400">Ngày nhập học:</span> <b>${esc(st.startDate || '—')}</b></div>`}
-              <div class="sm:col-span-2"><span class="text-slate-400">Địa chỉ:</span> <b>${esc(st.address || '—')}</b></div>
-              <div><span class="text-slate-400">Zalo Học sinh:</span> ${st.studentPhone ? phoneButtons(st.studentPhone) : '<span class="text-slate-400">—</span>'}</div>
-              <div><span class="text-slate-400">Bố (${esc(st.fatherName || '—')}):</span> ${st.fatherPhone ? phoneButtons(st.fatherPhone) : '<span class="text-slate-400">—</span>'}${st.fatherJob ? (/mất/i.test(st.fatherJob) ? ` <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 ml-1">${esc(st.fatherJob)}</span>` : ` <span class="text-[11px] text-slate-500">· ${esc(st.fatherJob)}</span>`) : ''}</div>
-              <div><span class="text-slate-400">Mẹ (${esc(st.motherName || '—')}):</span> ${st.motherPhone ? phoneButtons(st.motherPhone) : '<span class="text-slate-400">—</span>'}${st.motherJob ? (/mất/i.test(st.motherJob) ? ` <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700 ml-1">${esc(st.motherJob)}</span>` : ` <span class="text-[11px] text-slate-500">· ${esc(st.motherJob)}</span>`) : ''}</div>
-              <div><span class="text-slate-400">Người bảo hộ (${esc(st.guardianName || '—')}):</span> ${st.guardianPhone ? phoneButtons(st.guardianPhone) : '<span class="text-slate-400">—</span>'}</div>
-              ${st.transferNote ? `<div class="sm:col-span-2"><span class="text-slate-400">Chuyển nhóm:</span> <b class="text-purple-700">${esc(st.transferNote)}</b></div>` : ''}
-              ${st.extraInfo ? `<div class="sm:col-span-2"><span class="text-slate-400">Thông tin thêm:</span> <span class="text-slate-700">${esc(st.extraInfo)}</span></div>` : ''}
+          <!-- TỔNG HỢP THEO ĐỢT -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-2xl bg-white border border-slate-200/90 px-3 py-2.5">
+              <div class="text-[11px] text-slate-500">Tổng dự thu các đợt</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.expectedByPeriods)}</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/90 px-3 py-2.5">
+              <div class="text-[11px] text-emerald-800">Tổng đã nộp</div>
+              <div class="text-sm font-bold text-emerald-700 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.paidTotal)}</div>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl border border-slate-200 space-y-2">
-            <div class="font-bold text-slate-800 uppercase tracking-wide text-[11px]">Chi tiết các đợt nộp tiền</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              ${periods.map((p) => {
-                const pay = global.Store.getStudentPayment(st, p.id);
-                return `
-                  <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
-                    <div class="text-[10px] font-bold text-slate-400">${esc(global.Store.getGroupPeriodName(st.groupCode, p))}</div>
-                    <div class="font-bold ${pay.exempt ? 'text-purple-700' : pay.amount > 0 ? 'text-emerald-700' : 'text-slate-400'} mt-0.5">
-                      ${pay.exempt ? 'Miễn phí' : pay.amount > 0 ? global.Store.formatMoney(pay.amount) : 'Chưa nộp'}
+          <!-- DANH SÁCH TỪNG ĐỢT -->
+          <div>
+            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Chi tiết các đợt nộp tiền (${periods.length})</div>
+            <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              ${periods.length === 0
+                ? `<div class="px-3.5 py-4 text-xs text-slate-400 text-center">Chưa có đợt thu nào</div>`
+                : periods.map((p) => {
+                    const pay = global.Store.getStudentPayment(st, p.id);
+                    const subMeta = [pay.method, pay.paidDate].filter(Boolean).join(' · ');
+                    return `
+                      <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-bold text-slate-800 truncate">${esc(global.Store.getGroupPeriodName(st.groupCode, p))}</div>
+                          <div class="text-[11px] text-slate-500 truncate">${subMeta ? esc(subMeta) : (pay.exempt ? 'Được miễn phí đợt này' : 'Chưa ghi nhận ngày nộp')}</div>
+                        </div>
+                        <div class="font-bold whitespace-nowrap shrink-0 ${pay.exempt ? 'text-purple-700' : pay.amount > 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                          ${pay.exempt ? 'Miễn phí' : pay.amount > 0 ? global.Store.formatMoney(pay.amount) : 'Chưa nộp'}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const studyHtml = `
+        <div class="space-y-3 tabular-nums">
+          <!-- CHUYÊN CẦN -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-2xl bg-white border border-slate-200/90 px-3 py-2.5">
+              <div class="text-[11px] text-slate-500">Đã học</div>
+              <div class="text-base font-bold text-slate-900 mt-0.5">${sum.attendedSessions} <span class="text-[11px] font-semibold text-slate-400">buổi</span></div>
+            </div>
+            <div class="rounded-2xl ${unmadeAbsences.length > 0 ? 'bg-rose-50/70 border-rose-200/90' : 'bg-emerald-50/60 border-emerald-200/90'} border px-3 py-2.5">
+              <div class="text-[11px] ${unmadeAbsences.length > 0 ? 'text-rose-700' : 'text-emerald-800'}">Buổi vắng</div>
+              <div class="text-base font-bold ${unmadeAbsences.length > 0 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">${absences.length} <span class="text-[11px] font-semibold opacity-75">buổi</span></div>
+            </div>
+          </div>
+
+          <!-- LỊCH SỬ VẮNG / HỌC BÙ -->
+          <div>
+            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Chi tiết vắng & học bù</div>
+            <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              ${absences.length === 0
+                ? `<div class="px-3.5 py-3.5 text-xs text-emerald-700 font-semibold text-center">✓ Đi học đầy đủ, chưa vắng buổi nào</div>`
+                : absences.map((a) => {
+                    const stLbl = a.type === 'makeup' ? 'Đã học bù' : a.type === 'excused' ? 'Có phép' : 'Không phép';
+                    const stCls = a.type === 'makeup' ? 'bg-emerald-100 text-emerald-800' : a.type === 'excused' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700';
+                    return `
+                      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-bold text-slate-800 truncate">Buổi ${a.sessionNumber} · ${esc(a.dateStr)}</div>
+                          ${a.makeupNote ? `<div class="text-[11px] text-emerald-700 truncate">${esc(a.makeupNote)}</div>` : `<div class="text-[11px] text-slate-400">Nhóm ${esc(a.groupCode)}</div>`}
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${stCls}">${stLbl}</span>
+                      </div>
+                    `;
+                  }).join('')}
+            </div>
+          </div>
+
+          <!-- ĐIỂM KIỂM TRA -->
+          <div>
+            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Điểm kiểm tra (${scores.length})</div>
+            <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-100 overflow-hidden">
+              ${scores.length === 0
+                ? `<div class="px-3.5 py-3.5 text-xs text-slate-400 text-center">Chưa có dữ liệu điểm kiểm tra</div>`
+                : scores.map((sc) => `
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
+                      <span class="font-semibold text-slate-700">Nhóm ${esc(sc.groupCode)}</span>
+                      <span class="text-slate-600">Lần 1: <b class="text-slate-900">${sc.score1 ?? '—'}</b>${sc.score2 !== null && sc.score2 !== undefined ? ` · Lần 2: <b class="text-slate-900">${sc.score2}</b>` : ''}</span>
                     </div>
-                    ${(pay.method || pay.paidDate) ? `<div class="text-[10px] text-slate-500">${esc([pay.method, pay.paidDate].filter(Boolean).join(' · '))}</div>` : ''}
-                  </div>
-                `;
-              }).join('')}
+                  `).join('')}
             </div>
-            <div id="gp-total-row" class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-indigo-900 tabular-nums"></div>
           </div>
-
-          ${scores.length > 0 ? `
-            <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-              <div class="font-bold text-slate-800 uppercase tracking-wide text-[11px]">Điểm kiểm tra</div>
-              ${scores.map((sc) => `
-                <div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
-                  <span>Nhóm ${esc(sc.groupCode)}</span>
-                  <span>Lần 1: <b>${sc.score1 ?? '—'}</b>${sc.score2 !== null && sc.score2 !== undefined ? ` · Lần 2: <b>${sc.score2}</b>` : ''}</span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
         </div>
       `;
 
       return `
         <div class="space-y-3">
-          <div class="inline-flex rounded-2xl bg-slate-100/90 border border-slate-300/80 p-1 shadow-xs">
-            <button type="button" data-sd-mode="summary" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${viewMode === 'summary' ? 'bg-white text-teal-800 border border-slate-200/90 shadow-xs' : 'text-slate-600'}">Tóm tắt (Quan trọng)</button>
-            <button type="button" data-sd-mode="full" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${viewMode === 'full' ? 'bg-white text-teal-800 border border-slate-200/90 shadow-xs' : 'text-slate-600'}">Xem đầy đủ</button>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/90">
+            <button type="button" data-sd-tab="overview" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'overview' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Tổng quan</button>
+            <button type="button" data-sd-tab="tuition" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${activeTab === 'tuition' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Học phí${hasTuitionDebt ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}</button>
+            <button type="button" data-sd-tab="study" class="py-1.5 px-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${activeTab === 'study' ? 'bg-white text-teal-800 border border-slate-200/80 shadow-xs' : 'text-slate-600'}">Học tập${studyCount > 0 ? ` (${studyCount})` : ''}</button>
           </div>
-          ${viewMode === 'full' ? fullHtml : summaryHtml}
+          ${activeTab === 'tuition' ? tuitionHtml : activeTab === 'study' ? studyHtml : overviewHtml}
         </div>
       `;
     }
 
     openModal({
-      title: `Hồ sơ học sinh — ${st.fullName}`,
+      title: st.fullName,
       size: 'md',
+      headerActionsHtml: `
+        <button type="button" id="sd-edit" class="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition" title="Sửa thông tin học sinh">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Sửa</span>
+        </button>
+      `,
       bodyHtml: `<div id="sd-root">${renderBody()}</div>`,
       footerHtml: `
         <button type="button" id="sd-pay" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💰 Thu tiền</button>
         <button type="button" id="sd-qr" class="px-3 py-2 rounded-xl bg-white border border-blue-300 text-blue-700 text-xs font-bold hover:bg-blue-50">VietQR</button>
         <button type="button" id="sd-report" class="px-3 py-2 rounded-xl bg-white border border-indigo-300 theme-accent-text text-xs font-bold hover:bg-indigo-50">🖼 Phiếu báo</button>
-        <button type="button" id="sd-fee" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50">Mức phí</button>
-        <button type="button" id="sd-edit" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold">Sửa TT</button>
       `,
       onMount: (root) => {
-        const bindToggle = () => {
-          root.querySelectorAll('[data-sd-mode]').forEach((b) => {
+        const bindTabEvents = () => {
+          root.querySelectorAll('[data-sd-tab]').forEach((b) => {
             b.addEventListener('click', () => {
-              viewMode = b.dataset.sdMode;
+              activeTab = b.dataset.sdTab;
               root.querySelector('#sd-root').innerHTML = renderBody();
               if (global.lucide) global.lucide.createIcons();
-              bindToggle();
+              bindTabEvents();
             });
           });
           root.querySelector('#sd-zalo-pick')?.addEventListener('click', () => {
             openZaloRecipientPicker(st, `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}),\n\nTrân trọng cảm ơn Quý phụ huynh!`, `Gửi Zalo — ${st.fullName}`);
           });
+          root.querySelector('#sd-fee')?.addEventListener('click', () => openStudentFeeConfigModal(st.id));
         };
-        bindToggle();
+        bindTabEvents();
         root.querySelector('#sd-pay')?.addEventListener('click', () => openQuickMoneyModal(st.id));
         root.querySelector('#sd-report')?.addEventListener('click', () => openReportCardModal(st.id));
         root.querySelector('#sd-qr')?.addEventListener('click', () => openVietQrModal(st.id));
-        root.querySelector('#sd-fee')?.addEventListener('click', () => openStudentFeeConfigModal(st.id));
         root.querySelector('#sd-edit')?.addEventListener('click', () => openStudentModal(st.id));
       }
     });

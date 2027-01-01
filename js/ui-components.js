@@ -280,7 +280,7 @@
     }, 2800);
   }
 
-  function openModal({ title, bodyHtml, footerHtml = '', size = 'md', onMount }) {
+  function openModal({ title, bodyHtml, footerHtml = '', headerActionsHtml = '', size = 'md', onMount }) {
     const root = document.getElementById('modal-root');
     if (!root) return;
     const sizeClass = size === 'lg' ? 'modal-lg' : size === 'sm' ? 'modal-sm' : '';
@@ -288,10 +288,13 @@
       <div class="modal-backdrop" id="active-modal-backdrop">
         <div class="modal-box ${sizeClass}" role="dialog" aria-modal="true">
           <div class="modal-header">
-            <h3>${esc(title)}</h3>
-            <button type="button" id="modal-close-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-white/80 hover:text-slate-800 transition" aria-label="Đóng">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+            <h3 class="min-w-0 truncate">${esc(title)}</h3>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${headerActionsHtml}
+              <button type="button" id="modal-close-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-white/80 hover:text-slate-800 transition" aria-label="Đóng">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
           </div>
           <div class="modal-body">${bodyHtml}</div>
           ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}
