@@ -1236,7 +1236,7 @@
                   ? '#f43f5e'
                   : isLive
                     ? '#f59e0b'
-                    : (it.group.color || '#0d9488');
+                    : '#0d9488';
               const topicLine = (it.todaySession && it.todaySession.lessonTopic)
                 ? `Bài dạy: ${it.todaySession.lessonTopic}`
                 : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
@@ -1353,7 +1353,7 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div style="--card-tint: ${it.offRecord ? '#f43f5e' : (it.group.color || '#0d9488')};" class="glass-tint-card px-3 py-2.5 text-slate-900 space-y-1.5 text-xs w-full">
+                    <div style="--card-tint: ${it.offRecord ? '#f43f5e' : '#0d9488'};" class="glass-tint-card px-3 py-2.5 text-slate-900 space-y-1.5 text-xs w-full">
                       <div class="flex items-center justify-between gap-2">
                         <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-0.5">
                           <div class="flex items-center gap-1.5 min-w-0">
