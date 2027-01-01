@@ -2,8 +2,8 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v279';
-  const VALID_THEMES = ['moc89', 'ios27', 'flat', 'hybrid', 'bank', 'minimal', 'burgundy', 'royal', 'graphite', 'twilight'];
+  const APP_VERSION = 'v280';
+  const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
@@ -36,11 +36,10 @@
       if (meta) {
         const colors = {
           moc89: '#ffffff',
-          ios27: '#eef3f9',
           flat: '#f7f8fa',
           hybrid: '#f4f7fb',
           bank: '#ffffff',
-          minimal: '#ffffff',
+          minimal: '#e3f1ee',
           burgundy: '#ffffff',
           royal: '#ffffff',
           graphite: '#ffffff',
@@ -103,16 +102,14 @@
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
     const themeLabel = uiState.theme === 'moc89' ? 'Đại Lâm Mộc 89'
-      : uiState.theme === 'ios27' ? 'iOS 27 Liquid Glass'
       : uiState.theme === 'flat' ? 'Phẳng tối giản'
       : uiState.theme === 'bank' ? 'Ngân hàng số'
-      : uiState.theme === 'minimal' ? 'Ngọc Lục Bảo'
+      : uiState.theme === 'minimal' ? 'Ngọc Lục Bảo · Glass'
       : uiState.theme === 'burgundy' ? 'Đỏ đô Sang trọng'
       : uiState.theme === 'royal' ? 'Tím Hoàng Gia'
       : uiState.theme === 'graphite' ? 'Xám Than Chì'
       : uiState.theme === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
     const themeIcon = uiState.theme === 'moc89' ? 'trees'
-      : uiState.theme === 'ios27' ? 'droplets'
       : uiState.theme === 'flat' ? 'layout-grid'
       : uiState.theme === 'bank' ? 'landmark'
       : uiState.theme === 'minimal' ? 'sparkles'
@@ -601,11 +598,10 @@
     else if (act === 'cycle-theme') {
       const themes = [
         { id: 'moc89', name: 'Đại Lâm Mộc (1989)', desc: 'Thủy sinh Mộc: lam biển chuyển xanh rừng dịu (mặc định)', swatch: ['#1a5c78', '#26897c', '#37ab82'] },
-        { id: 'ios27', name: 'iOS 27 Liquid Glass', desc: 'Kính mờ trong suốt chuẩn Apple iOS 27, xanh hệ thống dịu mắt', swatch: ['#e6f0ff', '#ffffff', '#007aff'] },
+        { id: 'minimal', name: 'Ngọc Lục Bảo · Glass', desc: 'Kính mờ Liquid Glass iOS 27 theo chủ đề Đại Lâm Mộc', swatch: ['#0d5c56', '#218c7d', '#c7efe6'] },
         { id: 'flat', name: 'Phẳng tối giản', desc: 'Không bóng đổ, nền sáng sạch, viền mảnh, nhấn xanh ngọc dịu', swatch: ['#f7f8fa', '#ffffff', '#0f766e'] },
         { id: 'hybrid', name: 'Sáng cao cấp', desc: 'Xanh navy dịu sáng dần sang xanh trời', swatch: ['#244f7d', '#3a70a8', '#558ec7'] },
         { id: 'bank', name: 'Ngân hàng số', desc: 'Nền xám xanh, đầu trắng gạch nhấn xanh', swatch: ['#e6edf5', '#ffffff', '#1d4ed8'] },
-        { id: 'minimal', name: 'Ngọc Lục Bảo', desc: 'Xanh ngọc dịu mát sáng dần, nhẹ mắt', swatch: ['#167963', '#25997f', '#3bb599'] },
         { id: 'burgundy', name: 'Đỏ đô Sang trọng', desc: 'Đỏ rượu dịu sáng dần sang hồng mận', swatch: ['#8b263d', '#b53f5c', '#cf5672'] },
         { id: 'royal', name: 'Tím Hoàng Gia', desc: 'Tím lam dịu sáng dần, tươi nhẹ hiện đại', swatch: ['#4845a8', '#6865cf', '#8784e6'] },
         { id: 'graphite', name: 'Xám Than Chì', desc: 'Xám lam dịu trung tính, xem lâu êm mắt', swatch: ['#3b4b61', '#5b6f8a', '#778ca8'] },

@@ -1436,68 +1436,111 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #e5f0ec;
-  --surface: #ffffff;
-  --surface-2: #e8f2ee;
-  --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.90);
-  --sidebar-bg: linear-gradient(180deg, #0d352b 0%, #164d3f 100%);
-  --ink: #0d4236;
-  --ink-2: #165446;
-  --ink-soft: #266658;
-  --muted: #3e5e55;
-  --border: #9ec0b2;
-  --border-strong: #7fa898;
-  --accent: #12735d;
-  --accent-2: #22967b;
-  --accent-hover: #0e5e4c;
-  --accent-soft: rgba(18, 115, 93, 0.14);
-  --accent-glow: rgba(18, 115, 93, 0.30);
+  --bg: #e3f1ee;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-2: rgba(232, 245, 241, 0.75);
+  --surface-elevated: rgba(255, 255, 255, 0.88);
+  --surface-glass: rgba(255, 255, 255, 0.70);
+  --sidebar-bg: linear-gradient(180deg, rgba(13, 56, 52, 0.90) 0%, rgba(20, 82, 72, 0.88) 100%);
+  --ink: #0d423a;
+  --ink-2: #16544a;
+  --ink-soft: #26665c;
+  --muted: #3f605a;
+  --border: rgba(255, 255, 255, 0.84);
+  --border-strong: rgba(20, 108, 96, 0.24);
+  --accent: #127366;
+  --accent-2: #229680;
+  --accent-hover: #0e5e54;
+  --accent-soft: rgba(18, 115, 102, 0.14);
+  --accent-glow: rgba(18, 115, 102, 0.30);
   --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 6px 18px rgba(6, 40, 31, 0.10), 0 1px 3px rgba(6, 40, 31, 0.06);
-  --shadow-card-hover: 0 12px 26px -6px rgba(6, 40, 31, 0.16);
-  --th-hero1: linear-gradient(90deg, #0c4f3e 0%, #146f59 55%, #208f73 100%);
-  --th-hero1-bdr: #093f31;
+  --shadow-card: 0 8px 26px -6px rgba(10, 58, 52, 0.13), 0 1px 3px rgba(10, 58, 52, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --shadow-card-hover: 0 14px 32px -6px rgba(10, 58, 52, 0.19), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --th-hero1: linear-gradient(90deg, rgba(13, 92, 86, 0.88) 0%, rgba(24, 128, 112, 0.84) 55%, rgba(43, 158, 128, 0.82) 100%);
+  --th-hero1-bdr: rgba(255, 255, 255, 0.35);
 }
 
-/* Khung thẻ bo đồng tâm iOS 27, viền & bóng tương phản rõ ràng tách hẳn từng khối trên nền */
+/* Nền khí quyển Thủy sinh Mộc (lam biển ↔ xanh ngọc) để lớp kính mờ khúc xạ sang trọng */
+[data-theme="minimal"] body,
+[data-theme="minimal"] .app-shell-root {
+  background-color: #e3f1ee !important;
+  background-image:
+    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.24), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 92% 12%, rgba(52, 211, 153, 0.28), transparent 58%),
+    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.22), transparent 62%) !important;
+  background-attachment: fixed !important;
+}
+
+/* Khung thẻ kính mờ Liquid Glass bo đồng tâm iOS 27, viền sáng gương tách rõ trên nền */
 [data-theme="minimal"] .card-pro {
-  border-radius: 20px;
-  border: 1px solid #9ec0b2;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(195%) !important;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
   box-shadow: var(--shadow-card);
 }
 [data-theme="minimal"] .list-zone {
-  background: #dae8e2;
-  border-radius: 14px;
+  background: rgba(212, 232, 226, 0.52);
+  border-radius: 0 0 21px 21px;
 }
 [data-theme="minimal"] .list-card,
 [data-theme="minimal"] .att-card,
 [data-theme="minimal"] .today-slot-card {
-  border-radius: 15px;
-  border: 1px solid #93b8a9;
-  box-shadow: 0 3px 10px rgba(6, 40, 31, 0.08);
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow: 0 4px 14px -4px rgba(10, 58, 52, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+[data-theme="minimal"] .modal-box,
+[data-theme="minimal"] .custom-select-sheet {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+}
+[data-theme="minimal"] .home-soft-head {
+  background: linear-gradient(90deg, rgba(176, 224, 212, 0.72) 0%, rgba(206, 238, 230, 0.68) 55%, rgba(232, 248, 244, 0.66) 100%) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+[data-theme="minimal"] .app-sidebar {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* Phân tầng tiêu đề đồng điệu Đại Lâm Mộc (Thủy sinh Mộc: Hero ngọc sâu ↔ Khối chính lam ngọc chuyển lục bảo ↔ Doanh thu lục bảo tươi) */
+/* Phân tầng đầu thẻ kính mờ đồng điệu Đại Lâm Mộc (Thủy sinh Mộc) */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
 [data-theme="minimal"] .att-card-head,
 [data-theme="minimal"] .modal-header {
-  background: linear-gradient(90deg, #15666e 0%, #1d8378 55%, #2ea189 100%) !important;
-  border-bottom: 1px solid #11545b !important;
+  background: linear-gradient(90deg, rgba(21, 102, 110, 0.86) 0%, rgba(29, 131, 120, 0.82) 55%, rgba(46, 161, 137, 0.78) 100%) !important;
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: linear-gradient(90deg, #167c5c 0%, #239c76 55%, #38ba91 100%) !important;
-  border-bottom: 1px solid #12664c !important;
+  background: linear-gradient(90deg, rgba(22, 124, 92, 0.86) 0%, rgba(35, 156, 118, 0.82) 55%, rgba(56, 186, 145, 0.78) 100%) !important;
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-rose {
-  background: linear-gradient(90deg, #9c2547 0%, #bd385c 55%, #d65576 100%) !important;
-  border-bottom: 1px solid #8a1f3e !important;
+  background: linear-gradient(90deg, rgba(156, 37, 71, 0.86) 0%, rgba(189, 56, 92, 0.82) 55%, rgba(214, 85, 118, 0.78) 100%) !important;
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
   border-left: none;
   color: #ffffff !important;
 }
@@ -1590,20 +1633,29 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   color: #d1fae5 !important;
 }
 
-/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo tương phản rõ + Floating Pill iOS 27 */
+/* Nút & Thanh điều hướng đồng bộ kính mờ Liquid Glass tông Đại Lâm Mộc */
 [data-theme="minimal"] .btn-primary {
-  background: linear-gradient(90deg, #12735d 0%, #22967b 100%) !important;
-  border-color: #0e5e4c !important;
+  background: linear-gradient(90deg, #127366 0%, #229680 100%) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -2px rgba(18, 115, 93, 0.30);
+  box-shadow: 0 4px 14px -2px rgba(18, 115, 102, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 [data-theme="minimal"] .ios-header {
-  background: rgba(255, 255, 255, 0.80);
-  border-bottom-color: rgba(18, 115, 93, 0.14);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(28px) saturate(215%);
+  -webkit-backdrop-filter: blur(28px) saturate(215%);
+  border-bottom-color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="minimal"] .ios-tab-bar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(32px) saturate(225%);
+  -webkit-backdrop-filter: blur(32px) saturate(225%);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  box-shadow: 0 12px 34px -8px rgba(10, 58, 52, 0.20), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 [data-theme="minimal"] .ios-tab-btn.active {
-  color: #12735d !important;
-  background: rgba(18, 115, 93, 0.14) !important;
+  color: #127366 !important;
+  background: rgba(18, 115, 102, 0.14) !important;
 }
 [data-theme="minimal"] .ios-tab-btn.active .ios-tab-icon-wrap {
   background: transparent !important;
