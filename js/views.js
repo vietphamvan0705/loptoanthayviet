@@ -1211,46 +1211,46 @@
               const minsToStart = stM - nowMin;
               const prep = getPrepInfo(it.group.code);
               const todayShiftTag = stM < 12 * 60
-                ? { lbl: 'Sáng' }
+                ? { lbl: 'Sáng', cls: 'bg-amber-100/90 text-amber-800 border-amber-200/90' }
                 : stM < 17 * 60
-                  ? { lbl: 'Chiều' }
+                  ? { lbl: 'Chiều', cls: 'bg-emerald-100/90 text-emerald-800 border-emerald-200/90' }
                   : stM < 19 * 60 + 15
-                    ? { lbl: 'Tối' }
-                    : { lbl: 'Ca muộn' };
+                    ? { lbl: 'Tối', cls: 'bg-blue-100/90 text-blue-800 border-blue-200/90' }
+                    : { lbl: 'Ca muộn', cls: 'bg-violet-100/90 text-violet-800 border-violet-200/90' };
               const statusBadge = it.todaySession
-                ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-emerald-800 text-[10px] font-bold shadow-xs">✓ Đã điểm danh</span>'
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 text-[10px] font-bold">✓ Đã điểm danh</span>'
                 : it.offRecord
-                  ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold shadow-xs">Nghỉ nhóm</span>'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold">Nghỉ nhóm</span>'
                   : isInClass
-                    ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold tabular-nums shadow-xs">● Đang dạy · còn ${fmtDur(enM - nowMin)}</span>`
+                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold tabular-nums">● Đang dạy · còn ${fmtDur(enM - nowMin)}</span>`
                     : isAboutToStart
-                      ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-rose-700 text-[10px] font-bold tabular-nums shadow-xs">● Còn ${fmtDur(minsToStart)}</span>`
+                      ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
                       : isUpcoming
-                        ? `<span class="px-2 py-0.5 rounded-md bg-white/95 text-amber-800 text-[10px] font-bold tabular-nums shadow-xs">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-800 border border-amber-200/90 text-[10px] font-bold tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
                         : selectedOffset > 0
-                          ? '<span class="px-2 py-0.5 rounded-md bg-white/95 text-teal-800 text-[10px] font-bold shadow-xs">Dự kiến</span>'
-                          : '<span class="px-2 py-0.5 rounded-md bg-white/90 text-slate-700 text-[10px] font-bold shadow-xs">Chưa điểm danh</span>';
-              const slotHeadCls = it.todaySession
-                ? 'card-head-emerald'
+                          ? '<span class="px-2 py-0.5 rounded-full border theme-accent-soft-btn text-[10px] font-bold">Dự kiến</span>'
+                          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
+              const cardTint = it.todaySession
+                ? '#10b981'
                 : it.offRecord
-                  ? 'card-head-rose'
+                  ? '#f43f5e'
                   : isLive
-                    ? 'card-head-amber'
-                    : 'card-head-soft';
+                    ? '#f59e0b'
+                    : (it.group.color || '#0d9488');
               const topicLine = (it.todaySession && it.todaySession.lessonTopic)
                 ? `Bài dạy: ${it.todaySession.lessonTopic}`
                 : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
               return `
-                <div class="card-pro today-slot-card bg-white text-slate-900 overflow-hidden border ${isLive && !it.todaySession && !it.offRecord ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-300/80'}">
-                  <div class="px-3 py-2 ${slotHeadCls} flex items-center justify-between gap-2">
+                <div style="--card-tint: ${cardTint};" class="glass-tint-card text-slate-900 overflow-hidden">
+                  <div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/80" style="background:${it.group.color}"></span>
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-white hover:underline truncate">${esc(it.group.name)}</button>
-                      <span class="px-1.5 py-0.5 rounded-md bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">${todayShiftTag.lbl}</span>
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style="background:${it.group.color}"></span>
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
+                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
                     </div>
                     <div class="shrink-0">${statusBadge}</div>
                   </div>
-                  <div class="px-3 py-2 space-y-1.5">
+                  <div class="px-3.5 pb-2.5 pt-0.5 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <div class="min-w-0 text-xs text-slate-600 font-medium">
                         <div class="tabular-nums font-semibold text-slate-800 whitespace-nowrap">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
@@ -1353,7 +1353,7 @@
                         ? { lbl: 'Tối', cls: 'bg-blue-100 text-blue-800 border-blue-200' }
                         : { lbl: 'Ca muộn', cls: 'bg-violet-100 text-violet-800 border-violet-200' };
                   return `
-                    <div style="border-left: 4px solid ${it.group.color};" class="px-3 py-2 rounded-xl ${it.offRecord ? 'bg-rose-50 border-rose-200' : 'bg-slate-50/90 border-slate-200/90'} text-slate-900 border space-y-1.5 text-xs w-full">
+                    <div style="--card-tint: ${it.offRecord ? '#f43f5e' : (it.group.color || '#0d9488')};" class="glass-tint-card px-3 py-2.5 text-slate-900 space-y-1.5 text-xs w-full">
                       <div class="flex items-center justify-between gap-2">
                         <button data-action="select-group" data-group="${esc(it.group.code)}" class="min-w-0 flex-1 text-left space-y-0.5">
                           <div class="flex items-center gap-1.5 min-w-0">
@@ -1533,32 +1533,32 @@
             <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
           </summary>
           <div class="p-2.5 sm:p-3 bg-white grid grid-cols-2 lg:grid-cols-4 gap-2 tabular-nums">
-            <div class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#234570] bg-white flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
+            <div style="--card-tint: #0284c7;" class="glass-tint-card px-3 py-2.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-sky-900/75">
                 <span class="truncate">HS đang học</span>
-                <span class="text-[10px] font-medium text-slate-400 shrink-0">Nghỉ: ${stats.droppedStudents}</span>
+                <span class="text-[10px] font-medium text-slate-500 shrink-0">Nghỉ: ${stats.droppedStudents}</span>
               </div>
-              <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.activeStudents} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
+              <div class="text-lg sm:text-xl font-bold text-sky-950 leading-tight mt-0.5">${stats.activeStudents} <span class="text-[11px] font-semibold text-slate-500">HS</span></div>
             </div>
-            <div class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#295285] bg-white flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500">
+            <div style="--card-tint: #6366f1;" class="glass-tint-card px-3 py-2.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-indigo-900/75">
                 <span class="truncate">Buổi đã dạy</span>
-                <span class="text-[10px] font-medium text-slate-400 shrink-0">${global.Store.data.groups.length} nhóm</span>
+                <span class="text-[10px] font-medium text-slate-500 shrink-0">${global.Store.data.groups.length} nhóm</span>
               </div>
-              <div class="text-lg sm:text-xl font-bold text-zinc-950 leading-tight mt-0.5">${stats.totalSessions} <span class="text-[11px] font-semibold text-slate-400">buổi</span></div>
+              <div class="text-lg sm:text-xl font-bold text-indigo-950 leading-tight mt-0.5">${stats.totalSessions} <span class="text-[11px] font-semibold text-slate-500">buổi</span></div>
             </div>
             ${canRevenue ? `
-              <button data-action="open-all-debt-modal" class="rounded-xl border border-slate-200 px-3 py-2.5 border-l-4 border-l-[#9f1239] bg-white text-left hover:border-rose-400 hover:shadow-sm transition flex flex-col justify-between w-full">
+              <button data-action="open-all-debt-modal" style="--card-tint: #e11d48;" class="glass-tint-card px-3 py-2.5 text-left transition flex flex-col justify-between w-full">
                 <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-700 w-full">
                   <span class="truncate">Thiếu HP</span>
                   <span class="text-[10px] font-bold text-rose-600 shrink-0">DS →</span>
                 </div>
                 <div class="flex items-baseline justify-between gap-1.5 mt-0.5 w-full">
-                  <span class="text-lg sm:text-xl font-bold text-rose-600 leading-tight shrink-0">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></span>
+                  <span class="text-lg sm:text-xl font-bold text-rose-600 leading-tight shrink-0">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-500">HS</span></span>
                   <span class="text-[10px] font-semibold text-rose-600 truncate">${global.Store.formatMoney(stats.totalRemainingDebt)}</span>
                 </div>
               </button>
-              <div class="rounded-xl border border-emerald-200 px-3 py-2.5 border-l-4 border-l-[#0f6e56] bg-emerald-50/40 flex flex-col justify-between min-w-0 overflow-hidden">
+              <div style="--card-tint: #059669;" class="glass-tint-card px-3 py-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
                 <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800">
                   <span class="truncate">Doanh thu</span>
                   <span class="text-[10px] font-semibold text-emerald-700 shrink-0">Thực thu</span>
@@ -1567,10 +1567,10 @@
                 <div class="text-[10px] font-medium text-emerald-700 truncate mt-0.5">T${esc(stats.monthLabel)}: <b>${global.Store.formatMoney(stats.monthCollected)}</b></div>
               </div>
             ` : `
-              <button data-action="open-all-debt-modal" class="rounded-xl border border-slate-200 col-span-2 px-3 py-2.5 border-l-4 border-l-[#92400e] bg-white text-left hover:border-amber-400 hover:shadow-sm transition flex items-center justify-between gap-2 w-full">
+              <button data-action="open-all-debt-modal" style="--card-tint: #d97706;" class="glass-tint-card col-span-2 px-3 py-2.5 text-left transition flex items-center justify-between gap-2 w-full">
                 <div>
                   <div class="text-[11px] font-semibold text-amber-800">HS còn thiếu học phí</div>
-                  <div class="text-lg sm:text-xl font-bold text-amber-600 leading-tight mt-0.5">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-400">HS</span></div>
+                  <div class="text-lg sm:text-xl font-bold text-amber-600 leading-tight mt-0.5">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-500">HS</span></div>
                 </div>
                 <span class="text-[11px] font-bold text-amber-700 shrink-0">Xem DS →</span>
               </button>

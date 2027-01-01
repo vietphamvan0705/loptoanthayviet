@@ -567,6 +567,19 @@ html:not([data-theme="twilight"]) .text-zinc-800 {
 .today-slot-head-off {
   background: linear-gradient(90deg, #fad6df 0%, #fde9ee 100%);
 }
+/* ===== THẺ KÍNH VIỀN MÀU 4 CẠNH KIỂU iOS 27 (ĐỒNG BỘ TKB) ===== */
+.glass-tint-card {
+  --card-tint: #0d9488;
+  border: 1.5px solid color-mix(in srgb, var(--card-tint) 42%, #ffffff) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-tint) 10%, #ffffff) 0%, #ffffff 74%) !important;
+  box-shadow: 0 3px 12px -4px color-mix(in srgb, var(--card-tint) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  border-radius: 16px;
+}
+[data-theme="twilight"] .glass-tint-card {
+  border: 1.5px solid color-mix(in srgb, var(--card-tint) 55%, #1e293b) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-tint) 18%, #0f172a) 0%, #0f172a 80%) !important;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45) !important;
+}
 [data-theme="twilight"] .today-slot-head-off {
   background: linear-gradient(90deg, #441624 0%, #2e1520 100%) !important;
 }
