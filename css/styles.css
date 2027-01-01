@@ -1508,11 +1508,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #e3f1ee;
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-2: rgba(232, 245, 241, 0.75);
-  --surface-elevated: rgba(255, 255, 255, 0.88);
-  --surface-glass: rgba(255, 255, 255, 0.70);
+  --bg: #f1f6f5;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-2: rgba(240, 247, 245, 0.85);
+  --surface-elevated: rgba(255, 255, 255, 0.94);
+  --surface-glass: rgba(255, 255, 255, 0.78);
   --sidebar-bg: linear-gradient(180deg, rgba(13, 56, 52, 0.90) 0%, rgba(20, 82, 72, 0.88) 100%);
   --ink: #0d423a;
   --ink-2: #16544a;
@@ -1533,14 +1533,14 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   --th-hero1-bdr: rgba(255, 255, 255, 0.35);
 }
 
-/* Nền khí quyển Thủy sinh Mộc (lam biển ↔ xanh ngọc) để lớp kính mờ khúc xạ sang trọng */
+/* Nền khí quyển trắng sương siêu dịu (Thủy sinh Mộc mờ nhẹ giữ trọn chất Glass sạch mắt) */
 [data-theme="minimal"] body,
 [data-theme="minimal"] .app-shell-root {
-  background-color: #e3f1ee !important;
+  background-color: #f1f6f5 !important;
   background-image:
-    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.24), transparent 60%),
-    radial-gradient(ellipse 60% 48% at 92% 12%, rgba(52, 211, 153, 0.28), transparent 58%),
-    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.22), transparent 62%) !important;
+    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 92% 12%, rgba(52, 211, 153, 0.13), transparent 58%),
+    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.09), transparent 62%) !important;
   background-attachment: fixed !important;
 }
 
@@ -1957,11 +1957,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 
 /* GIAO DIỆN ĐẠI LÂM MỘC 1989 · iOS 27 LIQUID GLASS (THỦY SINH MỘC: LAM BIỂN -> NGỌC -> XANH RỪNG DỊU) */
 [data-theme="moc89"] {
-  --bg: #e4f1f0;
-  --surface: rgba(255, 255, 255, 0.80);
-  --surface-2: rgba(232, 245, 243, 0.78);
-  --surface-elevated: rgba(255, 255, 255, 0.90);
-  --surface-glass: rgba(255, 255, 255, 0.70);
+  --bg: #f2f6f6;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-2: rgba(241, 247, 246, 0.85);
+  --surface-elevated: rgba(255, 255, 255, 0.94);
+  --surface-glass: rgba(255, 255, 255, 0.78);
   --sidebar-bg: linear-gradient(180deg, rgba(16, 58, 74, 0.92) 0%, rgba(22, 84, 80, 0.90) 100%);
   --ink: #0f4552;
   --ink-2: #195866;
@@ -1997,11 +1997,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 [data-theme="moc89"] body,
 [data-theme="moc89"] .app-shell-root {
-  background-color: #e4f1f0 !important;
+  background-color: #f2f6f6 !important;
   background-image:
-    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.28), transparent 60%),
-    radial-gradient(ellipse 60% 48% at 92% 14%, rgba(52, 211, 153, 0.26), transparent 58%),
-    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.20), transparent 62%) !important;
+    radial-gradient(ellipse 68% 50% at 10% 0%, rgba(56, 189, 248, 0.13), transparent 60%),
+    radial-gradient(ellipse 60% 48% at 92% 14%, rgba(52, 211, 153, 0.11), transparent 58%),
+    radial-gradient(ellipse 65% 48% at 50% 100%, rgba(45, 212, 191, 0.09), transparent 62%) !important;
   background-attachment: fixed !important;
 }
 [data-theme="moc89"] .card-pro:not(.theme-hero-head) {

@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v285';
+  const APP_VERSION = 'v286';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -35,11 +35,11 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
         const colors = {
-          moc89: '#e4f1f0',
+          moc89: '#f2f6f6',
           flat: '#f7f8fa',
           hybrid: '#f4f7fb',
           bank: '#ffffff',
-          minimal: '#e3f1ee',
+          minimal: '#f1f6f5',
           burgundy: '#ffffff',
           royal: '#ffffff',
           graphite: '#ffffff',
