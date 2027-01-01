@@ -10084,7 +10084,7 @@
               if (banner) banner.classList.remove('hidden');
               if (bannerTxt) bannerTxt.textContent = `Đã ghi nhận ${grp.name} nghỉ ngày ${dVN}. Bấm Copy bên dưới để gửi nhóm Zalo!`;
               const saveBtn = root.querySelector('#off-save');
-              if (saveBtn) saveBtn.classList.add('hidden');
+              if (saveBtn) saveBtn.remove();
               const copyBtn = root.querySelector('#off-copy');
               if (copyBtn) {
                 copyBtn.className = 'px-3.5 h-9 rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold';

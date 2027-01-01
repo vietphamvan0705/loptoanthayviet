@@ -903,6 +903,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   align-items: center;
   justify-content: center;
 }
+.modal-footer .hidden { display: none !important; }
 @media (max-width: 639px) {
   .modal-header { padding: 0.85rem 1rem; }
   .modal-header h3 { font-size: 0.96rem; line-height: 1.3; }
