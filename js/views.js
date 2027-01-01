@@ -104,81 +104,47 @@
       }
     }
 
+    const shortRev = groupTotalRev >= 1000000
+      ? `${(groupTotalRev / 1000000).toFixed(groupTotalRev % 1000000 === 0 ? 0 : 1).replace(/\.0$/, '').replace('.', ',')}tr`
+      : global.Store.formatMoney(groupTotalRev);
+    const shortPrice = grp.pricePerSession >= 1000
+      ? `${Math.round(grp.pricePerSession / 1000)}k/b`
+      : `${global.Store.formatMoney(grp.pricePerSession)}/b`;
+
     return `
-      <div class="space-y-5">
-        <!-- HEADER NHÓM CHUẨN SAAS HIỆN ĐẠI -->
+      <div class="space-y-3.5">
+        <!-- HEADER NHÓM TỐI GIẢN CHUẨN iOS 27 -->
         <div class="card-pro overflow-hidden">
-          <div class="card-head-soft p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="min-w-0 w-full lg:w-auto space-y-2.5">
-              <div class="grid grid-cols-2 gap-2 w-full lg:hidden">
-                <button type="button" data-action="open-groups-picker" class="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1 w-full truncate" title="Chọn nhóm lớp khác">
-                  <i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Các nhóm</span>
+          <div class="card-head-soft px-3.5 py-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-action="open-groups-picker" class="lg:hidden w-8 h-8 rounded-xl bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0" title="Chọn nhóm lớp khác" aria-label="Về danh sách nhóm">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
-                <select id="grp-quick-switch" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 w-full" title="Chuyển nhanh sang nhóm khác">
-                  ${(global.Store.data.groups || []).map((g) => `<option value="${esc(g.code)}" ${g.code === grp.code ? 'selected' : ''}>Đổi: ${esc(g.code)}</option>`).join('')}
-                </select>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/50" style="background:${grp.color}"></span>
+                <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">${esc(grp.name)}</h1>
               </div>
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-3 h-3 rounded-full shrink-0 ring-2 ring-white/50" style="background:${grp.color}"></span>
-                  <h1 class="text-xl font-bold text-white tracking-tight truncate">${esc(grp.name)}</h1>
-                </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white tabular-nums shrink-0 whitespace-nowrap">
-                  ${global.Store.formatMoney(grp.pricePerSession)}/buổi
-                </span>
-              </div>
-              ${fullTkbLabel ? `
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-xs text-blue-100 font-bold w-full">
-                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span class="truncate">TKB: ${esc(fullTkbLabel)}</span>
-                </div>
-              ` : ''}
-              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs tabular-nums">
-                <div class="px-2.5 py-1.5 rounded-lg bg-white/12 border border-white/20 flex flex-col justify-center">
-                  <span class="text-[10px] text-blue-100 font-semibold">Học sinh</span>
-                  <span class="text-sm font-bold text-white">${activeAll.length}</span>
-                </div>
-                <div class="px-2.5 py-1.5 rounded-lg bg-white/12 border border-white/20 flex flex-col justify-center">
-                  <span class="text-[10px] text-blue-100 font-semibold">Buổi đã dạy</span>
-                  <span class="text-sm font-bold text-white">${sessions.length}</span>
-                </div>
-                ${lastSess ? `
-                  <button type="button" data-action="open-attendance" data-id="${esc(lastSess.id)}" class="px-2.5 py-1.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/20 text-left flex flex-col justify-center transition">
-                    <span class="text-[10px] text-blue-100 font-semibold">Buổi gần nhất</span>
-                    <span class="text-xs font-bold text-white truncate">${esc(lastSess.dateStr)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-action="open-add-student" class="h-8 px-2.5 rounded-xl bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap" title="Thêm học sinh mới">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span>HS</span>
+                </button>
+                <button type="button" data-action="open-new-session" class="h-8 px-2.5 rounded-xl bg-white text-teal-900 hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shadow-xs" title="Tạo buổi dạy mới">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i><span>Buổi</span>
+                </button>
+                ${isAdmin ? `
+                  <button type="button" data-action="edit-group" data-group="${esc(grp.code)}" class="w-8 h-8 rounded-xl bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0" title="Cài đặt nhóm" aria-label="Cài đặt nhóm">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
                   </button>
-                ` : `
-                  <div class="px-2.5 py-1.5 rounded-lg bg-white/12 border border-white/20 flex flex-col justify-center">
-                    <span class="text-[10px] text-blue-100 font-semibold">Buổi gần nhất</span>
-                    <span class="text-xs font-bold text-white/80">—</span>
-                  </div>
-                `}
-                ${canRevenue ? `
-                  <div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-300/35 flex flex-col justify-center">
-                    <span class="text-[10px] text-emerald-100 font-semibold">Tổng thu</span>
-                    <span class="text-xs sm:text-sm font-bold text-emerald-200 whitespace-nowrap truncate">${global.Store.formatMoney(groupTotalRev)}</span>
-                  </div>
                 ` : ''}
               </div>
             </div>
-
-            <div class="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr items-center gap-2 w-full lg:w-auto">
-              ${grp.zaloGroupUrl ? `
-                <a href="${esc(grp.zaloGroupUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="Mở nhóm Zalo lớp ${esc(grp.code)}">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Nhóm Zalo</span>
-                </a>
-              ` : ''}
-              ${isAdmin ? `
-                <button data-action="edit-group" data-group="${esc(grp.code)}" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto" title="Chỉnh tên nhóm, lịch học, khung giờ mặc định và đơn giá/buổi">
-                  <i data-lucide="settings-2" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Cài đặt nhóm</span>
-                </button>
-              ` : ''}
-              <button data-action="open-add-student" class="btn-secondary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Thêm HS</span>
-              </button>
-              <button data-action="open-new-session" class="btn-primary px-3 py-2 text-xs inline-flex items-center justify-center gap-1.5 w-full sm:w-auto ${((grp.zaloGroupUrl ? 1 : 0) + (isAdmin ? 1 : 0) + 2) % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''}" title="Tạo buổi dạy mới (chọn ngày khác hoặc buổi dạy bù)">
-                <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Buổi dạy mới</span>
-              </button>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-blue-100 font-semibold tabular-nums">
+              <span><b class="text-white">${activeAll.length}</b> HS</span>
+              <span class="opacity-50">·</span>
+              <span><b class="text-white">${sessions.length}</b> buổi</span>
+              <span class="opacity-50">·</span>
+              <span>${esc(shortPrice)}</span>
+              ${canRevenue ? `<span class="opacity-50">·</span><span>Thu <b class="text-emerald-200">${esc(shortRev)}</b></span>` : ''}
             </div>
           </div>
 
@@ -201,7 +167,7 @@
             `;
           })()}
 
-          <!-- GOM LỊCH NHÓM & TIẾN ĐỘ ĐỢT VÀO 1 DÒNG THU GỌN (THẤY NGAY DS HỌC SINH) -->
+          <!-- GOM TKB, NHÓM ZALO, LỊCH & TIẾN ĐỘ ĐỢT VÀO 1 DÒNG THU GỌN -->
           ${(() => {
             const totalPlanned = periodProgress.reduce((a, p) => a + (Number(p.plannedSessions) || 0), 0);
             const totalTaught = sessions.length;
@@ -211,16 +177,21 @@
             const totalCollected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.actualCollected) || 0), 0) : null;
             const totalExpected = canRevenue ? periodProgress.reduce((a, p) => a + (Number(p.expectedGroupRev) || 0), 0) : null;
             return `
-          <details data-details-key="grp-meta" class="border-t border-slate-200 group">
-            <summary class="px-4 py-2.5 bg-slate-50/80 hover:bg-slate-100/80 cursor-pointer select-none list-none flex items-center justify-between gap-2 text-xs">
+          <details data-details-key="grp-meta" class="border-t border-slate-200/80 group">
+            <summary class="px-3.5 py-2 bg-slate-50/70 hover:bg-slate-100/80 cursor-pointer select-none list-none flex items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-2 min-w-0 font-bold text-slate-700">
                 <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 theme-accent-text shrink-0"></i>
-                <span class="truncate">Tiến độ đợt &amp; Lịch nhóm · <span class="theme-accent-text tabular-nums">${totalTaught}/${totalPlanned || '?'}b</span>${totalLeft > 0 ? ` <span class="text-slate-500 font-semibold">(Còn ${totalLeft}b)</span>` : ''}</span>
+                <span class="truncate">Chi tiết &amp; Tiến độ đợt · <span class="theme-accent-text tabular-nums">${totalTaught}/${totalPlanned || '?'}b</span>${totalLeft > 0 ? ` <span class="text-slate-500 font-semibold">(Còn ${totalLeft}b)</span>` : ''}</span>
               </div>
               <span class="text-[11px] font-bold theme-accent-text shrink-0 group-open:hidden">Mở ▾</span>
               <span class="text-[11px] font-bold theme-accent-text shrink-0 hidden group-open:inline">Ẩn ▴</span>
             </summary>
             <div class="border-t border-slate-200/80 bg-white">
+              <div class="px-4 pt-3 pb-1 flex flex-wrap items-center gap-2 text-xs">
+                ${fullTkbLabel ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 theme-accent-text"></i>TKB: ${esc(fullTkbLabel)}</span>` : ''}
+                ${lastSess ? `<button type="button" data-action="open-attendance" data-id="${esc(lastSess.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Buổi gần nhất: <b>${esc(lastSess.dateStr)}</b></button>` : ''}
+                ${grp.zaloGroupUrl ? `<a href="${esc(grp.zaloGroupUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>Nhóm Zalo</a>` : ''}
+              </div>
               ${(todayItem || todayExistingSess || todayOffRec || nextUpcoming) ? `
                 <div class="px-4 sm:px-5 pt-3 pb-2 grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   ${(todayItem || todayExistingSess || todayOffRec) ? `
@@ -306,19 +277,21 @@
           </details>`;
           })()}
 
-          <!-- TAB ĐIỀU HƯỚNG SẠCH -->
-          <div class="px-5 bg-slate-50 border-t border-slate-200 flex items-center gap-6 overflow-x-auto text-xs sm:text-sm">
-            ${[
-              ['students', `Học sinh (${activeAll.length})`],
-              ['sessions', `Buổi dạy (${sessions.length})`],
-              ['scores', `Bảng điểm`],
-              ...(grp.grade === 10 ? [['school-scores', 'Lớp trường']] : [])
-            ].map(([id, lbl]) => `
-              <button data-action="group-sub" data-sub="${id}"
-                class="py-3 font-semibold border-b-2 whitespace-nowrap transition ${subMode === id ? 'border-zinc-900 text-zinc-950' : 'border-transparent text-zinc-500 hover:text-zinc-800'}">
-                ${lbl}
-              </button>
-            `).join('')}
+          <!-- TAB ĐIỀU HƯỚNG KIỂU iOS 27 SEGMENTED CONTROL -->
+          <div class="px-3 py-2 bg-slate-50/70 border-t border-slate-200/80">
+            <div class="grid ${grp.grade === 10 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-1 rounded-2xl bg-slate-200/65 text-xs">
+              ${[
+                ['students', `Học sinh (${activeAll.length})`],
+                ['sessions', `Buổi dạy (${sessions.length})`],
+                ['scores', `Bảng điểm`],
+                ...(grp.grade === 10 ? [['school-scores', 'Lớp trường']] : [])
+              ].map(([id, lbl]) => `
+                <button data-action="group-sub" data-sub="${id}"
+                  class="py-1.5 px-2 rounded-xl font-bold whitespace-nowrap truncate transition ${subMode === id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                  ${lbl}
+                </button>
+              `).join('')}
+            </div>
           </div>
         </div>
 
