@@ -1065,10 +1065,8 @@
           ? 'background:linear-gradient(90deg,#d97706,#f59e0b);'
           : '';
       const barCls = (isUrgent || isNear) ? '' : 'theme-accent-bar';
-      const billBadge = prep.hasPlanned
-        ? (prep.billingOpen === false
-          ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200 text-[9px] font-bold shrink-0">Chưa thu HP</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold shrink-0">Đang thu</span>`)
+      const billBadge = (prep.hasPlanned && prep.billingOpen === false)
+        ? `<span class="text-[10px] font-semibold text-sky-700 shrink-0">· Chưa thu HP</span>`
         : '';
       return `
         <div class="${extraWrapCls} pt-0.5">
@@ -1079,7 +1077,7 @@
             </span>
             ${prep.hasPlanned ? `<span class="text-[10px] font-bold tabular-nums shrink-0 ${pctCls}">${pct}%</span>` : ''}
           </div>
-          ${prep.hasPlanned ? `<div class="mt-1 h-1.5 rounded-full bg-slate-200/80 overflow-hidden" style="max-width:${maxW}"><div class="h-full rounded-full ${barCls}" style="width:${pct}%;${barStyle}"></div></div>` : ''}
+          ${prep.hasPlanned ? `<div class="mt-1 h-1 rounded-full bg-slate-200/80 overflow-hidden" style="max-width:${maxW}"><div class="h-full rounded-full ${barCls}" style="width:${pct}%;${barStyle}"></div></div>` : ''}
         </div>
       `;
     };
@@ -1153,15 +1151,15 @@
 
     const dayTabHtml = `
       <div class="space-y-2.5">
-        <!-- DẢI LỊCH TUẦN MINI T2 -> CN (NỀN XANH NGỌC DỊU PHÂN CẤP DƯỚI BANNER) -->
+        <!-- DẢI LỊCH TUẦN MINI T2 -> CN (LIỀN MẠCH 1 KHỐI KÍNH TRẮNG KIỂU APPLE CALENDAR) -->
         <div class="card-pro overflow-hidden bg-white">
-          <div class="home-soft-head px-2.5 py-1.5 border-b border-slate-200/80 flex items-center justify-between gap-1.5">
-            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
-            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-white/60 text-xs font-bold text-slate-900 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
+          <div class="px-2.5 pt-2 pb-1 flex items-center justify-between gap-1.5">
+            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
+            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
               <span class="tabular-nums truncate">Tuần ${esc(weekRangeLabel)}</span>
               ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] shrink-0">Hôm nay</span>` : ''}
             </button>
-            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-white text-slate-800 border border-black/10 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
+            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
           </div>
           <div class="px-2 py-1.5 grid grid-cols-7 gap-1 tabular-nums">
             ${weekStrip.map((d) => {
@@ -1211,25 +1209,25 @@
               const minsToStart = stM - nowMin;
               const prep = getPrepInfo(it.group.code);
               const todayShiftTag = stM < 12 * 60
-                ? { lbl: 'Sáng', cls: 'bg-amber-100/90 text-amber-800 border-amber-200/90' }
+                ? { lbl: 'Sáng', cls: 'bg-amber-50 text-amber-700' }
                 : stM < 17 * 60
-                  ? { lbl: 'Chiều', cls: 'bg-emerald-100/90 text-emerald-800 border-emerald-200/90' }
+                  ? { lbl: 'Chiều', cls: 'bg-emerald-50 text-emerald-700' }
                   : stM < 19 * 60 + 15
-                    ? { lbl: 'Tối', cls: 'bg-blue-100/90 text-blue-800 border-blue-200/90' }
-                    : { lbl: 'Ca muộn', cls: 'bg-violet-100/90 text-violet-800 border-violet-200/90' };
+                    ? { lbl: 'Tối', cls: 'bg-sky-50 text-sky-700' }
+                    : { lbl: 'Ca muộn', cls: 'bg-violet-50 text-violet-700' };
               const statusBadge = it.todaySession
-                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 text-[10px] font-bold">✓ Đã điểm danh</span>'
+                ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đã điểm danh</span>'
                 : it.offRecord
-                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold">Nghỉ nhóm</span>'
+                  ? '<span class="text-[11px] font-bold text-rose-600">Nghỉ nhóm</span>'
                   : isInClass
-                    ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold tabular-nums">● Đang dạy · còn ${fmtDur(enM - nowMin)}</span>`
+                    ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Đang dạy · ${fmtDur(enM - nowMin)}</span>`
                     : isAboutToStart
-                      ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200/90 text-[10px] font-bold tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
+                      ? `<span class="text-[11px] font-bold text-rose-600 tabular-nums">● Còn ${fmtDur(minsToStart)}</span>`
                       : isUpcoming
-                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-800 border border-amber-200/90 text-[10px] font-bold tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
+                        ? `<span class="text-[11px] font-bold text-amber-700 tabular-nums">${minsToStart <= 180 ? `Còn ${fmtDur(minsToStart)}` : 'Sắp vào ca'}</span>`
                         : selectedOffset > 0
-                          ? '<span class="px-2 py-0.5 rounded-full border theme-accent-soft-btn text-[10px] font-bold">Dự kiến</span>'
-                          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-bold">Chưa điểm danh</span>';
+                          ? '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>'
+                          : '<span class="text-[11px] font-semibold text-slate-500">Chưa điểm danh</span>';
               const cardTint = it.todaySession
                 ? '#10b981'
                 : it.offRecord
@@ -1242,11 +1240,11 @@
                 : (prep.lastTopic ? `Gần nhất · ${prep.lastTopic}` : '');
               return `
                 <div style="--card-tint: ${cardTint};" class="glass-tint-card text-slate-900 overflow-hidden">
-                  <div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between gap-2">
+                  <div class="px-3.5 pt-2.5 pb-1 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style="background:${it.group.color}"></span>
-                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
-                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
+                      <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-[15px] text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
+                      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
                     </div>
                     <div class="shrink-0">${statusBadge}</div>
                   </div>
