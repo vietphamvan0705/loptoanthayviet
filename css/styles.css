@@ -1436,59 +1436,62 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
    Hoàn toàn độc lập — không ảnh hưởng 3 giao diện cũ (hybrid / warm / twilight)
    ===================================================================== */
 [data-theme="minimal"] {
-  --bg: #f1f6f4;
+  --bg: #e5f0ec;
   --surface: #ffffff;
-  --surface-2: #eaf3ef;
+  --surface-2: #e8f2ee;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.95);
-  --sidebar-bg: linear-gradient(180deg, #123d32 0%, #1b5446 100%);
-  --ink: #114f41;
-  --ink-2: #1c6353;
-  --ink-soft: #2e7363;
-  --muted: #45635a;
-  --border: #bdd1c8;
-  --border-strong: #9bb8ac;
-  --accent: #18856c;
-  --accent-2: #2ca68a;
-  --accent-hover: #136e59;
-  --accent-soft: rgba(24, 133, 108, 0.13);
-  --accent-glow: rgba(24, 133, 108, 0.28);
-  --success: #059669;
+  --surface-glass: rgba(255, 255, 255, 0.90);
+  --sidebar-bg: linear-gradient(180deg, #0d352b 0%, #164d3f 100%);
+  --ink: #0d4236;
+  --ink-2: #165446;
+  --ink-soft: #266658;
+  --muted: #3e5e55;
+  --border: #9ec0b2;
+  --border-strong: #7fa898;
+  --accent: #12735d;
+  --accent-2: #22967b;
+  --accent-hover: #0e5e4c;
+  --accent-soft: rgba(18, 115, 93, 0.14);
+  --accent-glow: rgba(18, 115, 93, 0.30);
+  --success: #047857;
   --danger: #be123c;
-  --shadow-card: 0 5px 16px rgba(6, 19, 15, 0.06), 0 1px 3px rgba(6, 19, 15, 0.04);
-  --shadow-card-hover: 0 12px 26px -6px rgba(6, 19, 15, 0.13);
+  --shadow-card: 0 6px 18px rgba(6, 40, 31, 0.10), 0 1px 3px rgba(6, 40, 31, 0.06);
+  --shadow-card-hover: 0 12px 26px -6px rgba(6, 40, 31, 0.16);
+  --th-hero1: linear-gradient(90deg, #0f5c4a 0%, #197c65 55%, #2b9d82 100%);
+  --th-hero1-bdr: #0c4b3c;
 }
 
-/* Khung thẻ bo mềm, viền & bóng rõ ràng để tách hẳn từng khối trên nền */
+/* Khung thẻ bo đồng tâm iOS 27, viền & bóng tương phản rõ ràng tách hẳn từng khối trên nền */
 [data-theme="minimal"] .card-pro {
-  border-radius: 18px;
-  border-color: #bdd1c8;
+  border-radius: 20px;
+  border: 1px solid #9ec0b2;
   box-shadow: var(--shadow-card);
 }
 [data-theme="minimal"] .list-zone {
-  background: #e6efeb;
+  background: #dae8e2;
   border-radius: 14px;
 }
 [data-theme="minimal"] .list-card,
-[data-theme="minimal"] .att-card {
-  border-radius: 14px;
-  border-color: #afc7bc;
-  box-shadow: 0 3px 10px rgba(6, 19, 15, 0.06);
+[data-theme="minimal"] .att-card,
+[data-theme="minimal"] .today-slot-card {
+  border-radius: 15px;
+  border: 1px solid #93b8a9;
+  box-shadow: 0 3px 10px rgba(6, 40, 31, 0.08);
 }
 
-/* Đầu thẻ PHỦ NGỌC LỤC BẢO dịu mát sáng dần từ trái sang phải */
+/* Đầu thẻ PHỦ NGỌC LỤC BẢO đậm rõ tương phản cao từ trái sang phải */
 [data-theme="minimal"] .card-head-soft,
 [data-theme="minimal"] .stu-card-head,
 [data-theme="minimal"] .att-card-head,
 [data-theme="minimal"] .modal-header {
-  background: linear-gradient(90deg, #187a64 0%, #25997f 55%, #3bb599 100%) !important;
-  border-bottom: 1px solid #156b57 !important;
+  background: linear-gradient(90deg, #106854 0%, #1b876e 55%, #2ea68a 100%) !important;
+  border-bottom: 1px solid #0d5746 !important;
   border-left: none;
   color: #ffffff !important;
 }
 [data-theme="minimal"] .card-head-emerald {
-  background: linear-gradient(90deg, #15755f 0%, #219479 55%, #36b093 100%) !important;
-  border-bottom: 1px solid #126653 !important;
+  background: linear-gradient(90deg, #0e6350 0%, #18826a 55%, #29a185 100%) !important;
+  border-bottom: 1px solid #0b5242 !important;
   border-left: none;
   color: #ffffff !important;
 }
@@ -1587,26 +1590,23 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   color: #d1fae5 !important;
 }
 
-/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo dịu mát */
+/* Nút & Thanh điều hướng đồng bộ sắc Ngọc Lục Bảo tương phản rõ + Floating Pill iOS 27 */
 [data-theme="minimal"] .btn-primary {
-  background: linear-gradient(90deg, #18856c 0%, #2ca68a 100%) !important;
-  border-color: #15735d !important;
+  background: linear-gradient(90deg, #12735d 0%, #22967b 100%) !important;
+  border-color: #0e5e4c !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -2px rgba(24, 133, 108, 0.28);
+  box-shadow: 0 4px 12px -2px rgba(18, 115, 93, 0.30);
 }
 [data-theme="minimal"] .ios-header {
-  background: rgba(255, 255, 255, 0.94);
-  border-bottom-color: #bdd1c8;
-}
-[data-theme="minimal"] .ios-tab-bar {
-  background: rgba(255, 255, 255, 0.96);
-  border-top-color: #bdd1c8;
+  background: rgba(255, 255, 255, 0.80);
+  border-bottom-color: rgba(18, 115, 93, 0.14);
 }
 [data-theme="minimal"] .ios-tab-btn.active {
-  color: #18856c !important;
+  color: #12735d !important;
+  background: rgba(18, 115, 93, 0.14) !important;
 }
 [data-theme="minimal"] .ios-tab-btn.active .ios-tab-icon-wrap {
-  background: rgba(24, 133, 108, 0.13) !important;
+  background: transparent !important;
 }
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#234570\],
 [data-theme="minimal"] .card-pro > .px-3\.5.py-2.bg-\[\#295285\] {
