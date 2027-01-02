@@ -4721,7 +4721,8 @@ button.ios-list-row:active {
   background: linear-gradient(180deg, rgba(26, 34, 52, 0.84) 0%, rgba(16, 22, 34, 0.78) 100%) !important;
 }
 
-:is([data-theme="moc89"], [data-theme="minimal"]) .grp-fixed-head > .card-pro {
+[data-theme="moc89"] .grp-fixed-head > .card-pro:not(.theme-hero-head),
+[data-theme="minimal"] .grp-fixed-head > .card-pro {
   background: rgba(255, 255, 255, 0.78) !important;
 }
 :is([data-theme="moc89"], [data-theme="minimal"]) .grp-fixed-head > .card-pro .bg-white\/90 {
