@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v391';
+  const APP_VERSION = 'v392';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -277,7 +277,7 @@
         </header>
 
         <!-- NỘI DUNG CHÍNH -->
-        <main class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 lg:pb-12 max-w-[1480px] w-full mx-auto">
+        <main data-rendered-mode="${esc(uiState.mode)}" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-32 lg:pb-12 max-w-[1480px] w-full mx-auto">
           ${uiState.mode === 'home' ? global.Views.renderHome(uiState)
             : uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
             : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
@@ -330,7 +330,7 @@
     `;
   }
 
-  // Cập nhật cục bộ nội dung bên trong <main> cho cả 5 tab chính & tab con (giữ nguyên header & thanh tab kính mờ đáy => 0 chớp nháy)
+  // Cập nhật cục bộ nội dung bên trong <main> cho cả 5 tab chính & tab con (giữ nguyên header, banner cố định & thanh tab kính mờ đáy => 0 chớp nháy)
   function patchMainView(animCls, resetScroll = false) {
     const mainEl = document.querySelector('main');
     if (!mainEl) { render(); return; }
@@ -344,16 +344,44 @@
     else if (uiState.mode === 'group') html = global.Views.renderGroupWorkspace(uiState);
     else { render(); return; }
 
+    const prevMode = mainEl.dataset.renderedMode || '';
+    const m = uiState.mode;
     if (resetScroll) {
       window.scrollTo(0, 0);
       document.querySelector('.ios-tab-bar')?.classList.remove('is-compact');
       const topBtn = document.getElementById('btn-scroll-top');
       if (topBtn) { topBtn.classList.add('hidden'); topBtn.classList.remove('inline-flex'); }
     }
-    mainEl.innerHTML = html;
+
+    // Nếu đang ở cùng 1 tab chính (chỉ đổi tab con / lọc): giữ nguyên khung kính .grp-fixed-head, chỉ cập nhật nút active + thay đúng .grp-scroll-body
+    const liveHead = mainEl.querySelector('.grp-fixed-head');
+    const liveBody = mainEl.querySelector('.grp-scroll-body');
+    if (prevMode === m && liveHead && liveBody && (m === 'home' || m === 'overview' || m === 'groups' || m === 'group')) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const nextHead = tmp.querySelector('.grp-fixed-head');
+      const nextBody = tmp.querySelector('.grp-scroll-body');
+      if (nextHead && nextBody) {
+        const curBtns = liveHead.querySelectorAll('button');
+        const nextBtns = nextHead.querySelectorAll('button');
+        if (curBtns.length === nextBtns.length) {
+          curBtns.forEach((b, i) => {
+            b.className = nextBtns[i].className;
+            b.innerHTML = nextBtns[i].innerHTML;
+          });
+        } else {
+          liveHead.innerHTML = nextHead.innerHTML;
+        }
+        liveBody.innerHTML = nextBody.innerHTML;
+      } else {
+        mainEl.innerHTML = html;
+      }
+    } else {
+      mainEl.innerHTML = html;
+    }
+    mainEl.dataset.renderedMode = m;
 
     // Đồng bộ nút active trên thanh tab đáy & sidebar PC
-    const m = uiState.mode;
     document.querySelectorAll('.ios-tab-btn').forEach((b) => {
       const a = b.dataset.action;
       const on = (a === 'open-home' && (m === 'home' || m === 'schedule'))
@@ -1459,13 +1487,11 @@
       const dir = dx < 0 ? 1 : -1; // vuốt sang trái -> tiến sang phải (+1); vuốt sang phải -> lùi sang trái (-1)
       const animCls = dx < 0 ? 'tab-swipe-left' : 'tab-swipe-right';
 
-      // 0. Từ Lịch dạy tuần vuốt phải -> quay lại Trang chủ
+      // 0. Từ Lịch dạy tuần vuốt phải -> quay lại Trang chủ (0 chớp nháy)
       if (uiState.mode === 'schedule') {
         if (dir === -1) {
           uiState.mode = 'home';
-          window.scrollTo(0, 0);
-          render();
-          animateMain(animCls);
+          patchMainView('ios27-cal-prev', true);
         }
         return;
       }
@@ -1508,14 +1534,12 @@
         }
         if (subIdx === 0 && dir === -1) {
           uiState.mode = 'groups';
-          window.scrollTo(0, 0);
-          render();
-          animateMain(animCls);
+          patchMainView('ios27-cal-prev', true);
           return;
         }
       }
 
-      // 3. Hết tab con ở biên thì mới chuyển sang tab chính kế tiếp
+      // 3. Hết tab con ở biên thì mới chuyển sang tab chính kế tiếp (dùng patchMainView => 0 chớp nháy)
       const curMain = uiState.mode === 'group' ? 'groups' : uiState.mode;
       const idx = TAB_ORDER.indexOf(curMain);
       if (idx === -1) return;
@@ -1527,9 +1551,7 @@
         uiState.homeWeekOffset = 0;
         uiState.homeDayOffset = 0;
       }
-      window.scrollTo(0, 0);
-      render();
-      animateMain(animCls);
+      patchMainView(dir > 0 ? 'ios27-cal-next' : 'ios27-cal-prev', true);
     }, { passive: true });
     document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
   })();
