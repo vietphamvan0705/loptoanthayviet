@@ -456,60 +456,59 @@
     }
 
     return `
-      <!-- THANH TÌM KIẾM & LỌC VIÊN THUỐC CHUẨN iOS 27 -->
+      <!-- 1. THANH TÌM KIẾM KÍNH NỔI ĐỘC LẬP CHUẨN iOS 27 (TÁCH BIỆT RÕ RÀNG VỚI NÚT LỌC/CÔNG CỤ) -->
+      <div class="gsp-search-pill">
+        <i data-lucide="search" class="w-4 h-4 text-slate-500 shrink-0"></i>
+        <input id="grp-search" type="text" value="${esc(uiState.groupSearch)}" placeholder="Tìm học sinh, mã HS, lớp, SĐT..." autocomplete="off" />
+        <button type="button" id="grp-search-clear" title="Xóa từ khóa" class="${uiState.groupSearch ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0 transition">✕</button>
+      </div>
+
+      <!-- 2. KHỐI LỌC, SẮP XẾP & CÔNG CỤ NHÓM TÁCH RIÊNG -->
       <div class="ios-inset-list p-3 space-y-2.5">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
-          <div class="relative md:col-span-5">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="grp-search" value="${esc(uiState.groupSearch)}" placeholder="Tìm học sinh, mã HS, lớp, SĐT..."
-              class="w-full h-10 pl-10 pr-9 rounded-full border border-slate-200/90 bg-slate-50/80 focus:bg-white text-base sm:text-sm focus:border-teal-500 outline-none transition" />
-            <button type="button" id="grp-search-clear" title="Xóa từ khóa" class="${uiState.groupSearch ? '' : 'hidden'} w-6 h-6 rounded-full bg-slate-200/85 hover:bg-slate-300/85 text-slate-600 inline-flex items-center justify-center text-[11px] font-bold absolute right-2 top-1/2 -translate-y-1/2 transition">✕</button>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            ${(() => {
+              const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
+              const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
+              return `
+            <select id="grp-filter-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500">
+              <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả (${activeAll.length})</option>
+              <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
+              <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ Tính tiền riêng (${customFeeCount})</option>
+              ${periods.map((p) => {
+                if (p.id === 'p1' && grp.code === '10.3') return '';
+                const key = 'unpaid:' + p.id;
+                const pName = global.Store.getGroupPeriodName(grp.code, p);
+                return `<option value="${esc(key)}" ${filterVal === key ? 'selected' : ''}>Chưa nộp ${esc(pName)}</option>`;
+              }).join('')}
+            </select>`;
+            })()}
           </div>
-          <div class="grid grid-cols-2 md:contents gap-2">
-            <div class="md:col-span-3">
-              ${(() => {
-                const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
-                const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
-                return `
-              <select id="grp-filter-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500">
-                <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả (${activeAll.length})</option>
-                <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
-                <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ Tính tiền riêng (${customFeeCount})</option>
-                ${periods.map((p) => {
-                  if (p.id === 'p1' && grp.code === '10.3') return '';
-                  const key = 'unpaid:' + p.id;
-                  const pName = global.Store.getGroupPeriodName(grp.code, p);
-                  return `<option value="${esc(key)}" ${filterVal === key ? 'selected' : ''}>Chưa nộp ${esc(pName)}</option>`;
-                }).join('')}
-              </select>`;
-              })()}
-            </div>
-            <div class="md:col-span-4">
-              <select id="grp-sort-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500" title="Sắp xếp danh sách học sinh">
-                <optgroup label="Theo tên & Mã HS">
-                  <option value="name" ${sortVal === 'name' ? 'selected' : ''}>Sắp: Tên (A → Z)</option>
-                  <option value="name_desc" ${sortVal === 'name_desc' ? 'selected' : ''}>Tên (Z → A)</option>
-                  <option value="code" ${sortVal === 'code' ? 'selected' : ''}>Theo Mã HS (HS0001 → ...)</option>
-                  <option value="default" ${sortVal === 'default' ? 'selected' : ''}>Thứ tự gốc trong sổ</option>
-                </optgroup>
-                <optgroup label="Theo ngày nhập học & Chuyên cần">
-                  <option value="start_desc" ${sortVal === 'start_desc' ? 'selected' : ''}>Ngày nhập học: Mới nhất → Cũ nhất</option>
-                  <option value="start_asc" ${sortVal === 'start_asc' ? 'selected' : ''}>Ngày nhập học: Cũ nhất → Mới nhất</option>
-                  <option value="sessions_desc" ${sortVal === 'sessions_desc' ? 'selected' : ''}>Số buổi đã học nhiều nhất</option>
-                  <option value="absent" ${sortVal === 'absent' ? 'selected' : ''}>Vắng nhiều nhất</option>
-                </optgroup>
-                <optgroup label="Theo số tiền & Học phí">
-                  <option value="owing" ${sortVal === 'owing' ? 'selected' : ''}>Thiếu tiền (theo buổi) nhiều nhất</option>
-                  <option value="owing_periods" ${sortVal === 'owing_periods' ? 'selected' : ''}>Thiếu tiền (theo đợt) nhiều nhất</option>
-                  <option value="paid_desc" ${sortVal === 'paid_desc' ? 'selected' : ''}>Đã nộp nhiều nhất</option>
-                  <option value="paid_asc" ${sortVal === 'paid_asc' ? 'selected' : ''}>Đã nộp ít nhất (chưa nộp lên đầu)</option>
-                </optgroup>
-                <optgroup label="Theo Lớp & Trường">
-                  <option value="class" ${sortVal === 'class' ? 'selected' : ''}>Theo lớp trường</option>
-                  <option value="school" ${sortVal === 'school' ? 'selected' : ''}>Theo trường học</option>
-                </optgroup>
-              </select>
-            </div>
+          <div>
+            <select id="grp-sort-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500" title="Sắp xếp danh sách học sinh">
+              <optgroup label="Theo tên & Mã HS">
+                <option value="name" ${sortVal === 'name' ? 'selected' : ''}>Sắp: Tên (A → Z)</option>
+                <option value="name_desc" ${sortVal === 'name_desc' ? 'selected' : ''}>Tên (Z → A)</option>
+                <option value="code" ${sortVal === 'code' ? 'selected' : ''}>Theo Mã HS (HS0001 → ...)</option>
+                <option value="default" ${sortVal === 'default' ? 'selected' : ''}>Thứ tự gốc trong sổ</option>
+              </optgroup>
+              <optgroup label="Theo ngày nhập học & Chuyên cần">
+                <option value="start_desc" ${sortVal === 'start_desc' ? 'selected' : ''}>Ngày nhập học: Mới nhất → Cũ nhất</option>
+                <option value="start_asc" ${sortVal === 'start_asc' ? 'selected' : ''}>Ngày nhập học: Cũ nhất → Mới nhất</option>
+                <option value="sessions_desc" ${sortVal === 'sessions_desc' ? 'selected' : ''}>Số buổi đã học nhiều nhất</option>
+                <option value="absent" ${sortVal === 'absent' ? 'selected' : ''}>Vắng nhiều nhất</option>
+              </optgroup>
+              <optgroup label="Theo số tiền & Học phí">
+                <option value="owing" ${sortVal === 'owing' ? 'selected' : ''}>Thiếu tiền (theo buổi) nhiều nhất</option>
+                <option value="owing_periods" ${sortVal === 'owing_periods' ? 'selected' : ''}>Thiếu tiền (theo đợt) nhiều nhất</option>
+                <option value="paid_desc" ${sortVal === 'paid_desc' ? 'selected' : ''}>Đã nộp nhiều nhất</option>
+                <option value="paid_asc" ${sortVal === 'paid_asc' ? 'selected' : ''}>Đã nộp ít nhất (chưa nộp lên đầu)</option>
+              </optgroup>
+              <optgroup label="Theo Lớp & Trường">
+                <option value="class" ${sortVal === 'class' ? 'selected' : ''}>Theo lớp trường</option>
+                <option value="school" ${sortVal === 'school' ? 'selected' : ''}>Theo trường học</option>
+              </optgroup>
+            </select>
           </div>
         </div>
 
