@@ -5694,11 +5694,33 @@
         if (filterMode === 'owing') return s.status === 'active' && (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0;
         return true;
       });
+      const qTokens = qNorm.split(/\s+/).filter(Boolean);
       const matchedRaw = !q
         ? byStatus
         : byStatus.filter((s) => {
-            const hay = [s.fullName, s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ');
-            return hay.toLowerCase().includes(q) || removeDiacritics(hay).toLowerCase().includes(qNorm);
+            const nameNorm = removeDiacritics(s.fullName || '').toLowerCase();
+            const metaHay = removeDiacritics([s.studentCode, s.groupCode, s.schoolClass, s.school, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.guardianPhone].join(' ')).toLowerCase();
+            if (qTokens.length >= 2) {
+              const nameWords = nameNorm.split(/\s+/).filter(Boolean);
+              // Khớp theo ranh giới từ liên tiếp trên tên (vd "an an" khớp "Nguyễn An An", không cắt ngang "Tuấn Anh")
+              const seqMatch = nameWords.some((_, idx) => {
+                if (idx + qTokens.length > nameWords.length) return false;
+                return qTokens.every((tk, k) => nameWords[idx + k].startsWith(tk));
+              });
+              if (seqMatch) return true;
+              // Hoặc mọi từ đều khớp đầu một từ bất kỳ trong tên (hỗ trợ gõ "Nguyễn An")
+              const used = new Set();
+              const allWordStart = qTokens.every((tk) => {
+                const pos = nameWords.findIndex((w, i) => !used.has(i) && w.startsWith(tk));
+                if (pos === -1) return false;
+                used.add(pos);
+                return true;
+              });
+              if (allWordStart) return true;
+              return metaHay.includes(qNorm);
+            }
+            const hay = `${nameNorm} ${metaHay}`;
+            return hay.includes(qNorm) || String(s.fullName || '').toLowerCase().includes(q);
           });
       const matched = matchedRaw.slice().sort((a, b) => {
         if (sortMode === 'group') {

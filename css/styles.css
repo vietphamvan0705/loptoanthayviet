@@ -1448,11 +1448,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   }
   .gsp-fixed-head {
     position: sticky;
-    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    top: calc(env(safe-area-inset-top, 0px) + 50px);
     z-index: 26;
-    margin: -4px -14px 0;
-    padding: 6px 14px 8px;
-    background: color-mix(in srgb, var(--bg, #f2f6f6) 86%, transparent);
+    margin: -10px -14px 0;
+    padding: 12px 14px 8px;
+    background: color-mix(in srgb, var(--bg, #f2f6f6) 96%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(165%);
     backdrop-filter: blur(18px) saturate(165%);
   }

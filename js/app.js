@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v308';
+  const APP_VERSION = 'v309';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1083,8 +1083,7 @@
   window.addEventListener('scroll', () => {
     const b = document.getElementById('btn-scroll-top');
     if (!b) return;
-    const threshold = uiState.mode === 'search' ? 180 : 360;
-    const show = window.scrollY > threshold;
+    const show = uiState.mode !== 'search' && window.scrollY > 360;
     b.classList.toggle('hidden', !show);
     b.classList.toggle('inline-flex', show);
   }, { passive: true });
