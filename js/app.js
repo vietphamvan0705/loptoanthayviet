@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v337';
+  const APP_VERSION = 'v338';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -152,18 +152,18 @@
 
           <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             <div class="space-y-1">
-              <button data-action="open-global-search" class="nav-item sidebar-search mb-2">
+              <button data-action="open-global-search" class="nav-item sidebar-search !rounded-full mb-2">
                 <span class="inline-flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Tất cả HS</span>
-                <span class="text-[10px] font-mono sidebar-kbd px-1.5 py-0.5 rounded">Ctrl K</span>
+                <span class="text-[10px] font-mono sidebar-kbd px-1.5 py-0.5 rounded-full">Ctrl K</span>
               </button>
-              <button data-action="open-home" class="nav-item ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
+              <button data-action="open-home" class="nav-item !rounded-full ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="home" class="w-4 h-4"></i> Trang chủ</span>
-                ${todayPendingCount > 0 ? `<span class="nav-count !bg-rose-500 !text-white">${todayPendingCount}</span>` : ''}
+                ${todayPendingCount > 0 ? `<span class="nav-count !rounded-full !bg-rose-500 !text-white">${todayPendingCount}</span>` : ''}
               </button>
-              <button data-action="open-overview" class="nav-item ${uiState.mode === 'overview' ? 'active' : ''}">
-                <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp & Báo cáo</span>
+              <button data-action="open-overview" class="nav-item !rounded-full ${uiState.mode === 'overview' ? 'active' : ''}">
+                <span class="inline-flex items-center gap-2.5"><i data-lucide="layout-grid" class="w-4 h-4"></i> Tổng hợp &amp; Báo cáo</span>
               </button>
-              <button data-action="open-settings" class="nav-item ${uiState.mode === 'settings' ? 'active' : ''}">
+              <button data-action="open-settings" class="nav-item !rounded-full ${uiState.mode === 'settings' ? 'active' : ''}">
                 <span class="inline-flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4"></i> Cài đặt hệ thống</span>
               </button>
             </div>
@@ -180,12 +180,12 @@
                       const cnt = global.Store.data.students.filter((s) => s.groupCode === g.code && s.status === 'active').length;
                       const isAct = uiState.mode === 'group' && uiState.activeGroup === g.code;
                       return `
-                        <button data-action="select-group" data-group="${esc(g.code)}" class="nav-item ${isAct ? 'active' : ''}">
+                        <button data-action="select-group" data-group="${esc(g.code)}" class="nav-item !rounded-full ${isAct ? 'active' : ''}">
                           <span class="inline-flex items-center gap-2.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${g.color}"></span>
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${g.color}"></span>
                             <span class="truncate">${esc(g.name)}</span>
                           </span>
-                          <span class="tabular-nums text-[11px] px-1.5 py-0.5 rounded-md nav-count">${cnt}</span>
+                          <span class="tabular-nums text-[11px] px-2 py-0.5 rounded-full nav-count">${cnt}</span>
                         </button>
                       `;
                     }).join('')}
@@ -195,32 +195,32 @@
             }).join('')}
 
             ${isAdmin ? `
-              <button data-action="add-group" class="w-full py-2 px-3 rounded-xl sidebar-add-btn text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <button data-action="add-group" class="w-full py-2 px-3 rounded-full sidebar-add-btn text-xs font-semibold transition flex items-center justify-center gap-1.5">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tạo nhóm lớp mới
               </button>
             ` : ''}
           </div>
 
-          <div class="p-3 border-t sidebar-divider space-y-2">
-            <button data-action="hard-refresh" class="nav-item !py-2" title="Tải lại dữ liệu &amp; giao diện mới nhất (F5)">
+          <div class="p-3 border-t sidebar-divider space-y-1.5">
+            <button data-action="hard-refresh" class="nav-item !rounded-full !py-2" title="Tải lại dữ liệu &amp; giao diện mới nhất (F5)">
               <span class="inline-flex items-center gap-2 text-xs"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm mới (F5)</span>
             </button>
-            <button data-action="open-cloud-sync" class="nav-item !py-2">
+            <button data-action="open-cloud-sync" class="nav-item !rounded-full !py-2">
               <span class="inline-flex items-center gap-2 text-xs">
                 <span class="w-2 h-2 rounded-full ${cloudDot}"></span>
                 <span>${cloudLabel}</span>
               </span>
               <i data-lucide="cloud" class="w-3.5 h-3.5 opacity-70"></i>
             </button>
-            <button data-action="cycle-theme" class="nav-item !py-2">
+            <button data-action="cycle-theme" class="nav-item !rounded-full !py-2">
               <span class="inline-flex items-center gap-2 text-xs"><i data-lucide="${themeIcon}" class="w-3.5 h-3.5"></i> ${themeLabel}</span>
             </button>
-            <div class="px-2.5 py-2 rounded-xl sidebar-user-card flex items-center justify-between gap-2">
+            <div class="px-3 py-2 rounded-2xl sidebar-user-card flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white truncate">${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</div>
                 <div class="text-[10px] text-slate-400">${isAdmin ? 'Toàn quyền' : 'Ẩn doanh thu'}</div>
               </div>
-              <button data-action="logout" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-400 hover:bg-rose-500/15 transition" title="Đăng xuất">
+              <button data-action="logout" class="w-8 h-8 rounded-full text-slate-300 hover:text-rose-400 hover:bg-rose-500/15 inline-flex items-center justify-center transition" title="Đăng xuất">
                 <i data-lucide="log-out" class="w-4 h-4"></i>
               </button>
             </div>
@@ -616,28 +616,25 @@
         title: 'Chọn giao diện hiển thị',
         size: 'sm',
         bodyHtml: `
-          <div class="grid grid-cols-1 gap-2.5">
+          <div class="ios-inset-list">
             ${themes.map((t) => {
               const active = uiState.theme === t.id;
               return `
-                <button type="button" data-pick-theme="${t.id}"
-                  class="w-full p-3 rounded-2xl border text-left flex items-center gap-3 transition ${active ? 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:border-slate-400'}">
-                  <div class="w-12 h-10 rounded-xl overflow-hidden border border-black/10 grid grid-cols-3 shrink-0 shadow-xs">
-                    <span style="background:${t.swatch[0]}"></span>
-                    <span style="background:${t.swatch[1]}"></span>
-                    <span style="background:${t.swatch[2]}"></span>
+                <button type="button" data-pick-theme="${t.id}" class="ios-list-row ${active ? '!bg-teal-50/70' : ''}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-full shrink-0 border border-black/10 shadow-xs" style="background: linear-gradient(135deg, ${t.swatch[0]} 0%, ${t.swatch[1]} 55%, ${t.swatch[2]} 100%);"></span>
+                    <div class="min-w-0">
+                      <div class="text-[15px] font-bold text-slate-900 truncate leading-snug">${esc(t.name)}</div>
+                      <div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(t.desc)}</div>
+                    </div>
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="text-sm font-bold text-slate-900 truncate">${esc(t.name)}</div>
-                    <div class="text-[11px] text-slate-500 truncate">${esc(t.desc)}</div>
-                  </div>
-                  <span class="text-base font-bold ${active ? 'text-emerald-600' : 'text-slate-300'} shrink-0">${active ? '✓' : '○'}</span>
+                  <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 ${active ? 'bg-teal-600 text-white shadow-xs' : 'border border-slate-300 text-transparent'}">✓</span>
                 </button>
               `;
             }).join('')}
           </div>
         `,
-        footerHtml: `<button type="button" id="tp-close" class="btn-secondary">Đóng</button>`,
+        footerHtml: `<button type="button" id="tp-close" class="btn-secondary !rounded-full">Đóng</button>`,
         onMount: (root, close) => {
           root.querySelector('#tp-close')?.addEventListener('click', close);
           root.querySelectorAll('[data-pick-theme]').forEach((b) => {
