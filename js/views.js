@@ -5484,17 +5484,16 @@
     return `
       <div class="space-y-3">
         <div class="card-pro overflow-hidden">
-          <div class="card-head-soft flex items-center justify-between gap-2.5">
+          <div class="card-head-soft px-3 py-2.5 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-days" class="w-4 h-4"></i>
-              </span>
+              <button type="button" data-action="open-home" class="h-9 px-3 rounded-full ios27-spring bg-white text-teal-900 hover:bg-teal-50 text-xs font-bold inline-flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Quay lại Trang chủ">
+                <i data-lucide="chevron-left" class="w-4 h-4 -ml-0.5"></i><span>Quay lại</span>
+              </button>
               <div class="min-w-0">
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Lịch dạy tuần</h1>
-                <p class="text-[11px] text-sky-100 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
+                <p class="text-[11px] text-white/85 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
               </div>
             </div>
-            <button type="button" data-action="open-home" class="inline-flex items-center gap-1 h-8 px-2.5 sm:px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap">← Trang chủ</button>
           </div>
           <div class="p-2.5 sm:p-4 space-y-2.5 bg-white">
             <div class="grid grid-cols-3 gap-2">

@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v316';
+  const APP_VERSION = 'v317';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -1345,7 +1345,7 @@
       if (window.innerWidth >= 1024) return;
       if (!global.Store || !global.Store.user) return;
       if (document.querySelector('.modal-backdrop')) return;
-      if (!TAB_ORDER.includes(uiState.mode) && uiState.mode !== 'group') return;
+      if (!TAB_ORDER.includes(uiState.mode) && uiState.mode !== 'group' && uiState.mode !== 'schedule') return;
       if (!e.touches || e.touches.length !== 1) return;
       const t = e.touches[0];
       if (t.clientX < 28 || t.clientX > window.innerWidth - 28) return;
@@ -1367,7 +1367,18 @@
       const dir = dx < 0 ? 1 : -1; // vuốt sang trái -> tiến sang phải (+1); vuốt sang phải -> lùi sang trái (-1)
       const animCls = dx < 0 ? 'tab-swipe-left' : 'tab-swipe-right';
 
-      // 1. Ưu tiên chuyển tab con trong Trang chủ (Theo ngày -> TKB tuần -> Lưu ý)
+      // 0. Từ Lịch dạy tuần vuốt phải -> quay lại Trang chủ
+      if (uiState.mode === 'schedule') {
+        if (dir === -1) {
+          uiState.mode = 'home';
+          window.scrollTo(0, 0);
+          render();
+          animateMain(animCls);
+        }
+        return;
+      }
+
+      // 1. Ưu tiên chuyển tab con trong Trang chủ (Theo ngày -> Lịch tháng -> Lưu ý)
       if (uiState.mode === 'home') {
         const curSub = HOME_SUBS.includes(uiState.homeSubMode) ? uiState.homeSubMode : 'day';
         const subIdx = HOME_SUBS.indexOf(curSub);
