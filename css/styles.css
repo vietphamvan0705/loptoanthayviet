@@ -4698,11 +4698,19 @@ main > div {
   color: #1d1d1f !important;
 }
 [data-theme="apple"] .modal-header h3,
+[data-theme="apple"] .card-head-soft h1,
 [data-theme="apple"] .card-head-soft h2,
 [data-theme="apple"] .card-head-soft .text-white:not(button):not([class*="bg-"]),
 [data-theme="apple"] .stu-card-head .text-white:not(button):not([class*="bg-"]),
 [data-theme="apple"] .att-card-head .text-white:not(button):not([class*="bg-"]) {
   color: #1d1d1f !important;
+}
+[data-theme="apple"] .card-head-soft p,
+[data-theme="apple"] .card-head-soft .text-white\/85,
+[data-theme="apple"] .card-head-soft .text-white\/80,
+[data-theme="apple"] .card-head-soft .text-sky-100,
+[data-theme="apple"] .card-head-soft .text-blue-100 {
+  color: #52525b !important;
 }
 [data-theme="apple"] .modal-header button {
   background: #f2f2f7 !important;
