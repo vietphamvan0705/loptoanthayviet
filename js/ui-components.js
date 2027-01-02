@@ -280,7 +280,7 @@
     }, 2700);
   }
 
-  function openModal({ title, bodyHtml, footerHtml = '', headerActionsHtml = '', size = 'md', onMount }) {
+  function openModal({ title, bodyHtml, footerHtml = '', headerActionsHtml = '', size = 'md', onMount, onClose }) {
     const root = document.getElementById('modal-root');
     if (!root) return;
     const sizeClass = size === 'lg' ? 'modal-lg' : size === 'sm' ? 'modal-sm' : '';
@@ -303,7 +303,14 @@
     `;
     if (global.lucide) global.lucide.createIcons();
 
-    const close = () => closeModal();
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKey);
+      closeModal();
+      if (typeof onClose === 'function') onClose();
+    };
     document.getElementById('modal-close-btn')?.addEventListener('click', close);
 
     // Vuốt xuống ở phần đầu sheet trên điện thoại để đóng popup chuẩn iOS 27

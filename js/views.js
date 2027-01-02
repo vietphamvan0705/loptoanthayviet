@@ -2345,10 +2345,9 @@
     const prevOv = global.Store.getGroupOverflowStatus(groupCode);
     const prevProgress = global.Store.getGroupPeriodProgress(groupCode);
     const sess = global.Store.addSession(groupCode, slot, dateVN, { isMakeup: false, makeupNote: '' });
-    showToast(`Đã mở Buổi ${sess.sessionNumber} (${slot} · hôm nay)!`);
     const nextOv = global.Store.getGroupOverflowStatus(groupCode);
     if (global.Store.isAdmin() && nextOv.hasOverflow && nextOv.overflowSessions > prevOv.overflowSessions) {
-      openAttendanceModal(sess.id);
+      openAttendanceModal(sess.id, { isNewDraft: true });
       confirmModal({
         title: `Nhóm ${groupCode} đã vượt kế hoạch ${nextOv.lastPeriodName}!`,
         message: `Nhóm đã dạy ${nextOv.totalTaught}/${nextOv.totalPlanned} buổi (vượt +${nextOv.overflowSessions} buổi).\nBạn có muốn chuyển riêng nhóm ${groupCode} sang "${nextOv.suggestedName}" ngay không? (Đợt cũ sẽ được chốt riêng, không ảnh hưởng các nhóm khác.)`,
@@ -2366,7 +2365,7 @@
         break;
       }
     }
-    openAttendanceModal(sess.id);
+    openAttendanceModal(sess.id, { isNewDraft: true });
     return sess;
   }
 
@@ -3269,9 +3268,12 @@
   }
 
   // ===== POPUP ĐIỂM DANH + XUẤT TIN NHẮN THÔNG BÁO + BÁO VẮNG ZALO PHỤ HUYNH =====
-  function openAttendanceModal(sessionId) {
+  function openAttendanceModal(sessionId, opts = {}) {
     const sess = global.Store.data.sessions.find((s) => s.id === sessionId);
     if (!sess) return;
+    const isNewDraft = !!(opts && opts.isNewDraft);
+    let isSaved = !isNewDraft;
+    let keepForSubModal = false;
     const students = global.Store.data.students
       .filter((s) => s.groupCode === sess.groupCode && s.status === 'active')
       .sort((a, b) => {
@@ -3863,10 +3865,16 @@
         </div>
       `,
       footerHtml: `
-        ${global.Store.isAdmin() ? `<button type="button" id="att-del" class="mr-auto px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Xóa buổi</button>` : ''}
-        <button type="button" id="att-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="att-save" class="btn-primary">Lưu điểm danh</button>
+        ${global.Store.isAdmin() && !isNewDraft ? `<button type="button" id="att-del" class="mr-auto px-3 py-2 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">Xóa buổi</button>` : ''}
+        <button type="button" id="att-cancel" class="btn-secondary !rounded-full">${isNewDraft ? 'Hủy' : 'Đóng'}</button>
+        <button type="button" id="att-save" class="btn-primary !rounded-full">Lưu điểm danh</button>
       `,
+      onClose: () => {
+        if (!isSaved && !keepForSubModal && (global.Store.data.sessions || []).some((x) => x.id === sess.id)) {
+          global.Store.deleteSession(sess.id);
+          showToast('Đã hủy buổi nháp chưa lưu.', 'info');
+        }
+      },
       onMount: (root, close) => {
         let onlyIssues = false;
         const applyAttFilter = () => {
@@ -3976,7 +3984,10 @@
         });
         root.querySelector('#att-slot-sel')?.addEventListener('change', (e) => { slotText = e.target.value; });
         root.querySelector('#att-date-inp')?.addEventListener('change', (e) => { currentDateStr = isoToVN(e.target.value); });
-        root.querySelector('#att-edit-slots')?.addEventListener('click', () => openManageTimeSlotsModal(() => openAttendanceModal(sess.id)));
+        root.querySelector('#att-edit-slots')?.addEventListener('click', () => {
+          keepForSubModal = true;
+          openManageTimeSlotsModal(() => openAttendanceModal(sess.id, { isNewDraft: !isSaved }));
+        });
         root.querySelector('#att-cancel')?.addEventListener('click', close);
         root.querySelector('#att-save')?.addEventListener('click', () => {
           confirmModal({
@@ -3984,8 +3995,11 @@
             message: `Cập nhật thông tin buổi dạy (${slotText} · ${currentDateStr}) và trạng thái điểm danh của nhóm ${sess.groupCode}.`,
             confirmText: 'Lưu điểm danh',
             onConfirm: () => {
+              isSaved = true;
               global.Store.updateSessionInfo(sess.id, slotText, currentDateStr, lessonTopic, materialLink, nextLessonNote);
               global.Store.updateAttendance(sess.id, att, notified, flags);
+              const cancelBtn = root.querySelector('#att-cancel');
+              if (cancelBtn) cancelBtn.textContent = 'Đóng';
               renderAbsentPanel(root);
               showToast('Đã lưu điểm danh & bài dạy!');
               const panel = root.querySelector('#absent-zalo-panel');
