@@ -3699,7 +3699,7 @@
         box.className = 'p-3 rounded-2xl bg-emerald-50/85 border border-emerald-200';
         box.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số (${students.length}/${students.length} HS). Tích Vắng / Phép bên dưới để báo Zalo.</div>
+            <div class="text-xs text-emerald-700 font-semibold leading-snug">Đủ sĩ số (${students.length}/${students.length} HS) · Tích Vắng/Phép để báo Zalo</div>
             <div class="grid ${global.Store.isAdmin() ? 'grid-cols-2' : 'grid-cols-1'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto shrink-0">
               ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-3 py-1.5 rounded-full bg-white border border-indigo-200 theme-accent-text hover:bg-indigo-50 text-[11px] font-bold text-center w-full">⚙ Sửa mẫu tin</button>` : ''}
               <button type="button" id="btn-export-abs-msg" class="px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full">Xuất tin nhắn lớp</button>
@@ -3840,43 +3840,55 @@
       .find((s) => String(s.lessonTopic || '').trim() || String(s.materialLink || '').trim() || String(s.nextLessonNote || '').trim()) || null;
 
     openModal({
-      title: `Điểm danh ${sess.groupCode} — Buổi ${sess.sessionNumber} (${slotText} · ${sess.dateStr})`,
+      title: `Điểm danh ${sess.groupCode} · Buổi ${sess.sessionNumber}`,
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
-          <!-- Giờ, ngày, nội dung bài dạy & link tài liệu (CHUẨN iOS 27) -->
-          <div class="ios-inset-list p-3 text-xs space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">Thông tin Buổi ${sess.sessionNumber} &amp; Bài dạy</span>
-              <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-[11px] font-bold hover:bg-teal-100 shrink-0">+ Khung giờ</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select id="att-slot-sel" class="w-full min-w-0 h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800">
-                ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
-              </select>
-              <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full min-w-0 max-w-full h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800" />
-            </div>
-            ${prevTopicSess ? `
-              <div class="px-3 py-2 rounded-2xl bg-teal-50/70 border border-teal-200/80 text-[11px] text-teal-950 space-y-0.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
-                  ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-bold theme-accent-text hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
-                </div>
-                ${prevTopicSess.nextLessonNote ? `<div class="text-teal-800 font-semibold">📌 Ghi chú cho buổi này / BTVN: ${esc(prevTopicSess.nextLessonNote)}</div>` : ''}
+          <!-- Giờ, ngày, nội dung bài dạy & link tài liệu — mặc định thu gọn, chạm để mở chi tiết -->
+          <details id="att-info-details" class="ios-inset-list ios27-row-details text-xs">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-slate-900 leading-snug">Thông tin Buổi ${sess.sessionNumber} &amp; Bài dạy</div>
+                <div id="att-info-summary" class="text-[11px] text-slate-500 truncate mt-0.5">${esc(slotText)} · ${esc(currentDateStr)}${lessonTopic ? ` · ${esc(lessonTopic)}` : ''}</div>
               </div>
-            ` : ''}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
-              <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold theme-accent-text shrink-0">
+                <span>Chi tiết</span>
+                <span class="ios-chevron">›</span>
+              </span>
+            </summary>
+            <div class="px-3 pb-3 pt-2 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500">Khung giờ &amp; ngày học</span>
+                <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-[11px] font-bold hover:bg-teal-100 shrink-0">+ Khung giờ</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="att-slot-sel" class="w-full min-w-0 h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800">
+                  ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
+                </select>
+                <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full min-w-0 max-w-full h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800" />
+              </div>
+              ${prevTopicSess ? `
+                <div class="px-3 py-2 rounded-2xl bg-teal-50/70 border border-teal-200/80 text-[11px] text-teal-950 space-y-0.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
+                    ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-bold theme-accent-text hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
+                  </div>
+                  ${prevTopicSess.nextLessonNote ? `<div class="text-teal-800 font-semibold">📌 Ghi chú cho buổi này / BTVN: ${esc(prevTopicSess.nextLessonNote)}</div>` : ''}
+                </div>
+              ` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
+                <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
+              </div>
+              <input id="att-next-note" value="${esc(nextLessonNote)}" placeholder="📌 Bài buổi sau / BTVN cần kiểm tra..." class="w-full h-9 px-3 rounded-full border border-teal-200 bg-teal-50/40 text-xs text-slate-800" />
             </div>
-            <input id="att-next-note" value="${esc(nextLessonNote)}" placeholder="📌 Dự kiến bài buổi sau / BTVN cần kiểm tra (tự nhắc ở Trang chủ)..." class="w-full h-9 px-3 rounded-full border border-teal-200 bg-teal-50/40 text-xs text-slate-800" />
-          </div>
+          </details>
 
           <div id="absent-zalo-panel" class="p-3 rounded-2xl bg-rose-50/85 border border-rose-200"></div>
           <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-white/88 backdrop-blur-md border-y border-slate-200/80 space-y-2">
             <div id="att-sticky-bar" class="grid grid-cols-4 gap-1.5 text-[11px] tabular-nums"></div>
             <div class="flex items-center gap-1.5">
-              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="h-9 flex-1 min-w-0 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
+              <input id="att-search" placeholder="Tìm tên học sinh..." class="h-9 flex-1 min-w-0 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
               <button type="button" id="att-filter-issue" class="h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition">Vắng / Muộn</button>
               <button type="button" id="att-toggle-compact" class="h-9 px-3 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition" title="Chuyển chế độ gọn 1 chạm hoặc hiện đầy đủ nút phụ">Đầy đủ</button>
             </div>
@@ -3998,7 +4010,18 @@
             : 'h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition';
           applyAttFilter();
         });
-        root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; });
+        const syncInfoSummary = () => {
+          const sumEl = root.querySelector('#att-info-summary');
+          if (!sumEl) return;
+          const sl = root.querySelector('#att-slot-sel')?.value || slotText;
+          const dtIso = root.querySelector('#att-date-inp')?.value || '';
+          const dtShow = dtIso ? isoToVn(dtIso) : currentDateStr;
+          const tp = String(lessonTopic || '').trim();
+          sumEl.textContent = `${sl} · ${dtShow}${tp ? ` · ${tp}` : ''}`;
+        };
+        root.querySelector('#att-slot-sel')?.addEventListener('change', syncInfoSummary);
+        root.querySelector('#att-date-inp')?.addEventListener('change', syncInfoSummary);
+        root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; syncInfoSummary(); });
         root.querySelector('#att-link')?.addEventListener('input', (e) => { materialLink = e.target.value; });
         root.querySelector('#att-next-note')?.addEventListener('input', (e) => { nextLessonNote = e.target.value; });
         const syncRowUI = (row, sid) => {
