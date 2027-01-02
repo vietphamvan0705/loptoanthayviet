@@ -1467,9 +1467,26 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   .gsp-scroll-body .ios-list-row {
     padding-right: 1.85rem;
   }
+  .wkp-fixed-banner {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+    left: 0;
+    right: 0;
+    z-index: 26;
+    padding: 6px 14px;
+    background: color-mix(in srgb, var(--bg, #f2f6f6) 96%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+  }
+  .wkp-scroll-body {
+    padding-top: 66px;
+  }
 }
 @media (min-width: 1024px) {
-  .gsp-fixed-head {
+  .gsp-fixed-head,
+  .wkp-fixed-banner {
     position: sticky;
     top: 12px;
     z-index: 20;

@@ -5483,18 +5483,25 @@
     const getGroupActiveCount = (gc) => (global.Store.data.students || []).filter((s) => s.groupCode === gc && s.status === 'active').length;
     return `
       <div class="space-y-3">
-        <div class="card-pro overflow-hidden">
-          <div class="card-head-soft px-3 py-2.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" data-action="open-home" class="h-9 px-3 rounded-full ios27-spring bg-white text-teal-900 hover:bg-teal-50 text-xs font-bold inline-flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Quay lại Trang chủ">
-                <i data-lucide="chevron-left" class="w-4 h-4 -ml-0.5"></i><span>Quay lại</span>
-              </button>
-              <div class="min-w-0">
-                <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Lịch dạy tuần</h1>
-                <p class="text-[11px] text-white/85 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
+        <!-- BANNER LỊCH DẠY TUẦN CỐ ĐỊNH KHI CUỘN -->
+        <div class="wkp-fixed-banner">
+          <div class="card-pro overflow-hidden shadow-sm">
+            <div class="card-head-soft px-3 py-2 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" data-action="open-home" class="h-9 px-3 rounded-full ios27-spring bg-white text-teal-900 hover:bg-teal-50 text-xs font-bold inline-flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Quay lại Trang chủ">
+                  <i data-lucide="chevron-left" class="w-4 h-4 -ml-0.5"></i><span>Quay lại</span>
+                </button>
+                <div class="min-w-0">
+                  <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Lịch dạy tuần</h1>
+                  <p class="text-[11px] text-white/85 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="wkp-scroll-body space-y-3">
+        <div class="card-pro overflow-hidden">
           <div class="p-2.5 sm:p-4 space-y-2.5 bg-white">
             <div class="grid grid-cols-3 gap-2">
               <button type="button" id="wkp-prev" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">← Tuần trước</button>
@@ -5574,6 +5581,7 @@
             <button type="button" id="wkp-reinfer" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 theme-accent-text hover:bg-indigo-100 text-[11px] font-bold shrink-0">↻ Tự suy TKB từ buổi gần nhất</button>
           </div>
         ` : ''}
+        </div>
       </div>
     `;
   }
