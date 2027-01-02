@@ -6635,8 +6635,8 @@
       bodyHtml: `
         <form id="qm-form" class="space-y-3">
           ${selectablePeriods.length > 1 ? `
-            <div class="p-1.5 rounded-xl bg-slate-100 border border-slate-200 flex flex-wrap items-center gap-1">
-              <span class="text-[10px] font-bold text-slate-500 px-1">Đợt nộp:</span>
+            <div class="p-1.5 rounded-2xl bg-teal-900/8 flex flex-wrap items-center gap-1">
+              <span class="text-[10.5px] font-bold text-slate-500 px-1.5">Đợt:</span>
               ${selectablePeriods.map((p) => {
                 const on = p.id === periodId;
                 const pName = global.Store.getGroupPeriodName(st.groupCode, p);
@@ -6650,67 +6650,67 @@
                 else if (gCfg.billingOpen === false && paidAmt === 0) tag = ' (Chưa thu)';
                 else if (bd && bd.remainingInPeriod <= 0 && (paidAmt > 0 || (bd.creditFromPrior || 0) > 0 || bd.expectedPerStudent > 0)) tag = ' ✓';
                 else if (bd && bd.remainingInPeriod > 0) tag = ` (-${fmtShortM(bd.remainingInPeriod)})`;
-                return `<button type="button" data-qm-switch-pid="${esc(p.id)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${on ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${esc(pName)}${esc(tag)}</button>`;
+                return `<button type="button" data-qm-switch-pid="${esc(p.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${on ? 'theme-accent-btn shadow-xs' : 'bg-white/90 border border-slate-200/80 text-slate-700 hover:bg-white'}">${esc(pName)}${esc(tag)}</button>`;
               }).join('')}
             </div>
           ` : ''}
           ${!isBillingOpen ? `
-            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 flex flex-wrap items-center justify-between gap-2">
+            <div class="p-2.5 rounded-2xl bg-sky-50/90 border border-sky-200 text-[11px] text-sky-900 flex flex-wrap items-center justify-between gap-2">
               <span>ℹ <b>${esc(periodName)}</b> hiện chưa tích <b>"Mở thu HP"</b> — chỉ nhập nếu phụ huynh chủ động đóng trước.</span>
-              ${priorDebts.length > 0 ? `<button type="button" data-qm-switch-pid="${esc(priorDebts[0].id)}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] shrink-0">→ Thu ${esc(priorDebts[0].name)}</button>` : ''}
+              ${priorDebts.length > 0 ? `<button type="button" data-qm-switch-pid="${esc(priorDebts[0].id)}" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold text-[10.5px] shrink-0">→ Thu ${esc(priorDebts[0].name)}</button>` : ''}
             </div>
           ` : ''}
           ${priorDebts.length > 0 ? `
-            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-1.5">
+            <div style="--card-tint: #e11d48;" class="glass-tint-card p-3 text-[11px] text-rose-900 space-y-1.5">
               <div class="font-bold">Thiếu đợt cũ (tách riêng, không trộn vào ${esc(periodName)}):</div>
               <div class="space-y-0.5">
-                ${priorDebts.map((pd) => `<div class="flex items-center justify-between gap-2"><span>• <b>${esc(pd.name)}</b> (${pd.plannedSessions}b): còn thiếu <b class="text-rose-700">${global.Store.formatMoney(pd.remainingInPeriod)}</b></span><button type="button" data-qm-switch-pid="${esc(pd.id)}" class="text-[10px] font-bold text-rose-700 underline shrink-0">Mở đợt này →</button></div>`).join('')}
+                ${priorDebts.map((pd) => `<div class="flex items-center justify-between gap-2"><span>• <b>${esc(pd.name)}</b> (${pd.plannedSessions}b): còn thiếu <b class="text-rose-700">${global.Store.formatMoney(pd.remainingInPeriod)}</b></span><button type="button" data-qm-switch-pid="${esc(pd.id)}" class="text-[10.5px] font-bold text-rose-700 underline shrink-0">Mở đợt này →</button></div>`).join('')}
               </div>
               ${isBillingOpen && periodCfg.expectedPerStudent > 0 ? `
                 <div class="pt-1.5 border-t border-rose-200/80 space-y-1.5">
                   <div class="font-bold text-rose-950">Thu gộp 1 lần (${global.Store.formatMoney(combinedTotal)}) — Tự tách sổ ${priorDebts.length + 1} đợt:</div>
                   <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" data-quick-combined="Tiền mặt" class="qm-quick-combined py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">✓ Thu gộp (Tiền mặt)</button>
-                    <button type="button" data-quick-combined="Chuyển khoản" class="qm-quick-combined py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">✓ Thu gộp (Chuyển khoản)</button>
+                    <button type="button" data-quick-combined="Tiền mặt" class="qm-quick-combined h-8 px-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">✓ Gộp (Tiền mặt)</button>
+                    <button type="button" data-quick-combined="Chuyển khoản" class="qm-quick-combined h-8 px-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">✓ Gộp (CK)</button>
                   </div>
                 </div>
               ` : ''}
             </div>
           ` : ''}
           ${periodCfg.expectedPerStudent > 0 ? `
-            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+            <div style="--card-tint: #059669;" class="glass-tint-card p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-bold text-emerald-900">Tích nhanh đủ ${esc(periodName)} (${global.Store.formatMoney(periodCfg.expectedPerStudent)}):</div>
-                <button type="button" id="qm-open-fee-cfg" class="px-2 py-0.5 rounded-md bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10px] font-bold shrink-0">⚙ Mức riêng</button>
+                <div class="text-[11.5px] font-bold text-emerald-950">Tích nhanh đủ ${esc(periodName)} (${global.Store.formatMoney(periodCfg.expectedPerStudent)})</div>
+                <button type="button" id="qm-open-fee-cfg" class="px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10.5px] font-bold shrink-0">Mức riêng</button>
               </div>
-              ${periodCfg.customPeriodFee ? `<div class="text-[10px] font-semibold text-violet-700">★ Đang dùng số tiền đặt riêng cho đợt này.</div>` : periodCfg.missedBeforeStart > 0 ? `<div class="text-[10px] font-semibold text-amber-800">Đã tự trừ ${periodCfg.missedBeforeStart} buổi trước ngày vào học ${esc(st.startDate)} (còn ${periodCfg.plannedSessions}/${periodCfg.groupPlannedSessions} buổi).</div>` : ''}
+              ${periodCfg.customPeriodFee ? `<div class="text-[10.5px] font-semibold text-violet-700">★ Đang dùng số tiền đặt riêng cho đợt này.</div>` : periodCfg.missedBeforeStart > 0 ? `<div class="text-[10.5px] font-semibold text-amber-800">Đã tự trừ ${periodCfg.missedBeforeStart} buổi trước ngày vào học ${esc(st.startDate)} (còn ${periodCfg.plannedSessions}/${periodCfg.groupPlannedSessions} buổi).</div>` : ''}
               <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" data-quick-full="Tiền mặt" class="qm-quick-full py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ Đủ đợt (Tiền mặt)</button>
-                <button type="button" data-quick-full="Chuyển khoản" class="qm-quick-full py-1.5 px-2 rounded-lg theme-accent-btn text-xs font-bold transition">✓ Đủ đợt (Chuyển khoản)</button>
+                <button type="button" data-quick-full="Tiền mặt" class="qm-quick-full h-9 px-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs">✓ Đủ (Tiền mặt)</button>
+                <button type="button" data-quick-full="Chuyển khoản" class="qm-quick-full h-9 px-2.5 rounded-full theme-accent-btn text-xs font-bold transition shadow-xs">✓ Đủ (CK)</button>
               </div>
             </div>
           ` : `
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+            <div class="p-2.5 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 flex items-center justify-between gap-2">
               <span class="font-semibold">${periodCfg.missedWholePeriod ? `HS vào học từ <b>${esc(st.startDate)}</b> (dự thu đợt này 0 đ).` : `Dự thu đợt này đang là <b>0 đ</b>.`}</span>
-              <button type="button" id="qm-open-fee-cfg" class="px-2 py-0.5 rounded-md bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10px] font-bold shrink-0">⚙ Mức riêng</button>
+              <button type="button" id="qm-open-fee-cfg" class="px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-[10.5px] font-bold shrink-0">Mức riêng</button>
             </div>
           `}
 
           <div class="flex flex-wrap gap-1.5">
-            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" data-preset-mat="${periodCfg.materialFeePerStudent || 0}" data-preset-oth="${periodCfg.otherFeePerStudent || 0}" class="qm-preset px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">HP đợt: ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
-            ${remainingBeforeThis > 0 ? `<button type="button" data-preset="${remainingBeforeThis}" data-preset-mat="0" data-preset-oth="0" class="qm-preset px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Thiếu theo buổi: ${global.Store.formatMoney(remainingBeforeThis)}</button>` : ''}
-            <button type="button" data-preset="0" data-preset-zero="1" class="qm-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold">0 đ</button>
-            ${cur.amount > 0 ? `<button type="button" id="qm-clear-saved" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">✕ Xóa đã nộp đợt này</button>` : ''}
+            ${periodCfg.tuitionPerStudent > 0 ? `<button type="button" data-preset="${periodCfg.tuitionPerStudent}" data-preset-mat="${periodCfg.materialFeePerStudent || 0}" data-preset-oth="${periodCfg.otherFeePerStudent || 0}" class="qm-preset px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">HP đợt: ${global.Store.formatMoney(periodCfg.tuitionPerStudent)}</button>` : ''}
+            ${remainingBeforeThis > 0 ? `<button type="button" data-preset="${remainingBeforeThis}" data-preset-mat="0" data-preset-oth="0" class="qm-preset px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Thiếu theo buổi: ${global.Store.formatMoney(remainingBeforeThis)}</button>` : ''}
+            <button type="button" data-preset="0" data-preset-zero="1" class="qm-preset px-3 py-1 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold">0 đ</button>
+            ${cur.amount > 0 ? `<button type="button" id="qm-clear-saved" class="px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">✕ Xóa đã nộp</button>` : ''}
           </div>
 
           <!-- Nhập nhanh 1 ô chính, tách photo/phí khác thu gọn -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="ios-inset-list p-3.5 space-y-2.5">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Số tiền thu đợt này (VNĐ)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền thu đợt này (VNĐ)</label>
               <input id="qm-tuition" name="tuitionFee" type="number" step="1000" min="0" value="${initTuition}"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-base font-bold text-emerald-700 tabular-nums" />
+                class="w-full h-11 px-4 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-base font-bold text-emerald-700 tabular-nums outline-none focus:border-teal-500" />
             </div>
-            <button type="button" id="qm-toggle-extra" class="text-[11px] font-bold text-indigo-700 hover:underline">
+            <button type="button" id="qm-toggle-extra" class="text-[11.5px] font-bold text-teal-700 hover:underline">
               ${(initMaterial > 0 || initOther > 0 || initOtherNote) ? '▾ Ẩn tách tiền photo / phí khác' : '+ Tách tiền photo / phí khác (tùy chọn)'}
             </button>
             <div id="qm-extra-wrap" class="${(initMaterial > 0 || initOther > 0 || initOtherNote) ? '' : 'hidden'} space-y-2 pt-1">
@@ -6718,18 +6718,18 @@
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Photo tài liệu</label>
                   <input id="qm-material" name="materialFee" type="number" step="1000" min="0" value="${initMaterial}"
-                    class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
+                    class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-800 tabular-nums" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Phí khác</label>
                   <input id="qm-other" name="otherFee" type="number" step="1000" min="0" value="${initOther}"
-                    class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 tabular-nums" />
+                    class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-800 tabular-nums" />
                 </div>
               </div>
               <input name="otherFeeNote" value="${esc(initOtherNote)}" placeholder="Ghi chú phí khác (VD: Sách bài tập, đề thi thử...)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+                class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
             </div>
-            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
               <span class="font-bold text-slate-600">Tổng cộng thu đợt này:</span>
               <span id="qm-total-display" class="text-base font-bold text-emerald-700 tabular-nums"></span>
             </div>
@@ -6738,24 +6738,24 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Hình thức</label>
-              <select name="method" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <select name="method" class="w-full h-10 px-3 rounded-full border border-slate-200 text-xs font-semibold bg-white">
                 ${methods.map((m) => `<option value="${esc(m)}" ${(cur.method || 'Tiền mặt') === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
               </select>
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nộp</label>
-              <input name="paidDateIso" type="date" value="${esc(defaultDateIso)}" class="w-full max-w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              <input name="paidDateIso" type="date" value="${esc(defaultDateIso)}" class="w-full max-w-full min-w-0 h-10 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold" />
             </div>
           </div>
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-purple-700 cursor-pointer">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-50 text-xs font-bold text-purple-700 cursor-pointer">
             <input type="checkbox" id="qm-exempt" name="exempt" ${cur.exempt ? 'checked' : ''} /> Miễn học phí đợt này
           </label>
         </form>
       `,
       footerHtml: `
-        <button type="button" id="qm-receipt" class="mr-auto btn-soft">🖼 Ảnh biên lai</button>
-        <button type="button" id="qm-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="qm-save" class="btn-primary">Lưu & Xong</button>
+        <button type="button" id="qm-receipt" class="mr-auto btn-soft !rounded-full">🖼 Biên lai</button>
+        <button type="button" id="qm-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="qm-save" class="btn-primary !rounded-full">Lưu &amp; Xong</button>
       `,
       onMount: (root, close) => {
         const refreshTotal = () => {
@@ -10067,44 +10067,44 @@
       bodyHtml: `
         <div class="space-y-3">
           <div class="flex flex-wrap items-center gap-1.5" id="bc-period-pills">
-            ${periods.map((p) => `<button type="button" data-bc-pid="${esc(p.id)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">${esc(global.Store.getGroupPeriodName(groupCode, p))}</button>`).join('')}
+            ${periods.map((p) => `<button type="button" data-bc-pid="${esc(p.id)}" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 transition">${esc(global.Store.getGroupPeriodName(groupCode, p))}</button>`).join('')}
           </div>
 
-          <div id="bc-fee-info" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-950"></div>
+          <div id="bc-fee-info" style="--card-tint: #0d9488;" class="glass-tint-card p-3 text-xs text-slate-900"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
             <div class="sm:col-span-5">
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Tìm nhanh học sinh</label>
-              <input id="bc-search" placeholder="Gõ tên học sinh..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="bc-search" placeholder="Gõ tên học sinh..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
             </div>
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Hình thức nộp</label>
-              <select id="bc-method" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <select id="bc-method" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold">
                 ${methods.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
               </select>
             </div>
             <div class="sm:col-span-3 min-w-0">
               <label class="block text-[11px] font-bold text-slate-500 mb-1">Ngày nộp</label>
-              <input id="bc-date" type="date" value="${esc(isoToday(0))}" class="w-full max-w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              <input id="bc-date" type="date" value="${esc(isoToday(0))}" class="w-full max-w-full min-w-0 h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold" />
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span id="bc-count-lbl" class="font-bold text-slate-600"></span>
             <div class="flex items-center gap-2">
-              <button type="button" id="bc-sel-all" class="theme-accent-text font-bold hover:underline">Chọn tất cả chưa nộp</button>
+              <button type="button" id="bc-sel-all" class="theme-accent-text font-bold hover:underline">Chọn tất cả</button>
               <span class="text-slate-300">|</span>
               <button type="button" id="bc-clear" class="text-slate-500 font-semibold hover:underline">Bỏ chọn</button>
             </div>
           </div>
 
-          <div id="bc-list" class="max-h-[55dvh] overflow-y-auto space-y-1.5 pr-1"></div>
+          <div id="bc-list" class="max-h-[55dvh] overflow-y-auto pr-0.5"></div>
         </div>
       `,
       footerHtml: `
         <div id="bc-footer-sum" class="modal-footer-summary mr-auto text-xs font-bold text-emerald-700 tabular-nums"></div>
-        <button type="button" id="bc-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="bc-save" class="btn-primary">Xác nhận thu tiền</button>
+        <button type="button" id="bc-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="bc-save" class="btn-primary !rounded-full">Xác nhận thu tiền</button>
       `,
       onMount: (root, close) => {
         const getPeriod = () => periods.find((p) => p.id === selectedPeriodId) || periods[0];
@@ -10129,8 +10129,8 @@
           root.querySelectorAll('[data-bc-pid]').forEach((b) => {
             const on = b.dataset.bcPid === selectedPeriodId;
             b.className = on
-              ? 'px-3 py-1.5 rounded-lg text-xs font-bold theme-accent-btn'
-              : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+              ? 'px-3 py-1.5 rounded-full text-xs font-bold theme-accent-btn shadow-xs transition'
+              : 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
           });
 
           const parts = [`Học phí (${cfg.plannedSessions}b × ${global.Store.formatMoney(cfg.unitPrice)}): <b>${global.Store.formatMoney(cfg.tuitionPerStudent)}</b>`];
@@ -10139,7 +10139,7 @@
           const pName = cfg.name || p.name;
           root.querySelector('#bc-fee-info').innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>Mức chuẩn của <b>${esc(pName)}</b>: ${parts.join(' · ')} <span class="theme-accent-text">(HS vào sau tự trừ buổi)</span></div>
+              <div>Mức chuẩn <b>${esc(pName)}</b>: ${parts.join(' · ')} <span class="theme-accent-text">(HS vào sau tự trừ buổi)</span></div>
               <div class="text-sm font-bold text-emerald-700 tabular-nums">= ${global.Store.formatMoney(cfg.expectedPerStudent)} / HS</div>
             </div>
           `;
@@ -10147,27 +10147,35 @@
           root.querySelector('#bc-count-lbl').textContent = `Còn ${list.length} học sinh chưa nộp ${pName} (đang chọn ${selectedIds.size} em):`;
           const listEl = root.querySelector('#bc-list');
           if (list.length === 0) {
-            listEl.innerHTML = `<div class="p-6 text-center text-xs font-bold text-emerald-700 bg-emerald-50/50 rounded-xl border border-emerald-200">Tất cả học sinh thuộc ${esc(pName)} đã hoàn thành!</div>`;
+            listEl.innerHTML = `<div class="ios-inset-list p-6 text-center text-xs font-bold text-emerald-700">✓ Tất cả học sinh thuộc ${esc(pName)} đã hoàn thành!</div>`;
           } else {
-            listEl.innerHTML = list.map((s, idx) => {
+            const avPal = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
+            const getInit = (full) => {
+              const pts = String(full || '').trim().split(/\s+/).filter(Boolean);
+              if (pts.length === 0) return '?';
+              if (pts.length === 1) return pts[0].slice(0, 2).toUpperCase();
+              return (pts[pts.length - 2][0] + pts[pts.length - 1][0]).toUpperCase();
+            };
+            listEl.innerHTML = `<div class="ios-inset-list">` + list.map((s, idx) => {
               const checked = selectedIds.has(s.id);
               const sCfg = global.Store.getStudentPeriodConfig(s, p);
               return `
-                <label class="p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${checked ? 'border-emerald-400 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                <label class="ios-list-row !min-h-[54px] !py-2.5 ${checked ? '!bg-emerald-50/70' : ''}">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <input type="checkbox" data-bc-sid="${esc(s.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600" />
+                    <input type="checkbox" data-bc-sid="${esc(s.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 shrink-0" />
+                    <span class="gsp-avatar !w-8 !h-8 !text-[11px]" style="--av-c:${avPal[idx % avPal.length]}">${esc(getInit(s.fullName))}</span>
                     <div class="min-w-0">
-                      <div class="text-xs font-bold text-slate-900 truncate">${idx + 1}. ${esc(s.fullName)} ${s.schoolClass ? `<span class="text-slate-400 font-normal">(${esc(s.schoolClass)})</span>` : ''}</div>
-                      <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5">
-                        <span class="font-mono">${esc(s.studentCode || '')}</span>
-                        ${sCfg.missedBeforeStart > 0 ? `<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-bold">Vào ${esc(s.startDate)} · ${sCfg.plannedSessions}/${sCfg.groupPlannedSessions}b</span>` : ''}
+                      <div class="text-[15px] font-bold text-slate-900 truncate leading-snug">${esc(s.fullName)}</div>
+                      <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                        ${s.schoolClass ? `<span class="font-semibold text-teal-800/80">${esc(s.schoolClass)}</span>` : `<span class="font-mono text-slate-400">${esc(s.studentCode || '')}</span>`}
+                        ${sCfg.missedBeforeStart > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Vào ${esc(s.startDate)} · ${sCfg.plannedSessions}/${sCfg.groupPlannedSessions}b</span>` : ''}
                       </div>
                     </div>
                   </div>
-                  <span class="text-xs font-bold tabular-nums ${checked ? 'text-emerald-700' : 'text-slate-400'}">${global.Store.formatMoney(sCfg.expectedPerStudent)}</span>
+                  <span class="text-xs font-bold tabular-nums shrink-0 ${checked ? 'text-emerald-700' : 'text-slate-500'}">${global.Store.formatMoney(sCfg.expectedPerStudent)}</span>
                 </label>
               `;
-            }).join('');
+            }).join('') + `</div>`;
           }
 
           const totalSel = Array.from(selectedIds).reduce((acc, sid) => {
