@@ -1376,6 +1376,19 @@
             </div>
           `;
         })()}
+
+        ${isAdmin ? `
+          <button type="button" data-action="open-sms-reconcile" style="--card-tint: #4f46e5;" class="w-full glass-tint-card ios27-spring px-3.5 py-3 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="ios-list-ico ios27-squircle bg-indigo-600 text-white shrink-0"><i data-lucide="message-square-text" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <div class="font-bold text-[15px] text-slate-900 leading-snug truncate">Dán SMS gạch nợ</div>
+                <div class="text-xs text-slate-500 leading-snug truncate mt-0.5">Tự khớp biến động số dư &amp; cập nhật học phí</div>
+              </div>
+            </div>
+            <span class="ios-chevron shrink-0">›</span>
+          </button>
+        ` : ''}
       </div>
     `;
 
