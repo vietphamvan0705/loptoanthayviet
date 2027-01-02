@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v361';
+  const APP_VERSION = 'v362';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -1287,13 +1287,12 @@
       return false;
     };
     const animateMain = (cls) => {
-      if (['home', 'overview', 'groups', 'group', 'search', 'schedule', 'settings'].includes(uiState.mode)) return;
       requestAnimationFrame(() => {
-        const m = document.querySelector('main');
-        if (!m) return;
-        m.classList.remove('tab-swipe-left', 'tab-swipe-right');
-        void m.offsetWidth;
-        m.classList.add(cls);
+        const target = document.querySelector('.grp-scroll-body') || document.querySelector('.gsp-scroll-body') || document.querySelector('.wkp-scroll-body');
+        if (!target) return;
+        target.classList.remove('tab-swipe-left', 'tab-swipe-right');
+        void target.offsetWidth;
+        target.classList.add(cls);
       });
     };
     const getGroupSubs = () => {
@@ -1463,6 +1462,20 @@
     };
     document.addEventListener('touchend', resetPtr, { passive: true });
     document.addEventListener('touchcancel', () => { ptrActive = false; ptrReady = false; if (pill) pill.classList.remove('show'); }, { passive: true });
+  })();
+
+  // Hiệu ứng kính mờ nổi khối theo cuộn (iOS 27 Scroll-Aware Glass Elevation)
+  (function initScrollGlassState() {
+    let wasScrolled = false;
+    const syncScrollState = () => {
+      const scrolled = (window.scrollY || document.documentElement.scrollTop || 0) > 10;
+      if (scrolled !== wasScrolled) {
+        wasScrolled = scrolled;
+        document.documentElement.classList.toggle('is-scrolled', scrolled);
+      }
+    };
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    syncScrollState();
   })();
 
   applyTheme(uiState.theme);
