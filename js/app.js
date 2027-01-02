@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v380';
+  const APP_VERSION = 'v381';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -261,7 +261,7 @@
               </button>
               <button data-action="open-cloud-sync" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center relative active:scale-95 transition" title="${cloudLabel}">
                 <i data-lucide="cloud" class="w-4 h-4"></i>
-                <span class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1 ring-2 ring-white"></span>
+                <span data-cloud-dot class="w-2 h-2 rounded-full ${cloudDot} absolute top-1 right-1 ring-2 ring-white"></span>
               </button>
               <button data-action="cycle-theme" class="w-8 h-8 rounded-full bg-slate-100/90 text-slate-600 flex items-center justify-center active:scale-95 transition" title="Đổi giao diện">
                 <i data-lucide="${themeIcon}" class="w-4 h-4"></i>
@@ -1492,28 +1492,32 @@
   })();
 
   applyTheme(uiState.theme);
+  // Chỉ cập nhật chấm màu trên icon đám mây Cloud (không vẽ lại cả trang gây nháy)
+  const updateCloudBadgeOnly = () => {
+    try {
+      const cs = (global.CloudSync && global.CloudSync.state) || { status: 'off' };
+      const dotCls = cs.status === 'synced' ? 'bg-emerald-500'
+        : cs.status === 'syncing' || cs.status === 'connecting' ? 'bg-sky-500'
+        : cs.status === 'offline' ? 'bg-amber-500'
+        : cs.status === 'error' ? 'bg-rose-500' : 'bg-slate-400';
+      const lbl = cs.status === 'synced' ? `Cloud: Đã đồng bộ${cs.lastSyncAt ? ' · ' + cs.lastSyncAt : ''}`
+        : cs.status === 'syncing' || cs.status === 'connecting' ? 'Cloud: Đang đồng bộ...'
+        : cs.status === 'offline' ? 'Cloud: Ngoại tuyến'
+        : cs.status === 'error' ? 'Cloud: Lỗi kết nối' : 'Đồng bộ iPhone';
+      document.querySelectorAll('[data-action="open-cloud-sync"]').forEach((b) => { b.title = lbl; });
+      document.querySelectorAll('[data-cloud-dot]').forEach((d) => {
+        d.classList.remove('bg-emerald-500', 'bg-sky-500', 'bg-amber-500', 'bg-rose-500', 'bg-slate-400');
+        d.classList.add(dotCls);
+      });
+    } catch {}
+  };
+
   global.Store.init();
   global.Store.subscribe(render);
   if (global.CloudSync) {
-    global.CloudSync.subscribe(render);
+    global.CloudSync.subscribe(updateCloudBadgeOnly);
     global.CloudSync.init();
   }
   applyPushDeepLink(window.location.href);
   render();
-
-  // Tự cập nhật đồng hồ & đếm ngược ca dạy mỗi 30 giây khi đang đứng ở Trang chủ
-  let lastHomeClockMin = -1;
-  setInterval(() => {
-    try {
-      if (!global.Store.user || uiState.mode !== 'home' || document.hidden) return;
-      if (document.querySelector('.modal-backdrop')) return;
-      const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const curMin = new Date().getMinutes();
-      if (curMin !== lastHomeClockMin) {
-        lastHomeClockMin = curMin;
-        render();
-      }
-    } catch {}
-  }, 15000);
 })(window);
