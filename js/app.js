@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v376';
+  const APP_VERSION = 'v377';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -1416,7 +1416,68 @@
     document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
   })();
 
-  // (Đã bỏ Pull-to-Refresh để cuộn iOS mượt tự nhiên; người dùng làm mới thủ công qua nút Làm mới trên thanh đầu trang)
+  // Kéo xuống từ đầu trang để đồng bộ Cloud / làm mới — CHỈ bật ở tab Trang chủ (home)
+  (function initPullToRefresh() {
+    let ptrStartY = 0;
+    let ptrStartX = 0;
+    let ptrActive = false;
+    let ptrReady = false;
+    let pill = null;
+    const ensurePill = () => {
+      if (pill && document.body.contains(pill)) return pill;
+      pill = document.createElement('div');
+      pill.className = 'ios27-ptr-pill';
+      pill.innerHTML = '<span id="ptr-ico">↻</span><span id="ptr-txt">Kéo để đồng bộ</span>';
+      document.body.appendChild(pill);
+      return pill;
+    };
+    document.addEventListener('touchstart', (e) => {
+      if (uiState.mode !== 'home') return;
+      if (!global.Store.user || window.innerWidth >= 1024) return;
+      if (window.scrollY > 2 || document.querySelector('.modal-backdrop')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest('input, textarea, select, .gsp-az-rail, .table-scroll')) return;
+      ptrStartY = e.touches[0].clientY;
+      ptrStartX = e.touches[0].clientX;
+      ptrActive = true;
+      ptrReady = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!ptrActive || uiState.mode !== 'home' || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - ptrStartY;
+      const dx = Math.abs(e.touches[0].clientX - ptrStartX);
+      if (dy < 12 || dx > dy * 0.7 || window.scrollY > 2) {
+        if (dx > 20) ptrActive = false;
+        return;
+      }
+      const el = ensurePill();
+      const pull = Math.min(dy - 12, 90);
+      ptrReady = pull >= 58;
+      el.classList.add('show');
+      el.style.transform = `translate(-50%, ${Math.round(-20 + pull * 0.42)}px) scale(${ptrReady ? 1 : 0.94})`;
+      const txt = el.querySelector('#ptr-txt');
+      if (txt) txt.textContent = ptrReady ? 'Thả để đồng bộ Cloud' : 'Kéo để đồng bộ...';
+    }, { passive: true });
+    const resetPtr = () => {
+      if (!ptrActive) return;
+      const fire = ptrReady && uiState.mode === 'home';
+      ptrActive = false;
+      ptrReady = false;
+      if (pill) {
+        pill.classList.remove('show');
+        pill.style.transform = 'translate(-50%, -48px) scale(0.9)';
+      }
+      if (fire) {
+        if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.configured) {
+          global.CloudSync.syncNow({ silent: true });
+        } else {
+          render();
+        }
+      }
+    };
+    document.addEventListener('touchend', resetPtr, { passive: true });
+    document.addEventListener('touchcancel', () => { ptrActive = false; ptrReady = false; if (pill) pill.classList.remove('show'); }, { passive: true });
+  })();
 
   // 1 vòng lặp cuộn rAF duy nhất: chỉ cập nhật trực tiếp từng phần tử (không đụng <html> nên 0 reflow toàn trang)
   (function initScrollGlassState() {
