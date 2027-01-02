@@ -1995,7 +1995,8 @@
           const sum6m = series.reduce((a, m) => a + (Number(m.total) || 0), 0);
           const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
           const lastM = series[series.length - 1];
-          const initDetail = lastM ? `${lastM.fullLabel}: ${global.Store.formatMoney(lastM.total)} (TM: ${global.Store.formatMoney(lastM.cash)} · CK: ${global.Store.formatMoney(lastM.transfer)})` : '';
+          const fmtDetail = (m) => `${m.fullLabel}: ${global.Store.formatMoney(m.total)}\nTM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)}`;
+          const initDetail = lastM ? fmtDetail(lastM) : '';
           return `
             <div class="ios-inset-list p-3.5 space-y-3" data-rev6m-wrap="1">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2015,9 +2016,9 @@
                   const pctTot = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 0;
                   const cashPct = m.total > 0 ? Math.round((m.cash / m.total) * 100) : 0;
                   const trPct = 100 - cashPct;
-                  const tip = `${m.fullLabel}: ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})`;
+                  const tip = fmtDetail(m);
                   return `
-                    <button type="button" onclick="const w=this.closest('[data-rev6m-wrap]');const d=w&&w.querySelector('[data-rev6m-detail]');if(d)d.textContent=this.dataset.tip||'';w&&w.querySelectorAll('[data-rev6m-col]').forEach(c=>c.classList.remove('ring-2','ring-teal-500'));this.querySelector('[data-rev6m-col]')?.classList.add('ring-2','ring-teal-500');" data-tip="${esc(tip)}" class="flex flex-col items-center justify-end h-full gap-1 cursor-pointer group" title="${esc(tip)}">
+                    <button type="button" onclick="const w=this.closest('[data-rev6m-wrap]');const d=w&&w.querySelector('[data-rev6m-detail]');if(d)d.textContent=this.dataset.tip||'';w&&w.querySelectorAll('[data-rev6m-col]').forEach(c=>c.classList.remove('ring-2','ring-teal-500'));this.querySelector('[data-rev6m-col]')?.classList.add('ring-2','ring-teal-500');" data-tip="${esc(tip)}" class="flex flex-col items-center justify-end h-full gap-1 cursor-pointer group" title="${esc(tip.replace(/\n/g, ' · '))}">
                       <span class="text-[10.5px] font-bold tabular-nums ${val > 0 ? 'text-slate-700' : 'text-slate-400'}">${fmtShort(val)}</span>
                       <div data-rev6m-col="1" class="w-full max-w-[36px] h-16 flex flex-col justify-end rounded-xl overflow-hidden bg-slate-100 transition ${isCur ? 'ring-2 ring-teal-500' : ''}">
                         ${val > 0 ? `
@@ -2031,7 +2032,7 @@
                   `;
                 }).join('')}
               </div>
-              <div data-rev6m-detail="1" class="px-3 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/70 text-[11px] font-semibold text-slate-600 text-center tabular-nums truncate">${esc(initDetail)}</div>
+              <div data-rev6m-detail="1" class="px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/70 text-[11.5px] font-semibold text-slate-600 text-center tabular-nums leading-snug whitespace-pre-line">${esc(initDetail)}</div>
             </div>
           `;
         })()}
