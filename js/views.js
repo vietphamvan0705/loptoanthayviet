@@ -814,14 +814,25 @@
   // ===== TAB 2: LỊCH & ĐIỂM DANH CỦA NHÓM (CHUẨN iOS 27) =====
   function renderGroupSessionsTab(grp, sessions) {
     const list = sessions.slice().reverse();
+    const absSessionsCount = list.filter((b) => Object.values(b.attendance || {}).includes('absent')).length;
+    const unmarkedCount = list.filter((b) => Object.keys(b.attendance || {}).length === 0).length;
+    const filterJs = (mode) => `const w=this.closest('[data-gsess-wrap]');if(!w)return;w.querySelectorAll('[data-gsess-f]').forEach(btn=>{const on=btn.dataset.gsessF==='${mode}';btn.className=on?'h-8 px-3 rounded-full theme-accent-btn text-xs font-bold whitespace-nowrap shadow-xs transition':'h-8 px-3 rounded-full bg-white/90 border border-slate-200 text-slate-600 text-xs font-bold whitespace-nowrap transition';});let shown=0;w.querySelectorAll('[data-gsess-row]').forEach(r=>{const ok='${mode}'==='all'||('${mode}'==='absent'&&r.dataset.hasAbs==='1')||('${mode}'==='unmarked'&&r.dataset.unmarked==='1');r.style.display=ok?'':'none';if(ok)shown++;});const em=w.querySelector('[data-gsess-empty]');if(em)em.classList.toggle('hidden',shown>0);`;
     return `
-      <div class="space-y-3">
+      <div class="space-y-3" data-gsess-wrap="1">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button data-action="open-period-stats" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full bg-white/90 border border-teal-200/90 text-xs font-bold theme-accent-text hover:bg-teal-50 text-center w-full truncate shadow-xs transition">Thống kê đợt</button>
           <button data-action="reschedule-group-session" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full bg-white/90 border border-amber-200 text-xs font-bold text-amber-800 hover:bg-amber-50 text-center w-full truncate shadow-xs transition">Đổi giờ / Bù</button>
           <button data-action="cancel-next-group-session" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full bg-white/90 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-50 text-center w-full truncate shadow-xs transition">Báo nghỉ sớm</button>
           <button data-action="manage-slots" class="h-9 px-3 rounded-full bg-white/90 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 text-center w-full truncate shadow-xs transition">Khung giờ</button>
         </div>
+
+        ${list.length > 0 ? `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 tabular-nums">
+            <button type="button" data-gsess-f="all" onclick="${filterJs('all')}" class="h-8 px-3 rounded-full theme-accent-btn text-xs font-bold whitespace-nowrap shadow-xs transition">Tất cả (${list.length})</button>
+            <button type="button" data-gsess-f="absent" onclick="${filterJs('absent')}" class="h-8 px-3 rounded-full bg-white/90 border border-slate-200 text-slate-600 text-xs font-bold whitespace-nowrap transition">Có vắng (${absSessionsCount})</button>
+            <button type="button" data-gsess-f="unmarked" onclick="${filterJs('unmarked')}" class="h-8 px-3 rounded-full bg-white/90 border border-slate-200 text-slate-600 text-xs font-bold whitespace-nowrap transition">Chưa ĐD (${unmarkedCount})</button>
+          </div>
+        ` : ''}
 
         <div>
           <div class="ios27-section-label">
@@ -845,7 +856,7 @@
                   } catch { return false; }
                 })();
                 return `
-                  <button type="button" data-action="open-attendance" data-id="${esc(b.id)}" class="ios-list-row">
+                  <button type="button" data-action="open-attendance" data-id="${esc(b.id)}" data-gsess-row="1" data-has-abs="${abs > 0 ? '1' : '0'}" data-unmarked="${vals.length === 0 ? '1' : '0'}" class="ios-list-row">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                       <span class="ios27-group-badge !w-9 !h-9 !rounded-[11px] !text-[11.5px] tabular-nums" style="--grp-color:${badgeBg}">B${b.sessionNumber}</span>
                       <div class="min-w-0 flex-1">
@@ -867,6 +878,7 @@
                   </button>
                 `;
               }).join('')}
+              <div data-gsess-empty="1" class="hidden p-6 text-center text-sm text-slate-400">Không có buổi nào khớp bộ lọc.</div>
             </div>
           `}
         </div>
@@ -2084,7 +2096,7 @@
                   `;
                 }).join('')}
               </div>
-              <div data-rev6m-detail="1" class="px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/70 text-[11.5px] font-semibold text-slate-600 text-center tabular-nums leading-snug whitespace-pre-line">${esc(initDetail)}</div>
+              <div data-rev6m-detail="1" class="px-3 py-2 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-[11.5px] font-semibold text-slate-600 text-center tabular-nums leading-snug whitespace-pre-line">${esc(initDetail)}</div>
             </div>
           `;
         })()}
@@ -2167,7 +2179,7 @@
                   <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">Năm học ${esc(global.Store.data.termName)} · ${stats.activeStudents} HS</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
+              <span class="px-2.5 py-1 rounded-full ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
             </div>
             <div class="p-1.5 bg-white/90">
               <div class="grid ${canRevenue ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-full bg-teal-900/10">
@@ -2838,6 +2850,20 @@
     const sum = global.Store.getStudentTuitionSummary(st);
     const absences = global.Store.getStudentAbsences(st.id);
     const unmadeAbsences = absences.filter((a) => a.type !== 'makeup');
+    const attStat = (() => {
+      let present = 0, late = 0, excused = 0, absent = 0;
+      (global.Store.data.sessions || []).forEach((s) => {
+        const v = s.attendance && s.attendance[st.id];
+        if (!v) return;
+        if (v === 'present') present++;
+        else if (v === 'late') late++;
+        else if (v === 'excused') excused++;
+        else if (v === 'absent') absent++;
+      });
+      const total = present + late + excused + absent;
+      const rate = total > 0 ? Math.round(((present + late) / total) * 100) : null;
+      return { present, late, excused, absent, total, rate };
+    })();
     const periods = (global.Store.data.periods || []).filter((p) => {
       if (global.Store.isGroupPeriodEnabled(st.groupCode, p)) return true;
       const pay = global.Store.getStudentPayment(st, p.id);
@@ -2936,6 +2962,29 @@
               </span>
             </div>
           </div>
+
+          <!-- 2B. THẺ CHUYÊN CẦN NHANH (NẾU ĐÃ CÓ DỮ LIỆU ĐIỂM DANH) -->
+          ${attStat.total > 0 ? (() => {
+            const barColor = attStat.rate >= 85 ? '#059669' : attStat.rate >= 70 ? '#d97706' : '#e11d48';
+            const rateCls = attStat.rate >= 85 ? 'text-emerald-700 bg-emerald-100' : attStat.rate >= 70 ? 'text-amber-800 bg-amber-100' : 'text-rose-700 bg-rose-100';
+            return `
+              <div class="ios-inset-list p-3 space-y-2 tabular-nums">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold text-slate-600">Chuyên cần (${attStat.present + attStat.late}/${attStat.total} buổi)</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${rateCls}">${attStat.rate}%</span>
+                </div>
+                <div class="h-[4px] w-full rounded-full overflow-hidden" style="background:rgba(148,163,184,0.24);">
+                  <div class="h-full rounded-full" style="width:${attStat.rate}%;background:${barColor};"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                  <span>Có mặt: <b class="text-slate-800">${attStat.present}</b></span>
+                  ${attStat.late > 0 ? `<span>Muộn: <b class="text-amber-700">${attStat.late}</b></span>` : ''}
+                  ${attStat.excused > 0 ? `<span>Phép: <b class="text-sky-700">${attStat.excused}</b></span>` : ''}
+                  ${attStat.absent > 0 ? `<span>Vắng: <b class="text-rose-600">${attStat.absent}</b></span>` : ''}
+                </div>
+              </div>
+            `;
+          })() : ''}
 
           <!-- 3. THÔNG TIN CÁ NHÂN (iOS GROUPED LIST — KHÔNG LẶP) -->
           <div>
@@ -14540,6 +14589,11 @@
               <div class="text-xs text-slate-500 mt-0.5 truncate tabular-nums">
                 ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 ? ` (${pct}%)` : ''}
               </div>
+              ${row.periodPlanned > 0 ? `
+                <div class="mt-1.5 h-[3px] w-full max-w-[140px] rounded-full overflow-hidden" style="background:rgba(148,163,184,0.24);">
+                  <div class="h-full rounded-full" style="width:${pct}%;background:${row.group.color};"></div>
+                </div>
+              ` : ''}
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0 tabular-nums">
