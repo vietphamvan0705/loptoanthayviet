@@ -3946,8 +3946,61 @@ main > div {
 [data-theme="twilight"] .bg-teal-900\/8 {
   background-color: rgba(255, 255, 255, 0.09) !important;
 }
+/* Quét triệt để mọi biến thể nền pastel (/40, /70, /80, /85, /90...) trong OLED Dark */
+[data-theme="twilight"] [class*="bg-slate-50"],
+[data-theme="twilight"] [class*="bg-slate-100"] {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+}
+[data-theme="twilight"] [class*="bg-rose-50"],
+[data-theme="twilight"] [class*="bg-pink-50"] {
+  background-color: rgba(244, 63, 94, 0.18) !important;
+}
+[data-theme="twilight"] [class*="bg-rose-100"],
+[data-theme="twilight"] [class*="bg-pink-100"] {
+  background-color: rgba(244, 63, 94, 0.28) !important;
+}
+[data-theme="twilight"] [class*="bg-emerald-50"] {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+[data-theme="twilight"] [class*="bg-emerald-100"] {
+  background-color: rgba(16, 185, 129, 0.28) !important;
+}
+[data-theme="twilight"] [class*="bg-teal-50"] {
+  background-color: rgba(20, 184, 166, 0.18) !important;
+}
+[data-theme="twilight"] [class*="bg-teal-100"] {
+  background-color: rgba(20, 184, 166, 0.28) !important;
+}
+[data-theme="twilight"] [class*="bg-amber-50"] {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+[data-theme="twilight"] [class*="bg-amber-100"] {
+  background-color: rgba(245, 158, 11, 0.28) !important;
+}
+[data-theme="twilight"] [class*="bg-sky-50"],
+[data-theme="twilight"] [class*="bg-blue-50"],
+[data-theme="twilight"] [class*="bg-indigo-50"] {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+}
+[data-theme="twilight"] [class*="bg-purple-50"],
+[data-theme="twilight"] [class*="bg-violet-50"] {
+  background-color: rgba(167, 139, 250, 0.18) !important;
+}
+[data-theme="twilight"] [class*="text-indigo-800"],
+[data-theme="twilight"] [class*="text-indigo-9"] {
+  color: #bfdbfe !important;
+}
+[data-theme="twilight"] [class*="text-pink-800"],
+[data-theme="twilight"] [class*="text-pink-700"] {
+  color: #fbcfe8 !important;
+}
+[data-theme="twilight"] .theme-hero-head button.bg-white,
+[data-theme="twilight"] .theme-hero-head a.bg-white {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+}
 
-/* 5. Giữ chữ trắng sắc nét cho nút mở buổi trên banner mọi giao diện có nền đậm */
+/* 5. Giữ chữ tối sắc nét cho nút nền trắng trên banner */
 .theme-hero-head button.bg-white,
 .theme-hero-head a.bg-white {
   color: #0f172a !important;
