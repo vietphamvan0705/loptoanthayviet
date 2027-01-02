@@ -1246,6 +1246,30 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .text-rose-700\/80, [data-theme="twilight"] .text-rose-600 { color: #fecdd3 !important; }
 [data-theme="twilight"] .text-purple-800, [data-theme="twilight"] .text-violet-900,
 [data-theme="twilight"] .text-violet-800, [data-theme="twilight"] .text-violet-600 { color: #e9d5ff !important; }
+[data-theme="twilight"] .text-teal-950, [data-theme="twilight"] .text-teal-900,
+[data-theme="twilight"] .text-teal-800, [data-theme="twilight"] .text-teal-700,
+[data-theme="twilight"] .text-teal-800\/80, [data-theme="twilight"] .text-teal-900\/75 { color: #99f6e4 !important; }
+[data-theme="twilight"] .text-teal-950\/75 { color: #cbd5e1 !important; }
+[data-theme="twilight"] .text-sky-950, [data-theme="twilight"] .text-sky-900,
+[data-theme="twilight"] .text-sky-900\/75, [data-theme="twilight"] .text-sky-800,
+[data-theme="twilight"] .text-sky-700 { color: #bae6fd !important; }
+[data-theme="twilight"] .bg-teal-900\/10, [data-theme="twilight"] .bg-teal-900\/8 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="twilight"] .bg-white\/90, [data-theme="twilight"] .bg-white\/88,
+[data-theme="twilight"] .bg-white\/85, [data-theme="twilight"] .bg-white\/84,
+[data-theme="twilight"] .bg-white\/65 {
+  background-color: rgba(20, 31, 51, 0.88) !important;
+}
+[data-theme="twilight"] .gsp-fixed-head,
+[data-theme="twilight"] .wkp-fixed-banner {
+  background: rgba(11, 18, 32, 0.86) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-theme="twilight"] .login-card {
+  background: rgba(15, 23, 42, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
 
 /* Nút nền trắng, ô icon & badge kem trên tiêu đề tối giữ đúng tương phản cao */
 [data-theme="twilight"] .card-head-soft button.bg-white,
