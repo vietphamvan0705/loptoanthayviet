@@ -1228,7 +1228,20 @@
         <!-- DANH SÁCH CA DẠY TRONG NGÀY (TÁCH RIÊNG CA ĐÃ BÁO NGHỈ CÓ THỂ ẨN/HIỆN) -->
         ${(() => {
           if (selBundle.items.length === 0) {
-            return `<div class="card-pro p-6 text-center text-xs text-slate-500 bg-white">Ngày này không có ca dạy nào theo lịch cố định.</div>`;
+            return `
+              <div class="ios-inset-list p-5 text-center space-y-2.5">
+                <div class="w-11 h-11 mx-auto rounded-2xl bg-slate-100 text-slate-400 inline-flex items-center justify-center">
+                  <i data-lucide="calendar-off" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-slate-800">Không có ca dạy</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Ngày này trống lịch cố định.</div>
+                </div>
+                <button type="button" data-action="home-sub" data-sub="week" class="h-8 px-3.5 rounded-full ios27-spring border theme-accent-soft-btn text-xs font-bold inline-flex items-center gap-1 transition">
+                  <span>Xem Lịch tháng →</span>
+                </button>
+              </div>
+            `;
           }
           const activeDayItems = selBundle.items.filter((it) => !it.offRecord);
           const offDayItems = selBundle.items.filter((it) => !!it.offRecord);
@@ -3556,19 +3569,19 @@
       overlay.innerHTML = `
         <div class="modal-box modal-md" role="dialog" aria-modal="true">
           <div class="modal-header">
-            <h3>Xuất tin nhắn thông báo điểm danh — Nhóm ${esc(sess.groupCode)}</h3>
-            <button type="button" id="np-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+            <h3 class="min-w-0 truncate">Xuất tin nhắn điểm danh · Nhóm ${esc(sess.groupCode)}</h3>
+            <button type="button" id="np-x" class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-black/10 hover:bg-black/18 transition shrink-0" aria-label="Đóng">✕</button>
           </div>
           <div class="modal-body space-y-3">
-            <p class="text-xs text-slate-500">Bạn có thể sửa nhanh nội dung bên dưới rồi bấm <b>Copy tin nhắn</b>${zaloGrpUrl ? ' hoặc <b>Copy & Mở nhóm Zalo</b>' : ' (có thể gắn Link nhóm Zalo trong Cài đặt nhóm để mở 1 chạm)'}.</p>
-            <textarea id="np-text" rows="12" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed font-medium text-slate-800">${esc(msgText)}</textarea>
+            <p class="text-xs text-slate-500">Có thể sửa nhanh nội dung rồi bấm <b>Copy tin nhắn</b>${zaloGrpUrl ? ' hoặc <b>Copy & Mở Zalo</b>' : ''}.</p>
+            <textarea id="np-text" rows="12" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs leading-relaxed font-medium text-slate-800">${esc(msgText)}</textarea>
           </div>
           <div class="modal-footer">
-            ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 theme-accent-text hover:bg-indigo-100 text-xs font-bold">⚙ Sửa mẫu tin</button>` : ''}
-            <button type="button" id="np-close" class="btn-secondary">Đóng</button>
-            <button type="button" id="np-png" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Ảnh PNG</button>
-            <button type="button" id="np-copy" class="${zaloGrpUrl ? 'btn-soft' : 'btn-primary'}">Copy tin nhắn</button>
-            ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary">Copy & Mở Zalo</button>` : ''}
+            ${global.Store.isAdmin() ? `<button type="button" id="np-edit-tpl" class="h-9 px-3 rounded-full ios27-spring border border-indigo-200 bg-indigo-50 theme-accent-text hover:bg-indigo-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}
+            <button type="button" id="np-close" class="btn-secondary !rounded-full">Đóng</button>
+            <button type="button" id="np-png" class="h-9 px-3 rounded-full ios27-spring border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold whitespace-nowrap">Ảnh PNG</button>
+            <button type="button" id="np-copy" class="${zaloGrpUrl ? 'btn-soft' : 'btn-primary'} !rounded-full">Copy tin</button>
+            ${zaloGrpUrl ? `<button type="button" id="np-copy-zalo" class="btn-primary !rounded-full">Copy & Mở Zalo</button>` : ''}
           </div>
         </div>
       `;
@@ -13984,27 +13997,26 @@
         return `
           <div class="space-y-3 text-xs">
             ${tabsHtml}
-            <p class="text-slate-600">Dán tin nhắn biến động số dư hoặc <b>tải ảnh chụp bill / biến động số dư</b> (Agribank, MB, VCB...) để tự tách tiền, khớp HS và đúng đợt:</p>
-            <textarea id="aqr-sms-input" rows="5" placeholder="VD: +1,200,000 VND ND: HS0071 11.0 Khong Hong Ngan Dot 2&#10;Hoặc bấm nút Quét từ ảnh chụp bên dưới..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${esc(smsInputText)}</textarea>
+            <p class="text-slate-600">Dán tin nhắn biến động số dư hoặc <b>quét ảnh chụp bill</b> (Agribank, MB, VCB...) để tự tách tiền, khớp HS và đúng đợt:</p>
+            <textarea id="aqr-sms-input" rows="4" placeholder="VD: +1,200,000 VND ND: HS0071 11.0 Khong Hong Ngan Dot 2&#10;Hoặc bấm Dán SMS / Quét ảnh bên dưới..." class="w-full p-3 rounded-2xl border border-slate-200 bg-white text-xs leading-relaxed">${esc(smsInputText)}</textarea>
             <input type="file" id="aqr-ocr-file" accept="image/*" multiple class="hidden" />
             ${ocrBusyText ? `
-              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-2">
+              <div class="p-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold flex items-center gap-2">
                 <span class="inline-block w-3.5 h-3.5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></span>
                 <span>${esc(ocrBusyText)}</span>
               </div>
             ` : ''}
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" id="aqr-ocr-btn" ${ocrBusyText ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold inline-flex items-center gap-1.5 ${ocrBusyText ? 'opacity-50' : ''}">📷 Quét từ ảnh chụp</button>
-                <button type="button" id="aqr-parse-sms" class="btn-primary text-xs">Phân tích tự động</button>
-              </div>
-              ${smsParsed.length > 0 ? `<button type="button" id="aqr-apply-sms-all" ${readyCnt === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold ${readyCnt === 0 ? 'opacity-50' : ''}">✓ Xác nhận gạch nợ (${readyCnt} HS)</button>` : ''}
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" id="aqr-paste-sms" class="h-9 px-2.5 rounded-full ios27-spring border theme-accent-soft-btn bg-white text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition">📋 Dán SMS</button>
+              <button type="button" id="aqr-ocr-btn" ${ocrBusyText ? 'disabled' : ''} class="h-9 px-2.5 rounded-full ios27-spring border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap transition ${ocrBusyText ? 'opacity-50' : ''}">📷 Quét ảnh</button>
+              <button type="button" id="aqr-parse-sms" class="h-9 px-2.5 rounded-full ios27-spring theme-accent-btn text-white text-xs font-bold inline-flex items-center justify-center whitespace-nowrap shadow-xs transition">Phân tích</button>
             </div>
             ${smsParsed.length > 0 ? `
-              <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
-                Vui lòng liếc kiểm tra lại <b>Số tiền · Học sinh · Đợt</b> bên dưới trước khi bấm <b>Xác nhận gạch nợ</b>.
+              <button type="button" id="aqr-apply-sms-all" ${readyCnt === 0 ? 'disabled' : ''} class="w-full h-10 px-4 rounded-full ios27-spring bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition ${readyCnt === 0 ? 'opacity-50' : ''}">✓ Xác nhận gạch nợ (${readyCnt} HS)</button>
+              <div class="px-3 py-2 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-medium">
+                Kiểm tra lại <b>Số tiền · Học sinh · Đợt</b> bên dưới trước khi bấm <b>Xác nhận gạch nợ</b>.
               </div>
-              <div class="space-y-2 max-h-60 overflow-y-auto">
+              <div class="space-y-2.5 max-h-64 overflow-y-auto">
                 ${smsParsed.map((item, idx) => {
                   const st = item.student;
                   const pid = item.periodId;
@@ -14012,23 +14024,24 @@
                   const existingAmt = existingPay ? (Number(existingPay.amount) || 0) : 0;
                   const pb = (st && pid) ? (global.Store.getStudentPeriodBreakdown(st) || []).find((x) => x.id === pid) : null;
                   const isDupSettled = existingAmt > 0 && pb && pb.remainingInPeriod <= 0;
+                  const tint = isDupSettled ? '#e11d48' : (st ? '#059669' : '#d97706');
                   return `
-                  <div class="p-2.5 rounded-xl border ${isDupSettled ? 'border-rose-300 bg-rose-50/50' : (st ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40')} space-y-1.5">
+                  <div style="--card-tint: ${tint};" class="glass-tint-card p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                       <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
                         <input type="checkbox" data-sms-chk="${idx}" ${item.checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
-                        <span class="font-bold text-emerald-700 tabular-nums">+${global.Store.formatMoney(item.amount)}</span>
+                        <span class="font-bold text-sm text-emerald-700 tabular-nums">+${global.Store.formatMoney(item.amount)}</span>
                       </label>
                       <span class="text-[11px] text-slate-600 truncate flex-1">${esc(item.content)}</span>
-                      <button type="button" data-sms-del="${idx}" class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-slate-400 font-bold inline-flex items-center justify-center shrink-0" title="Bỏ dòng này">×</button>
+                      <button type="button" data-sms-del="${idx}" class="w-7 h-7 rounded-full bg-white/90 border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-slate-400 font-bold inline-flex items-center justify-center shrink-0 transition" title="Bỏ dòng này">×</button>
                     </div>
-                    ${isDupSettled ? `<div class="text-[11px] font-bold text-rose-700">⚠ Đợt này đã nộp đủ (${global.Store.formatMoney(existingAmt)}) — đã tự bỏ tick để tránh gạch trùng bill cũ!</div>` : (existingAmt > 0 ? `<div class="text-[11px] font-semibold text-amber-800">Đã nộp trước ${global.Store.formatMoney(existingAmt)} · Cộng thêm sẽ thành ${global.Store.formatMoney(existingAmt + item.amount)}</div>` : '')}
+                    ${isDupSettled ? `<div class="text-[11px] font-bold text-rose-700">⚠ Đợt này đã nộp đủ (${global.Store.formatMoney(existingAmt)}) — đã tự bỏ tick để tránh gạch trùng!</div>` : (existingAmt > 0 ? `<div class="text-[11px] font-semibold text-amber-800">Đã nộp trước ${global.Store.formatMoney(existingAmt)} · Cộng thêm sẽ thành ${global.Store.formatMoney(existingAmt + item.amount)}</div>` : '')}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      <select data-sms-st="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                      <select data-sms-st="${idx}" class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-800">
                         <option value="">-- Chọn học sinh --</option>
                         ${students.map((s) => `<option value="${esc(s.id)}" ${st && st.id === s.id ? 'selected' : ''}>[${esc(s.groupCode)}] ${esc(s.fullName)} (${esc(s.studentCode)})</option>`).join('')}
                       </select>
-                      <select data-sms-per="${idx}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                      <select data-sms-per="${idx}" class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-800">
                         ${periods.map((p) => `<option value="${esc(p.id)}" ${pid === p.id ? 'selected' : ''}>${esc(st ? global.Store.getGroupPeriodName(st.groupCode, p) : p.name)}</option>`).join('')}
                       </select>
                     </div>
@@ -14201,6 +14214,22 @@
               ocrBusyText = '';
               showToast('Lỗi đọc ảnh OCR: ' + ((err && err.message) || 'Kiểm tra kết nối mạng'), 'error');
               rerender();
+            }
+          });
+          root.querySelector('#aqr-paste-sms')?.addEventListener('click', async () => {
+            try {
+              const clip = await navigator.clipboard.readText();
+              if (!clip || !clip.trim()) {
+                showToast('Bộ nhớ tạm đang trống — hãy copy tin nhắn ngân hàng trước nhé.', 'warning');
+                return;
+              }
+              smsInputText = clip.trim();
+              smsParsed = enrichSmsItems(global.CloudSync.parseBankSmsLines(smsInputText));
+              showToast(smsParsed.length > 0 ? `Đã dán & nhận diện ${smsParsed.length} giao dịch!` : 'Đã dán nội dung — bấm sửa nhẹ rồi Phân tích nếu cần.', smsParsed.length > 0 ? 'success' : 'info');
+              rerender();
+            } catch {
+              root.querySelector('#aqr-sms-input')?.focus();
+              showToast('Hãy chạm giữ vào ô bên trên rồi chọn Dán nhé.', 'info');
             }
           });
           root.querySelector('#aqr-parse-sms')?.addEventListener('click', () => {
