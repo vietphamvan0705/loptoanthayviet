@@ -4050,6 +4050,9 @@ main > div {
   background-color: #e11d48 !important;
   color: #ffffff !important;
 }
+[data-theme="twilight"] .ios-tab-badge {
+  --tw-ring-color: rgba(15, 23, 42, 0.92) !important;
+}
 .ios27-group-badge {
   background-color: color-mix(in srgb, var(--grp-color, #0d9488) 72%, #0f172a) !important;
   background-image: linear-gradient(

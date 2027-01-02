@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v352';
+  const APP_VERSION = 'v353';
   const VALID_THEMES = ['auto', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'moc89') : t);
@@ -301,7 +301,7 @@
         <!-- THANH ĐIỀU HƯỚNG ĐÁY CHUẨN iOS (BOTTOM TAB BAR) -->
         <nav class="lg:hidden ios-tab-bar" aria-label="Điều hướng chính">
           <button type="button" data-action="open-home" class="ios-tab-btn ${(uiState.mode === 'home' || uiState.mode === 'schedule') ? 'active' : ''}">
-            <span class="ios-tab-icon-wrap relative"><i data-lucide="home" class="w-[18px] h-[18px]"></i>${todayPendingCount > 0 ? `<span class="absolute -top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-4 text-center ring-2 ring-white">${todayPendingCount}</span>` : ''}</span>
+            <span class="ios-tab-icon-wrap relative"><i data-lucide="home" class="w-[18px] h-[18px]"></i>${todayPendingCount > 0 ? `<span class="ios-tab-badge absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-bold leading-[15px] text-center ring-[1.5px] ring-white/90 shadow-xs">${todayPendingCount}</span>` : ''}</span>
             <span>Trang chủ</span>
           </button>
           <button type="button" data-action="open-overview" class="ios-tab-btn ${uiState.mode === 'overview' ? 'active' : ''}">
