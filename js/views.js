@@ -2566,38 +2566,38 @@
       size: 'md',
       bodyHtml: `
         <div class="space-y-4">
-          <form id="ts-add-form" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-            <div class="text-xs font-bold text-blue-900">Thêm khung giờ mới</div>
+          <form id="ts-add-form" style="--card-tint: #0d9488;" class="glass-tint-card p-3 space-y-2">
+            <div class="text-xs font-bold text-teal-950">Thêm khung giờ mới</div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1.5 flex-1 min-w-[120px]">
                 <span class="text-xs font-bold text-slate-600">Từ</span>
-                <input id="ts-new-start" type="time" value="09:30" required class="flex-1 px-2.5 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                <input id="ts-new-start" type="time" value="09:30" required class="flex-1 h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
               </div>
               <span class="text-slate-400 font-bold">→</span>
               <div class="flex items-center gap-1.5 flex-1 min-w-[120px]">
                 <span class="text-xs font-bold text-slate-600">Đến</span>
-                <input id="ts-new-end" type="time" value="11:30" required class="flex-1 px-2.5 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                <input id="ts-new-end" type="time" value="11:30" required class="flex-1 h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
               </div>
-              <button type="submit" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold shrink-0">+ Thêm</button>
+              <button type="submit" class="h-9 px-4 rounded-full theme-accent-btn text-xs font-bold shrink-0">+ Thêm</button>
             </div>
           </form>
 
-          <div id="ts-list" class="space-y-2">
+          <div id="ts-list" class="ios-inset-list divide-y divide-slate-100">
             ${slots.map((sl, idx) => {
               const r = parseSlotRange(sl);
               return `
-                <div class="ts-row p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center gap-2" data-old="${esc(sl)}">
-                  <span class="text-[11px] font-bold text-slate-400 w-5 text-center">${idx + 1}.</span>
+                <div class="ts-row px-3 py-2.5 flex flex-wrap items-center gap-2" data-old="${esc(sl)}">
+                  <span class="text-[11px] font-bold text-slate-400 w-5 text-center tabular-nums">${idx + 1}.</span>
                   <div class="flex items-center gap-1.5 flex-1 min-w-[115px]">
                     <span class="text-[11px] font-semibold text-slate-500">Từ</span>
-                    <input name="start" type="time" value="${esc(r.start)}" required class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 tabular-nums" />
+                    <input name="start" type="time" value="${esc(r.start)}" required class="flex-1 h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-bold text-slate-800 tabular-nums" />
                   </div>
                   <span class="text-slate-400 font-bold">→</span>
                   <div class="flex items-center gap-1.5 flex-1 min-w-[115px]">
                     <span class="text-[11px] font-semibold text-slate-500">Đến</span>
-                    <input name="end" type="time" value="${esc(r.end)}" required class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 tabular-nums" />
+                    <input name="end" type="time" value="${esc(r.end)}" required class="flex-1 h-8 px-2.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-bold text-slate-800 tabular-nums" />
                   </div>
-                  ${slots.length > 1 ? `<button type="button" data-ts-del="${esc(sl)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold shrink-0">Xóa</button>` : ''}
+                  ${slots.length > 1 ? `<button type="button" data-ts-del="${esc(sl)}" class="h-8 px-3 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold shrink-0">Xóa</button>` : ''}
                 </div>
               `;
             }).join('')}
@@ -2607,8 +2607,8 @@
       `,
       footerHtml: `
         <span id="ts-status" class="text-xs font-bold text-emerald-700 mr-auto"></span>
-        <button type="button" id="ts-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">${typeof onDone === 'function' ? '← Quay lại' : 'Đóng'}</button>
-        <button type="button" id="ts-save-all" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu tất cả</button>
+        <button type="button" id="ts-cancel" class="btn-secondary !rounded-full">${typeof onDone === 'function' ? '← Quay lại' : 'Đóng'}</button>
+        <button type="button" id="ts-save-all" class="btn-primary !rounded-full">Lưu tất cả</button>
       `,
       onMount: (root, close) => {
         root.querySelector('#ts-add-form')?.addEventListener('submit', (e) => {
@@ -7729,28 +7729,28 @@
       size: 'sm',
       bodyHtml: `
         <div class="space-y-3">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+          <div class="ios-inset-list p-3 text-xs space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-slate-800 whitespace-nowrap truncate">Chọn cách tính:</span>
-              <span id="qr-mode-badge" class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 whitespace-nowrap"></span>
+              <span id="qr-mode-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 whitespace-nowrap"></span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               ${unpaidPeriods.length > 0 ? `
-                <button type="button" data-qr-mode="periods" data-qr-amt="${unpaidPeriodsTotal}" class="qr-mode-btn p-2 rounded-xl border text-left transition">
+                <button type="button" data-qr-mode="periods" data-qr-amt="${unpaidPeriodsTotal}" class="qr-mode-btn p-2.5 rounded-2xl border text-left transition">
                   <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> <span id="qr-periods-lbl">Theo đợt (${initialPeriodSet.size})</span></div>
                   <div id="qr-periods-amt" class="text-sm font-bold tabular-nums mt-0.5">${global.Store.formatMoney(unpaidPeriodsTotal)}</div>
                 </button>
               ` : ''}
-              <button type="button" data-qr-mode="sessions" data-qr-amt="${sessionAmt}" class="qr-mode-btn p-2 rounded-xl border text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}">
+              <button type="button" data-qr-mode="sessions" data-qr-amt="${sessionAmt}" class="qr-mode-btn p-2.5 rounded-2xl border text-left transition ${unpaidPeriods.length === 0 ? 'col-span-2' : ''}">
                 <div class="text-[11px] font-bold flex items-center gap-1"><span class="qr-chk"></span> Theo buổi (${sum.attendedSessions}b)</div>
                 <div class="text-sm font-bold tabular-nums mt-0.5">${global.Store.formatMoney(sessionAmt)}</div>
               </button>
             </div>
             ${unpaidPeriods.length > 0 ? `
-              <div class="pt-1.5 border-t border-slate-200/80 space-y-1 text-[11px] text-slate-600">
-                ${unpaidPeriods.length > 1 ? `<div class="text-[10px] font-semibold text-slate-400">Tích chọn đợt cần tạo QR &amp; gửi tin:</div>` : ''}
+              <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-600">
+                ${unpaidPeriods.length > 1 ? `<div class="text-[10.5px] font-semibold text-slate-400">Tích chọn đợt cần tạo QR &amp; gửi tin:</div>` : ''}
                 ${unpaidPeriods.map((up) => `
-                  <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-white border border-slate-200/90 hover:border-emerald-300 cursor-pointer transition">
+                  <label class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-full bg-slate-50/80 border border-slate-200/80 hover:border-emerald-300 cursor-pointer transition">
                     <span class="flex items-center gap-2 min-w-0">
                       <input type="checkbox" data-qr-period="${esc(up.id)}" ${initialPeriodSet.has(up.id) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 shrink-0" />
                       <span class="truncate text-slate-700 font-semibold">${esc(up.name)} <span class="text-slate-400 font-normal">(${up.plannedSessions}b)</span></span>
@@ -7761,17 +7761,17 @@
               </div>
             ` : ''}
           </div>
-          <div class="grid grid-cols-2 gap-1.5" id="qr-brand-toggle">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-teal-900/10" id="qr-brand-toggle">
             ${BRAND_OPTIONS.map((opt) => {
               const on = getBrandName() === opt;
               const shortLbl = opt === 'TOÁN THẦY VIỆT' ? 'Toán Thầy Việt' : 'HKD Thao Viet';
-              return `<button type="button" data-qr-brand="${esc(opt)}" class="h-8 px-2 rounded-lg border text-[11px] font-bold transition truncate ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}">${on ? '✓ ' : ''}${shortLbl}</button>`;
+              return `<button type="button" data-qr-brand="${esc(opt)}" class="h-8 px-2.5 rounded-full text-[11px] font-bold transition truncate ${on ? 'theme-accent-btn shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">${on ? '✓ ' : ''}${shortLbl}</button>`;
             }).join('')}
           </div>
-          ${banks.length === 0 ? `<div class="p-2.5 rounded-xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Cài đặt → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
+          ${banks.length === 0 ? `<div class="p-3 rounded-2xl bg-amber-50 text-xs text-amber-900">Vào mục <b>Cài đặt → Tài khoản VietQR</b> để điền số tài khoản ngân hàng.</div>` : `
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tài khoản nhận</label>
-              <select id="qr-bank" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <select id="qr-bank" class="w-full h-10 px-3.5 rounded-full border border-slate-200 text-xs font-semibold bg-white">
                 ${banks.map((b, i) => `<option value="${i}">${esc(b.label)} (${esc(b.bankId)})</option>`).join('')}
               </select>
             </div>
@@ -7779,18 +7779,18 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1">
-                <label class="text-xs font-bold text-slate-600">Số tiền (VNĐ)</label>
+                <label class="text-xs font-bold text-slate-600">Số tiền</label>
                 <span id="qr-amt-fmt" class="text-[11px] font-bold text-emerald-700 tabular-nums whitespace-nowrap">${global.Store.formatMoney(defaultAmt)}</span>
               </div>
-              <input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700 tabular-nums" />
+              <input id="qr-amt" type="number" step="50000" value="${defaultAmt}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-white text-sm font-bold text-emerald-700 tabular-nums" />
             </div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st, selectedMode === 'periods' ? unpaidPeriods.filter((up) => initialPeriodSet.has(up.id)) : null))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Nội dung CK</label><input id="qr-info" value="${esc(buildQrTransferInfo(st, selectedMode === 'periods' ? unpaidPeriods.filter((up) => initialPeriodSet.has(up.id)) : null))}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
           </div>
-          ${banks.length > 0 ? `<div class="flex justify-center p-2 bg-slate-50 rounded-xl border border-slate-200"><img id="qr-img" src="" alt="Phiếu VietQR" class="max-h-80 w-auto rounded-lg object-contain shadow-xs" /></div>` : ''}
-          ${zHintButtons ? `<div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-50/80 border border-slate-200/80 rounded-lg px-2 py-1.5"><span class="text-[10px] font-semibold text-slate-500">Chạm copy SĐT Zalo:</span>${zHintButtons}</div>` : ''}
+          ${banks.length > 0 ? `<div class="flex justify-center p-2.5 ios-inset-list"><img id="qr-img" src="" alt="Phiếu VietQR" class="max-h-80 w-auto rounded-2xl object-contain shadow-xs" /></div>` : ''}
+          ${zHintButtons ? `<div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-50/80 border border-slate-200/80 rounded-2xl px-2.5 py-2"><span class="text-[10.5px] font-semibold text-slate-500">Chạm copy SĐT Zalo:</span>${zHintButtons}</div>` : ''}
         </div>
       `,
-      footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">⚙ Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-xl border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi phiếu QR' : 'Copy phiếu QR'}</button>` : ''}<button type="button" id="qr-zalo" class="px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold whitespace-nowrap">Copy tin &amp; Mở Zalo</button>`,
+      footerHtml: `${global.Store.isAdmin() ? `<button type="button" id="qr-edit-tpl" class="mr-auto px-3 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold whitespace-nowrap">Mẫu tin</button>` : ''}<button type="button" id="qr-close" class="btn-secondary !rounded-full whitespace-nowrap">Đóng</button>${banks.length > 0 ? `<button type="button" id="qr-share-img" class="px-3 py-2 rounded-full border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${isMobileDevice() ? 'Gửi phiếu QR' : 'Copy QR'}</button>` : ''}<button type="button" id="qr-zalo" class="btn-primary !rounded-full whitespace-nowrap">Mở Zalo</button>`,
       onMount: (root, close) => {
         let copiedZaloPhone = '';
         let selectedQrBrand = getBrandName();
