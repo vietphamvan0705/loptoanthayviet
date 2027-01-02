@@ -616,34 +616,48 @@
           </table>
         </div>
 
-        <!-- Điện thoại: Chế độ gọn = 1 hàng kiểu Danh bạ iOS 27 (bấm ra popup HS); Chế độ đầy đủ = thẻ từng đợt -->
+        <!-- Điện thoại: Chế độ gọn = 1 hàng kiểu Danh bạ iOS 27 đồng bộ với Tất cả HS (bấm ra popup HS); Chế độ đầy đủ = thẻ từng đợt -->
         <div class="md:hidden p-2 list-zone">
           ${filtered.length === 0 ? `<div class="p-8 text-center text-sm text-slate-500 bg-white rounded-2xl">Không có học sinh nào.</div>` : (uiState.compactStudents ? `
             <div class="ios-inset-list">
-              ${filtered.map((s, idx) => {
-                const absences = global.Store.getStudentAbsences(s.id);
-                const sum = global.Store.getStudentTuitionSummary(s);
-                const remAmt = Math.max(0, Number(sum.remainingByPeriods) || 0);
-                const shortRem = remAmt >= 1000000
-                  ? `${(remAmt / 1000000).toFixed(remAmt % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '').replace('.', ',')}tr`
-                  : `${Math.round(remAmt / 1000)}k`;
-                return `
-                  <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="w-5 text-[11px] font-mono font-semibold text-slate-400 shrink-0 tabular-nums">${idx + 1}.</span>
-                      <span class="font-bold text-[16px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</span>
-                      ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0">${esc(s.schoolClass)}</span>` : ''}
-                      ${absences.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold shrink-0">V${absences.length}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0 tabular-nums">
-                      ${remAmt > 0
-                        ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                        : ''}
-                      <span class="ios-chevron">›</span>
-                    </div>
-                  </button>
-                `;
-              }).join('')}
+              ${(() => {
+                const avPalette = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
+                const getInit = (full) => {
+                  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+                  if (parts.length === 0) return '?';
+                  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                  return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+                };
+                return filtered.map((s, idx) => {
+                  const absences = global.Store.getStudentAbsences(s.id);
+                  const sum = global.Store.getStudentTuitionSummary(s);
+                  const remAmt = Math.max(0, Number(sum.remainingByPeriods) || 0);
+                  const shortRem = remAmt >= 1000000
+                    ? `${(remAmt / 1000000).toFixed(remAmt % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '').replace('.', ',')}tr`
+                    : `${Math.round(remAmt / 1000)}k`;
+                  const avColor = avPalette[idx % avPalette.length];
+                  const subParts = [`<span class="font-semibold text-slate-400 tabular-nums">#${idx + 1}</span>`];
+                  if (s.schoolClass) subParts.push(`<span class="font-semibold text-teal-800/80">${esc(s.schoolClass)}</span>`);
+                  if (absences.length > 0) subParts.push(`<span class="font-semibold text-rose-600">Vắng ${absences.length}b</span>`);
+                  return `
+                    <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="gsp-avatar" style="--av-c:${avColor}">${esc(getInit(s.fullName))}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</div>
+                          <div class="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-slate-500 truncate">${subParts.join(' · ')}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0 tabular-nums">
+                        ${remAmt > 0
+                          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                          : ''}
+                        <span class="ios-chevron">›</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('');
+              })()}
             </div>
           ` : `
             <div class="space-y-2">
