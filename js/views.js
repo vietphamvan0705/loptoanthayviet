@@ -5868,7 +5868,7 @@
           <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
             <button type="button" id="wkp-pdf" class="h-9 px-3 rounded-full ios27-spring bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition">PDF / In A4</button>
             <button type="button" id="wkp-open-modal" class="h-9 px-3 rounded-full ios27-spring bg-emerald-50 text-emerald-800 border border-emerald-200/90 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition">Ảnh PNG</button>
-            ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-3 rounded-full ios27-spring bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full whitespace-nowrap transition">✎ Sửa TKB</button>` : ''}
+            ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-3 rounded-full ios27-spring bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full whitespace-nowrap transition">✎ Sửa TKB</button>` : ''}
           </div>
         </div>
 
