@@ -463,15 +463,15 @@
         <button type="button" id="grp-search-clear" title="Xóa từ khóa" class="${uiState.groupSearch ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0 transition">✕</button>
       </div>
 
-      <!-- 2. KHỐI LỌC, SẮP XẾP & CÔNG CỤ NHÓM TÁCH RIÊNG -->
-      <div class="ios-inset-list p-3 space-y-2.5">
+      <!-- 2. CỤM LỌC & TÁC VỤ DẠNG VIÊN THUỐC KÍNH NỔI TỰ DO CHUẨN iOS 27 (KHÔNG HỘP BỌC) -->
+      <div class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
           <div>
             ${(() => {
               const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
               const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
               return `
-            <select id="grp-filter-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500">
+            <select id="grp-filter-select" class="ios27-glass-chip w-full px-3.5 text-xs sm:text-[13px] font-bold outline-none">
               <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả (${activeAll.length})</option>
               <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
               <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ Tính tiền riêng (${customFeeCount})</option>
@@ -485,7 +485,7 @@
             })()}
           </div>
           <div>
-            <select id="grp-sort-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500" title="Sắp xếp danh sách học sinh">
+            <select id="grp-sort-select" class="ios27-glass-chip w-full px-3.5 text-xs sm:text-[13px] font-bold outline-none" title="Sắp xếp danh sách học sinh">
               <optgroup label="Theo tên & Mã HS">
                 <option value="name" ${sortVal === 'name' ? 'selected' : ''}>Sắp: Tên (A → Z)</option>
                 <option value="name_desc" ${sortVal === 'name_desc' ? 'selected' : ''}>Tên (Z → A)</option>
@@ -512,21 +512,25 @@
           </div>
         </div>
 
-        <!-- Hàng nút chức năng viên thuốc gọn đều -->
-        <div class="pt-2 border-t border-slate-100 grid grid-cols-2 md:grid-cols-3 gap-2 w-full">
-          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
-            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
+        <!-- Dải nút tác vụ nhanh 1 hàng trượt ngang mượt chuẩn Apple iOS 27 -->
+        ${(() => {
+          const remindCnt = activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length;
+          return `
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-0.5 px-0.5">
+          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="ios27-glass-chip is-emerald px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i> <span>Thu nhanh đợt</span>
           </button>
-          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-slate-200/90 bg-white hover:bg-amber-50 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition">
-            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc HP (${activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length})</span>
+          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="ios27-glass-chip ${remindCnt > 0 ? 'is-amber' : ''} px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 tabular-nums">
+            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0"></i> <span>Nhắc HP (${remindCnt})</span>
           </button>
-          <button type="button" data-action="toggle-compact-students" class="md:hidden h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition ${uiState.compactStudents ? 'border-teal-300 bg-teal-50 text-teal-800' : 'border-slate-200/90 bg-white text-slate-700'}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
-            <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
+          <button type="button" data-action="toggle-compact-students" class="md:hidden ios27-glass-chip ${uiState.compactStudents ? 'is-active' : ''} px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
+            <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0"></i> <span>${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
           </button>
-          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
-            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">Công cụ khác</span>
+          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="ios27-glass-chip px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
+            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0"></i> <span>Khác</span>
           </button>
-        </div>
+        </div>`;
+        })()}
       </div>
 
       <!-- BẢNG HỌC SINH SANG TRỌNG, THOÁNG MẮT -->
