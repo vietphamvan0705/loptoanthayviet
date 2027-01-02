@@ -13214,7 +13214,7 @@
               const H = 156 + mainBoxH + 16 + (noteH ? noteH + 12 : 0) + (linkH ? linkH + 12 : 0) + 64;
               const ctx = initHiDpiCanvas(canvas, W, H);
               drawPosterHeader(ctx, W, th, {
-                badge: mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'THÔNG BÁO NHẮC LỊCH HỌC',
+                badge: mode === 'weekly' ? 'LỊCH HỌC CỐ ĐỊNH HÀNG TUẦN' : 'NHẮC LỊCH HỌC',
                 title: grp.name.toUpperCase(),
                 subtitle: `${getBrandName()}  ·  Năm học ${global.Store.data.termName}`,
                 height: 136
