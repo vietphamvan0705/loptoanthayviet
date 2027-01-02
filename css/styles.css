@@ -1630,9 +1630,21 @@ main > div {
   display: none !important;
 }
 [data-theme="twilight"] .ios27-alert-box {
-  background: rgba(15, 23, 42, 0.88) !important;
+  background: rgba(15, 23, 42, 0.9) !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
   color: #f8fafc;
+}
+[data-theme="twilight"] .ios27-alert-box h3 {
+  color: #ffffff !important;
+}
+[data-theme="twilight"] .ios27-alert-box p,
+[data-theme="twilight"] .ios27-alert-box label {
+  color: #cbd5e1 !important;
+}
+[data-theme="twilight"] .ios27-ptr-pill {
+  background: rgba(20, 32, 52, 0.88);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #99f6e4;
 }
 .ios27-ptr-pill {
   position: fixed;

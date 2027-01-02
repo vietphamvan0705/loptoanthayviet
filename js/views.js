@@ -5590,7 +5590,7 @@
               <button type="button" id="wkp-next" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">Tuần sau →</button>
             </div>
             <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
-              <button type="button" id="wkp-pdf" class="h-9 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
+              <button type="button" id="wkp-pdf" class="h-9 px-3 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
               <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
               ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full truncate">✎ Sửa TKB</button>` : ''}
             </div>
@@ -9974,7 +9974,7 @@
       footerHtml: `
         <button type="button" id="ps-close" class="btn-secondary">Đóng</button>
         <button type="button" id="ps-excel-parent" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">Excel PHHS</button>
-        <button type="button" id="ps-pdf" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
+        <button type="button" id="ps-pdf" class="px-3.5 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">PDF / In A4</button>
         <button type="button" id="ps-download-img" class="hidden px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">${isMobileDevice() ? 'Lưu / Chia sẻ' : 'Tải ảnh (.png)'}</button>
         <button type="button" id="ps-copy-img" class="hidden btn-soft">Copy ảnh PNG</button>
         <button type="button" id="ps-copy-text" class="btn-soft">Copy tin nhắn</button>
@@ -13387,7 +13387,7 @@
         </div>
         <div class="modal-footer flex-wrap">
           <button type="button" id="png-ex-close" class="btn-secondary">Đóng</button>
-          <button type="button" id="png-ex-dl" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">${isMob ? 'Lưu / Chia sẻ' : 'Tải ảnh (.png)'}</button>
+          <button type="button" id="png-ex-dl" class="px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">${isMob ? 'Lưu / Chia sẻ' : 'Tải ảnh (.png)'}</button>
           <button type="button" id="png-ex-copy" class="btn-soft">Copy ảnh</button>
           <button type="button" id="png-ex-zalo" class="btn-primary">${isMob ? 'Gửi Zalo / Chia sẻ' : (zaloGroupUrl ? 'Copy & Mở nhóm Zalo' : 'Gửi Zalo')}</button>
         </div>

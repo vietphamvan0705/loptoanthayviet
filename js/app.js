@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v343';
+  const APP_VERSION = 'v344';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -660,6 +660,10 @@
       window.scrollTo(0, 0);
       render();
     } else if (act === 'open-home') {
+      if (uiState.mode === 'home' && window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       uiState.mode = 'home';
       uiState.homeWeekOffset = 0;
       uiState.homeDayOffset = 0;
@@ -716,6 +720,10 @@
     } else if (act === 'open-new-session-date') {
       global.Views.openNewSessionModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
     } else if (act === 'open-overview') {
+      if (uiState.mode === 'overview' && window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       uiState.mode = 'overview';
       window.scrollTo(0, 0);
       render();
@@ -728,6 +736,10 @@
       } catch {}
       render();
     } else if (act === 'open-groups-picker') {
+      if (uiState.mode === 'groups' && window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       uiState.mode = 'groups';
       window.scrollTo(0, 0);
       render();
@@ -735,6 +747,10 @@
       uiState.groupsGradeFilter = btn.dataset.grade || 'all';
       render();
     } else if (act === 'open-settings') {
+      if (uiState.mode === 'settings' && window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       uiState.mode = 'settings';
       window.scrollTo(0, 0);
       render();
@@ -899,6 +915,10 @@
     } else if (act === 'open-batch-collect') {
       global.Views.openBatchCollectModal(btn.dataset.group);
     } else if (act === 'open-global-search') {
+      if (uiState.mode === 'search' && window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       uiState.mode = 'search';
       render();
       window.scrollTo(0, 0);
