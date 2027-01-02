@@ -2752,25 +2752,55 @@
       const hasTuitionDebt = sum.remaining > 0 || sum.remainingByPeriods > 0;
       const studyCount = absences.length + scores.length;
 
+      const avPal = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
+      const nameParts = String(st.fullName || '').trim().split(/\s+/).filter(Boolean);
+      const stInit = nameParts.length === 0 ? '?' : nameParts.length === 1 ? nameParts[0].slice(0, 2).toUpperCase() : (nameParts[nameParts.length - 2][0] + nameParts[nameParts.length - 1][0]).toUpperCase();
+      const stAvBg = avPal[(String(st.fullName || '').length + (st.studentCode || '').length) % avPal.length];
+      const primaryPhone = String(st.fatherPhone || st.motherPhone || st.studentPhone || st.guardianPhone || '').replace(/[^\d+]/g, '');
+
       const overviewHtml = `
         <div class="space-y-3">
-          <!-- 1. DÒNG NHẬN DIỆN GỌN -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/90 border border-slate-200/90 text-xs">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="font-mono font-bold text-slate-700">${esc(st.studentCode)}</span>
-              <span class="text-slate-300">·</span>
-              <span class="font-bold theme-accent-text">Nhóm ${esc(st.groupCode)}</span>
+          <!-- 1. APPLE CONTACT HEADER iOS 27 + NÚT TÁC VỤ 1 CHẠM -->
+          <div class="ios-inset-list p-3.5 space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-full text-white text-sm font-bold inline-flex items-center justify-center shrink-0 shadow-xs" style="background:${stAvBg}">${esc(stInit)}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-xs font-bold text-slate-700">${esc(st.studentCode)}</span>
+                  <span class="text-slate-300">·</span>
+                  <span class="text-xs font-bold theme-accent-text">Nhóm ${esc(st.groupCode)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  ${st.status === 'active'
+                    ? '<span class="badge bg-emerald-100 text-emerald-800">Đang học</span>'
+                    : '<span class="badge bg-rose-100 text-rose-700">Đã nghỉ</span>'}
+                  ${renderPriorityBadge(st.priorityTag)}
+                </div>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${st.status === 'active'
-                ? '<span class="badge bg-emerald-100 text-emerald-800">Đang học</span>'
-                : '<span class="badge bg-rose-100 text-rose-700">Đã nghỉ</span>'}
-              ${renderPriorityBadge(st.priorityTag)}
+            <div class="grid ${zaloContacts.length > 0 && primaryPhone ? 'grid-cols-3' : (zaloContacts.length > 0 || primaryPhone ? 'grid-cols-2' : 'grid-cols-2')} gap-2">
+              <button type="button" id="sd-quick-pay" class="h-9 px-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0"></i><span>Thu tiền</span>
+              </button>
+              ${zaloContacts.length > 0 ? `
+                <button type="button" id="sd-quick-zalo" class="h-9 px-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i><span>Nhắn Zalo</span>
+                </button>
+              ` : `
+                <button type="button" id="sd-quick-report" class="h-9 px-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 theme-accent-text border border-indigo-200/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i><span>Phiếu báo</span>
+                </button>
+              `}
+              ${primaryPhone ? `
+                <a href="tel:${esc(primaryPhone)}" class="h-9 px-2.5 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-800 border border-slate-200/80 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 shrink-0"></i><span>Gọi điện</span>
+                </a>
+              ` : ''}
             </div>
           </div>
 
-          <!-- 2. THẺ HỌC PHÍ 2 CỘT SỐ LIỆU CĂN THẲNG -->
-          <div class="rounded-2xl border ${hasTuitionDebt ? 'border-rose-200/90 bg-rose-50/40' : 'border-emerald-200/90 bg-emerald-50/40'} p-3 space-y-2.5 tabular-nums">
+          <!-- 2. THẺ HỌC PHÍ KÍNH MỜ 2 CỘT SỐ LIỆU CĂN THẲNG -->
+          <div style="--card-tint: ${hasTuitionDebt ? '#dc2626' : '#059669'};" class="glass-tint-card p-3 space-y-2.5 tabular-nums">
             <div class="flex items-center justify-between gap-2 text-xs">
               <span class="font-semibold text-slate-600">Học phí · ${esc(feeModeLabel)}</span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${sum.remaining > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
@@ -2778,11 +2808,11 @@
               </span>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div class="rounded-xl bg-white/90 border border-slate-200/80 px-3 py-2">
+              <div class="rounded-xl bg-white/85 border border-slate-200/80 px-3 py-2">
                 <div class="text-[11px] text-slate-500">Phải đóng (${sum.attendedSessions}b)</div>
                 <div class="text-sm font-bold text-slate-900 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.expectedTotal)}</div>
               </div>
-              <div class="rounded-xl bg-white/90 border border-slate-200/80 px-3 py-2">
+              <div class="rounded-xl bg-white/85 border border-slate-200/80 px-3 py-2">
                 <div class="text-[11px] text-slate-500">HP đã nộp</div>
                 <div class="text-sm font-bold text-emerald-700 mt-0.5 whitespace-nowrap">${global.Store.formatMoney(sum.tuitionPaid)}</div>
                 ${sum.extraPaid > 0 ? `<div class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">+ ${global.Store.formatMoney(sum.extraPaid)} photo/khác</div>` : ''}
@@ -2983,6 +3013,11 @@
           root.querySelector('#sd-zalo-pick')?.addEventListener('click', () => {
             openZaloRecipientPicker(st, `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}),\n\nTrân trọng cảm ơn Quý phụ huynh!`, `Gửi Zalo — ${st.fullName}`);
           });
+          root.querySelector('#sd-quick-zalo')?.addEventListener('click', () => {
+            openZaloRecipientPicker(st, `Kính chào Quý phụ huynh em ${st.fullName} (Nhóm ${st.groupCode}),\n\nTrân trọng cảm ơn Quý phụ huynh!`, `Gửi Zalo — ${st.fullName}`);
+          });
+          root.querySelector('#sd-quick-pay')?.addEventListener('click', () => openQuickMoneyModal(st.id));
+          root.querySelector('#sd-quick-report')?.addEventListener('click', () => openReportCardModal(st.id));
           root.querySelector('#sd-fee')?.addEventListener('click', () => openStudentFeeConfigModal(st.id));
         };
         bindTabEvents();
@@ -3665,6 +3700,8 @@
       }));
     }
 
+    let statFilter = 'all';
+
     function renderAbsentPanel(root) {
       const stickyBar = root.querySelector('#att-sticky-bar');
       if (stickyBar) {
@@ -3680,12 +3717,13 @@
             if (fl.noHw) cntNoHw++;
           }
         });
+        const pillRing = (k, ringCls) => (statFilter === k ? ` ring-2 ring-offset-1 ${ringCls} shadow-xs` : '');
         stickyBar.innerHTML = `
-          <span class="h-7 px-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mặt: ${cntPresent}/${students.length}</span>
-          <span class="h-7 px-1.5 rounded-full ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Vắng: ${cntAbsent}</span>
-          <span class="h-7 px-1.5 rounded-full ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Phép: ${cntExcused}</span>
-          <span class="h-7 px-1.5 rounded-full ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Muộn: ${cntLate}</span>
-          ${cntNoHw > 0 ? `<span class="col-span-4 h-6 px-2.5 rounded-full bg-purple-100 text-purple-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thiếu BTVN: ${cntNoHw}</span>` : ''}
+          <button type="button" data-att-stat="present" class="h-7 px-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition${pillRing('present', 'ring-emerald-500')}">Mặt: ${cntPresent}/${students.length}</button>
+          <button type="button" data-att-stat="absent" class="h-7 px-1.5 rounded-full ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap transition${pillRing('absent', 'ring-rose-500')}">Vắng: ${cntAbsent}</button>
+          <button type="button" data-att-stat="excused" class="h-7 px-1.5 rounded-full ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap transition${pillRing('excused', 'ring-amber-500')}">Phép: ${cntExcused}</button>
+          <button type="button" data-att-stat="late" class="h-7 px-1.5 rounded-full ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap transition${pillRing('late', 'ring-amber-500')}">Muộn: ${cntLate}</button>
+          ${cntNoHw > 0 ? `<button type="button" data-att-stat="noHw" class="col-span-4 h-6 px-2.5 rounded-full bg-purple-100 text-purple-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition${pillRing('noHw', 'ring-purple-500')}">Thiếu BTVN: ${cntNoHw}</button>` : ''}
         `;
       }
       const box = root.querySelector('#absent-zalo-panel');
@@ -3716,8 +3754,8 @@
           <div class="text-xs font-bold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS):</div>
           <div class="grid ${global.Store.isAdmin() ? 'grid-cols-3' : 'grid-cols-2'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto">
             ${!isMobileDevice() ? `<button type="button" id="btn-pc-send-abs-all" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold text-center w-full">⚡ Gửi tất cả qua Zalo PC</button>` : ''}
-            ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2 py-1.5 rounded-lg bg-white border border-indigo-200 theme-accent-text hover:bg-indigo-50 text-[11px] font-bold text-center w-full truncate">⚙ Sửa mẫu tin</button>` : ''}
-            <button type="button" id="btn-export-abs-msg" class="px-2 py-1.5 rounded-lg theme-accent-btn text-[11px] font-bold text-center w-full whitespace-nowrap">Xuất tin lớp</button>
+            ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-full bg-white border border-indigo-200 theme-accent-text hover:bg-indigo-50 text-[11px] font-bold text-center w-full whitespace-nowrap">⚙ Mẫu tin</button>` : ''}
+            <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-full theme-accent-btn text-[11px] font-bold text-center w-full whitespace-nowrap">Xuất tin lớp</button>
             <button type="button" id="btn-copy-abs-list" class="px-2 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold text-center w-full truncate">Copy nhanh</button>
           </div>
         </div>
@@ -3851,7 +3889,8 @@
                 <div class="font-bold text-slate-900 leading-snug">Thông tin Buổi ${sess.sessionNumber} &amp; Bài dạy</div>
                 <div id="att-info-summary" class="text-[11px] text-slate-500 truncate mt-0.5">${esc(slotText)} · ${esc(currentDateStr)}${lessonTopic ? ` · ${esc(lessonTopic)}` : ''}</div>
               </div>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold theme-accent-text shrink-0">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold theme-accent-text shrink-0">
+                <span id="att-info-badge" class="${(lessonTopic || nextLessonNote) ? '' : 'hidden '}px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold whitespace-nowrap">Đã ghi bài</span>
                 <span>Chi tiết</span>
                 <span class="ios-chevron">›</span>
               </span>
@@ -3997,14 +4036,38 @@
           root.querySelectorAll('.att-row').forEach((r) => {
             const sid = r.dataset.sid;
             const matchName = !t || r.dataset.name.includes(t);
-            const hasIssue = att[sid] === 'absent' || att[sid] === 'excused' || !!(flags[sid] && (flags[sid].late || flags[sid].noHw));
-            r.style.display = (matchName && (!onlyIssues || hasIssue)) ? '' : 'none';
+            const fl = flags[sid] || {};
+            const hasIssue = att[sid] === 'absent' || att[sid] === 'excused' || !!(fl.late || fl.noHw);
+            let matchStat = true;
+            if (statFilter === 'present') matchStat = att[sid] !== 'absent' && att[sid] !== 'excused';
+            else if (statFilter === 'absent') matchStat = att[sid] === 'absent';
+            else if (statFilter === 'excused') matchStat = att[sid] === 'excused';
+            else if (statFilter === 'late') matchStat = att[sid] !== 'absent' && att[sid] !== 'excused' && !!fl.late;
+            else if (statFilter === 'noHw') matchStat = att[sid] !== 'absent' && att[sid] !== 'excused' && !!fl.noHw;
+            r.style.display = (matchName && matchStat && (!onlyIssues || hasIssue)) ? '' : 'none';
           });
         };
         renderAbsentPanel(root);
+        root.querySelector('#att-sticky-bar')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-att-stat]');
+          if (!btn) return;
+          const k = btn.dataset.attStat;
+          statFilter = (statFilter === k) ? 'all' : k;
+          if (statFilter !== 'all' && onlyIssues) {
+            onlyIssues = false;
+            const fBtn = root.querySelector('#att-filter-issue');
+            if (fBtn) fBtn.className = 'h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition';
+          }
+          renderAbsentPanel(root);
+          applyAttFilter();
+        });
         root.querySelector('#att-search')?.addEventListener('input', applyAttFilter);
         root.querySelector('#att-filter-issue')?.addEventListener('click', (e) => {
           onlyIssues = !onlyIssues;
+          if (onlyIssues && statFilter !== 'all') {
+            statFilter = 'all';
+            renderAbsentPanel(root);
+          }
           e.currentTarget.className = onlyIssues
             ? 'h-9 px-3 rounded-full bg-rose-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition'
             : 'h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition';
@@ -4012,18 +4075,20 @@
         });
         const syncInfoSummary = () => {
           const sumEl = root.querySelector('#att-info-summary');
-          if (!sumEl) return;
+          const badgeEl = root.querySelector('#att-info-badge');
           const sl = root.querySelector('#att-slot-sel')?.value || slotText;
           const dtIso = root.querySelector('#att-date-inp')?.value || '';
           const dtShow = dtIso ? isoToVn(dtIso) : currentDateStr;
           const tp = String(lessonTopic || '').trim();
-          sumEl.textContent = `${sl} · ${dtShow}${tp ? ` · ${tp}` : ''}`;
+          const nt = String(nextLessonNote || '').trim();
+          if (sumEl) sumEl.textContent = `${sl} · ${dtShow}${tp ? ` · ${tp}` : ''}`;
+          if (badgeEl) badgeEl.classList.toggle('hidden', !(tp || nt));
         };
         root.querySelector('#att-slot-sel')?.addEventListener('change', syncInfoSummary);
         root.querySelector('#att-date-inp')?.addEventListener('change', syncInfoSummary);
         root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; syncInfoSummary(); });
         root.querySelector('#att-link')?.addEventListener('input', (e) => { materialLink = e.target.value; });
-        root.querySelector('#att-next-note')?.addEventListener('input', (e) => { nextLessonNote = e.target.value; });
+        root.querySelector('#att-next-note')?.addEventListener('input', (e) => { nextLessonNote = e.target.value; syncInfoSummary(); });
         const syncRowUI = (row, sid) => {
           const val = att[sid];
           const fl = flags[sid] || {};
