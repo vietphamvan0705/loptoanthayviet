@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v323';
+  const APP_VERSION = 'v324';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -61,36 +61,34 @@
     const role = uiState.loginRole;
     return `
       <div class="app-shell-root flex items-center justify-center p-5 login-bg">
-        <div class="w-full max-w-[390px] login-card rounded-[28px] overflow-hidden">
-          <div class="h-1.5 w-full theme-accent-bar"></div>
+        <div class="w-full max-w-[380px] login-card rounded-[32px] overflow-hidden backdrop-blur-2xl bg-white/84 border border-white/75 shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
           <div class="p-7 space-y-6">
           <div class="text-center space-y-3">
-            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[18px] shadow-md border border-black/5 object-cover" />
+            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-16 h-16 mx-auto rounded-[20px] shadow-md border border-white/80 object-cover" />
             <div>
-              <h1 class="text-xl font-bold text-slate-900 tracking-tight">Toán Thầy Việt</h1>
-              <p class="text-xs text-slate-500 mt-0.5">Năm học ${esc(global.Store.data.termName)} · Đăng nhập để tiếp tục</p>
+              <h1 class="text-xl font-bold text-slate-900 tracking-[-0.01em]">Toán Thầy Việt</h1>
+              <p class="text-xs text-slate-500 mt-0.5 font-medium">Năm học ${esc(global.Store.data.termName)} · Nhập mã PIN</p>
             </div>
           </div>
 
           <form id="login-form" class="space-y-4">
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-teal-900/10">
               <button type="button" data-action="choose-role" data-role="admin"
-                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'admin' ? 'border theme-accent-soft-btn shadow-xs' : 'border border-transparent text-slate-500 hover:text-slate-800'}">
+                class="py-2 px-3 rounded-full text-xs font-bold transition ${role === 'admin' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
                 Giáo viên
               </button>
               <button type="button" data-action="choose-role" data-role="assistant"
-                class="py-2.5 px-3 rounded-xl text-xs font-bold transition ${role === 'assistant' ? 'border theme-accent-soft-btn shadow-xs' : 'border border-transparent text-slate-500 hover:text-slate-800'}">
-                Trợ giảng / Thu phí
+                class="py-2 px-3 rounded-full text-xs font-bold transition ${role === 'assistant' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
+                Trợ giảng
               </button>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mã PIN</label>
-              <input id="login-pin" type="password" inputmode="numeric" required placeholder="••••"
-                class="login-pin-input w-full px-4 py-3 rounded-2xl border text-center text-xl font-bold tracking-[0.4em] outline-none transition" />
+              <input id="login-pin" type="password" inputmode="numeric" required placeholder="••••" aria-label="Mã PIN"
+                class="login-pin-input w-full h-12 px-5 rounded-full border border-slate-200/90 bg-white/90 text-center text-xl font-bold tracking-[0.45em] outline-none focus:border-teal-500 shadow-inner transition" />
             </div>
 
-            <button type="submit" class="w-full !h-11 btn-primary text-sm">
+            <button type="submit" class="w-full h-11 rounded-full theme-accent-btn text-white text-sm font-bold shadow-md active:scale-[0.98] transition">
               Tiếp tục
             </button>
 

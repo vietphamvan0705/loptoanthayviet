@@ -451,73 +451,74 @@
     }
 
     return `
-      <!-- THANH CÔNG CỤ 2 HÀNG THẲNG TẮP -->
-      <div class="card-pro p-3 space-y-2.5">
-        <!-- Hàng 1: Tìm kiếm + Lọc + Sắp xếp luôn thẳng 1 hàng -->
+      <!-- THANH TÌM KIẾM & LỌC VIÊN THUỐC CHUẨN iOS 27 -->
+      <div class="ios-inset-list p-3 space-y-2.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
           <div class="relative md:col-span-5">
-            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="grp-search" value="${esc(uiState.groupSearch)}" placeholder="Tìm học sinh, mã HS, lớp, SĐT..."
-              class="w-full h-9 pl-9 pr-3 rounded-xl border border-zinc-200 bg-slate-50/50 focus:bg-white text-sm focus:border-indigo-500 outline-none transition" />
+              class="w-full h-10 pl-10 pr-3.5 rounded-full border border-slate-200/90 bg-slate-50/80 focus:bg-white text-base sm:text-sm focus:border-teal-500 outline-none transition" />
           </div>
-          <div class="md:col-span-3">
-            ${(() => {
-              const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
-              const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
-              return `
-            <select id="grp-filter-select" class="w-full h-9 px-3 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm font-medium text-zinc-700 outline-none focus:border-indigo-500">
-              <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả đang học (${activeAll.length})</option>
-              <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
-              <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ HS tính tiền riêng (${customFeeCount})</option>
-              ${periods.map((p) => {
-                if (p.id === 'p1' && grp.code === '10.3') return '';
-                const key = 'unpaid:' + p.id;
-                const pName = global.Store.getGroupPeriodName(grp.code, p);
-                return `<option value="${esc(key)}" ${filterVal === key ? 'selected' : ''}>Chưa nộp ${esc(pName)}</option>`;
-              }).join('')}
-            </select>`;
-            })()}
-          </div>
-          <div class="md:col-span-4">
-            <select id="grp-sort-select" class="w-full h-9 px-3 rounded-xl border border-zinc-200 bg-white text-xs sm:text-sm font-medium text-zinc-700 outline-none focus:border-indigo-500" title="Sắp xếp danh sách học sinh">
-              <optgroup label="Theo tên & Mã HS">
-                <option value="name" ${sortVal === 'name' ? 'selected' : ''}>Sắp xếp: Tên (A → Z)</option>
-                <option value="name_desc" ${sortVal === 'name_desc' ? 'selected' : ''}>Tên (Z → A)</option>
-                <option value="code" ${sortVal === 'code' ? 'selected' : ''}>Theo Mã HS (HS0001 → ...)</option>
-                <option value="default" ${sortVal === 'default' ? 'selected' : ''}>Thứ tự gốc trong sổ</option>
-              </optgroup>
-              <optgroup label="Theo ngày nhập học & Chuyên cần">
-                <option value="start_desc" ${sortVal === 'start_desc' ? 'selected' : ''}>Ngày nhập học: Mới nhất → Cũ nhất</option>
-                <option value="start_asc" ${sortVal === 'start_asc' ? 'selected' : ''}>Ngày nhập học: Cũ nhất → Mới nhất</option>
-                <option value="sessions_desc" ${sortVal === 'sessions_desc' ? 'selected' : ''}>Số buổi đã học nhiều nhất</option>
-                <option value="absent" ${sortVal === 'absent' ? 'selected' : ''}>Vắng nhiều nhất</option>
-              </optgroup>
-              <optgroup label="Theo số tiền & Học phí">
-                <option value="owing" ${sortVal === 'owing' ? 'selected' : ''}>Thiếu tiền (theo buổi) nhiều nhất</option>
-                <option value="owing_periods" ${sortVal === 'owing_periods' ? 'selected' : ''}>Thiếu tiền (theo đợt) nhiều nhất</option>
-                <option value="paid_desc" ${sortVal === 'paid_desc' ? 'selected' : ''}>Đã nộp nhiều nhất</option>
-                <option value="paid_asc" ${sortVal === 'paid_asc' ? 'selected' : ''}>Đã nộp ít nhất (chưa nộp lên đầu)</option>
-              </optgroup>
-              <optgroup label="Theo Lớp & Trường">
-                <option value="class" ${sortVal === 'class' ? 'selected' : ''}>Theo lớp trường</option>
-                <option value="school" ${sortVal === 'school' ? 'selected' : ''}>Theo trường học</option>
-              </optgroup>
-            </select>
+          <div class="grid grid-cols-2 md:contents gap-2">
+            <div class="md:col-span-3">
+              ${(() => {
+                const owingList = activeAll.filter((s) => global.Store.getStudentTuitionSummary(s).remaining > 0);
+                const owingTotal = owingList.reduce((acc, s) => acc + Math.max(0, global.Store.getStudentTuitionSummary(s).remaining || 0), 0);
+                return `
+              <select id="grp-filter-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500">
+                <option value="all" ${filterVal === 'all' ? 'selected' : ''}>Tất cả (${activeAll.length})</option>
+                <option value="owing" ${filterVal === 'owing' ? 'selected' : ''}>Thiếu tiền (${owingList.length} HS · ${global.Store.formatMoney(owingTotal)})</option>
+                <option value="custom_fee" ${filterVal === 'custom_fee' ? 'selected' : ''}>★ Tính tiền riêng (${customFeeCount})</option>
+                ${periods.map((p) => {
+                  if (p.id === 'p1' && grp.code === '10.3') return '';
+                  const key = 'unpaid:' + p.id;
+                  const pName = global.Store.getGroupPeriodName(grp.code, p);
+                  return `<option value="${esc(key)}" ${filterVal === key ? 'selected' : ''}>Chưa nộp ${esc(pName)}</option>`;
+                }).join('')}
+              </select>`;
+              })()}
+            </div>
+            <div class="md:col-span-4">
+              <select id="grp-sort-select" class="w-full h-9 px-3 rounded-full border border-slate-200/90 bg-white text-xs sm:text-sm font-semibold text-slate-700 outline-none focus:border-teal-500" title="Sắp xếp danh sách học sinh">
+                <optgroup label="Theo tên & Mã HS">
+                  <option value="name" ${sortVal === 'name' ? 'selected' : ''}>Sắp: Tên (A → Z)</option>
+                  <option value="name_desc" ${sortVal === 'name_desc' ? 'selected' : ''}>Tên (Z → A)</option>
+                  <option value="code" ${sortVal === 'code' ? 'selected' : ''}>Theo Mã HS (HS0001 → ...)</option>
+                  <option value="default" ${sortVal === 'default' ? 'selected' : ''}>Thứ tự gốc trong sổ</option>
+                </optgroup>
+                <optgroup label="Theo ngày nhập học & Chuyên cần">
+                  <option value="start_desc" ${sortVal === 'start_desc' ? 'selected' : ''}>Ngày nhập học: Mới nhất → Cũ nhất</option>
+                  <option value="start_asc" ${sortVal === 'start_asc' ? 'selected' : ''}>Ngày nhập học: Cũ nhất → Mới nhất</option>
+                  <option value="sessions_desc" ${sortVal === 'sessions_desc' ? 'selected' : ''}>Số buổi đã học nhiều nhất</option>
+                  <option value="absent" ${sortVal === 'absent' ? 'selected' : ''}>Vắng nhiều nhất</option>
+                </optgroup>
+                <optgroup label="Theo số tiền & Học phí">
+                  <option value="owing" ${sortVal === 'owing' ? 'selected' : ''}>Thiếu tiền (theo buổi) nhiều nhất</option>
+                  <option value="owing_periods" ${sortVal === 'owing_periods' ? 'selected' : ''}>Thiếu tiền (theo đợt) nhiều nhất</option>
+                  <option value="paid_desc" ${sortVal === 'paid_desc' ? 'selected' : ''}>Đã nộp nhiều nhất</option>
+                  <option value="paid_asc" ${sortVal === 'paid_asc' ? 'selected' : ''}>Đã nộp ít nhất (chưa nộp lên đầu)</option>
+                </optgroup>
+                <optgroup label="Theo Lớp & Trường">
+                  <option value="class" ${sortVal === 'class' ? 'selected' : ''}>Theo lớp trường</option>
+                  <option value="school" ${sortVal === 'school' ? 'selected' : ''}>Theo trường học</option>
+                </optgroup>
+              </select>
+            </div>
           </div>
         </div>
 
-        <!-- Hàng 2: Thanh nút chức năng tối giản & đồng đều -->
-        <div class="pt-2.5 border-t border-zinc-100 grid grid-cols-2 md:grid-cols-3 gap-2 w-full">
-          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/80" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+        <!-- Hàng nút chức năng viên thuốc gọn đều -->
+        <div class="pt-2 border-t border-slate-100 grid grid-cols-2 md:grid-cols-3 gap-2 w-full">
+          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
             <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i> <span class="truncate">Thu nhanh đợt</span>
           </button>
-          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full">
-            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc học phí (${activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length})</span>
+          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-slate-200/90 bg-white hover:bg-amber-50 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition">
+            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0 text-amber-600"></i> <span class="truncate">Nhắc HP (${activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length})</span>
           </button>
-          <button type="button" data-action="toggle-compact-students" class="md:hidden btn-secondary !h-9 px-2.5 text-xs inline-flex items-center justify-center gap-1.5 w-full ${uiState.compactStudents ? 'border-indigo-400 bg-indigo-50 text-indigo-800' : ''}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
+          <button type="button" data-action="toggle-compact-students" class="md:hidden h-9 px-3 rounded-full border text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition ${uiState.compactStudents ? 'border-teal-300 bg-teal-50 text-teal-800' : 'border-slate-200/90 bg-white text-slate-700'}" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
             <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0 theme-accent-text"></i> <span class="truncate">${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
           </button>
-          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="btn-secondary !h-9 px-2.5 sm:px-3 text-xs inline-flex items-center justify-center gap-1.5 w-full" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
+          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="h-9 px-3 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
             <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0 text-slate-600"></i> <span class="truncate">Công cụ khác</span>
           </button>
         </div>
@@ -3609,11 +3610,11 @@
           }
         });
         stickyBar.innerHTML = `
-          <span class="h-7 px-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mặt: ${cntPresent}/${students.length}</span>
-          <span class="h-7 px-1 rounded-lg ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 border border-rose-200/80 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Vắng: ${cntAbsent}</span>
-          <span class="h-7 px-1 rounded-lg ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200/80 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Phép: ${cntExcused}</span>
-          <span class="h-7 px-1 rounded-lg ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 border border-slate-200 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Muộn: ${cntLate}</span>
-          ${cntNoHw > 0 ? `<span class="col-span-4 h-6 px-2 rounded-lg bg-purple-100 text-purple-800 border border-purple-200 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thiếu BTVN: ${cntNoHw}</span>` : ''}
+          <span class="h-7 px-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Mặt: ${cntPresent}/${students.length}</span>
+          <span class="h-7 px-1.5 rounded-full ${cntAbsent > 0 ? 'bg-rose-100 text-rose-700 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Vắng: ${cntAbsent}</span>
+          <span class="h-7 px-1.5 rounded-full ${cntExcused > 0 ? 'bg-amber-100 text-amber-800 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Phép: ${cntExcused}</span>
+          <span class="h-7 px-1.5 rounded-full ${cntLate > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold' : 'bg-slate-100 text-slate-500 font-semibold'} inline-flex items-center justify-center w-full whitespace-nowrap">Muộn: ${cntLate}</span>
+          ${cntNoHw > 0 ? `<span class="col-span-4 h-6 px-2.5 rounded-full bg-purple-100 text-purple-800 font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thiếu BTVN: ${cntNoHw}</span>` : ''}
         `;
       }
       const box = root.querySelector('#absent-zalo-panel');
@@ -3770,76 +3771,94 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
-          <!-- Giờ, ngày, nội dung bài dạy & link tài liệu -->
-          <div class="card-pro overflow-hidden text-xs">
-            <div class="px-3.5 py-2 bg-[#234570] border-b border-[#1b3658] flex items-center justify-between gap-2">
-              <span class="font-bold text-white">Thông tin Buổi ${sess.sessionNumber} &amp; Nội dung bài dạy</span>
-              <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-lg bg-white text-indigo-800 text-[11px] font-bold hover:bg-blue-50 shrink-0">+ Khung giờ</button>
+          <!-- Giờ, ngày, nội dung bài dạy & link tài liệu (CHUẨN iOS 27) -->
+          <div class="ios-inset-list p-3 text-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">Thông tin Buổi ${sess.sessionNumber} &amp; Bài dạy</span>
+              <button type="button" id="att-edit-slots" class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-[11px] font-bold hover:bg-teal-100 shrink-0">+ Khung giờ</button>
             </div>
-            <div class="p-3 bg-white space-y-2">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <select id="att-slot-sel" class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
-                  ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
-                </select>
-                <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />
-              </div>
-              ${prevTopicSess ? `
-                <div class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900 space-y-0.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
-                    ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-bold theme-accent-text hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
-                  </div>
-                  ${prevTopicSess.nextLessonNote ? `<div class="text-teal-800 font-semibold">📌 Ghi chú cho buổi này / BTVN: ${esc(prevTopicSess.nextLessonNote)}</div>` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="att-slot-sel" class="w-full min-w-0 h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800">
+                ${allSlots.map((sl) => `<option value="${esc(sl)}" ${sl === slotText ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
+              </select>
+              <input id="att-date-inp" type="date" value="${esc(vnToIso(currentDateStr))}" class="w-full min-w-0 max-w-full h-9 px-3 rounded-full border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-800" />
+            </div>
+            ${prevTopicSess ? `
+              <div class="px-3 py-2 rounded-2xl bg-teal-50/70 border border-teal-200/80 text-[11px] text-teal-950 space-y-0.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span>📝 <b>Buổi trước (B${prevTopicSess.sessionNumber} · ${esc(prevTopicSess.dateStr)}):</b> ${esc(prevTopicSess.lessonTopic || 'Có tài liệu đính kèm')}</span>
+                  ${prevTopicSess.materialLink ? `<a href="${esc(prevTopicSess.materialLink)}" target="_blank" rel="noopener" class="font-bold theme-accent-text hover:underline shrink-0">Mở tài liệu ↗</a>` : ''}
                 </div>
-              ` : ''}
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
-                <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                ${prevTopicSess.nextLessonNote ? `<div class="text-teal-800 font-semibold">📌 Ghi chú cho buổi này / BTVN: ${esc(prevTopicSess.nextLessonNote)}</div>` : ''}
               </div>
-              <input id="att-next-note" value="${esc(nextLessonNote)}" placeholder="📌 Dự kiến bài buổi sau / BTVN cần kiểm tra (tự nhắc ở Trang chủ)..." class="w-full px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50/40 text-xs text-slate-800" />
+            ` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="att-topic" value="${esc(lessonTopic)}" placeholder="Nội dung bài dạy (VD: Cực trị hàm bậc 3)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
+              <input id="att-link" value="${esc(materialLink)}" placeholder="Link tài liệu / đề bài (Google Drive, PDF)..." class="h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" />
             </div>
+            <input id="att-next-note" value="${esc(nextLessonNote)}" placeholder="📌 Dự kiến bài buổi sau / BTVN cần kiểm tra (tự nhắc ở Trang chủ)..." class="w-full h-9 px-3 rounded-full border border-teal-200 bg-teal-50/40 text-xs text-slate-800" />
           </div>
 
-          <div id="absent-zalo-panel" class="p-3 rounded-xl bg-rose-50 border border-rose-300"></div>
-          <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-[#eaf0f8] border-y border-slate-300 shadow-xs space-y-1.5">
-            <div id="att-sticky-bar" class="grid grid-cols-4 gap-1.5 text-[11px]"></div>
+          <div id="absent-zalo-panel" class="p-3 rounded-2xl bg-rose-50/85 border border-rose-200"></div>
+          <div class="sticky -top-4 sm:-top-5 z-20 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 bg-white/88 backdrop-blur-md border-y border-slate-200/80 space-y-2">
+            <div id="att-sticky-bar" class="grid grid-cols-4 gap-1.5 text-[11px] tabular-nums"></div>
             <div class="flex items-center gap-1.5">
-              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="h-9 flex-1 min-w-0 px-3 rounded-xl border border-slate-300 bg-white text-xs" />
-              <button type="button" id="att-filter-issue" class="h-9 px-2.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center">Chỉ Vắng / Muộn</button>
+              <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="h-9 flex-1 min-w-0 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
+              <button type="button" id="att-filter-issue" class="h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition">Chỉ Vắng / Muộn</button>
             </div>
           </div>
-          <div id="att-list" class="p-2 list-zone space-y-2">
-            ${students.map((st, i) => {
-              const cur = att[st.id];
-              const fl = flags[st.id] || {};
-              const canRev = global.Store.canViewRevenue();
-              const sum = canRev ? global.Store.getStudentTuitionSummary(st) : null;
-              const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
-              return `
-                <div class="att-row att-card flex flex-col transition-all" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
-                  <div class="att-card-head px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-1.5">
-                    <div class="min-w-0 flex flex-wrap items-center gap-1.5">
-                      <span class="font-bold text-[15px] text-white truncate">${i + 1}. ${esc(st.fullName)}</span>
-                      ${st.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">${esc(st.schoolClass)}</span>` : ''}
-                      ${renderPriorityBadge(st.priorityTag)}
-                      ${st.note ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-semibold max-w-[140px] truncate" title="${esc(st.note)}">📝 ${esc(st.note)}</span>` : ''}
+          <div id="att-list" class="ios-inset-list divide-y divide-slate-100">
+            ${(() => {
+              const avPal = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
+              const getInit = (full) => {
+                const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+                if (parts.length === 0) return '?';
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+              };
+              return students.map((st, i) => {
+                const cur = att[st.id];
+                const fl = flags[st.id] || {};
+                const canRev = global.Store.canViewRevenue();
+                const sum = canRev ? global.Store.getStudentTuitionSummary(st) : null;
+                const oweAmt = sum ? Math.max(0, Number(sum.totalRemainingPeriodFee || 0), Number(sum.remaining || 0)) : 0;
+                const metaParts = [`<span class="text-slate-400 tabular-nums">#${i + 1}</span>`];
+                if (st.schoolClass) metaParts.push(`<span class="font-semibold text-teal-800/80">${esc(st.schoolClass)}</span>`);
+                if (st.note) metaParts.push(`<span class="text-amber-700 truncate">📝 ${esc(st.note)}</span>`);
+                return `
+                  <div class="att-row px-3.5 py-3 space-y-2.5 transition-colors" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="gsp-avatar !w-9 !h-9 !text-xs" style="--av-c:${avPal[i % avPal.length]}">${esc(getInit(st.fullName))}</span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-bold text-[15.5px] leading-snug text-slate-900 truncate">${esc(st.fullName)}</span>
+                            ${renderPriorityBadge(st.priorityTag)}
+                          </div>
+                          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">${metaParts.join(' · ')}</div>
+                        </div>
+                      </div>
+                      ${canRev && oweAmt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                     </div>
-                    ${canRev && oweAmt > 0 ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-bold shrink-0 shadow-xs" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
+                    <div class="space-y-1.5">
+                      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-100/90">
+                        <button type="button" data-v="present" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có mặt</button>
+                        <button type="button" data-v="absent" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Vắng</button>
+                        <button type="button" data-v="excused" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'excused' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có phép</button>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-flag="late" class="fb h-8 px-2 rounded-full text-[11px] font-bold border inline-flex items-center justify-center w-full truncate transition ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-200'}">Đi muộn</button>
+                        <button type="button" data-flag="noHw" class="fb h-8 px-2 rounded-full text-[11px] font-bold border inline-flex items-center justify-center w-full truncate transition ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-600 border-slate-200'}">Thiếu BTVN</button>
+                        <select data-makeup-sel class="h-8 px-2 rounded-full text-[11px] font-bold border text-center w-full ${fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-200'}" title="Học bù tại nhóm khác">
+                          <option value="">Bù nhóm...</option>
+                          ${(global.Store.data.groups || []).filter((g) => g.code !== sess.groupCode).map((g) => `<option value="${esc(g.code)}" ${fl.makeupGroup === g.code ? 'selected' : ''}>Bù ${esc(g.code)}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
                   </div>
-                  <div class="p-2.5 bg-white grid grid-cols-3 gap-1.5 w-full">
-                    <button type="button" data-v="present" class="ab h-9 px-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center w-full truncate ${cur === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">Có mặt</button>
-                    <button type="button" data-v="absent" class="ab h-9 px-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center w-full truncate ${cur === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300'}">Vắng</button>
-                    <button type="button" data-v="excused" class="ab h-9 px-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center w-full truncate ${cur === 'excused' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'}">Có phép</button>
-                    <button type="button" data-flag="late" class="fb h-9 px-2 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full truncate ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-300'}">Đi muộn</button>
-                    <button type="button" data-flag="noHw" class="fb h-9 px-2 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full truncate ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-600 border-slate-300'}">Thiếu BTVN</button>
-                    <select data-makeup-sel class="h-9 px-1.5 rounded-lg text-[11px] font-bold border text-center w-full ${fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300'}" title="Học bù tại nhóm khác">
-                      <option value="">Bù nhóm...</option>
-                      ${(global.Store.data.groups || []).filter((g) => g.code !== sess.groupCode).map((g) => `<option value="${esc(g.code)}" ${fl.makeupGroup === g.code ? 'selected' : ''}>Bù ${esc(g.code)}</option>`).join('')}
-                    </select>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+                `;
+              }).join('');
+            })()}
           </div>
         </div>
       `,
@@ -3876,22 +3895,22 @@
           const fl = flags[sid] || {};
           row.querySelectorAll('.ab').forEach((b) => {
             const v = b.dataset.v;
-            b.className = 'ab h-9 px-2 rounded-lg text-xs font-bold border inline-flex items-center justify-center w-full truncate ' + (
-              v === val ? (v === 'present' ? 'bg-emerald-600 text-white border-emerald-600' : v === 'absent' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-700 border-slate-300'
+            b.className = 'ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ' + (
+              v === val ? (v === 'present' ? 'bg-emerald-600 text-white shadow-xs' : v === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'bg-amber-500 text-white shadow-xs') : 'text-slate-600 hover:text-slate-900'
             );
           });
           row.querySelectorAll('.fb').forEach((fb) => {
             const fk = fb.dataset.flag;
             const on = !!fl[fk];
-            fb.className = 'fb h-9 px-2 rounded-lg text-[11px] font-bold border inline-flex items-center justify-center w-full truncate ' + (
-              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-600 border-slate-300'
+            fb.className = 'fb h-8 px-2 rounded-full text-[11px] font-bold border inline-flex items-center justify-center w-full truncate transition ' + (
+              on ? (fk === 'late' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-purple-100 text-purple-800 border-purple-300') : 'bg-white text-slate-600 border-slate-200'
             );
           });
           const mSel = row.querySelector('[data-makeup-sel]');
           if (mSel) {
             mSel.value = fl.makeupGroup || '';
-            mSel.className = 'h-9 px-1.5 rounded-lg text-[11px] font-bold border text-center w-full ' + (
-              fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300'
+            mSel.className = 'h-8 px-2 rounded-full text-[11px] font-bold border text-center w-full ' + (
+              fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-200'
             );
           }
         };

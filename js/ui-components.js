@@ -263,21 +263,21 @@
   function showToast(message, type = 'success') {
     const root = document.getElementById('toast-root');
     if (!root) return;
-    const colors = {
-      success: 'bg-emerald-600 text-white',
-      error: 'bg-rose-600 text-white',
-      info: 'theme-accent-btn text-white',
-      warning: 'bg-amber-500 text-white'
+    const dotColors = {
+      success: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
+      error: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]',
+      info: 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.75)]',
+      warning: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
     };
     const el = document.createElement('div');
-    el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-200`;
-    el.innerHTML = `<span>${esc(message)}</span>`;
+    el.className = 'ios27-island-toast';
+    el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span><span class="leading-snug">${esc(message)}</span>`;
     root.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
-      el.style.transform = 'translateY(6px)';
+      el.style.transform = 'translateY(-10px) scale(0.95)';
       setTimeout(() => el.remove(), 220);
-    }, 2800);
+    }, 2700);
   }
 
   function openModal({ title, bodyHtml, footerHtml = '', headerActionsHtml = '', size = 'md', onMount }) {
@@ -291,8 +291,8 @@
             <h3 class="min-w-0 truncate">${esc(title)}</h3>
             <div class="flex items-center gap-1.5 shrink-0">
               ${headerActionsHtml}
-              <button type="button" id="modal-close-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-white/80 hover:text-slate-800 transition" aria-label="Đóng">
-                <i data-lucide="x" class="w-5 h-5"></i>
+              <button type="button" id="modal-close-btn" class="w-8 h-8 rounded-full inline-flex items-center justify-center bg-black/10 hover:bg-black/18 transition" aria-label="Đóng">
+                <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -305,6 +305,45 @@
 
     const close = () => closeModal();
     document.getElementById('modal-close-btn')?.addEventListener('click', close);
+
+    // Vuốt xuống ở phần đầu sheet trên điện thoại để đóng popup chuẩn iOS 27
+    const box = root.querySelector('.modal-box');
+    const head = root.querySelector('.modal-header');
+    if (box && head) {
+      let dragStartY = 0;
+      let dragDy = 0;
+      let dragging = false;
+      head.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1 || window.innerWidth > 640) return;
+        if (e.target.closest('button, a, input, select')) return;
+        dragStartY = e.touches[0].clientY;
+        dragDy = 0;
+        dragging = true;
+        box.style.transition = 'none';
+      }, { passive: true });
+      head.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - dragStartY;
+        if (dy > 0) {
+          dragDy = dy;
+          box.style.transform = `translateY(${Math.min(dy, 260)}px)`;
+        }
+      }, { passive: true });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        box.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (dragDy > 75) {
+          box.style.transform = 'translateY(100%)';
+          setTimeout(close, 160);
+        } else {
+          box.style.transform = '';
+        }
+      };
+      head.addEventListener('touchend', endDrag, { passive: true });
+      head.addEventListener('touchcancel', endDrag, { passive: true });
+    }
+
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (document.querySelector('[data-top-overlay="true"]')) return;
