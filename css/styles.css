@@ -3946,45 +3946,79 @@ main > div {
 [data-theme="twilight"] .bg-teal-900\/8 {
   background-color: rgba(255, 255, 255, 0.09) !important;
 }
-/* Quét triệt để mọi biến thể nền pastel (/40, /70, /80, /85, /90...) trong OLED Dark */
-[data-theme="twilight"] [class*="bg-slate-50"],
-[data-theme="twilight"] [class*="bg-slate-100"] {
+/* Quét triệt để mọi biến thể nền pastel (-50, -50/xx, -100, -100/xx) trong OLED Dark
+   — dùng token chính xác ([class~="..."]) và dấu "/" để KHÔNG chạm vào bg-*-500 (chấm lịch) hay hover:bg-*-50 */
+[data-theme="twilight"] [class~="bg-slate-50"],
+[data-theme="twilight"] [class*="bg-slate-50/"],
+[data-theme="twilight"] [class~="bg-slate-100"],
+[data-theme="twilight"] [class*="bg-slate-100/"] {
   background-color: rgba(30, 41, 59, 0.9) !important;
 }
-[data-theme="twilight"] [class*="bg-rose-50"],
-[data-theme="twilight"] [class*="bg-pink-50"] {
+[data-theme="twilight"] [class~="bg-rose-50"],
+[data-theme="twilight"] [class*="bg-rose-50/"],
+[data-theme="twilight"] [class~="bg-pink-50"],
+[data-theme="twilight"] [class*="bg-pink-50/"] {
   background-color: rgba(244, 63, 94, 0.18) !important;
 }
-[data-theme="twilight"] [class*="bg-rose-100"],
-[data-theme="twilight"] [class*="bg-pink-100"] {
+[data-theme="twilight"] [class~="bg-rose-100"],
+[data-theme="twilight"] [class*="bg-rose-100/"],
+[data-theme="twilight"] [class~="bg-pink-100"],
+[data-theme="twilight"] [class*="bg-pink-100/"] {
   background-color: rgba(244, 63, 94, 0.28) !important;
 }
-[data-theme="twilight"] [class*="bg-emerald-50"] {
+[data-theme="twilight"] [class~="bg-emerald-50"],
+[data-theme="twilight"] [class*="bg-emerald-50/"] {
   background-color: rgba(16, 185, 129, 0.18) !important;
 }
-[data-theme="twilight"] [class*="bg-emerald-100"] {
+[data-theme="twilight"] [class~="bg-emerald-100"],
+[data-theme="twilight"] [class*="bg-emerald-100/"] {
   background-color: rgba(16, 185, 129, 0.28) !important;
 }
-[data-theme="twilight"] [class*="bg-teal-50"] {
-  background-color: rgba(20, 184, 166, 0.18) !important;
+[data-theme="twilight"] [class~="bg-teal-50"],
+[data-theme="twilight"] [class*="bg-teal-50/"] {
+  background-color: rgba(20, 184, 166, 0.20) !important;
 }
-[data-theme="twilight"] [class*="bg-teal-100"] {
-  background-color: rgba(20, 184, 166, 0.28) !important;
+[data-theme="twilight"] [class~="bg-teal-100"],
+[data-theme="twilight"] [class*="bg-teal-100/"] {
+  background-color: rgba(20, 184, 166, 0.30) !important;
 }
-[data-theme="twilight"] [class*="bg-amber-50"] {
+[data-theme="twilight"] [class~="bg-amber-50"],
+[data-theme="twilight"] [class*="bg-amber-50/"] {
   background-color: rgba(245, 158, 11, 0.18) !important;
 }
-[data-theme="twilight"] [class*="bg-amber-100"] {
+[data-theme="twilight"] [class~="bg-amber-100"],
+[data-theme="twilight"] [class*="bg-amber-100/"] {
   background-color: rgba(245, 158, 11, 0.28) !important;
 }
-[data-theme="twilight"] [class*="bg-sky-50"],
-[data-theme="twilight"] [class*="bg-blue-50"],
-[data-theme="twilight"] [class*="bg-indigo-50"] {
+[data-theme="twilight"] [class~="bg-sky-50"],
+[data-theme="twilight"] [class*="bg-sky-50/"],
+[data-theme="twilight"] [class~="bg-blue-50"],
+[data-theme="twilight"] [class*="bg-blue-50/"],
+[data-theme="twilight"] [class~="bg-indigo-50"],
+[data-theme="twilight"] [class*="bg-indigo-50/"] {
   background-color: rgba(56, 189, 248, 0.16) !important;
 }
-[data-theme="twilight"] [class*="bg-purple-50"],
-[data-theme="twilight"] [class*="bg-violet-50"] {
+[data-theme="twilight"] [class~="bg-purple-50"],
+[data-theme="twilight"] [class*="bg-purple-50/"],
+[data-theme="twilight"] [class~="bg-violet-50"],
+[data-theme="twilight"] [class*="bg-violet-50/"] {
   background-color: rgba(167, 139, 250, 0.18) !important;
+}
+/* Giữ nguyên chấm trắng sáng trên ô ngày đang chọn ở dải lịch 7 ngày */
+[data-theme="twilight"] .theme-accent-btn .bg-white\/90,
+[data-theme="twilight"] .theme-accent-btn .bg-white {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+/* Làm rõ màu chấm lịch & chữ ngày trên OLED Dark (không ảnh hưởng nút chữ trắng) */
+[data-theme="twilight"] .bg-emerald-500:not(.text-white) { background-color: #34d399 !important; }
+[data-theme="twilight"] .bg-teal-500:not(.text-white)    { background-color: #2dd4bf !important; }
+[data-theme="twilight"] .bg-amber-500:not(.text-white)   { background-color: #fbbf24 !important; }
+[data-theme="twilight"] .bg-rose-500:not(.text-white)    { background-color: #fb7185 !important; }
+[data-theme="twilight"] .ring-teal-600  { --tw-ring-color: #2dd4bf !important; }
+[data-theme="twilight"] .hover\:bg-slate-50:hover,
+[data-theme="twilight"] .hover\:bg-slate-100:hover,
+[data-theme="twilight"] .hover\:bg-slate-200\/80:hover {
+  background-color: rgba(51, 65, 85, 0.55) !important;
 }
 [data-theme="twilight"] [class*="text-indigo-800"],
 [data-theme="twilight"] [class*="text-indigo-9"] {
