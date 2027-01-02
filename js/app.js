@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v394';
+  const APP_VERSION = 'v395';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -1306,13 +1306,16 @@
     if (document.getElementById('pwa-update-banner')) return;
     const bar = document.createElement('div');
     bar.id = 'pwa-update-banner';
-    bar.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
-    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[120] flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-white/92 backdrop-blur-xl text-teal-950 shadow-[0_12px_32px_rgba(15,58,70,0.2)] border border-teal-200/90 text-xs max-w-md';
+    bar.style.top = 'calc(env(safe-area-inset-top, 0px) + 12px)';
+    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[92vw] sm:max-w-[500px] z-[120] min-h-[56px] flex items-center justify-between gap-3 px-4 py-3 rounded-[24px] bg-white/94 backdrop-blur-2xl text-teal-950 shadow-[0_16px_40px_rgba(15,58,70,0.22)] border border-teal-200/90 text-[13.5px]';
     bar.innerHTML = `
-      <span class="inline-flex items-center gap-2 font-bold whitespace-nowrap truncate pl-1"><span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span><span>Có bản cập nhật mới</span></span>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="pwa-reload-now" class="px-3.5 py-1 rounded-full theme-accent-btn font-bold whitespace-nowrap">Cập nhật</button>
-        <button type="button" id="pwa-dismiss" class="w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold inline-flex items-center justify-center">✕</button>
+      <span class="inline-flex items-center gap-2.5 font-bold min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
+        <span class="truncate">Có bản cập nhật mới</span>
+      </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="pwa-reload-now" class="h-9 px-4 rounded-full ios27-spring theme-accent-btn text-xs font-bold whitespace-nowrap shadow-xs">Cập nhật ngay</button>
+        <button type="button" id="pwa-dismiss" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 text-sm font-bold inline-flex items-center justify-center transition" aria-label="Đóng">✕</button>
       </div>
     `;
     document.body.appendChild(bar);

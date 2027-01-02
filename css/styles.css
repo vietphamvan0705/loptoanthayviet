@@ -382,6 +382,17 @@ html.is-standalone .app-shell-root {
 .ios27-cal-prev { animation: ios27CalPrev 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ios27-cal-fade { animation: ios27CalFade 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+[data-theme="twilight"] #pwa-update-banner {
+  background: rgba(24, 31, 46, 0.92) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+[data-theme="twilight"] #pwa-update-banner #pwa-dismiss {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+
 .ios27-glass-fab {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(20px) saturate(190%);
