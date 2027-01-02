@@ -318,10 +318,7 @@ html.is-standalone .app-shell-root {
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
-.gsp-scroll-body .ios-list-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
-}
+/* Không dùng content-visibility:auto vì dễ gây mất chữ/dòng trắng trên iOS Safari khi cuộn */
 .ios-inset-list > .ios-list-row + .ios-list-row,
 .ios-inset-list > .ios-debt-row + .ios-debt-row,
 .ios-inset-list > .ios27-row-details + .ios-list-row,
@@ -4171,8 +4168,8 @@ main > div {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
-/* Modal & Bottom Sheet kính mờ viền sáng gương trên các giao diện kính */
-:root:not([data-theme="flat"]):not([data-theme="twilight"]) .modal-box {
+/* Modal & Bottom Sheet kính mờ viền sáng gương đồng nhất trên tất cả giao diện */
+:root:not([data-theme="twilight"]) .modal-box {
   background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(28px) saturate(210%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
@@ -4300,15 +4297,15 @@ main > div {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 
-/* Thẻ kính tối đồng tâm viền sáng gương (giữ 60fps trên danh sách dài) */
+/* Thẻ kính tối đồng tâm viền sáng gương (dùng màu đặc thay gradient trên danh sách dài để chống lỗi mất nội dung iOS Safari) */
 [data-theme="twilight"] .card-pro {
-  background: linear-gradient(180deg, rgba(26, 31, 44, 0.88) 0%, rgba(18, 22, 32, 0.90) 100%) !important;
+  background: rgba(20, 25, 37, 0.92) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 22px !important;
   box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 [data-theme="twilight"] .ios-inset-list {
-  background: linear-gradient(180deg, rgba(24, 29, 41, 0.92) 0%, rgba(17, 21, 31, 0.94) 100%) !important;
+  background: #141925 !important;
   border: 1px solid rgba(255, 255, 255, 0.11) !important;
   border-radius: 22px !important;
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
@@ -4880,9 +4877,9 @@ button.ios-list-row:active {
    - Gỡ nền đục bọc ngoài .grp-fixed-head / .wkp-fixed-banner để kính nổi tự do như iOS 27
    ===================================================================== */
 
-/* 1. Thanh tiêu đề trên cùng (.ios-header) */
-:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-header {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.58) 100%) !important;
+/* 1. Thanh tiêu đề trên cùng (.ios-header) — áp dụng hiệu ứng kính cho TẤT CẢ giao diện */
+:root:not([data-theme="twilight"]) .ios-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.60) 100%) !important;
   backdrop-filter: blur(20px) saturate(220%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(220%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.78) !important;
@@ -4900,11 +4897,11 @@ button.ios-list-row:active {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-/* 2. Khối đầu trang cố định (.grp-fixed-head, .wkp-fixed-banner): phủ kính liền mạch, không lộ khe 6px */
+/* 2. Khối đầu trang cố định (.grp-fixed-head, .wkp-fixed-banner): phủ kính liền mạch cho TẤT CẢ giao diện */
 @media (max-width: 1023px) {
-  :root:not([data-theme="flat"]):not([data-theme="twilight"]) .grp-fixed-head,
-  :root:not([data-theme="flat"]):not([data-theme="twilight"]) .wkp-fixed-banner,
-  :root:not([data-theme="flat"]):not([data-theme="twilight"]) .gsp-fixed-head {
+  :root:not([data-theme="twilight"]) .grp-fixed-head,
+  :root:not([data-theme="twilight"]) .wkp-fixed-banner,
+  :root:not([data-theme="twilight"]) .gsp-fixed-head {
     background: color-mix(in srgb, var(--bg, #f2f6f6) 80%, transparent) !important;
     backdrop-filter: blur(20px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(20px) saturate(210%) !important;
@@ -4963,8 +4960,8 @@ button.ios-list-row:active {
   background: transparent !important;
 }
 
-/* 3. Thanh tab chân trang (.ios-tab-bar): cân bằng Liquid Glass sang đẹp & chữ luôn sạch rõ */
-:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-tab-bar {
+/* 3. Thanh tab chân trang (.ios-tab-bar): áp dụng đồng nhất Liquid Glass cho TẤT CẢ giao diện */
+:root:not([data-theme="twilight"]) .ios-tab-bar {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(248, 251, 254, 0.50) 100%) !important;
   backdrop-filter: blur(18px) saturate(230%) brightness(1.03) !important;
   -webkit-backdrop-filter: blur(18px) saturate(230%) brightness(1.03) !important;
@@ -4976,7 +4973,7 @@ button.ios-list-row:active {
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0 rgba(255, 255, 255, 0.55) !important;
 }
-:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-tab-btn.active {
+:root:not([data-theme="twilight"]) .ios-tab-btn.active {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, color-mix(in srgb, var(--accent) 15%, rgba(255, 255, 255, 0.58)) 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 8px -2px color-mix(in srgb, var(--accent) 22%, transparent) !important;
 }
@@ -5012,6 +5009,14 @@ html.tabbar-compact .ios-tab-bar {
   transform: translate3d(0, 4px, 0) scale(0.89);
   opacity: 0.92;
 }
+/* Bổ sung đầy đủ màu chữ sáng cho các lớp còn sót trên nền tối OLED */
+[data-theme="twilight"] [class*="bg-cyan-50"] { background-color: rgba(6, 182, 212, 0.18) !important; }
+[data-theme="twilight"] [class*="bg-fuchsia-50"] { background-color: rgba(217, 70, 239, 0.18) !important; }
+[data-theme="twilight"] .text-cyan-700, [data-theme="twilight"] .text-cyan-800 { color: #a5f3fc !important; }
+[data-theme="twilight"] .text-fuchsia-700, [data-theme="twilight"] .text-fuchsia-800 { color: #f5d0fe !important; }
+[data-theme="twilight"] .bg-emerald-600.text-white { background-color: #047857 !important; color: #ffffff !important; }
+[data-theme="twilight"] .ios-list-row { color: #f8fafc; }
+
 
 
 
