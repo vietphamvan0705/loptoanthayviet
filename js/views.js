@@ -1676,26 +1676,26 @@
         <!-- TIẾN ĐỘ NHANH CÁC NHÓM -->
         <div class="card-pro bg-white overflow-hidden">
           <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-800">Tiến độ &amp; Học phí theo nhóm</span>
-            <span class="text-[11px] font-semibold text-slate-500">${(stats.byGroup || []).length} nhóm</span>
+            <span class="text-sm font-bold text-slate-900">Tiến độ &amp; Học phí theo nhóm</span>
+            <span class="text-xs font-semibold text-slate-500">${(stats.byGroup || []).length} nhóm</span>
           </div>
           <div class="divide-y divide-slate-100">
             ${(stats.byGroup || []).map((row) => `
-              <button data-action="select-group" data-group="${esc(row.group.code)}" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2.5 hover:bg-slate-50 text-left transition">
+              <button data-action="select-group" data-group="${esc(row.group.code)}" class="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 text-left transition">
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
-                    <span class="font-bold text-xs text-slate-900 truncate">${esc(row.group.name)}</span>
-                    <span class="text-[11px] text-slate-500 shrink-0">· ${row.activeCount} HS</span>
+                    <span class="font-bold text-[15px] leading-snug text-slate-900 truncate">${esc(row.group.name)}</span>
+                    <span class="text-xs font-medium text-slate-500 shrink-0">· ${row.activeCount} HS</span>
                   </div>
-                  <div class="text-[11px] text-slate-500 mt-0.5 pl-4 truncate">
+                  <div class="text-xs text-slate-500 mt-0.5 pl-4.5 truncate">
                     ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 && row.periodRemaining > 0 ? ` · Còn ${row.periodRemaining}b` : ''}
                   </div>
                 </div>
                 <div class="text-right shrink-0">
                   ${row.unpaidCount > 0
-                    ? `<div class="text-xs font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>${canRevenue ? `<div class="text-[10px] text-slate-500">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}`
-                    : `<span class="text-[11px] font-bold text-emerald-700">✓ Đủ HP</span>`}
+                    ? `<div class="text-[13px] font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>${canRevenue ? `<div class="text-[11.5px] font-medium text-slate-500">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}`
+                    : `<span class="text-xs font-bold text-emerald-700">✓ Đủ HP</span>`}
                 </div>
               </button>
             `).join('')}
