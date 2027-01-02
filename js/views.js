@@ -1008,12 +1008,17 @@
     const nowClock = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
 
     // Lấy đủ ca dạy của một ngày (gồm cả lịch cố định lẫn buổi dạy bù đã mở ngoài lịch)
+    const normVNDate = (s) => {
+      const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+      return m ? `${Number(m[1])}/${Number(m[2])}/${m[3]}` : String(s || '').trim();
+    };
     const getDayScheduleBundle = (offset) => {
       const sc = global.Store.getScheduledGroupsForOffset(offset);
+      const scNorm = normVNDate(sc.dateVN);
       const list = (sc.items || []).slice();
       const existingGroupCodes = new Set(list.map((it) => it.group.code));
       (global.Store.data.sessions || []).forEach((b) => {
-        if (b.dateStr !== sc.dateVN || existingGroupCodes.has(b.groupCode)) return;
+        if (normVNDate(b.dateStr) !== scNorm || existingGroupCodes.has(b.groupCode)) return;
         const g = global.Store.getGroup(b.groupCode);
         if (!g) return;
         const activeCount = (global.Store.data.students || []).filter((s) => s.groupCode === g.code && s.status === 'active').length;
@@ -1396,7 +1401,7 @@
           items.forEach((it) => {
             if (it.todaySession) monthTaught += 1;
             else if (it.offRecord) monthOff += 1;
-            else monthPlanned += 1;
+            else if (off >= 0) monthPlanned += 1;
           });
         }
         cells.push({
@@ -1471,7 +1476,9 @@
                           ? 'bg-emerald-600 text-white'
                           : it.offRecord
                             ? 'bg-rose-100 text-rose-700 line-through'
-                            : 'bg-teal-50 text-teal-800 border border-teal-200/80';
+                            : c.off < 0
+                              ? 'bg-slate-100 text-slate-500 border border-slate-200/80'
+                              : 'bg-teal-50 text-teal-800 border border-teal-200/80';
                         return `<span class="block w-full text-center rounded-[4px] px-0.5 text-[9px] sm:text-[10px] leading-[13px] font-bold truncate ${cls}">${esc(it.group.code)}</span>`;
                       }).join('')}
                       ${extra > 0 ? `<span class="block text-center text-[8.5px] leading-none font-bold text-slate-400">+${extra}</span>` : ''}
@@ -1510,12 +1517,14 @@
                         : stM < 19 * 60 + 15
                           ? { lbl: 'Tối', cls: 'bg-sky-50 text-sky-700' }
                           : { lbl: 'Ca muộn', cls: 'bg-violet-50 text-violet-700' };
-                    const tint = it.todaySession ? '#10b981' : (it.offRecord ? '#f43f5e' : '#0d9488');
+                    const tint = it.todaySession ? '#10b981' : (it.offRecord ? '#f43f5e' : (selCell.off < 0 ? '#64748b' : '#0d9488'));
                     const statusTxt = it.todaySession
                       ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đã dạy</span>'
                       : it.offRecord
                         ? '<span class="text-[11px] font-bold text-rose-600">Đã nghỉ</span>'
-                        : '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>';
+                        : selCell.off < 0
+                          ? '<span class="text-[11px] font-semibold text-slate-500">Chưa điểm danh</span>'
+                          : '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>';
                     return `
                       <div style="--card-tint: ${tint};" class="glass-tint-card px-3.5 py-2.5 text-slate-900 space-y-1.5 text-xs w-full">
                         <div class="flex items-center justify-between gap-2">
@@ -1539,7 +1548,7 @@
                                 : `
                                   ${selCell.off > 0 ? `<button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring border theme-accent-soft-btn bg-white font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Nhắc</button>` : ''}
                                   <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring bg-slate-100/90 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Nghỉ</button>
-                                  <button data-action="${selCell.off === 0 ? 'quick-attend-today' : 'open-new-session-date'}" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring theme-accent-btn font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">${selCell.off === 0 ? 'Điểm danh' : 'Mở'}</button>
+                                  <button data-action="${selCell.off === 0 ? 'quick-attend-today' : 'open-new-session-date'}" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring theme-accent-btn font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">${selCell.off <= 0 ? 'Điểm danh' : 'Mở'}</button>
                                 `}
                           </div>
                         </div>

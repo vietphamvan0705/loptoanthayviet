@@ -2093,6 +2093,11 @@
       const vnDayNum = dow === 0 ? 8 : dow + 1; // 2..7, 8=CN
       const dayLabel = dow === 0 ? 'Chủ nhật' : `Thứ ${vnDayNum}`;
       const dateVN = formatVNDate(target);
+      const normVN = (s) => {
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+        return m ? `${Number(m[1])}/${Number(m[2])}/${m[3]}` : String(s || '').trim();
+      };
+      const targetNorm = normVN(dateVN);
 
       const items = [];
       (this.data.groups || []).forEach((g) => {
@@ -2100,8 +2105,8 @@
         if (slotsForDay.length === 0) return;
         const activeCount = (this.data.students || []).filter((s) => s.groupCode === g.code && s.status === 'active').length;
         slotsForDay.forEach((slotTxt) => {
-          const daySess = (this.data.sessions || []).find((b) => b.groupCode === g.code && b.dateStr === dateVN) || null;
-          const offRecord = (this.data.cancelledSessions || []).find((c) => c.groupCode === g.code && c.dateStr === dateVN) || null;
+          const daySess = (this.data.sessions || []).find((b) => b.groupCode === g.code && normVN(b.dateStr) === targetNorm) || null;
+          const offRecord = (this.data.cancelledSessions || []).find((c) => c.groupCode === g.code && normVN(c.dateStr) === targetNorm) || null;
           items.push({
             group: g,
             activeCount,
