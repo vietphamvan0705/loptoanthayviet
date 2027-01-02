@@ -6476,14 +6476,14 @@
       size: 'lg',
       bodyHtml: `
         <form id="all-tkb-form" class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200/80 text-xs">
-            <span class="text-indigo-900 font-semibold">Tích chọn các Thứ dạy và chọn Khung giờ riêng cho từng thứ của mỗi nhóm.</span>
+          <div style="--card-tint: #0d9488;" class="glass-tint-card flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
+            <span class="text-teal-950 font-semibold">Tích chọn các Thứ dạy và chọn Khung giờ riêng cho từng thứ của mỗi nhóm.</span>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="all-tkb-infer" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">↻ Tự suy từ buổi gần nhất</button>
-              <button type="button" id="all-tkb-slots" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 theme-accent-text border border-indigo-200 font-bold">⚙ Sửa khung giờ</button>
+              <button type="button" id="all-tkb-infer" class="px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">↻ Tự suy từ buổi gần nhất</button>
+              <button type="button" id="all-tkb-slots" class="px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 theme-accent-text border border-teal-200 font-bold">Khung giờ</button>
             </div>
           </div>
-          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-0.5">
             ${groups.map((g) => {
               const wsMap = new Map();
               (Array.isArray(g.weeklySchedule) ? g.weeklySchedule : []).forEach((ws) => {
@@ -6491,26 +6491,25 @@
               });
               const gKey = esc(g.code);
               return `
-                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2" data-tkb-group="${gKey}">
+                <div class="ios-inset-list p-3 space-y-2.5" data-tkb-group="${gKey}">
                   <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${g.color}"></span>
-                      <span class="font-bold text-sm text-slate-900">${esc(g.name)}</span>
-                      <span class="text-[11px] text-slate-400 font-semibold">(${gKey})</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="ios27-group-badge !w-8 !h-8 !rounded-[10px] !text-[11px] tabular-nums" style="--grp-color:${g.color}">${gKey}</span>
+                      <span class="font-bold text-sm text-slate-900 truncate">${esc(g.name)}</span>
                     </div>
-                    <span class="text-[11px] theme-accent-text font-semibold" data-tkb-preview="${gKey}">${esc(g.scheduleLabel || 'Chưa chọn')}</span>
+                    <span class="text-[11px] theme-accent-text font-semibold shrink-0" data-tkb-preview="${gKey}">${esc(g.scheduleLabel || 'Chưa chọn')}</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
                     ${weekDays.map((wd) => {
                       const isOn = wsMap.has(wd.day);
                       const curSl = wsMap.get(wd.day) || g.defaultSlot || allSlotOpts[0] || '';
                       return `
-                        <div class="tkb-cell p-1.5 rounded-lg border ${isOn ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-200/80 bg-slate-50/40'} flex items-center gap-1.5">
-                          <label class="inline-flex items-center gap-1.5 text-xs font-bold ${isOn ? 'text-indigo-900' : 'text-slate-400'} cursor-pointer shrink-0">
-                            <input type="checkbox" class="tkb-chk accent-indigo-600" data-g="${gKey}" data-day="${wd.day}" ${isOn ? 'checked' : ''} />
+                        <div class="tkb-cell px-2.5 py-1.5 rounded-full border ${isOn ? 'border-teal-300 bg-teal-50/50' : 'border-slate-200/80 bg-slate-50/50'} flex items-center gap-1.5">
+                          <label class="inline-flex items-center gap-1.5 text-xs font-bold ${isOn ? 'text-teal-900' : 'text-slate-400'} cursor-pointer shrink-0">
+                            <input type="checkbox" class="tkb-chk accent-teal-600" data-g="${gKey}" data-day="${wd.day}" ${isOn ? 'checked' : ''} />
                             <span class="w-6">${wd.label}</span>
                           </label>
-                          <select class="tkb-sel flex-1 min-w-0 px-1.5 py-1 rounded-md border border-slate-200 bg-white text-[11px] font-semibold text-slate-800 ${isOn ? '' : 'opacity-40'}" data-g="${gKey}" data-day="${wd.day}" ${isOn ? '' : 'disabled'}>
+                          <select class="tkb-sel flex-1 min-w-0 px-2 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-semibold text-slate-800 ${isOn ? '' : 'opacity-40'}" data-g="${gKey}" data-day="${wd.day}" ${isOn ? '' : 'disabled'}>
                             ${allSlotOpts.map((sl) => `<option value="${esc(sl)}" ${sl === curSl ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
                           </select>
                         </div>
@@ -6523,7 +6522,7 @@
           </div>
         </form>
       `,
-      footerHtml: `<span id="all-tkb-status" class="text-xs font-bold text-emerald-700 mr-auto"></span><button type="button" id="all-tkb-cancel" class="btn-secondary">${typeof onAfterSave === 'function' ? '← Quay lại TKB tuần' : 'Đóng'}</button><button type="button" id="all-tkb-save" class="btn-primary">Lưu TKB tất cả nhóm</button>`,
+      footerHtml: `<span id="all-tkb-status" class="text-xs font-bold text-emerald-700 mr-auto"></span><button type="button" id="all-tkb-cancel" class="btn-secondary !rounded-full">${typeof onAfterSave === 'function' ? '← TKB tuần' : 'Đóng'}</button><button type="button" id="all-tkb-save" class="btn-primary !rounded-full">Lưu TKB</button>`,
       onMount: (root, close) => {
         const updateGroupPreview = (gCode) => {
           const arr = [];
@@ -8303,41 +8302,43 @@
       size: 'lg',
       bodyHtml: `
         <form id="grp-form" class="space-y-3.5">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div><label class="block text-xs font-bold mb-1">Mã nhóm *</label><input name="code" required value="${esc(g.code)}" placeholder="10.4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" /></div>
-            <div><label class="block text-xs font-bold mb-1">Khối</label>
-              <select name="grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="12" ${g.grade === 12 ? 'selected' : ''}>Khối 12</option>
-                <option value="11" ${g.grade === 11 ? 'selected' : ''}>Khối 11</option>
-                <option value="10" ${g.grade === 10 ? 'selected' : ''}>Khối 10</option>
-              </select>
+          <div class="ios-inset-list p-3.5 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Mã nhóm *</label><input name="code" required value="${esc(g.code)}" placeholder="10.4" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Khối</label>
+                <select name="grade" class="w-full h-10 px-3.5 rounded-full border border-slate-200 text-sm font-semibold bg-white">
+                  <option value="12" ${g.grade === 12 ? 'selected' : ''}>Khối 12</option>
+                  <option value="11" ${g.grade === 11 ? 'selected' : ''}>Khối 11</option>
+                  <option value="10" ${g.grade === 10 ? 'selected' : ''}>Khối 10</option>
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Tên hiển thị</label><input name="name" value="${esc(g.name)}" placeholder="Nhóm 10.4" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Màu nhóm</label><input name="color" type="color" value="${esc(g.color)}" class="w-full h-10 rounded-full border border-slate-200 p-1 bg-white cursor-pointer" /></div>
             </div>
-            <div><label class="block text-xs font-bold mb-1">Tên hiển thị</label><input name="name" value="${esc(g.name)}" placeholder="Nhóm 10.4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Màu nhóm</label><input name="color" type="color" value="${esc(g.color)}" class="w-full h-10 rounded-xl border border-slate-300 p-1 bg-white" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div><label class="block text-xs font-bold mb-1">Đơn giá 1 buổi mặc định (VNĐ)</label><input name="pricePerSession" type="number" step="1000" min="0" value="${Number(g.pricePerSession) || 50000}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700 tabular-nums" /></div>
-            <div class="flex items-end pb-1">
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" name="deductAbsent" ${g.deductAbsent !== false ? 'checked' : ''} /> Trừ tiền buổi vắng (chỉ tính buổi thực học)
-              </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Đơn giá 1 buổi mặc định (VNĐ)</label><input name="pricePerSession" type="number" step="1000" min="0" value="${Number(g.pricePerSession) || 50000}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold text-emerald-700 tabular-nums" /></div>
+              <div class="flex items-end pb-1.5">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" name="deductAbsent" ${g.deductAbsent !== false ? 'checked' : ''} class="accent-teal-600" /> Trừ tiền buổi vắng (chỉ tính buổi thực học)
+                </label>
+              </div>
             </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Link nhóm Zalo lớp <span class="font-normal text-slate-400">(tùy chọn — dán link https://zalo.me/g/... để bấm mở nhóm 1 chạm khi gửi thông báo)</span></label>
-            <input name="zaloGroupUrl" type="url" value="${esc(g.zaloGroupUrl || '')}" placeholder="https://zalo.me/g/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium text-blue-700" />
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Link nhóm Zalo lớp <span class="font-normal text-slate-400">(tùy chọn)</span></label>
+              <input name="zaloGroupUrl" type="url" value="${esc(g.zaloGroupUrl || '')}" placeholder="https://zalo.me/g/..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-medium text-teal-700" />
+            </div>
           </div>
 
           <!-- THỜI KHÓA BIỂU CỐ ĐỊNH CỦA NHÓM (CHỌN THỨ & KHUNG GIỜ RIÊNG TỪNG THỨ) -->
-          <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-2.5">
+          <div style="--card-tint: #0d9488;" class="glass-tint-card p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="text-xs font-bold text-indigo-950">Thời khóa biểu cố định của nhóm (chọn thứ & khung giờ riêng từng thứ)</div>
-                <div class="text-[11px] theme-accent-text/80">Tự động hiển thị lên thẻ Hôm nay / Ngày mai và Thời khóa biểu tuần.</div>
+                <div class="text-xs font-bold text-teal-950">Thời khóa biểu cố định của nhóm</div>
+                <div class="text-[11px] text-teal-800/80">Tự động hiển thị lên Trang chủ &amp; Lịch tháng.</div>
               </div>
-              <div class="flex items-center gap-3 shrink-0">
-                ${existing ? `<button type="button" id="g-infer-ws" class="text-xs font-bold text-emerald-700 hover:underline">↻ Tự suy từ buổi gần nhất</button>` : ''}
-                <button type="button" id="g-edit-slots" class="text-xs font-bold theme-accent-text hover:underline">⚙ Sửa / Thêm khung giờ</button>
+              <div class="flex items-center gap-2 shrink-0">
+                ${existing ? `<button type="button" id="g-infer-ws" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">↻ Tự suy</button>` : ''}
+                <button type="button" id="g-edit-slots" class="px-2.5 py-1 rounded-full bg-white text-teal-800 border border-teal-200 text-[11px] font-bold">Khung giờ</button>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -8345,12 +8346,12 @@
                 const isOn = wsMap.has(wd.day);
                 const curSl = wsMap.get(wd.day) || g.defaultSlot || allSlotOpts[0] || '';
                 return `
-                  <div class="ws-day-row p-2 rounded-lg border ${isOn ? 'border-indigo-300 bg-white' : 'border-slate-200/80 bg-white/60'} flex items-center justify-between gap-2">
-                    <label class="inline-flex items-center gap-2 text-xs font-bold ${isOn ? 'text-indigo-900' : 'text-slate-500'} cursor-pointer shrink-0">
-                      <input type="checkbox" class="ws-day-chk accent-indigo-600" name="ws_day_${wd.day}" ${isOn ? 'checked' : ''} />
+                  <div class="ws-day-row px-3 py-1.5 rounded-full border ${isOn ? 'border-teal-300 bg-white' : 'border-slate-200/80 bg-white/60'} flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold ${isOn ? 'text-teal-950' : 'text-slate-500'} cursor-pointer shrink-0">
+                      <input type="checkbox" class="ws-day-chk accent-teal-600" name="ws_day_${wd.day}" ${isOn ? 'checked' : ''} />
                       <span class="w-14">${wd.label}</span>
                     </label>
-                    <select name="ws_slot_${wd.day}" class="ws-day-sel flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 ${isOn ? '' : 'opacity-45'}" ${isOn ? '' : 'disabled'}>
+                    <select name="ws_slot_${wd.day}" class="ws-day-sel flex-1 px-2.5 py-1 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-800 ${isOn ? '' : 'opacity-45'}" ${isOn ? '' : 'disabled'}>
                       ${allSlotOpts.map((sl) => `<option value="${esc(sl)}" ${sl === curSl ? 'selected' : ''}>${esc(sl)}</option>`).join('')}
                     </select>
                   </div>
