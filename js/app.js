@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v409';
+  const APP_VERSION = 'v410';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -583,6 +583,11 @@
     document.getElementById('grp-search')?.addEventListener('input', (e) => {
       uiState.groupSearch = e.target.value;
       render();
+    });
+    document.getElementById('grp-search-clear')?.addEventListener('click', () => {
+      uiState.groupSearch = '';
+      render();
+      document.getElementById('grp-search')?.focus();
     });
 
     document.getElementById('grp-quick-switch')?.addEventListener('change', (e) => {

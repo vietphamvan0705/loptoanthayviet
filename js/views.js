@@ -361,17 +361,17 @@
       const m = s.feeMode || 'group';
       if (m === 'custom_rate') {
         const k = Math.round((Number(s.customRate) || 0) / 1000);
-        return `<span class="px-1.5 py-0.5 rounded-md bg-violet-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Tính tiền riêng: ${global.Store.formatMoney(s.customRate)}/buổi">★ ${k}k/b</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Tính tiền riêng: ${global.Store.formatMoney(s.customRate)}/buổi">★ ${k}k/b</span>`;
       }
       if (m === 'fixed') {
-        return `<span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold shadow-xs shrink-0" title="Trọn gói cố định: ${global.Store.formatMoney(s.fixedFee)}">★ Trọn gói</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold shadow-xs shrink-0" title="Trọn gói cố định: ${global.Store.formatMoney(s.fixedFee)}">★ Trọn gói</span>`;
       }
       if (m === 'exempt') {
-        return `<span class="px-1.5 py-0.5 rounded-md bg-fuchsia-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Miễn học phí">★ Miễn HP</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-fuchsia-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Miễn học phí">★ Miễn HP</span>`;
       }
       if (hasCustomPeriodFees(s)) {
         const cnt = Object.keys(s.customPeriodFees).length;
-        return `<span class="px-1.5 py-0.5 rounded-md bg-violet-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Đặt số tiền riêng cho ${cnt} đợt">★ Mức riêng (${cnt} đợt)</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold shadow-xs shrink-0" title="Đặt số tiền riêng cho ${cnt} đợt">★ Mức riêng (${cnt} đợt)</span>`;
       }
       return '';
     };
@@ -405,8 +405,9 @@
         if (sCfg.missedWholePeriod || sCfg.expectedPerStudent <= 0) return false;
       }
       if (q) {
-        const hay = [s.studentCode, s.fullName, s.schoolClass, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.note].join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
+        const qTokens = removeDiacritics(q).toLowerCase().split(/\s+/).filter(Boolean);
+        const hay = removeDiacritics([s.studentCode, s.fullName, s.schoolClass, s.phone1, s.phone2, s.studentPhone, s.fatherPhone, s.motherPhone, s.note].join(' ')).toLowerCase();
+        if (!qTokens.every((tk) => hay.includes(tk))) return false;
       }
       return true;
     });
@@ -459,9 +460,10 @@
       <div class="ios-inset-list p-3 space-y-2.5">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
           <div class="relative md:col-span-5">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input id="grp-search" value="${esc(uiState.groupSearch)}" placeholder="Tìm học sinh, mã HS, lớp, SĐT..."
-              class="w-full h-10 pl-10 pr-3.5 rounded-full border border-slate-200/90 bg-slate-50/80 focus:bg-white text-base sm:text-sm focus:border-teal-500 outline-none transition" />
+              class="w-full h-10 pl-10 pr-9 rounded-full border border-slate-200/90 bg-slate-50/80 focus:bg-white text-base sm:text-sm focus:border-teal-500 outline-none transition" />
+            <button type="button" id="grp-search-clear" title="Xóa từ khóa" class="${uiState.groupSearch ? '' : 'hidden'} w-6 h-6 rounded-full bg-slate-200/85 hover:bg-slate-300/85 text-slate-600 inline-flex items-center justify-center text-[11px] font-bold absolute right-2 top-1/2 -translate-y-1/2 transition">✕</button>
           </div>
           <div class="grid grid-cols-2 md:contents gap-2">
             <div class="md:col-span-3">
@@ -6181,7 +6183,10 @@
 
   // ===== TRANG TOÀN MÀN HÌNH: TÌM NHANH HỌC SINH (TAB TÌM HS) =====
   function renderGlobalSearchPage(initialQuery = '') {
-    const total = (global.Store.data.students || []).length;
+    const allSt = global.Store.data.students || [];
+    const total = allSt.length;
+    const activeCnt = allSt.filter((s) => s.status === 'active').length;
+    const owingCnt = allSt.filter((s) => s.status === 'active' && (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length;
     return `
       <div class="gsp-mobile-shell">
         <div class="gsp-fixed-head space-y-2">
@@ -6189,7 +6194,7 @@
           <div class="px-1 flex items-center justify-between gap-2">
             <div class="flex items-baseline gap-2 min-w-0">
               <h1 class="text-[20px] font-bold text-slate-900 tracking-[-0.02em] leading-tight truncate">Tất cả HS</h1>
-              <span id="gsp-meta" class="text-xs font-semibold text-slate-500 truncate">${total} HS</span>
+              <span id="gsp-meta" class="text-xs font-semibold text-slate-500 truncate">${activeCnt} HS</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="gsp-sort" class="h-7 px-2.5 rounded-full bg-white/90 border border-slate-200/90 hover:bg-slate-50 text-[11px] font-bold text-slate-700 whitespace-nowrap shadow-xs">Sắp: A–Z</button>
@@ -6204,11 +6209,11 @@
             <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0" title="Xóa nhanh">✕</button>
           </div>
 
-          <!-- LỌC NHANH VIÊN THUỐC GỌN -->
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10" id="gsp-filters">
-            <button type="button" data-gsp-filter="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Tất cả</button>
-            <button type="button" data-gsp-filter="active" class="py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Đang học</button>
-            <button type="button" data-gsp-filter="owing" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Thiếu HP</button>
+          <!-- LỌC NHANH VIÊN THUỐC GỌN KÈM SỐ ĐẾM -->
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10 tabular-nums" id="gsp-filters">
+            <button type="button" data-gsp-filter="all" class="py-1.5 px-1.5 rounded-full text-[11.5px] font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Tất cả (${total})</button>
+            <button type="button" data-gsp-filter="active" class="py-1.5 px-1.5 rounded-full text-[11.5px] font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Đang học (${activeCnt})</button>
+            <button type="button" data-gsp-filter="owing" class="py-1.5 px-1.5 rounded-full text-[11.5px] font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Thiếu HP (${owingCnt})</button>
           </div>
         </div>
 
@@ -6261,8 +6266,8 @@
       filterWrap.querySelectorAll('[data-gsp-filter]').forEach((b) => {
         const on = b.dataset.gspFilter === filterMode;
         b.className = on
-          ? 'py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap'
-          : 'py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap';
+          ? 'py-1.5 px-1.5 rounded-full text-[11.5px] font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap'
+          : 'py-1.5 px-1.5 rounded-full text-[11.5px] font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap';
       });
     };
 
