@@ -1396,7 +1396,9 @@
         const inMonth = dt.getMonth() === viewMonth;
         const off = Math.round((dt - todayMid) / 86400000);
         const b = getDayScheduleBundle(off);
-        const items = upGrade === 'all' ? b.items : b.items.filter((it) => getGrade(it.group) === upGrade);
+        const rawItems = upGrade === 'all' ? b.items : b.items.filter((it) => getGrade(it.group) === upGrade);
+        // Quá khứ xa hơn 7 ngày: chỉ hiển thị buổi thực tế đã dạy hoặc đã báo nghỉ (không vẽ lịch TKB ảo)
+        const items = off < -7 ? rawItems.filter((it) => !!(it.todaySession || it.offRecord)) : rawItems;
         if (inMonth) {
           items.forEach((it) => {
             if (it.todaySession) monthTaught += 1;
