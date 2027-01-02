@@ -3842,17 +3842,26 @@
             <div id="att-sticky-bar" class="grid grid-cols-4 gap-1.5 text-[11px] tabular-nums"></div>
             <div class="flex items-center gap-1.5">
               <input id="att-search" placeholder="Tìm nhanh tên học sinh..." class="h-9 flex-1 min-w-0 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
-              <button type="button" id="att-filter-issue" class="h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition">Chỉ Vắng / Muộn</button>
+              <button type="button" id="att-filter-issue" class="h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition">Vắng / Muộn</button>
+              <button type="button" id="att-toggle-compact" class="h-9 px-3 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition" title="Chuyển chế độ gọn 1 chạm hoặc hiện đầy đủ nút phụ">Đầy đủ</button>
             </div>
           </div>
           <div id="att-list" class="ios-inset-list divide-y divide-slate-100">
             ${(() => {
+              const initCompact = localStorage.getItem('ql_att_compact_v1') !== '0';
               const avPal = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
               const getInit = (full) => {
                 const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
                 if (parts.length === 0) return '?';
                 if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
                 return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+              };
+              const renderFlagPills = (fl) => {
+                const p = [];
+                if (fl && fl.late) p.push('<span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Muộn</span>');
+                if (fl && fl.noHw) p.push('<span class="px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">BTVN</span>');
+                if (fl && fl.makeupGroup) p.push(`<span class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">Bù ${esc(fl.makeupGroup)}</span>`);
+                return p.join(' ');
               };
               return students.map((st, i) => {
                 const cur = att[st.id];
@@ -3863,28 +3872,35 @@
                 const metaParts = [`<span class="text-slate-400 tabular-nums">#${i + 1}</span>`];
                 if (st.schoolClass) metaParts.push(`<span class="font-semibold text-teal-800/80">${esc(st.schoolClass)}</span>`);
                 if (st.note) metaParts.push(`<span class="text-amber-700 truncate">📝 ${esc(st.note)}</span>`);
+                const hasFl = !!(fl.late || fl.noHw || fl.makeupGroup);
                 return `
-                  <div class="att-row px-3.5 py-3 space-y-2.5 transition-colors" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
+                  <div class="att-row px-3.5 py-2.5 space-y-2 transition-colors" data-sid="${esc(st.id)}" data-name="${esc(st.fullName.toLowerCase())}">
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="gsp-avatar !w-9 !h-9 !text-xs" style="--av-c:${avPal[i % avPal.length]}">${esc(getInit(st.fullName))}</span>
+                        <span class="gsp-avatar !w-8 !h-8 !text-[11px]" style="--av-c:${avPal[i % avPal.length]}">${esc(getInit(st.fullName))}</span>
                         <div class="min-w-0">
                           <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="font-bold text-[15.5px] leading-snug text-slate-900 truncate">${esc(st.fullName)}</span>
+                            <span class="font-bold text-[15px] leading-snug text-slate-900 truncate">${esc(st.fullName)}</span>
                             ${renderPriorityBadge(st.priorityTag)}
                           </div>
-                          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">${metaParts.join(' · ')}</div>
+                          <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 truncate">
+                            ${metaParts.join(' · ')}
+                            <span class="att-flag-pills inline-flex items-center gap-1">${renderFlagPills(fl)}</span>
+                          </div>
                         </div>
                       </div>
-                      ${canRev && oweAmt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
+                      ${canRev && oweAmt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold shrink-0" title="Còn thiếu ${global.Store.formatMoney(oweAmt)}">Thiếu HP</span>` : ''}
                     </div>
                     <div class="space-y-1.5">
-                      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-100/90">
-                        <button type="button" data-v="present" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có mặt</button>
-                        <button type="button" data-v="absent" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Vắng</button>
-                        <button type="button" data-v="excused" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'excused' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có phép</button>
+                      <div class="flex items-center gap-1.5">
+                        <div class="flex-1 grid grid-cols-3 gap-1 p-1 rounded-full bg-slate-100/90">
+                          <button type="button" data-v="present" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'present' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có mặt</button>
+                          <button type="button" data-v="absent" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'absent' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Vắng</button>
+                          <button type="button" data-v="excused" class="ab h-8 px-2 rounded-full text-xs font-bold inline-flex items-center justify-center w-full truncate transition ${cur === 'excused' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">Có phép</button>
+                        </div>
+                        <button type="button" class="att-more-btn w-9 h-9 rounded-full border shrink-0 inline-flex items-center justify-center text-xs font-bold transition ${hasFl ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}" title="Đi muộn / Thiếu BTVN / Bù nhóm">⋯</button>
                       </div>
-                      <div class="grid grid-cols-3 gap-1.5">
+                      <div class="att-extra-row grid grid-cols-3 gap-1.5 ${initCompact ? 'hidden' : ''}">
                         <button type="button" data-flag="late" class="fb h-8 px-2 rounded-full text-[11px] font-bold border inline-flex items-center justify-center w-full truncate transition ${fl.late ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white text-slate-600 border-slate-200'}">Đi muộn</button>
                         <button type="button" data-flag="noHw" class="fb h-8 px-2 rounded-full text-[11px] font-bold border inline-flex items-center justify-center w-full truncate transition ${fl.noHw ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-white text-slate-600 border-slate-200'}">Thiếu BTVN</button>
                         <select data-makeup-sel class="h-8 px-2 rounded-full text-[11px] font-bold border text-center w-full ${fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-200'}" title="Học bù tại nhóm khác">
@@ -3913,6 +3929,22 @@
       },
       onMount: (root, close) => {
         let onlyIssues = false;
+        let compactAtt = localStorage.getItem('ql_att_compact_v1') !== '0';
+        const syncCompactBtn = () => {
+          const btn = root.querySelector('#att-toggle-compact');
+          if (!btn) return;
+          btn.textContent = compactAtt ? 'Đầy đủ' : 'Gọn 1 chạm';
+          btn.className = compactAtt
+            ? 'h-9 px-3 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition'
+            : 'h-9 px-3 rounded-full theme-accent-btn text-white text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition';
+        };
+        syncCompactBtn();
+        root.querySelector('#att-toggle-compact')?.addEventListener('click', () => {
+          compactAtt = !compactAtt;
+          try { localStorage.setItem('ql_att_compact_v1', compactAtt ? '1' : '0'); } catch {}
+          syncCompactBtn();
+          root.querySelectorAll('#att-list .att-extra-row').forEach((el) => el.classList.toggle('hidden', compactAtt));
+        });
         const applyAttFilter = () => {
           const t = (root.querySelector('#att-search')?.value || '').trim().toLowerCase();
           root.querySelectorAll('.att-row').forEach((r) => {
@@ -3927,8 +3959,8 @@
         root.querySelector('#att-filter-issue')?.addEventListener('click', (e) => {
           onlyIssues = !onlyIssues;
           e.currentTarget.className = onlyIssues
-            ? 'px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0'
-            : 'px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 text-slate-600 text-[11px] font-bold whitespace-nowrap shrink-0';
+            ? 'h-9 px-3 rounded-full bg-rose-600 text-white text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition'
+            : 'h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center transition';
           applyAttFilter();
         });
         root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; });
@@ -3957,6 +3989,21 @@
               fl.makeupGroup ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-200'
             );
           }
+          const fpBox = row.querySelector('.att-flag-pills');
+          if (fpBox) {
+            const p = [];
+            if (fl.late) p.push('<span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Muộn</span>');
+            if (fl.noHw) p.push('<span class="px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">BTVN</span>');
+            if (fl.makeupGroup) p.push(`<span class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">Bù ${esc(fl.makeupGroup)}</span>`);
+            fpBox.innerHTML = p.join(' ');
+          }
+          const moreBtn = row.querySelector('.att-more-btn');
+          if (moreBtn) {
+            const hasFl = !!(fl.late || fl.noHw || fl.makeupGroup);
+            moreBtn.className = 'att-more-btn w-9 h-9 rounded-full border shrink-0 inline-flex items-center justify-center text-xs font-bold transition ' + (
+              hasFl ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+            );
+          }
         };
         root.querySelector('#att-list')?.addEventListener('change', (e) => {
           const mSel = e.target.closest('[data-makeup-sel]');
@@ -3972,6 +4019,12 @@
           renderAbsentPanel(root);
         });
         root.querySelector('#att-list')?.addEventListener('click', (e) => {
+          const moreBtn = e.target.closest('.att-more-btn');
+          if (moreBtn) {
+            const row = moreBtn.closest('[data-sid]');
+            row?.querySelector('.att-extra-row')?.classList.toggle('hidden');
+            return;
+          }
           const fBtn = e.target.closest('.fb');
           if (fBtn) {
             const row = fBtn.closest('[data-sid]');

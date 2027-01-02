@@ -305,20 +305,22 @@ html.is-standalone .app-shell-root {
   transition: background 0.16s ease;
 }
 
-/* ===== DANH SÁCH TỐI GIẢN CHUẨN iOS 27 (GROUPED INSET LIST) ===== */
+/* ===== DANH SÁCH TỐI GIẢN CHUẨN iOS 27 (GROUPED INSET LIST — TỐI ƯU 60FPS iOS) ===== */
 .ios-inset-list {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 [data-theme="twilight"] .ios-inset-list {
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(18, 28, 46, 0.92);
   border-color: rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.gsp-scroll-body .ios-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
 }
 .ios-inset-list > .ios-list-row + .ios-list-row,
 .ios-inset-list > .ios-debt-row + .ios-debt-row,
