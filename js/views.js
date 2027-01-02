@@ -1174,7 +1174,7 @@
             <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
             <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
               <span class="tabular-nums truncate">Tuần ${esc(weekRangeLabel)}</span>
-              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] shrink-0">Hôm nay</span>` : ''}
+              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0">↺ Tuần này</span>` : ''}
             </button>
             <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
           </div>
@@ -1451,7 +1451,7 @@
               <button type="button" data-action="shift-home-month" data-step="-1" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tháng trước">‹</button>
               <button type="button" data-action="shift-home-month" data-step="0" class="px-3 py-1 rounded-full hover:bg-slate-100 text-sm font-bold text-slate-900 inline-flex items-center gap-1.5 transition tabular-nums" title="Về tháng hiện tại">
                 <span>Tháng ${viewMonth + 1} / ${viewYear}</span>
-                ${monthOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Hôm nay</span>` : ''}
+                ${monthOffset !== 0 ? `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold">↺ Tháng này</span>` : ''}
               </button>
               <button type="button" data-action="shift-home-month" data-step="1" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tháng sau">›</button>
             </div>
