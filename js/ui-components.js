@@ -280,6 +280,54 @@
     }, 2700);
   }
 
+  function attachSheetDragDismiss(box, head, backdrop, onClose) {
+    if (!box || !head || typeof onClose !== 'function') return;
+    let dragStartY = 0;
+    let dragStartT = 0;
+    let dragDy = 0;
+    let dragging = false;
+    head.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1 || window.innerWidth > 640) return;
+      if (e.target.closest('button, a, input, select')) return;
+      dragStartY = e.touches[0].clientY;
+      dragStartT = Date.now();
+      dragDy = 0;
+      dragging = true;
+      box.style.transition = 'none';
+      if (backdrop) backdrop.style.transition = 'none';
+    }, { passive: true });
+    head.addEventListener('touchmove', (e) => {
+      if (!dragging || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - dragStartY;
+      if (dy > 0) {
+        dragDy = dy;
+        box.style.transform = `translate3d(0, ${Math.min(dy, 360)}px, 0)`;
+        if (backdrop) {
+          const ratio = Math.max(0, 1 - dy / 340);
+          backdrop.style.opacity = String(0.25 + ratio * 0.75);
+        }
+      }
+    }, { passive: true });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      const dt = Math.max(16, Date.now() - dragStartT);
+      const velocity = dragDy / dt;
+      box.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+      if (backdrop) backdrop.style.transition = 'opacity 0.2s ease';
+      if (dragDy > 80 || (dragDy > 32 && velocity > 0.45)) {
+        box.style.transform = 'translate3d(0, 105%, 0)';
+        if (backdrop) backdrop.style.opacity = '0';
+        setTimeout(onClose, 180);
+      } else {
+        box.style.transform = '';
+        if (backdrop) backdrop.style.opacity = '';
+      }
+    };
+    head.addEventListener('touchend', endDrag, { passive: true });
+    head.addEventListener('touchcancel', endDrag, { passive: true });
+  }
+
   function openModal({ title, bodyHtml, footerHtml = '', headerActionsHtml = '', size = 'md', onMount, onClose }) {
     const root = document.getElementById('modal-root');
     if (!root) return;
@@ -317,38 +365,7 @@
     const box = root.querySelector('.modal-box');
     const head = root.querySelector('.modal-header');
     if (box && head) {
-      let dragStartY = 0;
-      let dragDy = 0;
-      let dragging = false;
-      head.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1 || window.innerWidth > 640) return;
-        if (e.target.closest('button, a, input, select')) return;
-        dragStartY = e.touches[0].clientY;
-        dragDy = 0;
-        dragging = true;
-        box.style.transition = 'none';
-      }, { passive: true });
-      head.addEventListener('touchmove', (e) => {
-        if (!dragging || !e.touches || e.touches.length !== 1) return;
-        const dy = e.touches[0].clientY - dragStartY;
-        if (dy > 0) {
-          dragDy = dy;
-          box.style.transform = `translateY(${Math.min(dy, 260)}px)`;
-        }
-      }, { passive: true });
-      const endDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        box.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-        if (dragDy > 75) {
-          box.style.transform = 'translateY(100%)';
-          setTimeout(close, 160);
-        } else {
-          box.style.transform = '';
-        }
-      };
-      head.addEventListener('touchend', endDrag, { passive: true });
-      head.addEventListener('touchcancel', endDrag, { passive: true });
+      attachSheetDragDismiss(box, head, root.querySelector('.modal-backdrop'), close);
     }
 
     const onKey = (e) => {
@@ -399,8 +416,8 @@
             <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed whitespace-pre-line">${esc(message || 'Bạn có chắc chắn muốn thực hiện thao tác này?')}</p>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" id="cm-cancel" class="h-10 px-3 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">${esc(cancelText)}</button>
-            <button type="button" id="cm-ok" class="h-10 px-3 rounded-full text-white text-xs font-bold shadow-xs transition ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'theme-accent-btn'}">${esc(confirmText)}</button>
+            <button type="button" id="cm-cancel" class="h-10 px-3 rounded-full ios27-spring bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">${esc(cancelText)}</button>
+            <button type="button" id="cm-ok" class="h-10 px-3 rounded-full ios27-spring text-white text-xs font-bold shadow-xs transition ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'theme-accent-btn'}">${esc(confirmText)}</button>
           </div>
         </div>
       `;
@@ -577,6 +594,10 @@
     `;
 
     document.body.appendChild(overlay);
+    attachSheetDragDismiss(overlay.querySelector('.custom-select-sheet'), overlay.querySelector('.modal-header'), overlay, () => {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+    });
     const listEl = overlay.querySelector('#csp-list');
     const searchEl = overlay.querySelector('#csp-search');
     const close = () => {

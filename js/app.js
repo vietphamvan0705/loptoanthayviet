@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v382';
+  const APP_VERSION = 'v383';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -298,10 +298,10 @@
           </div>
         ` : ''}
 
-        <!-- NÚT LÊN ĐẦU TRANG (TỰ HIỆN KHI CUỘN SÂU) -->
+        <!-- NÚT LÊN ĐẦU TRANG KÍNH MỜ iOS 27 (TỰ HIỆN KHI CUỘN SÂU) -->
         <button type="button" id="btn-scroll-top" data-action="scroll-top" aria-label="Lên đầu trang"
-          class="hidden fixed left-4 lg:left-auto lg:right-6 z-30 w-10 h-10 rounded-full theme-accent-btn shadow-lg border border-white/25 items-center justify-center active:scale-95 transition"
-          style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
+          class="hidden fixed left-4 lg:left-auto lg:right-6 z-30 w-10 h-10 rounded-full ios27-glass-fab ios27-spring items-center justify-center transition"
+          style="bottom: calc(env(safe-area-inset-bottom, 0px) + 5.1rem);">
           <i data-lucide="arrow-up" class="w-4 h-4"></i>
         </button>
 
@@ -1444,10 +1444,10 @@
       ticking = false;
       const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
 
-      // 1. Nút cuộn lên đầu trang
+      // 1. Nút cuộn lên đầu trang (hoạt động trên mọi tab khi cuộn sâu > 420px)
       const b = document.getElementById('btn-scroll-top');
       if (b) {
-        const showTop = uiState.mode !== 'search' && y > 360;
+        const showTop = y > 420;
         if (b.classList.contains('hidden') === showTop) {
           b.classList.toggle('hidden', !showTop);
           b.classList.toggle('inline-flex', showTop);

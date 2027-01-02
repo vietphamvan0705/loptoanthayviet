@@ -365,6 +365,26 @@ html.is-standalone .app-shell-root {
   flex-shrink: 0;
   position: relative;
 }
+.ios27-glass-fab {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: var(--accent, #007aff);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+[data-theme="twilight"] .ios27-glass-fab {
+  background: rgba(28, 34, 48, 0.78);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #60a5fa;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+@media (max-width: 640px) {
+  .modal-header {
+    touch-action: none;
+  }
+}
+
 .ios27-squircle {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 3px rgba(15, 23, 42, 0.14);
 }
