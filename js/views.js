@@ -5890,15 +5890,25 @@
         inp.blur();
       }
     });
-    // Vuốt danh sách kết quả để tự ẩn bàn phím (chuẩn iOS: Contacts / Zalo)
+    // Vuốt lên bất kỳ đâu trên vùng kết quả (kể cả khoảng trống dưới DS ngắn) để tự ẩn bàn phím ngay
+    const shell = root.querySelector('.gsp-mobile-shell') || resBox;
     let gspTouchY = 0;
-    resBox.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length === 1) gspTouchY = e.touches[0].clientY;
-    }, { passive: true });
-    resBox.addEventListener('touchmove', (e) => {
+    let gspTouchValid = false;
+    shell.addEventListener('touchstart', (e) => {
+      gspTouchValid = false;
       if (document.activeElement !== inp) return;
+      if (e.target === inp || (e.target && e.target.closest && e.target.closest('.gsp-search-pill'))) return;
+      if (e.touches && e.touches.length === 1) {
+        gspTouchY = e.touches[0].clientY;
+        gspTouchValid = true;
+      }
+    }, { passive: true });
+    shell.addEventListener('touchmove', (e) => {
+      if (!gspTouchValid || document.activeElement !== inp) return;
       if (!e.touches || e.touches.length !== 1) return;
-      if (Math.abs(e.touches[0].clientY - gspTouchY) >= 14) {
+      const dy = gspTouchY - e.touches[0].clientY; // vuốt lên: dy > 0
+      if (dy >= 10 || Math.abs(dy) >= 18) {
+        gspTouchValid = false;
         inp.blur();
       }
     }, { passive: true });
@@ -10229,15 +10239,25 @@
         inp.blur();
       }
     });
-    // Vuốt danh sách kết quả để tự ẩn bàn phím (chuẩn iOS: Contacts / Zalo)
+    // Vuốt lên bất kỳ đâu trên vùng kết quả (kể cả khoảng trống dưới DS ngắn) để tự ẩn bàn phím ngay
+    const shell = root.querySelector('.gsp-mobile-shell') || resBox;
     let gspTouchY = 0;
-    resBox.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length === 1) gspTouchY = e.touches[0].clientY;
-    }, { passive: true });
-    resBox.addEventListener('touchmove', (e) => {
+    let gspTouchValid = false;
+    shell.addEventListener('touchstart', (e) => {
+      gspTouchValid = false;
       if (document.activeElement !== inp) return;
+      if (e.target === inp || (e.target && e.target.closest && e.target.closest('.gsp-search-pill'))) return;
+      if (e.touches && e.touches.length === 1) {
+        gspTouchY = e.touches[0].clientY;
+        gspTouchValid = true;
+      }
+    }, { passive: true });
+    shell.addEventListener('touchmove', (e) => {
+      if (!gspTouchValid || document.activeElement !== inp) return;
       if (!e.touches || e.touches.length !== 1) return;
-      if (Math.abs(e.touches[0].clientY - gspTouchY) >= 14) {
+      const dy = gspTouchY - e.touches[0].clientY; // vuốt lên: dy > 0
+      if (dy >= 10 || Math.abs(dy) >= 18) {
+        gspTouchValid = false;
         inp.blur();
       }
     }, { passive: true });
