@@ -7137,48 +7137,48 @@
 
       return `
         <div class="space-y-3.5">
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-600">Chọn phạm vi cấu hình đợt học phí:</div>
+          <div class="ios-inset-list p-2.5 space-y-2">
+            <div class="text-[11px] font-bold text-slate-500 pl-1">Chọn phạm vi cấu hình đợt học phí:</div>
             <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-              <button type="button" data-mp-scope="all" class="h-8 px-2 rounded-lg text-xs font-bold transition truncate ${isGlobal ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">Chung</button>
+              <button type="button" data-mp-scope="all" class="h-8 px-2 rounded-full text-xs font-bold transition truncate ${isGlobal ? 'theme-accent-btn shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">Chung</button>
               ${groups.map((g) => `
-                <button type="button" data-mp-scope="${esc(g.code)}" class="h-8 px-2 rounded-lg text-xs font-bold transition truncate ${scope === g.code ? 'theme-accent-btn shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(g.code)}</button>
+                <button type="button" data-mp-scope="${esc(g.code)}" class="h-8 px-2 rounded-full text-xs font-bold transition truncate ${scope === g.code ? 'theme-accent-btn shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(g.code)}</button>
               `).join('')}
             </div>
           </div>
 
           ${isGlobal ? `
-            <form id="mp-add-form" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
-              <div class="text-xs font-bold text-blue-900">Thêm đợt nộp mới (dùng chung cho hệ thống)</div>
+            <form id="mp-add-form" style="--card-tint: #0d9488;" class="glass-tint-card p-3 space-y-2">
+              <div class="text-xs font-bold text-teal-950">Thêm đợt nộp mới (dùng chung cho hệ thống)</div>
               <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
                 <div class="col-span-2 sm:col-span-3">
-                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tên đợt mới *</label>
-                  <input id="mp-new-name" required placeholder="VD: Đợt 3..." class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold" />
+                  <label class="block text-[10.5px] font-bold text-teal-900 mb-0.5">Tên đợt mới *</label>
+                  <input id="mp-new-name" required placeholder="VD: Đợt 3..." class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold" />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Số buổi</label>
-                  <input id="mp-new-sessions" type="number" min="0" value="24" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                  <label class="block text-[10.5px] font-bold text-teal-900 mb-0.5">Số buổi</label>
+                  <input id="mp-new-sessions" type="number" min="0" value="24" class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Tiền / buổi</label>
-                  <input id="mp-new-unit" type="number" step="1000" min="0" value="${defaultUnit}" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                  <label class="block text-[10.5px] font-bold text-teal-900 mb-0.5">Tiền / buổi</label>
+                  <input id="mp-new-unit" type="number" step="1000" min="0" value="${defaultUnit}" class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Photo tài liệu</label>
-                  <input id="mp-new-mat" type="number" step="1000" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                  <label class="block text-[10.5px] font-bold text-teal-900 mb-0.5">Photo tài liệu</label>
+                  <input id="mp-new-mat" type="number" step="1000" min="0" value="0" class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
                 </div>
                 <div class="col-span-2 sm:col-span-3">
-                  <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Phí khác (VNĐ)</label>
-                  <input id="mp-new-oth" type="number" step="1000" min="0" value="0" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold tabular-nums" />
+                  <label class="block text-[10.5px] font-bold text-teal-900 mb-0.5">Phí khác (VNĐ)</label>
+                  <input id="mp-new-oth" type="number" step="1000" min="0" value="0" class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs font-bold tabular-nums" />
                 </div>
                 <div class="col-span-2 sm:col-span-9">
-                  <input id="mp-new-othnote" placeholder="Tên phí khác (VD: Sách bài tập, Đề cương...)" class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs" />
+                  <input id="mp-new-othnote" placeholder="Tên phí khác (VD: Sách bài tập, Đề cương...)" class="w-full h-9 px-3 rounded-full border border-teal-200 bg-white text-xs" />
                 </div>
                 <div class="col-span-2 sm:col-span-3">
-                  <button type="submit" class="w-full py-1.5 rounded-lg theme-accent-btn text-xs font-bold">+ Thêm đợt</button>
+                  <button type="submit" class="w-full h-9 rounded-full theme-accent-btn text-xs font-bold">+ Thêm đợt</button>
                 </div>
               </div>
-              <div id="mp-new-preview" class="text-[11px] font-bold text-blue-800">
+              <div id="mp-new-preview" class="text-[11px] font-bold text-teal-800">
                 Tự tính: 24b × ${global.Store.formatMoney(defaultUnit)} = ${global.Store.formatMoney(24 * defaultUnit)} / HS
               </div>
             </form>
@@ -12032,19 +12032,19 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span class="font-bold text-slate-700">Đổi nhanh văn phong cả 5 mẫu:</span>
+          <div class="ios-inset-list p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-700 pl-1">Đổi nhanh văn phong:</span>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" id="mt-preset-student" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Gửi HS & Nhóm lớp</button>
-              <button type="button" id="mt-preset-parent" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">Gửi Phụ huynh</button>
+              <button type="button" id="mt-preset-student" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Gửi HS &amp; Nhóm lớp</button>
+              <button type="button" id="mt-preset-parent" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Gửi Phụ huynh</button>
             </div>
           </div>
 
           <div class="flex flex-wrap gap-1.5" id="mt-tabs">
             ${meta.map((m) => `
-              <button type="button" data-mt-key="${m.key}" class="px-3 py-1.5 rounded-xl font-bold transition ${m.key === activeKey ? 'theme-accent-btn' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(m.title)}</button>
+              <button type="button" data-mt-key="${m.key}" class="px-3 py-1.5 rounded-full font-bold transition ${m.key === activeKey ? 'theme-accent-btn shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${esc(m.title)}</button>
             `).join('')}
-            <button type="button" data-mt-key="__snippets__" class="px-3 py-1.5 rounded-xl font-bold transition ${activeKey === '__snippets__' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}">⚙ Sửa nội dung thẻ {}</button>
+            <button type="button" data-mt-key="__snippets__" class="px-3 py-1.5 rounded-full font-bold transition ${activeKey === '__snippets__' ? 'bg-amber-500 text-white shadow-xs' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}">⚙ Thẻ {}</button>
           </div>
 
           <div id="mt-tpl-pane" class="space-y-3">
@@ -12052,8 +12052,8 @@
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-700">Bấm vào thẻ để chèn biến tự động vào vị trí con trỏ:</span>
-                <button type="button" id="mt-reset-one" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">↺ Khôi phục mặc định mẫu này</button>
+                <span class="font-bold text-slate-700">Bấm thẻ để chèn biến tự động:</span>
+                <button type="button" id="mt-reset-one" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">↺ Mặc định</button>
               </div>
               <div id="mt-vars" class="flex flex-wrap gap-1.5"></div>
             </div>
@@ -12061,11 +12061,11 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Nội dung mẫu:</label>
-                <textarea id="mt-editor" rows="9" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs leading-relaxed font-medium focus:border-indigo-500 outline-none"></textarea>
+                <textarea id="mt-editor" rows="9" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs leading-relaxed font-medium focus:border-teal-500 outline-none"></textarea>
               </div>
               <div class="space-y-1">
-                <label class="block font-bold text-emerald-800">Xem trước với dữ liệu mẫu:</label>
-                <div id="mt-preview" class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed min-h-[190px] max-h-[240px] overflow-y-auto"></div>
+                <label class="block font-bold text-emerald-800">Xem trước:</label>
+                <div id="mt-preview" style="--card-tint: #059669;" class="glass-tint-card p-3.5 text-xs text-slate-800 whitespace-pre-line leading-relaxed min-h-[190px] max-h-[240px] overflow-y-auto"></div>
               </div>
             </div>
           </div>
