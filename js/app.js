@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v349';
+  const APP_VERSION = 'v350';
   const VALID_THEMES = ['auto', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'moc89') : t);
@@ -658,8 +658,6 @@
               applyTheme(next);
               close();
               render();
-              const label = (themes.find((x) => x.id === next) || {}).name || next;
-              showToast(`Đã chuyển sang giao diện: ${label}`);
             });
           });
         }
