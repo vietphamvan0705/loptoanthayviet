@@ -3832,3 +3832,123 @@ main > div {
   background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%) !important;
   color: #ffffff !important;
 }
+
+/* ===== ĐỒNG BỘ TƯƠNG PHẢN CHỮ / NỀN CHUẨN CHO TẤT CẢ 9 GIAO DIỆN ===== */
+
+/* 1. Phẳng tối giản (flat): đầu trang nền trắng sạch + chữ tối tương phản cao */
+[data-theme="flat"] .theme-hero-head {
+  background: #ffffff !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .theme-hero-head h1,
+[data-theme="flat"] .theme-hero-head .text-white {
+  color: #0f172a !important;
+}
+[data-theme="flat"] .theme-hero-head p,
+[data-theme="flat"] .theme-hero-head .text-white\/85,
+[data-theme="flat"] .theme-hero-head .text-sky-100 {
+  color: #475569 !important;
+}
+[data-theme="flat"] .theme-hero-head span[class*="bg-white/"],
+[data-theme="flat"] .theme-hero-head button[class*="bg-white/"] {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+[data-theme="flat"] .theme-hero-head svg circle:first-child {
+  stroke: rgba(15, 23, 42, 0.12) !important;
+}
+[data-theme="flat"] .theme-hero-head svg circle:last-child {
+  stroke: #0f766e !important;
+}
+[data-theme="flat"] .bg-teal-900\/10,
+[data-theme="flat"] .bg-teal-900\/8 {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+[data-theme="flat"] .text-teal-950\/75 {
+  color: #475569 !important;
+}
+
+/* 2. Sáng cao cấp (hybrid - mặc định không có data-theme) & Ngân hàng số (bank) */
+:root:not([data-theme]) .theme-hero-head {
+  background: linear-gradient(90deg, #1e3a5f 0%, #2c5b8f 100%) !important;
+  color: #ffffff !important;
+}
+[data-theme="bank"] .theme-hero-head {
+  background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+}
+:is(:root:not([data-theme]), [data-theme="bank"]) .theme-hero-head h1,
+:is(:root:not([data-theme]), [data-theme="bank"]) .theme-hero-head .text-white {
+  color: #ffffff !important;
+}
+:is(:root:not([data-theme]), [data-theme="bank"]) .theme-hero-head p,
+:is(:root:not([data-theme]), [data-theme="bank"]) .theme-hero-head .text-white\/85 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+:is(:root:not([data-theme]), [data-theme="bank"]) .bg-teal-900\/10,
+:is(:root:not([data-theme]), [data-theme="bank"]) .bg-teal-900\/8 {
+  background-color: rgba(30, 58, 138, 0.08) !important;
+}
+:is(:root:not([data-theme]), [data-theme="bank"]) .text-teal-950\/75 {
+  color: #334155 !important;
+}
+:is(:root:not([data-theme]), [data-theme="bank"]) .ios27-section-label {
+  color: #475569 !important;
+}
+
+/* 3. Đỏ đô (burgundy), Tím Hoàng Gia (royal), Xám Than Chì (graphite) */
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .bg-teal-900\/10,
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .bg-teal-900\/8 {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .text-teal-950\/75 {
+  color: #334155 !important;
+}
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .ios27-section-label {
+  color: #475569 !important;
+}
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"], [data-theme="minimal"]) .theme-hero-head h1,
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"], [data-theme="minimal"]) .theme-hero-head .text-white {
+  color: #ffffff !important;
+}
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"], [data-theme="minimal"]) .theme-hero-head p,
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"], [data-theme="minimal"]) .theme-hero-head .text-white\/85 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .theme-accent-btn,
+:is([data-theme="burgundy"], [data-theme="royal"], [data-theme="graphite"]) .btn-primary {
+  color: #ffffff !important;
+}
+
+/* 4. Nền tối OLED (twilight): đầu trang xanh đêm sâu + chữ trắng/bạc sáng rõ */
+[data-theme="twilight"] .theme-hero-head {
+  background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 100%) !important;
+  color: #ffffff !important;
+}
+[data-theme="twilight"] .theme-hero-head h1,
+[data-theme="twilight"] .theme-hero-head .text-white {
+  color: #ffffff !important;
+}
+[data-theme="twilight"] .theme-hero-head p,
+[data-theme="twilight"] .theme-hero-head .text-white\/85 {
+  color: #cbd5e1 !important;
+}
+[data-theme="twilight"] .theme-accent-btn,
+[data-theme="twilight"] .btn-primary {
+  color: #ffffff !important;
+}
+[data-theme="twilight"] .text-teal-950\/75 {
+  color: #cbd5e1 !important;
+}
+[data-theme="twilight"] .bg-teal-900\/10,
+[data-theme="twilight"] .bg-teal-900\/8 {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 5. Giữ chữ trắng sắc nét cho nút mở buổi trên banner mọi giao diện có nền đậm */
+.theme-hero-head button.bg-white,
+.theme-hero-head a.bg-white {
+  color: #0f172a !important;
+}
