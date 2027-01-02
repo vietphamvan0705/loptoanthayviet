@@ -264,14 +264,14 @@
     const root = document.getElementById('toast-root');
     if (!root) return;
     const dotColors = {
-      success: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
-      error: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.75)]',
-      info: 'bg-teal-400 shadow-[0_0_8px_rgba(45,212,191,0.75)]',
-      warning: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
+      success: 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]',
+      error: 'bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.6)]',
+      info: 'bg-teal-500 shadow-[0_0_6px_rgba(20,184,166,0.6)]',
+      warning: 'bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.6)]'
     };
     const el = document.createElement('div');
-    el.className = 'ios27-island-toast';
-    el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span><span class="leading-snug">${esc(message)}</span>`;
+    el.className = `ios27-island-toast toast-${type || 'info'}`;
+    el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span><span class="truncate">${esc(message)}</span>`;
     root.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';

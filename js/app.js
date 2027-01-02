@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v333';
+  const APP_VERSION = 'v334';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -836,7 +836,7 @@
     } else if (act === 'scroll-top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (act === 'hard-refresh') {
-      showToast('🔄 Đang tải bản cập nhật giao diện & đồng bộ Cloud...', 'info');
+      showToast('Đang cập nhật & đồng bộ Cloud...', 'info');
       (async () => {
         try {
           if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.enabled && global.CloudSync.pullFromCloud) {
@@ -1114,12 +1114,12 @@
     const bar = document.createElement('div');
     bar.id = 'pwa-update-banner';
     bar.style.top = 'calc(env(safe-area-inset-top, 0px) + 10px)';
-    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[120] flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/95 backdrop-blur text-white shadow-xl border border-white/20 text-xs max-w-md';
+    bar.className = 'fixed left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[120] flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-full bg-white/92 backdrop-blur-xl text-teal-950 shadow-[0_12px_32px_rgba(15,58,70,0.2)] border border-teal-200/90 text-xs max-w-md';
     bar.innerHTML = `
-      <span class="font-bold whitespace-nowrap truncate pl-1">Có bản cập nhật mới</span>
+      <span class="inline-flex items-center gap-2 font-bold whitespace-nowrap truncate pl-1"><span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span><span>Có bản cập nhật mới</span></span>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="pwa-reload-now" class="px-3 py-1 rounded-full theme-accent-btn font-bold whitespace-nowrap">Cập nhật</button>
-        <button type="button" id="pwa-dismiss" class="w-6 h-6 rounded-full hover:bg-white/10 text-slate-300 hover:text-white font-bold inline-flex items-center justify-center">✕</button>
+        <button type="button" id="pwa-reload-now" class="px-3.5 py-1 rounded-full theme-accent-btn font-bold whitespace-nowrap">Cập nhật</button>
+        <button type="button" id="pwa-dismiss" class="w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold inline-flex items-center justify-center">✕</button>
       </div>
     `;
     document.body.appendChild(bar);
@@ -1496,7 +1496,7 @@
       if (fire) {
         if (global.CloudSync && global.CloudSync.state && global.CloudSync.state.configured) {
           global.CloudSync.syncNow();
-          showToast('Đang đồng bộ dữ liệu Cloud...', 'info');
+          showToast('Đang đồng bộ Cloud...', 'info');
         } else {
           render();
           showToast('Đã làm mới giao diện!', 'info');
