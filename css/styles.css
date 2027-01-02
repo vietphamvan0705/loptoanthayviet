@@ -1218,11 +1218,20 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 }
 .modal-header button {
   color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px !important;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .modal-header button:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.26);
+}
+.modal-header button:active {
+  transform: scale(0.9);
 }
 [data-theme="twilight"] .modal-header {
   background: linear-gradient(90deg, #162442 0%, #223863 55%, #304e87 100%);
@@ -1232,7 +1241,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 .modal-footer {
   padding: 0.9rem 1.3rem;
   background: var(--surface-2);
-  border-top: 1px solid var(--border);
+  border-top: 0.5px solid var(--border);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1969,23 +1978,32 @@ main > div {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 22px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.42);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 28px 64px -14px rgba(15, 23, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 1);
   animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="twilight"] .custom-select-sheet {
+  background: rgba(18, 22, 32, 0.92) !important;
+  backdrop-filter: blur(32px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
 }
 .custom-select-search {
   padding: 0.65rem 0.9rem;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  border-bottom: 0.5px solid var(--border);
   flex-shrink: 0;
 }
 .custom-select-search input {
   width: 100%;
   height: 38px;
-  padding: 0 0.85rem;
-  border-radius: 12px;
+  padding: 0 1rem;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
@@ -2001,7 +2019,7 @@ main > div {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding: 0.45rem;
+  padding: 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -2017,8 +2035,8 @@ main > div {
 .custom-select-item {
   width: 100%;
   min-height: 44px;
-  padding: 0.6rem 0.85rem;
-  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink);
@@ -2030,7 +2048,7 @@ main > div {
   gap: 0.75rem;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
 }
 .custom-select-item:hover {
   background: var(--surface-2);
@@ -2064,9 +2082,14 @@ main > div {
   color: var(--muted);
 }
 [data-theme="twilight"] .custom-select-item.is-selected {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: #60a5fa;
-  color: #bfdbfe;
+  background: rgba(10, 132, 255, 0.22);
+  border-color: rgba(10, 132, 255, 0.65);
+  color: #7cc0ff;
+}
+[data-theme="apple"] .custom-select-item.is-selected {
+  background: rgba(0, 122, 255, 0.10);
+  border-color: rgba(0, 122, 255, 0.35);
+  color: #005ec4;
 }
 @media (max-width: 640px) {
   .custom-select-backdrop {
@@ -2076,7 +2099,7 @@ main > div {
   .custom-select-sheet {
     max-width: none;
     max-height: 78dvh;
-    border-radius: 24px 24px 0 0;
+    border-radius: 28px 28px 0 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -4212,12 +4235,15 @@ main > div {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
 }
 [data-theme="twilight"] .modal-header {
-  background: linear-gradient(135deg, rgba(24, 38, 66, 0.94) 0%, rgba(18, 26, 44, 0.94) 100%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: linear-gradient(180deg, rgba(28, 33, 46, 0.94) 0%, rgba(20, 24, 35, 0.92) 100%) !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+}
+[data-theme="twilight"] .modal-box::before {
+  background: rgba(255, 255, 255, 0.28) !important;
 }
 [data-theme="twilight"] .modal-footer {
   background: rgba(14, 18, 27, 0.90) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10) !important;
 }
 [data-theme="twilight"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 [data-theme="twilight"] select,
@@ -4525,11 +4551,11 @@ main > div {
   color: #1d1d1f !important;
 }
 [data-theme="apple"] .modal-box::before {
-  background: rgba(0, 0, 0, 0.16) !important;
+  background: rgba(60, 60, 67, 0.28) !important;
 }
 [data-theme="apple"] .modal-footer {
   background: #f9f9fb !important;
-  border-top-color: rgba(0, 0, 0, 0.07) !important;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08) !important;
 }
 [data-theme="apple"] .gsp-search-pill {
   background: #ffffff !important;
