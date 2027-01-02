@@ -1860,7 +1860,7 @@
             <div class="text-xl font-bold text-indigo-950 leading-tight mt-1">${stats.totalSessions} <span class="text-[11px] font-semibold text-slate-500">buổi</span></div>
           </div>
           ${canRevenue ? `
-            <button data-action="open-all-debt-modal" style="--card-tint: #e11d48;" class="glass-tint-card px-3.5 py-3 text-left transition flex flex-col justify-between w-full">
+            <button data-action="open-all-debt-modal" style="--card-tint: #e11d48;" class="glass-tint-card ios27-spring px-3.5 py-3 text-left transition flex flex-col justify-between w-full">
               <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-rose-700 w-full">
                 <span class="truncate">Thiếu HP</span>
                 <span class="text-[10px] font-bold text-rose-600 shrink-0">DS →</span>
@@ -1870,7 +1870,7 @@
                 <span class="text-[10px] font-semibold text-rose-600 truncate">${global.Store.formatMoney(stats.totalRemainingDebt)}</span>
               </div>
             </button>
-            <button type="button" data-action="overview-sub" data-sub="revenue" style="--card-tint: #059669;" class="glass-tint-card px-3.5 py-3 text-left flex flex-col justify-between min-w-0 overflow-hidden w-full">
+            <button type="button" data-action="overview-sub" data-sub="revenue" style="--card-tint: #059669;" class="glass-tint-card ios27-spring px-3.5 py-3 text-left flex flex-col justify-between min-w-0 overflow-hidden w-full">
               <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-emerald-800 w-full">
                 <span class="truncate">Doanh thu</span>
                 <span class="text-[10px] font-bold text-emerald-700 shrink-0">Chi tiết →</span>
@@ -1879,7 +1879,7 @@
               <div class="text-[10px] font-medium text-emerald-700 truncate mt-0.5 w-full">T${esc(stats.monthLabel)}: <b>${global.Store.formatMoney(stats.monthCollected)}</b></div>
             </button>
           ` : `
-            <button data-action="open-all-debt-modal" style="--card-tint: #d97706;" class="glass-tint-card col-span-2 px-3.5 py-3 text-left transition flex items-center justify-between gap-2 w-full">
+            <button data-action="open-all-debt-modal" style="--card-tint: #d97706;" class="glass-tint-card ios27-spring col-span-2 px-3.5 py-3 text-left transition flex items-center justify-between gap-2 w-full">
               <div>
                 <div class="text-[11px] font-semibold text-amber-800">HS còn thiếu học phí</div>
                 <div class="text-xl font-bold text-amber-600 leading-tight mt-1">${stats.unpaidActiveCount} <span class="text-[11px] font-semibold text-slate-500">HS</span></div>
@@ -1897,7 +1897,7 @@
               <b class="text-indigo-800">Nhắc sao lưu:</b>
               ${alerts.backupReminder.never ? 'Bạn chưa tải file sao lưu (.json) trên máy này.' : `Đã <b>${alerts.backupReminder.days} ngày</b> kể từ lần sao lưu gần nhất.`}
             </div>
-            <button data-action="backup-json" class="w-full sm:w-auto px-3.5 py-2 rounded-xl theme-accent-btn text-xs font-bold shrink-0 inline-flex items-center justify-center whitespace-nowrap">Sao lưu ngay</button>
+            <button data-action="backup-json" class="w-full sm:w-auto px-4 py-2 rounded-full theme-accent-btn text-xs font-bold shrink-0 inline-flex items-center justify-center whitespace-nowrap">Sao lưu ngay</button>
           </div>
         ` : ''}
 
@@ -1908,7 +1908,9 @@
             <span class="font-semibold opacity-75 normal-case tracking-normal">${(stats.byGroup || []).length} nhóm</span>
           </div>
           <div class="ios-inset-list">
-            ${(stats.byGroup || []).map((row) => `
+            ${(stats.byGroup || []).map((row) => {
+              const pct = row.periodPlanned > 0 ? Math.min(100, Math.max(0, Math.round((row.periodTaught / row.periodPlanned) * 100))) : 0;
+              return `
               <button data-action="select-group" data-group="${esc(row.group.code)}" class="ios-list-row">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                   <span class="ios27-group-badge tabular-nums" style="--grp-color:${row.group.color}">${esc(row.group.code)}</span>
@@ -1920,6 +1922,11 @@
                     <div class="text-xs text-slate-500 mt-0.5 truncate">
                       ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 && row.periodRemaining > 0 ? ` · Còn ${row.periodRemaining}b` : ''}
                     </div>
+                    ${row.periodPlanned > 0 ? `
+                      <div class="mt-1.5 h-[3px] w-full max-w-[140px] rounded-full overflow-hidden" style="background:rgba(148,163,184,0.24);">
+                        <div class="h-full rounded-full" style="width:${pct}%;background:${row.group.color};"></div>
+                      </div>
+                    ` : ''}
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -1931,7 +1938,8 @@
                   <span class="ios-chevron">›</span>
                 </div>
               </button>
-            `).join('')}
+            `;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -2187,6 +2195,18 @@
     const terms = global.Store.getTermList();
     const cloudSynced = global.CloudSync && global.CloudSync.state.status === 'synced';
     const currentBrand = getBrandName();
+    const savedThemeId = localStorage.getItem('ql_theme_v4') || 'moc89';
+    const effThemeId = document.documentElement.getAttribute('data-theme') || savedThemeId;
+    const activeThemeName = savedThemeId === 'auto' ? (effThemeId === 'twilight' ? 'Tự động (Tối)' : 'Tự động (Sáng)')
+      : savedThemeId === 'apple' ? 'Trắng sáng Apple'
+      : savedThemeId === 'moc89' ? 'Đại Lâm Mộc 89'
+      : savedThemeId === 'flat' ? 'Phẳng tối giản'
+      : savedThemeId === 'bank' ? 'Ngân hàng số'
+      : savedThemeId === 'minimal' ? 'Ngọc Lục Bảo'
+      : savedThemeId === 'burgundy' ? 'Đỏ đô'
+      : savedThemeId === 'royal' ? 'Tím Hoàng Gia'
+      : savedThemeId === 'graphite' ? 'Xám Than Chì'
+      : savedThemeId === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
 
     return `
       <div class="space-y-4">
@@ -2251,8 +2271,8 @@
                   <span class="ios-list-ico ios27-squircle bg-teal-600 text-white"><i data-lucide="palette" class="w-4 h-4"></i></span>
                   <span class="font-bold text-[15px] text-slate-900 truncate">Giao diện hiển thị</span>
                 </span>
-                <span class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-xs font-semibold text-teal-700">Đổi</span>
+                <span class="flex items-center gap-1.5 shrink-0 max-w-[46%]">
+                  <span class="text-xs font-semibold text-teal-700 truncate">${esc(activeThemeName)}</span>
                   <span class="ios-chevron">›</span>
                 </span>
               </button>
@@ -2372,8 +2392,8 @@
                   </select>
                   ${isAdmin ? `
                     <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:shrink-0">
-                      <button type="button" data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center whitespace-nowrap">Đổi tên</button>
-                      <button type="button" data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center whitespace-nowrap">+ Tạo năm mới</button>
+                      <button type="button" data-action="rename-term" class="btn-secondary !rounded-full px-3 text-xs w-full justify-center whitespace-nowrap">Đổi tên</button>
+                      <button type="button" data-action="create-new-term" class="btn-primary !rounded-full px-3.5 text-xs w-full justify-center whitespace-nowrap">+ Tạo năm mới</button>
                     </div>
                   ` : ''}
                 </div>
@@ -2463,7 +2483,7 @@
                 </summary>
                 <div class="ios27-row-details-body grid grid-cols-1 sm:grid-cols-3 gap-2">
                   ${driveLinks.map((l) => `
-                    <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
+                    <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
                       <span class="truncate">${esc(l.label)}</span>
                       <i data-lucide="external-link" class="w-3.5 h-3.5 text-teal-600 shrink-0"></i>
                     </a>
