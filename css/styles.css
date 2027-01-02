@@ -369,12 +369,12 @@ html.is-standalone .app-shell-root {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 3px rgba(15, 23, 42, 0.14);
 }
 .ios27-section-label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #526763;
-  padding: 0 0.85rem 0.38rem;
+  padding: 0 0.85rem 0.42rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -975,15 +975,116 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
 [data-theme="twilight"] .data-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
 .data-table tbody tr:hover { background: rgba(37, 99, 235, 0.055); }
 
-/* ===== NÂNG CHUẨN CỠ CHỮ TO RÕ, PHÂN CẤP CÂN ĐỐI TOÀN APP ===== */
+/* ===== NÂNG CHUẨN CỠ CHỮ iOS 27 HÀI HÒA, TO RÕ, CHỐNG TRÀN & RỚT CHỮ ===== */
 .text-\[9px\] { font-size: 10.5px !important; line-height: 1.3 !important; }
 .text-\[10px\] { font-size: 11.5px !important; line-height: 1.38 !important; }
-.text-\[11px\] { font-size: 12.5px !important; line-height: 1.42 !important; }
-.text-xs { font-size: 13px !important; line-height: 1.45 !important; }
-.text-sm { font-size: 14.5px !important; line-height: 1.48 !important; }
-.text-2xl { font-size: 1.65rem !important; line-height: 1.2 !important; }
+.text-\[10\.5px\] { font-size: 12px !important; line-height: 1.4 !important; }
+.text-\[11px\],
+.text-\[11\.5px\] { font-size: 13px !important; line-height: 1.42 !important; }
+.text-xs { font-size: 13.5px !important; line-height: 1.45 !important; }
+.text-sm { font-size: 15px !important; line-height: 1.48 !important; }
+.text-2xl { font-size: 1.7rem !important; line-height: 1.2 !important; }
 .font-extrabold, .font-black { font-weight: 700 !important; }
-.ios-tab-btn { font-size: 10.5px !important; }
+.ios-tab-btn { font-size: 11px !important; }
+
+/* Tiêu đề chính, dòng danh sách & thẻ công cụ chuẩn Apple HIG (co giãn thông minh theo bề rộng) */
+.theme-hero-head h1 {
+  font-size: 16.5px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em;
+}
+@media (min-width: 390px) {
+  .theme-hero-head h1 {
+    font-size: 18px !important;
+    letter-spacing: -0.015em;
+  }
+}
+@media (min-width: 640px) {
+  .theme-hero-head h1 { font-size: 20px !important; }
+}
+.ios-list-row .text-\[15px\] {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+@media (min-width: 390px) {
+  .ios-list-row .text-\[15px\] { font-size: 16px !important; }
+}
+@media (max-width: 389px) {
+  .theme-hero-head p.text-xs,
+  .theme-hero-head .text-xs {
+    font-size: 12.5px !important;
+  }
+  .theme-hero-head button.px-2\.5,
+  .theme-hero-head button.px-3 {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  .ios-list-row .text-\[15px\].truncate {
+    font-size: 14.5px !important;
+    letter-spacing: -0.015em;
+  }
+  .ios-list-row .text-xs {
+    font-size: 12.5px !important;
+  }
+}
+.glass-tint-card .text-\[13\.5px\] {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+}
+.glass-tint-card .text-xl {
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 400px) {
+  .glass-tint-card .text-xl { font-size: 21.5px !important; }
+}
+/* Số ngày lịch tháng rõ hơn ở chế độ chấm màu */
+[data-action="select-home-month-day"] > span.text-\[13px\] {
+  font-size: 14.5px !important;
+  width: 26px !important;
+  height: 26px !important;
+}
+[data-action="select-home-month-day"] > span.text-\[11px\] {
+  font-size: 12px !important;
+}
+
+/* Vùng bảo vệ chống tràn & rớt chữ trên màn hình nhỏ (375px - 420px) */
+[data-action="select-home-month-day"] .text-\[9px\],
+[data-action="select-home-month-day"] .text-\[10px\] {
+  font-size: 10px !important;
+  line-height: 13px !important;
+}
+.gsp-az-btn {
+  font-size: 11px !important;
+}
+@media (max-width: 430px) {
+  .grp-fixed-head .grid-cols-5 button {
+    font-size: 11.5px !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .grp-fixed-head .grid-cols-4 button,
+  .grp-fixed-head .grid-cols-3 button {
+    font-size: 12.5px !important;
+    white-space: nowrap;
+  }
+  .modal-footer button {
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+  main button.text-xs,
+  main button.text-\[11px\],
+  main a.text-xs {
+    font-size: 12.5px !important;
+  }
+  main .ios-inset-list button.text-xs,
+  main .glass-tint-card.text-left {
+    font-size: inherit;
+  }
+}
 :root:not([data-theme="twilight"]) main .text-slate-400,
 :root:not([data-theme="twilight"]) main .text-zinc-400 { color: #475a70 !important; }
 :root:not([data-theme="twilight"]) main .text-slate-500,
