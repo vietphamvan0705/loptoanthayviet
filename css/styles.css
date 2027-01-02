@@ -4799,28 +4799,43 @@ main > div {
 .wkp-fixed-banner {
   transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
-html:not(.is-scrolled) .grp-fixed-head,
-html:not(.is-scrolled) .gsp-fixed-head,
-html:not(.is-scrolled) .wkp-fixed-banner {
-  border-bottom-color: transparent !important;
-  box-shadow: none !important;
+@media (max-width: 1023px) {
+  html:not(.is-scrolled) .grp-fixed-head,
+  html:not(.is-scrolled) .gsp-fixed-head,
+  html:not(.is-scrolled) .wkp-fixed-banner {
+    border-bottom-color: transparent !important;
+    box-shadow: none !important;
+  }
+  html.is-scrolled .grp-fixed-head,
+  html.is-scrolled .gsp-fixed-head,
+  html.is-scrolled .wkp-fixed-banner {
+    box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.14) !important;
+  }
+  html.is-scrolled[data-theme="twilight"] .grp-fixed-head,
+  html.is-scrolled[data-theme="twilight"] .gsp-fixed-head,
+  html.is-scrolled[data-theme="twilight"] .wkp-fixed-banner {
+    border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.78) !important;
+  }
+  html.is-scrolled[data-theme="apple"] .grp-fixed-head,
+  html.is-scrolled[data-theme="apple"] .gsp-fixed-head,
+  html.is-scrolled[data-theme="apple"] .wkp-fixed-banner {
+    border-bottom-color: rgba(0, 0, 0, 0.07) !important;
+    box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.10) !important;
+  }
 }
-html.is-scrolled .grp-fixed-head,
-html.is-scrolled .gsp-fixed-head,
-html.is-scrolled .wkp-fixed-banner {
-  box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.14) !important;
+@media (min-width: 1024px) {
+  html.is-scrolled .grp-fixed-head > .card-pro,
+  html.is-scrolled .wkp-fixed-banner > .card-pro {
+    box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18) !important;
+  }
+  html.is-scrolled[data-theme="twilight"] .grp-fixed-head > .card-pro,
+  html.is-scrolled[data-theme="twilight"] .wkp-fixed-banner > .card-pro {
+    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
 }
-html.is-scrolled[data-theme="twilight"] .grp-fixed-head,
-html.is-scrolled[data-theme="twilight"] .gsp-fixed-head,
-html.is-scrolled[data-theme="twilight"] .wkp-fixed-banner {
-  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.78) !important;
-}
-html.is-scrolled[data-theme="apple"] .grp-fixed-head,
-html.is-scrolled[data-theme="apple"] .gsp-fixed-head,
-html.is-scrolled[data-theme="apple"] .wkp-fixed-banner {
-  border-bottom-color: rgba(0, 0, 0, 0.07) !important;
-  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.10) !important;
+[data-theme="twilight"] .ios-header button[data-action="open-cloud-sync"] .ring-white {
+  --tw-ring-color: rgba(26, 32, 44, 0.92) !important;
 }
 button.ios-list-row {
   transition: background-color 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
