@@ -641,15 +641,15 @@
                   : `${Math.round(remAmt / 1000)}k`;
                 return `
                   <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row">
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex items-center gap-1.5 min-w-0">
                       <span class="w-5 text-[11px] font-mono font-semibold text-slate-400 shrink-0 tabular-nums">${idx + 1}.</span>
-                      <span class="font-bold text-sm text-slate-900 truncate">${esc(s.fullName)}</span>
+                      <span class="font-bold text-[16px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</span>
                       ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0">${esc(s.schoolClass)}</span>` : ''}
                       ${absences.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-bold shrink-0">V${absences.length}</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
+                    <div class="flex items-center gap-1 shrink-0 tabular-nums">
                       ${remAmt > 0
-                        ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                        ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
                         : `<span class="text-emerald-700 text-xs font-bold">✓</span>`}
                       <span class="ios-chevron">›</span>
                     </div>
@@ -5727,13 +5727,13 @@
           : `${Math.round(remPer / 1000)}k`;
         return `
           <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ${dropped ? 'opacity-65' : ''}">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${gColor}"></span>
-              <span class="font-bold text-sm text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</span>
+              <span class="font-bold text-[16px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</span>
               <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn font-bold text-[10px] shrink-0">${esc(s.groupCode)}</span>
               ${s.schoolClass ? `<span class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px] shrink-0">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
+            <div class="flex items-center gap-1 shrink-0 tabular-nums">
               ${dropped
                 ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">Đã nghỉ</span>`
                 : (remPer > 0
