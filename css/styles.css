@@ -365,22 +365,22 @@ html.is-standalone .app-shell-root {
   flex-shrink: 0;
   position: relative;
 }
-/* Hiệu ứng chuyển ngày / tuần / tháng mượt chuẩn Apple Calendar iOS 27 (không chớp nháy) */
+/* Hiệu ứng chuyển tab / ngày / tuần / tháng mượt chuẩn iOS 27 (không hạ opacity sâu => không chớp nháy) */
 @keyframes ios27CalNext {
-  from { opacity: 0.35; transform: translate3d(14px, 0, 0); }
+  from { opacity: 0.92; transform: translate3d(16px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes ios27CalPrev {
-  from { opacity: 0.35; transform: translate3d(-14px, 0, 0); }
+  from { opacity: 0.92; transform: translate3d(-16px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes ios27CalFade {
-  from { opacity: 0.35; transform: translate3d(0, 6px, 0); }
+  from { opacity: 0.94; transform: translate3d(0, 4px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.ios27-cal-next { animation: ios27CalNext 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ios27-cal-prev { animation: ios27CalPrev 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ios27-cal-fade { animation: ios27CalFade 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ios27-cal-next { animation: ios27CalNext 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ios27-cal-prev { animation: ios27CalPrev 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ios27-cal-fade { animation: ios27CalFade 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 .ios27-glass-fab {
   background: rgba(255, 255, 255, 0.78);
