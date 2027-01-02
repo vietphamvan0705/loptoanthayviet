@@ -836,6 +836,14 @@
                 const exc = vals.filter((v) => v === 'excused').length;
                 const slotTxt = shiftLabel(b.timeSlot || b.shift);
                 const badgeBg = abs > 0 ? '#e11d48' : vals.length ? '#059669' : (grp.color || '#007aff');
+                const hasDraft = (() => {
+                  try {
+                    const raw = localStorage.getItem(`ql_att_draft_v1_${b.id}`);
+                    if (!raw) return false;
+                    const d = JSON.parse(raw);
+                    return !!(d && d.sessionId === b.id && Date.now() - (d.savedAt || 0) < 24 * 3600 * 1000);
+                  } catch { return false; }
+                })();
                 return `
                   <button type="button" data-action="open-attendance" data-id="${esc(b.id)}" class="ios-list-row">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -845,6 +853,7 @@
                           <span class="font-bold text-[15px] text-slate-900 tabular-nums shrink-0">${esc(b.dateStr)}</span>
                           <span class="text-xs font-semibold theme-accent-text truncate">· ${esc(slotTxt)}</span>
                           ${b.isMakeup ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">Bù</span>' : ''}
+                          ${hasDraft ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold shrink-0 whitespace-nowrap">● Nháp</span>' : ''}
                         </div>
                         ${b.lessonTopic ? `<div class="text-xs text-slate-500 truncate mt-0.5" title="${esc(b.lessonTopic)}">📝 ${esc(b.lessonTopic)}</div>` : ''}
                       </div>
@@ -1311,6 +1320,15 @@
                 </div>
               `;
             })();
+            const hasDraft = (() => {
+              if (!it.todaySession) return false;
+              try {
+                const raw = localStorage.getItem(`ql_att_draft_v1_${it.todaySession.id}`);
+                if (!raw) return false;
+                const d = JSON.parse(raw);
+                return !!(d && d.sessionId === it.todaySession.id && Date.now() - (d.savedAt || 0) < 24 * 3600 * 1000);
+              } catch { return false; }
+            })();
             const nextNoteHtml = (!it.todaySession && !it.offRecord && prep.nextNote)
               ? `<div class="pt-1 text-[11px] font-semibold text-teal-800 truncate" title="${esc(prep.nextNote)}">📌 Buổi này: ${esc(prep.nextNote)}</div>`
               : '';
@@ -1322,7 +1340,7 @@
                     <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-[15px] text-slate-900 theme-hover-accent truncate">${esc(it.group.name)}</button>
                     <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${todayShiftTag.cls}">${todayShiftTag.lbl}</span>
                   </div>
-                  <div class="shrink-0">${statusBadge}</div>
+                  <div class="flex items-center gap-1.5 shrink-0">${hasDraft ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200/80 text-[10.5px] font-bold whitespace-nowrap">● Nháp chưa lưu</span>' : statusBadge}</div>
                 </div>
                 <div class="px-3.5 pb-2.5 pt-0.5 space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
