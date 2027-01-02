@@ -572,15 +572,38 @@ html:not([data-theme="twilight"]) .text-zinc-800 {
   --card-tint: #0d9488;
   border: 1.5px solid color-mix(in srgb, var(--card-tint) 48%, #ffffff) !important;
   border-top: 3px solid var(--card-tint) !important;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--card-tint) 10%, #ffffff) 0%, #ffffff 74%) !important;
-  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--card-tint) 24%, rgba(15, 23, 42, 0.08)) !important;
-  border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-tint) 11%, rgba(255, 255, 255, 0.92)) 0%, rgba(255, 255, 255, 0.88) 76%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 5px 16px -6px color-mix(in srgb, var(--card-tint) 26%, rgba(15, 23, 42, 0.1)), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 [data-theme="twilight"] .glass-tint-card {
   border: 1.5px solid color-mix(in srgb, var(--card-tint) 52%, #1e293b) !important;
   border-top: 3px solid var(--card-tint) !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--card-tint) 18%, #0f172a) 0%, #0f172a 80%) !important;
   box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45) !important;
+}
+.ios27-spring {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease;
+}
+.ios27-spring:active {
+  transform: scale(0.965);
+}
+.ios27-next-card {
+  box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--card-tint) 36%, rgba(15, 23, 42, 0.14)), 0 0 0 1px color-mix(in srgb, var(--card-tint) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+@keyframes ios27Pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.32); }
+}
+.ios27-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  animation: ios27Pulse 1.8s ease-in-out infinite;
 }
 [data-theme="twilight"] .today-slot-head-off {
   background: linear-gradient(90deg, #441624 0%, #2e1520 100%) !important;
