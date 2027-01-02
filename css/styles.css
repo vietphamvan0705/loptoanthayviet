@@ -4194,6 +4194,7 @@ main > div {
    - Hệ màu nhấn Apple iOS Dark (#0A84FF · #30D158 · #FF453A · #FFD60A)
    ===================================================================== */
 [data-theme="twilight"] {
+  color-scheme: dark;
   --bg: #000000;
   --surface: rgba(22, 26, 36, 0.88);
   --surface-2: rgba(30, 36, 49, 0.86);
@@ -4420,5 +4421,41 @@ main > div {
   border-color: #0a84ff !important;
   box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.26) !important;
 }
+/* Gỡ khung hộp lồng bên trong thanh tìm kiếm Tất cả HS trên OLED Dark */
+[data-theme="twilight"] .gsp-search-pill input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-theme="twilight"] .gsp-search-pill input:focus {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+[data-theme="twilight"] .gsp-sec-head {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+}
+/* Viền mảnh kính mờ cho đường kẻ phân tách & thanh sticky trong popup Điểm danh */
+[data-theme="twilight"] .border-slate-200\/80,
+[data-theme="twilight"] .border-slate-200\/70 {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+[data-theme="twilight"] .modal-body .sticky {
+  background: rgba(16, 20, 30, 0.86) !important;
+  backdrop-filter: blur(22px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(200%) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+/* Nhãn "Giáo viên" kiểu kính hổ phách dịu mắt trên banner OLED */
+[data-theme="twilight"] .bg-\[\#fef3c7\] {
+  background-color: rgba(251, 191, 36, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  color: #fde68a !important;
+}
+/* Nền cột biểu đồ 6 tháng tinh tế trên OLED */
+[data-theme="twilight"] .card-pro .bg-slate-100.rounded-t-xl,
+[data-theme="twilight"] .card-pro .bg-slate-100.rounded-xl {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
 
 

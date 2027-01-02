@@ -312,8 +312,8 @@
             </div>
 
             <!-- TAB CON KIỂU iOS 27 PILL SEGMENTED CONTROL -->
-            <div class="px-2.5 py-1.5 bg-white/90 border-t border-slate-200/80">
-              <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-full bg-teal-900/10 text-[11px] sm:text-xs">
+            <div class="px-2 py-1.5 bg-white/90 border-t border-slate-200/80">
+              <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-0.5 p-1 rounded-full bg-teal-900/10 text-[11px] sm:text-xs">
                 ${[
                   ['students', `HS (${activeAll.length})`],
                   ['info', `Thông tin`],
@@ -322,7 +322,7 @@
                   ...(grp.grade === 10 ? [['school-scores', 'Trường']] : [])
                 ].map(([id, lbl]) => `
                   <button data-action="group-sub" data-sub="${id}"
-                    class="py-1.5 px-1 rounded-full font-bold whitespace-nowrap truncate transition ${subMode === id ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
+                    class="py-1.5 px-0.5 rounded-full font-bold whitespace-nowrap truncate transition ${subMode === id ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
                     ${lbl}
                   </button>
                 `).join('')}
@@ -3679,12 +3679,13 @@
         return a === 'absent' || a === 'excused' || fl.late || fl.noHw;
       });
       if (notifyList.length === 0) {
+        box.className = 'p-3 rounded-2xl bg-emerald-50/85 border border-emerald-200';
         box.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div class="text-xs text-emerald-700 font-semibold">Đủ sĩ số (${students.length}/${students.length} HS). Tích Vắng / Phép bên dưới để báo Zalo.</div>
             <div class="grid ${global.Store.isAdmin() ? 'grid-cols-2' : 'grid-cols-1'} sm:grid-flow-col sm:auto-cols-fr items-center gap-1.5 w-full sm:w-auto shrink-0">
-              ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 theme-accent-text hover:bg-indigo-50 text-[11px] font-bold text-center w-full">⚙ Sửa mẫu tin</button>` : ''}
-              <button type="button" id="btn-export-abs-msg" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full">Xuất tin nhắn lớp</button>
+              ${global.Store.isAdmin() ? `<button type="button" id="btn-edit-att-tpl" class="px-3 py-1.5 rounded-full bg-white border border-indigo-200 theme-accent-text hover:bg-indigo-50 text-[11px] font-bold text-center w-full">⚙ Sửa mẫu tin</button>` : ''}
+              <button type="button" id="btn-export-abs-msg" class="px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[11px] font-bold text-center w-full">Xuất tin nhắn lớp</button>
             </div>
           </div>
         `;
@@ -3692,6 +3693,7 @@
         box.querySelector('#btn-edit-att-tpl')?.addEventListener('click', () => openMessageTemplatesModal('session_notice'));
         return;
       }
+      box.className = 'p-3 rounded-2xl bg-rose-50/85 border border-rose-200';
       box.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
           <div class="text-xs font-bold text-rose-800">HS vắng / cần lưu ý (${notifyList.length} HS):</div>
