@@ -4581,8 +4581,8 @@ main > div {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
 }
 [data-theme="apple"] .app-sidebar .nav-item.active::before { display: none !important; }
-[data-theme="apple"] .app-sidebar .nav-count { background: rgba(0, 0, 0, 0.06) !important; color: #48484a !important; }
-[data-theme="apple"] .app-sidebar .nav-item.active .nav-count { background: rgba(0, 122, 255, 0.12) !important; color: #0066db !important; }
+[data-theme="apple"] .app-sidebar .nav-count:not([class*="bg-rose-"]) { background: rgba(0, 0, 0, 0.06) !important; color: #48484a !important; }
+[data-theme="apple"] .app-sidebar .nav-item.active .nav-count:not([class*="bg-rose-"]) { background: rgba(0, 122, 255, 0.12) !important; color: #0066db !important; }
 
 /* Đầu trang Hero TRẮNG SÁNG APPLE + chữ đen tuyền #1d1d1f */
 [data-theme="apple"] .theme-hero-head {
@@ -4834,6 +4834,31 @@ button.ios-list-row:active {
 .ios-header button.rounded-full:active {
   transform: scale(0.9);
 }
+/* Đường kẻ bảng dữ liệu PC mảnh mượt chuẩn macOS trên OLED Dark & Apple White */
+[data-theme="twilight"] .data-table th {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+  color: #94a3b8 !important;
+}
+[data-theme="twilight"] .data-table tbody tr,
+[data-theme="twilight"] .data-table tbody.divide-slate-100 > * + * {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="twilight"] .data-table tbody tr:hover {
+  background: rgba(10, 132, 255, 0.08) !important;
+}
+[data-theme="apple"] .data-table th {
+  background: #fafafa !important;
+  border-bottom-color: rgba(0, 0, 0, 0.07) !important;
+  color: #6e6e73 !important;
+}
+[data-theme="apple"] .data-table tbody tr:nth-child(even) {
+  background: #fbfbfd !important;
+}
+[data-theme="apple"] .data-table tbody tr:hover {
+  background: rgba(0, 122, 255, 0.045) !important;
+}
+
 
 
 

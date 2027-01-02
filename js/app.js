@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v362';
+  const APP_VERSION = 'v363';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -120,6 +120,7 @@
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
     const themeLabel = uiState.theme === 'auto' ? (resolveEffectiveTheme('auto') === 'twilight' ? 'Tự động (Tối)' : 'Tự động (Sáng)')
+      : uiState.theme === 'apple' ? 'Trắng sáng Apple'
       : uiState.theme === 'moc89' ? 'Đại Lâm Mộc 89'
       : uiState.theme === 'flat' ? 'Phẳng tối giản'
       : uiState.theme === 'bank' ? 'Ngân hàng số'
@@ -129,6 +130,7 @@
       : uiState.theme === 'graphite' ? 'Xám Than Chì'
       : uiState.theme === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
     const themeIcon = uiState.theme === 'auto' ? 'sun-moon'
+      : uiState.theme === 'apple' ? 'sun'
       : uiState.theme === 'moc89' ? 'trees'
       : uiState.theme === 'flat' ? 'layout-grid'
       : uiState.theme === 'bank' ? 'landmark'
