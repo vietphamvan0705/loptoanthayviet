@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v320';
+  const APP_VERSION = 'v321';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -17,6 +17,7 @@
     homeSubMode: 'day',
     showHomeOffSessions: localStorage.getItem('ql_home_show_off_v1') === '1',
     overviewSubMode: 'stats',
+    groupsGradeFilter: 'all',
     globalSearchQuery: '',
     compactStudents: localStorage.getItem('ql_compact_stu_v2') !== '0',
     groupSubMode: 'students', // 'students' | 'scores' | 'school-scores'
@@ -262,7 +263,7 @@
             : uiState.mode === 'overview' ? global.Views.renderOverview(uiState)
             : uiState.mode === 'schedule' ? global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset)
             : uiState.mode === 'search' ? global.Views.renderGlobalSearchPage(uiState.globalSearchQuery)
-            : uiState.mode === 'groups' ? global.Views.renderGroupDirectory()
+            : uiState.mode === 'groups' ? global.Views.renderGroupDirectory(uiState)
             : uiState.mode === 'settings' ? global.Views.renderSettings(APP_VERSION)
             : global.Views.renderGroupWorkspace(uiState)}
         </main>
@@ -734,6 +735,9 @@
     } else if (act === 'open-groups-picker') {
       uiState.mode = 'groups';
       window.scrollTo(0, 0);
+      render();
+    } else if (act === 'groups-grade-filter') {
+      uiState.groupsGradeFilter = btn.dataset.grade || 'all';
       render();
     } else if (act === 'open-settings') {
       uiState.mode = 'settings';

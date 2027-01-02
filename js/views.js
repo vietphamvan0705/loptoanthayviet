@@ -1737,7 +1737,7 @@
           }).reduce((acc, p) => acc + (Number(p.amount) || 0), 0)
         : 0;
       return `
-        <div class="card-pro px-3.5 py-2.5 bg-white flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums">
+        <div style="--card-tint: #0d9488;" class="glass-tint-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums">
           <span class="font-semibold text-slate-600">Tuần này: <b class="text-slate-900">${wSessions.length} buổi</b> · vắng <b class="${wAbsent > 0 ? 'text-rose-600' : 'text-slate-700'}">${wAbsent} lượt</b></span>
           ${canRevenue ? `<span class="font-semibold text-emerald-700">Thực thu tuần: <b>${global.Store.formatMoney(wCollected)}</b></span>` : ''}
         </div>
@@ -1803,29 +1803,34 @@
           </div>
         ` : ''}
 
-        <!-- TIẾN ĐỘ NHANH CÁC NHÓM -->
-        <div class="card-pro bg-white overflow-hidden">
-          <div class="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
-            <span class="text-sm font-bold text-slate-900">Tiến độ &amp; Học phí theo nhóm</span>
-            <span class="text-xs font-semibold text-slate-500">${(stats.byGroup || []).length} nhóm</span>
+        <!-- TIẾN ĐỘ NHANH CÁC NHÓM (CHUẨN iOS 27) -->
+        <div>
+          <div class="ios27-section-label">
+            <span>Tiến độ &amp; Học phí theo nhóm</span>
+            <span class="font-semibold opacity-75 normal-case tracking-normal">${(stats.byGroup || []).length} nhóm</span>
           </div>
-          <div class="divide-y divide-slate-100">
+          <div class="ios-inset-list">
             ${(stats.byGroup || []).map((row) => `
-              <button data-action="select-group" data-group="${esc(row.group.code)}" class="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 hover:bg-slate-50 text-left transition">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${row.group.color}"></span>
-                    <span class="font-bold text-[15px] leading-snug text-slate-900 truncate">${esc(row.group.name)}</span>
-                    <span class="text-xs font-medium text-slate-500 shrink-0">· ${row.activeCount} HS</span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5 pl-4.5 truncate">
-                    ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 && row.periodRemaining > 0 ? ` · Còn ${row.periodRemaining}b` : ''}
+              <button data-action="select-group" data-group="${esc(row.group.code)}" class="ios-list-row">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <span class="ios27-group-badge tabular-nums" style="--grp-color:${row.group.color}">${esc(row.group.code)}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="font-bold text-[15.5px] leading-snug text-slate-900 truncate">${esc(row.group.name)}</span>
+                      <span class="text-xs font-medium text-slate-500 shrink-0">· ${row.activeCount} HS</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5 truncate">
+                      ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 && row.periodRemaining > 0 ? ` · Còn ${row.periodRemaining}b` : ''}
+                    </div>
                   </div>
                 </div>
-                <div class="text-right shrink-0">
-                  ${row.unpaidCount > 0
-                    ? `<div class="text-[13px] font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>${canRevenue ? `<div class="text-[11.5px] font-medium text-slate-500">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}`
-                    : `<span class="text-xs font-bold text-emerald-700">✓ Đủ HP</span>`}
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="text-right">
+                    ${row.unpaidCount > 0
+                      ? `<div class="text-[13px] font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>${canRevenue ? `<div class="text-[11px] font-medium text-slate-500">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}`
+                      : `<span class="text-xs font-bold text-emerald-700">✓ Đủ HP</span>`}
+                  </div>
+                  <span class="ios-chevron">›</span>
                 </div>
               </button>
             `).join('')}
@@ -1898,15 +1903,15 @@
           const maxVal = Math.max(1, ...series.map((m) => m.total));
           const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
           return `
-            <div class="card-pro overflow-hidden bg-white">
-              <div class="card-head-soft flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-white">Thực thu 6 tháng (Sổ thu tiền)</span>
-                <div class="flex items-center gap-2.5 text-[11px] text-white/90">
-                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-400 inline-block"></span> TM</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-300 inline-block"></span> CK</span>
+            <div class="ios-inset-list p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-sm text-slate-900">Thực thu 6 tháng</span>
+                <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-600">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Tiền mặt</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span> Chuyển khoản</span>
                 </div>
               </div>
-              <div class="p-3 bg-white grid grid-cols-6 gap-2 items-end h-32">
+              <div class="grid grid-cols-6 gap-2 items-end h-32 pt-1">
                 ${series.map((m) => {
                   const val = m.total;
                   const pctTot = val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 0;
@@ -1916,7 +1921,7 @@
                   return `
                     <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(tip)}">
                       <span class="text-[10px] font-bold ${val > 0 ? 'text-slate-700' : 'text-slate-300'}">${fmtShort(val)}</span>
-                      <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-200/50">
+                      <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-lg overflow-hidden bg-slate-100">
                         ${val > 0 ? `
                           <div class="w-full flex flex-col justify-end" style="height:${pctTot}%">
                             ${trPct > 0 ? `<div class="w-full bg-indigo-500" style="height:${trPct}%"></div>` : ''}${cashPct > 0 ? `<div class="w-full bg-emerald-500" style="height:${cashPct}%"></div>` : ''}
@@ -2021,295 +2026,290 @@
     const driveLinks = global.Store.data.driveLinks || [];
     const terms = global.Store.getTermList();
     const cloudSynced = global.CloudSync && global.CloudSync.state.status === 'synced';
+    const currentBrand = getBrandName();
 
     return `
-      <div class="space-y-3">
+      <div class="space-y-4">
+        <!-- THẺ HỒ SƠ ĐẦU TRANG CHUẨN APPLE SETTINGS iOS 27 -->
         <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 theme-hero-head text-white shadow-md">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-              <i data-lucide="settings" class="w-4 h-4"></i>
-            </span>
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-11 h-11 rounded-[13px] border border-white/30 shadow-sm object-cover shrink-0" />
             <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Cài đặt hệ thống</h1>
-              <p class="text-xs text-sky-100 mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)}</p>
+              <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Cài đặt</h1>
+              <p class="text-[11.5px] text-white/85 font-medium mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)} · ${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</p>
             </div>
           </div>
-          <button data-action="open-home" class="hero-action-btn hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-white/18 hover:bg-white/28 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap transition">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-action="open-cloud-sync" class="h-8 px-2.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-[11px] font-bold text-white inline-flex items-center gap-1.5 whitespace-nowrap transition">
+              <span class="w-2 h-2 rounded-full ${cloudSynced ? 'bg-emerald-300' : 'bg-amber-300'}"></span>
+              <span>${cloudSynced ? 'Cloud OK' : 'Cloud'}</span>
+            </button>
+            <button data-action="open-home" class="hero-action-btn hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
+            </button>
+          </div>
         </div>
 
-        <!-- 1. CẤU HÌNH LỚP HỌC & MẪU TIN NHẮN ZALO (CHUẨN DANH SÁCH SETTINGS iOS 27) -->
-        <div class="card-pro overflow-hidden">
-          <div class="card-head-soft flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-white border border-indigo-200 theme-accent-text inline-flex items-center justify-center shrink-0">
-              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-            </span>
-            <h2 class="text-base font-bold text-indigo-950 truncate">Cấu hình lớp học &amp; Nhắn tin Zalo</h2>
+        <!-- 1. CẤU HÌNH LỚP HỌC -->
+        <div>
+          <div class="ios27-section-label"><span>Cấu hình lớp học</span></div>
+          <div class="ios-inset-list">
+            ${isAdmin ? `
+              <button type="button" data-action="open-message-templates" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-indigo-500 text-white"><i data-lucide="message-square-text" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Mẫu tin nhắn Zalo</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <button type="button" data-action="manage-slots" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-sky-500 text-white"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Khung giờ dạy</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <button type="button" data-action="manage-periods" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-emerald-500 text-white"><i data-lucide="layers" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Các đợt học phí</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <button type="button" data-action="edit-all-weekly-schedules" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-amber-500 text-white"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Thời khóa biểu tất cả nhóm</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <button type="button" data-action="cycle-theme" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-teal-600 text-white"><i data-lucide="palette" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Giao diện hiển thị</span>
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs font-semibold text-teal-700">Đổi</span>
+                  <span class="ios-chevron">›</span>
+                </span>
+              </button>
+            ` : `
+              <button type="button" data-action="manage-slots" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-sky-500 text-white"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Khung giờ dạy</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+            `}
           </div>
-          <div class="p-2.5 sm:p-3">
+        </div>
+
+        <!-- 2. DỮ LIỆU, EXCEL & CLOUD -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          <div>
+            <div class="ios27-section-label"><span>Đồng bộ &amp; Thông báo</span></div>
             <div class="ios-inset-list">
+              <button type="button" data-action="open-cloud-sync" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle ${cloudSynced ? 'bg-emerald-500' : 'bg-slate-500'} text-white">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
+                  </span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Đồng bộ Cloud</span>
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs font-semibold ${cloudSynced ? 'text-emerald-700' : 'text-slate-500'}">${cloudSynced ? 'Đã đồng bộ' : 'Cài đặt'}</span>
+                  <span class="ios-chevron">›</span>
+                </span>
+              </button>
               ${isAdmin ? `
-                <button type="button" data-action="open-message-templates" class="ios-list-row">
+                <button type="button" data-action="open-auto-qr" class="ios-list-row">
                   <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-indigo-100 text-indigo-700"><i data-lucide="message-square-text" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Mẫu tin nhắn Zalo</span>
+                    <span class="ios-list-ico ios27-squircle bg-violet-500 text-white"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Tự động QR (SePay)</span>
                   </span>
                   <span class="ios-chevron">›</span>
                 </button>
-                <button type="button" data-action="manage-slots" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-sky-100 text-sky-700"><i data-lucide="clock" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Khung giờ dạy</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-                <button type="button" data-action="manage-periods" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-emerald-100 text-emerald-700"><i data-lucide="layers" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Các đợt học phí</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-                <button type="button" data-action="edit-all-weekly-schedules" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-amber-100 text-amber-700"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Thời khóa biểu tất cả nhóm</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-                <button type="button" data-action="cycle-theme" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-teal-100 text-teal-700"><i data-lucide="palette" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Đổi giao diện hiển thị</span>
-                  </span>
-                  <span class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-xs font-semibold text-teal-700">Chọn</span>
-                    <span class="ios-chevron">›</span>
-                  </span>
-                </button>
-              ` : `
-                <button type="button" data-action="manage-slots" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-sky-100 text-sky-700"><i data-lucide="clock" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Khung giờ dạy</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-              `}
+              ` : ''}
+              <button type="button" data-action="open-lock-push" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-rose-500 text-white"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Thông báo màn hình khóa</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <!-- 2. DỮ LIỆU, EXCEL, CLOUD & NĂM HỌC -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          <div class="card-pro overflow-hidden flex flex-col">
-            <div class="card-head-emerald flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-emerald-200 text-emerald-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="database" class="w-4 h-4"></i>
-              </span>
-              <h2 class="text-base font-bold text-emerald-950 truncate">Dữ liệu, Excel &amp; Cloud</h2>
-            </div>
-            <div class="p-2.5 sm:p-3 space-y-2.5">
-              <div class="ios-inset-list">
-                <button type="button" data-action="open-cloud-sync" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico ${cloudSynced ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
-                      <i data-lucide="cloud" class="w-4 h-4"></i>
-                      ${cloudSynced ? '<span class="set-act-dot"></span>' : ''}
-                    </span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Đồng bộ Cloud</span>
-                  </span>
-                  <span class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-xs font-semibold ${cloudSynced ? 'text-emerald-700' : 'text-slate-500'}">${cloudSynced ? 'Đã đồng bộ' : 'Cài đặt'}</span>
-                    <span class="ios-chevron">›</span>
-                  </span>
-                </button>
-                ${isAdmin ? `
-                  <button type="button" data-action="open-auto-qr" class="ios-list-row">
-                    <span class="flex items-center gap-3 min-w-0">
-                      <span class="ios-list-ico bg-indigo-100 text-indigo-700"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
-                      <span class="font-bold text-sm text-slate-900 truncate">Tự động QR (SePay)</span>
-                    </span>
-                    <span class="ios-chevron">›</span>
-                  </button>
-                ` : ''}
-                <button type="button" data-action="open-lock-push" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-sky-100 text-sky-700"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Thông báo màn hình khóa iPhone</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-                <button type="button" data-action="download-template" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-slate-100 text-blue-700"><i data-lucide="file-down" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Tải file Excel mẫu</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
+          <div>
+            <div class="ios27-section-label"><span>Excel &amp; Sao lưu</span></div>
+            <div class="ios-inset-list">
+              <button type="button" data-action="download-template" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-blue-500 text-white"><i data-lucide="file-down" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Tải file Excel mẫu</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <label class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-emerald-600 text-white"><i data-lucide="file-up" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Nhập danh sách từ Excel</span>
+                </span>
+                <span class="ios-chevron">›</span>
+                <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
+              </label>
+              <button type="button" data-action="export-excel" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-teal-600 text-white"><i data-lucide="download" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Xuất toàn bộ ra Excel</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              <button type="button" data-action="backup-json" class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-cyan-600 text-white"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Sao lưu dữ liệu (.json)</span>
+                </span>
+                <span class="ios-chevron">›</span>
+              </button>
+              ${isAdmin ? `
                 <label class="ios-list-row">
                   <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-emerald-100 text-emerald-700"><i data-lucide="file-up" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-slate-900 truncate">Nhập danh sách từ Excel (.xlsx)</span>
+                    <span class="ios-list-ico ios27-squircle bg-amber-600 text-white"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Khôi phục từ file (.json)</span>
                   </span>
                   <span class="ios-chevron">›</span>
-                  <input type="file" id="inp-import-excel" accept=".xlsx,.xls" class="hidden" />
+                  <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
                 </label>
-                <button type="button" data-action="export-excel" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-teal-600 text-white"><i data-lucide="download" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-teal-800 truncate">Xuất toàn bộ ra Excel (.xlsx)</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-              </div>
-              <div class="ios-inset-list">
-                <button type="button" data-action="backup-json" class="ios-list-row">
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="ios-list-ico bg-teal-600 text-white"><i data-lucide="hard-drive-download" class="w-4 h-4"></i></span>
-                    <span class="font-bold text-sm text-teal-900 truncate">Sao lưu toàn bộ dữ liệu (.json)</span>
-                  </span>
-                  <span class="ios-chevron">›</span>
-                </button>
-                ${isAdmin ? `
-                  <label class="ios-list-row">
-                    <span class="flex items-center gap-3 min-w-0">
-                      <span class="ios-list-ico bg-amber-600 text-white"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></span>
-                      <span class="font-bold text-sm text-amber-900 truncate">Khôi phục dữ liệu từ file (.json)</span>
-                    </span>
-                    <span class="ios-chevron">›</span>
-                    <input type="file" id="inp-restore-json" accept=".json" class="hidden" />
-                  </label>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-
-          <details data-details-key="set-terms" class="card-pro overflow-hidden group flex flex-col">
-            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="calendar-range" class="w-4 h-4"></i>
-                </span>
-                <h2 class="text-base font-bold text-white truncate">Năm học</h2>
-              </div>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
-            </summary>
-            <div class="p-2.5 sm:p-4 space-y-3.5">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <select id="ov-term-select" class="w-full sm:flex-1 min-w-0 h-[38px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800">
-                ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
-              </select>
-              ${isAdmin ? `
-                <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:shrink-0">
-                  <button data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center whitespace-nowrap">Đổi tên</button>
-                  <button data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center whitespace-nowrap">+ Tạo năm học mới</button>
-                </div>
               ` : ''}
             </div>
-            <p class="text-xs text-slate-500">Khi tạo năm học mới (VD: <b>2027–2028</b>), toàn bộ dữ liệu <b>Năm học ${esc(global.Store.data.termName)}</b> được lưu riêng để xem lại bất cứ lúc nào.</p>
-            </div>
-          </details>
+          </div>
         </div>
 
-        ${isAdmin ? `
-          <!-- 3. TÀI KHOẢN NGÂN HÀNG VIETQR -->
-          <details data-details-key="set-vietqr" class="card-pro overflow-hidden group">
-            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="qr-code" class="w-4 h-4"></i>
+        <!-- 3. NĂM HỌC, THANH TOÁN & BẢO MẬT (THU GỌN CHUẨN iOS 27) -->
+        <div>
+          <div class="ios27-section-label"><span>Năm học, Thanh toán &amp; Hệ thống</span></div>
+          <div class="ios-inset-list">
+            <details data-details-key="set-terms" class="ios27-row-details">
+              <summary class="ios-list-row">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="ios-list-ico ios27-squircle bg-blue-600 text-white"><i data-lucide="calendar-range" class="w-4 h-4"></i></span>
+                  <span class="font-bold text-[15px] text-slate-900 truncate">Năm học</span>
                 </span>
-                <div class="min-w-0">
-                  <h2 class="text-base font-bold text-blue-950 truncate">Tài khoản VietQR</h2>
-                  <p class="text-xs text-slate-600 truncate">Tạo mã &amp; chèn vào tin nhắc</p>
-                </div>
-              </div>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
-            </summary>
-            <form id="banks-form" class="p-2.5 sm:p-4 space-y-2.5">
-              ${banks.map((b, i) => `
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input name="label_${i}" value="${esc(b.label)}" placeholder="Tên gợi nhớ" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
-                  <select name="bankId_${i}" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
-                    ${BANKS.map((bk) => `<option value="${bk.id}" ${b.bankId === bk.id ? 'selected' : ''}>${bk.name}</option>`).join('')}
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs font-semibold text-slate-500 tabular-nums">${esc(global.Store.data.termName)}</span>
+                  <span class="ios-chevron">›</span>
+                </span>
+              </summary>
+              <div class="ios27-row-details-body space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <select id="ov-term-select" class="w-full sm:flex-1 min-w-0 h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-bold text-slate-800">
+                    ${terms.map((t) => `<option value="${esc(t)}" ${t === global.Store.data.termName ? 'selected' : ''}>Năm học: ${esc(t)}</option>`).join('')}
                   </select>
-                  <input name="accountNo_${i}" value="${esc(b.accountNo)}" placeholder="Số tài khoản" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
-                  <input name="accountName_${i}" value="${esc(b.accountName)}" placeholder="TÊN CHỦ TK" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs uppercase" />
+                  ${isAdmin ? `
+                    <div class="grid grid-cols-2 gap-2 w-full sm:w-auto sm:shrink-0">
+                      <button type="button" data-action="rename-term" class="btn-secondary px-3 text-xs w-full justify-center whitespace-nowrap">Đổi tên</button>
+                      <button type="button" data-action="create-new-term" class="btn-primary px-3.5 text-xs w-full justify-center whitespace-nowrap">+ Tạo năm mới</button>
+                    </div>
+                  ` : ''}
                 </div>
-              `).join('')}
-              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Lưu tài khoản VietQR</button>
-            </form>
-          </details>
+                <p class="text-xs text-slate-500 leading-relaxed">Khi tạo năm học mới (VD: <b>2027–2028</b>), dữ liệu <b>${esc(global.Store.data.termName)}</b> được lưu riêng để xem lại bất cứ lúc nào.</p>
+              </div>
+            </details>
 
-          <!-- 4. MÃ PIN & DỮ LIỆU GỐC -->
-          <details data-details-key="set-pins" class="card-pro overflow-hidden group">
-            <summary class="card-head-rose cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-700 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="shield-check" class="w-4 h-4"></i>
-                </span>
-                <div class="min-w-0">
-                  <h2 class="text-base font-bold text-rose-950 truncate">Mã PIN &amp; Dữ liệu gốc</h2>
-                  <p class="text-xs text-slate-600 truncate">PIN Giáo viên / Trợ giảng</p>
+            ${isAdmin ? `
+              <details data-details-key="set-vietqr" class="ios27-row-details">
+                <summary class="ios-list-row">
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-emerald-600 text-white"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Tài khoản VietQR</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs font-semibold text-slate-500">${banks.length} TK</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
+                </summary>
+                <form id="banks-form" class="ios27-row-details-body space-y-2.5">
+                  ${banks.map((b, i) => `
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input name="label_${i}" value="${esc(b.label)}" placeholder="Tên gợi nhớ" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs font-bold" />
+                      <select name="bankId_${i}" class="px-3 py-2 rounded-xl border border-slate-200 text-base sm:text-xs bg-white">
+                        ${BANKS.map((bk) => `<option value="${bk.id}" ${b.bankId === bk.id ? 'selected' : ''}>${bk.name}</option>`).join('')}
+                      </select>
+                      <input name="accountNo_${i}" value="${esc(b.accountNo)}" placeholder="Số tài khoản" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs" />
+                      <input name="accountName_${i}" value="${esc(b.accountName)}" placeholder="TÊN CHỦ TK" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-base sm:text-xs uppercase" />
+                    </div>
+                  `).join('')}
+                  <button type="submit" class="px-4 py-2 rounded-full theme-accent-btn text-white text-xs font-bold">Lưu tài khoản VietQR</button>
+                </form>
+              </details>
+
+              <details data-details-key="set-brand" class="ios27-row-details">
+                <summary class="ios-list-row">
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-slate-700 text-white"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Tên trên phiếu &amp; biên lai</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0 max-w-[44%]">
+                    <span class="text-xs font-semibold text-slate-500 truncate">${esc(currentBrand)}</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
+                </summary>
+                <div class="ios27-row-details-body grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${BRAND_OPTIONS.map((opt) => {
+                    const on = currentBrand === opt;
+                    return `<button type="button" data-action="set-receipt-brand" data-brand="${esc(opt)}" class="h-10 px-3 rounded-full border text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${on ? '✓ ' : ''}${esc(opt)}</button>`;
+                  }).join('')}
                 </div>
-              </div>
-              <span class="text-[11px] font-bold text-rose-100 shrink-0 group-open:hidden">Mở ▾</span>
-              <span class="text-[11px] font-bold text-rose-100 shrink-0 hidden group-open:inline">Ẩn ▴</span>
-            </summary>
-            <form id="pins-form" class="p-2.5 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5">
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-full sm:w-32 h-[38px] px-3 rounded-xl border border-slate-200 text-sm font-bold" /></div>
-              <div class="col-span-2 grid grid-cols-2 gap-2 sm:flex-1 sm:max-w-[340px] sm:ml-auto">
-                <button type="submit" class="h-[38px] px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full">Lưu PIN</button>
-                <button type="button" data-action="reset-seed" class="h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center w-full truncate">Khôi phục dữ liệu gốc</button>
-              </div>
-            </form>
-          </details>
-        ` : ''}
+              </details>
 
-        ${isAdmin ? `
-          <div class="card-pro overflow-hidden">
-            <div class="card-head-soft flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                <i data-lucide="file-text" class="w-4 h-4"></i>
-              </span>
-              <h2 class="text-base font-bold text-white truncate">Tên đơn vị trên mẫu, phiếu &amp; biên lai</h2>
-            </div>
-            <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${BRAND_OPTIONS.map((opt) => {
-                const on = getBrandName() === opt;
-                return `<button type="button" data-action="set-receipt-brand" data-brand="${esc(opt)}" class="h-10 px-3 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 w-full transition ${on ? 'border-transparent theme-accent-btn' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${on ? '✓ ' : ''}${esc(opt)}</button>`;
-              }).join('')}
-            </div>
+              <details data-details-key="set-pins" class="ios27-row-details">
+                <summary class="ios-list-row">
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-rose-600 text-white"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Mã PIN &amp; Dữ liệu gốc</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs font-semibold text-slate-500">Bảo mật</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
+                </summary>
+                <form id="pins-form" class="ios27-row-details-body grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5">
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Giáo viên</label><input name="adminPin" value="${esc(pins.admin)}" class="w-full sm:w-32 h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold" /></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">PIN Trợ giảng</label><input name="assistantPin" value="${esc(pins.assistant)}" class="w-full sm:w-32 h-10 px-3 rounded-xl border border-slate-200 bg-white text-base sm:text-sm font-bold" /></div>
+                  <div class="col-span-2 grid grid-cols-2 gap-2 sm:flex-1 sm:max-w-[340px] sm:ml-auto">
+                    <button type="submit" class="h-10 px-4 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full">Lưu PIN</button>
+                    <button type="button" data-action="reset-seed" class="h-10 px-3 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Khôi phục gốc</button>
+                  </div>
+                </form>
+              </details>
+            ` : ''}
+
+            ${driveLinks.length > 0 ? `
+              <details data-details-key="set-drive" class="ios27-row-details">
+                <summary class="ios-list-row">
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-sky-600 text-white"><i data-lucide="folder-open" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Google Drive</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs font-semibold text-slate-500">${driveLinks.length} thư mục</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
+                </summary>
+                <div class="ios27-row-details-body grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${driveLinks.map((l) => `
+                    <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
+                      <span class="truncate">${esc(l.label)}</span>
+                      <i data-lucide="external-link" class="w-3.5 h-3.5 text-teal-600 shrink-0"></i>
+                    </a>
+                  `).join('')}
+                </div>
+              </details>
+            ` : ''}
           </div>
-        ` : ''}
-
-        ${driveLinks.length > 0 ? `
-          <details data-details-key="set-drive" class="card-pro overflow-hidden group">
-            <summary class="card-head-soft cursor-pointer select-none list-none flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-white border border-blue-200 text-blue-700 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="folder-open" class="w-4 h-4"></i>
-                </span>
-                <h2 class="text-base font-bold text-slate-900 truncate">Google Drive (${driveLinks.length})</h2>
-              </div>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 group-open:hidden">Mở ▾</span>
-              <span class="text-[11px] font-bold text-sky-200 shrink-0 hidden group-open:inline">Ẩn ▴</span>
-            </summary>
-            <div class="p-2.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-              ${driveLinks.map((l) => `
-                <a href="${esc(l.url)}" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-300 bg-slate-50/50 hover:border-blue-400 text-xs font-semibold text-slate-700 flex items-center justify-between">
-                  <span class="truncate">${esc(l.label)}</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
-                </a>
-              `).join('')}
-            </div>
-          </details>
-        ` : ''}
+        </div>
 
         ${appVersion ? `
           <div class="pt-1 pb-2 text-center text-[11px] font-semibold text-slate-400 tabular-nums">
@@ -13988,48 +13988,106 @@
   }
 
   // ===== MÀN HÌNH CHỌN NHÓM LỚP (TỐI GIẢN: CHỈ TÊN NHÓM + SỐ HS) =====
-  function renderGroupDirectory() {
+  function renderGroupDirectory(uiState = {}) {
     const stats = global.Store.getStats();
     const isAdmin = global.Store.isAdmin();
+    const canRevenue = global.Store.canViewRevenue();
     const byGroup = stats.byGroup || [];
-    return `
-      <div class="space-y-3">
-        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-2.5 theme-hero-head text-white shadow-md">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-              <i data-lucide="users" class="w-4 h-4"></i>
-            </span>
-            <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate">Nhóm lớp</h1>
-              <p class="text-xs text-sky-100 mt-0.5 truncate">${byGroup.length} nhóm · ${stats.activeStudents} HS đang học</p>
+    const gradeFilter = uiState.groupsGradeFilter || 'all';
+    const gradeOf = (code) => {
+      const m = String(code || '').match(/^(\d{2})/);
+      return m ? m[1] : 'khac';
+    };
+    const availableGrades = ['10', '11', '12'].filter((g) => byGroup.some((r) => gradeOf(r.group.code) === g));
+    const filtered = gradeFilter === 'all' ? byGroup : byGroup.filter((r) => gradeOf(r.group.code) === gradeFilter);
+
+    const renderGroupRow = (row) => {
+      const pct = row.periodPlanned > 0 ? Math.min(100, Math.round((row.periodTaught / row.periodPlanned) * 100)) : 0;
+      return `
+        <button type="button" data-action="select-group" data-group="${esc(row.group.code)}" class="ios-list-row">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="ios27-group-badge tabular-nums" style="--grp-color:${row.group.color}">${esc(row.group.code)}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-[16px] leading-snug text-slate-900 truncate">${esc(row.group.name)}</span>
+                <span class="text-xs font-semibold text-slate-500 shrink-0 tabular-nums">· ${row.activeCount} HS</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5 truncate tabular-nums">
+                ${esc(row.periodName || 'Tổng')}: <b class="text-slate-700">${row.periodTaught}${row.periodPlanned > 0 ? '/' + row.periodPlanned : ''}b</b>${row.periodPlanned > 0 ? ` (${pct}%)` : ''}
+              </div>
             </div>
           </div>
-          ${isAdmin ? `
-            <button data-action="add-group" class="hero-action-btn h-8 px-2.5 sm:px-3 rounded-lg bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span>Thêm nhóm</span>
-            </button>
+          <div class="flex items-center gap-2 shrink-0 tabular-nums">
+            <div class="text-right">
+              ${row.unpaidCount > 0
+                ? `<div class="text-[12.5px] font-bold text-rose-600">Thiếu ${row.unpaidCount} HS</div>${canRevenue ? `<div class="text-[10.5px] font-medium text-slate-500">${global.Store.formatMoney(row.remainingDebt)}</div>` : ''}`
+                : `<span class="text-xs font-bold text-emerald-700">✓ Đủ HP</span>`}
+            </div>
+            <span class="ios-chevron">›</span>
+          </div>
+        </button>
+      `;
+    };
+
+    const sectionsHtml = (() => {
+      if (filtered.length === 0) {
+        return `<div class="ios-inset-list p-6 text-center text-sm text-slate-400">Chưa có nhóm lớp nào trong mục này.</div>`;
+      }
+      if (gradeFilter !== 'all') {
+        return `<div class="ios-inset-list">${filtered.map(renderGroupRow).join('')}</div>`;
+      }
+      const order = ['10', '11', '12', 'khac'];
+      return order.map((gKey) => {
+        const list = filtered.filter((r) => gradeOf(r.group.code) === gKey);
+        if (list.length === 0) return '';
+        const stuSum = list.reduce((acc, r) => acc + (r.activeCount || 0), 0);
+        const label = gKey === 'khac' ? 'Nhóm khác' : `Khối ${gKey}`;
+        return `
+          <div>
+            <div class="ios27-section-label">
+              <span>${label}</span>
+              <span class="font-semibold opacity-75 normal-case tracking-normal tabular-nums">${list.length} nhóm · ${stuSum} HS</span>
+            </div>
+            <div class="ios-inset-list">${list.map(renderGroupRow).join('')}</div>
+          </div>
+        `;
+      }).join('');
+    })();
+
+    return `
+      <div class="space-y-3">
+        <!-- BANNER NHÓM LỚP + BỘ LỌC KHỐI VIÊN THUỐC iOS 27 -->
+        <div class="card-pro overflow-hidden">
+          <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Nhóm lớp</h1>
+                <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">${byGroup.length} nhóm · ${stats.activeStudents} HS đang học</p>
+              </div>
+            </div>
+            ${isAdmin ? `
+              <button data-action="add-group" class="hero-action-btn h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span>Thêm nhóm</span>
+              </button>
+            ` : ''}
+          </div>
+          ${availableGrades.length > 1 ? `
+            <div class="p-1.5 bg-white/90">
+              <div class="grid gap-1 p-1 rounded-full bg-teal-900/10" style="grid-template-columns: repeat(${availableGrades.length + 1}, minmax(0, 1fr));">
+                <button type="button" data-action="groups-grade-filter" data-grade="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === 'all' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Tất cả</button>
+                ${availableGrades.map((g) => `
+                  <button type="button" data-action="groups-grade-filter" data-grade="${g}" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === g ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Khối ${g}</button>
+                `).join('')}
+              </div>
+            </div>
           ` : ''}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
-          ${byGroup.map((row, idx) => {
-            const spanLg = (byGroup.length % 3 === 1 && idx === byGroup.length - 1)
-              ? 'lg:col-span-3'
-              : ((byGroup.length % 3 === 2 && idx === byGroup.length - 1) ? 'lg:col-span-2' : '');
-            return `
-            <button data-action="select-group" data-group="${esc(row.group.code)}"
-              style="border-left: 5px solid ${row.group.color};"
-              class="card-pro group-row-card ${spanLg} px-4 py-4 sm:py-4.5 text-left hover:shadow-md active:scale-[0.985] transition flex items-center justify-between gap-3 w-full">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:${row.group.color}"></span>
-                <span class="font-bold text-base sm:text-[17px] text-slate-900 truncate">${esc(row.group.name)}</span>
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <span class="px-2.5 py-1 rounded-lg border theme-accent-soft-btn text-xs font-bold whitespace-nowrap">${row.activeCount} HS</span>
-                <span class="text-base font-bold theme-accent-text">→</span>
-              </div>
-            </button>
-          `; }).join('')}
+        <div class="space-y-3.5 tabular-nums">
+          ${sectionsHtml}
         </div>
       </div>
     `;
