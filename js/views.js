@@ -8621,11 +8621,17 @@
       title: `Chuyển nhóm — ${st.fullName}`,
       size: 'sm',
       bodyHtml: `
-        <div class="grid grid-cols-2 gap-2">
+        <div class="ios-inset-list">
           ${global.Store.data.groups.filter((g) => g.code !== st.groupCode).map((g) => `
-            <button type="button" data-target-grp="${esc(g.code)}" class="tr-btn p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-left">
-              <div class="font-bold text-sm text-slate-900">${esc(g.name)}</div>
-              <div class="text-[11px] text-slate-400">${esc(g.scheduleLabel)}</div>
+            <button type="button" data-target-grp="${esc(g.code)}" class="tr-btn ios-list-row">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="ios27-group-badge !w-9 !h-9 !rounded-[11px] !text-[11.5px] tabular-nums" style="--grp-color:${g.color}">${esc(g.code)}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-[15px] text-slate-900 truncate">${esc(g.name)}</div>
+                  <div class="text-[11.5px] text-slate-500 truncate">${esc(g.scheduleLabel || 'Chưa có TKB')}</div>
+                </div>
+              </div>
+              <span class="ios-chevron">›</span>
             </button>
           `).join('')}
         </div>
@@ -9228,38 +9234,40 @@
       title: `Cho nghỉ học & Chốt học phí — ${st.fullName}`,
       size: 'md',
       bodyHtml: `
-        <form id="drop-form" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ngày nhập học</label>
-              <input id="drop-start-date" name="startDateIso" type="date" value="${esc(vnToIso(st.startDate) || isoToday(0))}"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ngày nghỉ học *</label>
-              <input id="drop-date" name="dropDateIso" type="date" value="${esc(isoToday(0))}" required
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold tabular-nums" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Lý do nghỉ (tùy chọn)</label>
-            <input name="reason" placeholder="VD: Bận lịch, chuyển trường..."
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-
-          <div id="drop-settlement" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs tabular-nums"></div>
-
-          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/90 space-y-2.5">
-            <div class="text-xs font-bold text-amber-900">Hoàn trả học phí (tự động trừ vào doanh thu)</div>
+        <form id="drop-form" class="space-y-3.5">
+          <div class="ios-inset-list p-3.5 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Số tiền trả lại phụ huynh (đ)</label>
-                <input id="drop-refund-amt" name="refundAmount" type="number" min="0" step="10000" value="${Number(st.refundAmount) || 0}" placeholder="0 nếu không hoàn"
-                  class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-base sm:text-sm font-bold text-rose-700 tabular-nums" />
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nhập học</label>
+                <input id="drop-start-date" name="startDateIso" type="date" value="${esc(vnToIso(st.startDate) || isoToday(0))}"
+                  class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold tabular-nums" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Hình thức hoàn trả</label>
-                <select name="refundMethod" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-base sm:text-sm font-bold text-slate-800">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nghỉ học *</label>
+                <input id="drop-date" name="dropDateIso" type="date" value="${esc(isoToday(0))}" required
+                  class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold tabular-nums" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Lý do nghỉ (tùy chọn)</label>
+              <input name="reason" placeholder="VD: Bận lịch, chuyển trường..."
+                class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" />
+            </div>
+          </div>
+
+          <div id="drop-settlement" style="--card-tint: #0d9488;" class="glass-tint-card p-3.5 space-y-2 text-xs tabular-nums"></div>
+
+          <div style="--card-tint: #d97706;" class="glass-tint-card p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-amber-950">Hoàn trả học phí (tự động trừ vào doanh thu)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Số tiền trả lại phụ huynh (đ)</label>
+                <input id="drop-refund-amt" name="refundAmount" type="number" min="0" step="10000" value="${Number(st.refundAmount) || 0}" placeholder="0 nếu không hoàn"
+                  class="w-full h-10 px-3.5 rounded-full border border-amber-200 bg-white text-base sm:text-sm font-bold text-rose-700 tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Hình thức hoàn trả</label>
+                <select name="refundMethod" class="w-full h-10 px-3.5 rounded-full border border-amber-200 bg-white text-base sm:text-sm font-bold text-slate-800">
                   <option value="Chuyển khoản" ${(st.refundMethod || 'Chuyển khoản') === 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
                   <option value="Tiền mặt" ${st.refundMethod === 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
                 </select>
@@ -9271,8 +9279,8 @@
         </form>
       `,
       footerHtml: `
-        <button type="button" id="drop-cancel" class="btn-secondary">Hủy</button>
-        <button type="button" id="drop-ok" class="px-4 h-9 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận cho nghỉ</button>
+        <button type="button" id="drop-cancel" class="btn-secondary !rounded-full">Hủy</button>
+        <button type="button" id="drop-ok" class="px-4 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs">Xác nhận cho nghỉ</button>
       `,
       onMount: (root, close) => {
         let userEditedRefund = false;
@@ -10548,38 +10556,40 @@
       size: 'md',
       bodyHtml: `
         <form id="off-form" class="space-y-3">
-          <div id="off-saved-banner" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+          <div id="off-saved-banner" class="hidden p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
             <span>✓</span>
             <span id="off-saved-text">Đã ghi nhận nghỉ buổi. Bấm Copy bên dưới để gửi nhóm Zalo!</span>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ngày nghỉ</label>
-              <input id="off-date" type="date" value="${esc(initDateIso)}" class="w-full h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          <div class="ios-inset-list p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nghỉ</label>
+                <input id="off-date" type="date" value="${esc(initDateIso)}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Khung giờ buổi nghỉ</label>
+                <input id="off-slot" value="${esc(defSlot)}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-bold" />
+              </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Khung giờ buổi nghỉ</label>
-              <input id="off-slot" value="${esc(defSlot)}" class="w-full h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Lý do nghỉ (tùy chọn)</label>
+              <input id="off-reason" placeholder="VD: Nghỉ lễ, lịch thi học kỳ, thầy có việc bận..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs" />
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Lý do nghỉ (tùy chọn)</label>
-            <input id="off-reason" placeholder="VD: Nghỉ lễ, lịch thi học kỳ, thầy có việc bận..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tin nhắn thông báo gửi nhóm Zalo PHHS (tự soạn sẵn):</label>
-            <textarea id="off-msg" rows="7" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/60 text-xs leading-relaxed"></textarea>
+            <label class="block text-xs font-bold text-slate-600 mb-1 pl-1">Tin nhắn thông báo gửi nhóm Zalo (tự soạn sẵn):</label>
+            <textarea id="off-msg" rows="7" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs leading-relaxed"></textarea>
           </div>
           <p class="text-[11px] text-slate-500">Buổi báo nghỉ sẽ <b>không tính vào số buổi đã dạy</b> và <b>không tính tiền học phí</b>.</p>
         </form>
       `,
       footerHtml: `
         <div class="mr-auto flex flex-wrap gap-1.5">
-          <button type="button" id="off-copy" class="btn-soft">Copy tin báo nghỉ</button>
-          ${grp.zaloGroupUrl ? `<button type="button" id="off-copy-zalo" class="px-3 h-9 rounded-[10px] bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Copy & Mở nhóm Zalo</button>` : ''}
+          <button type="button" id="off-copy" class="btn-soft !rounded-full">Copy tin</button>
+          ${grp.zaloGroupUrl ? `<button type="button" id="off-copy-zalo" class="px-3.5 h-9 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Mở Zalo</button>` : ''}
         </div>
-        <button type="button" id="off-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="off-save" class="px-4 h-9 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Xác nhận nghỉ buổi</button>
+        <button type="button" id="off-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="off-save" class="px-4 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs">Xác nhận nghỉ</button>
       `,
       onMount: (root, close) => {
         const refreshMsg = () => {
