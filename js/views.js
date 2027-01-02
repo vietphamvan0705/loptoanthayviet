@@ -645,21 +645,27 @@
                   if (s.schoolClass) subParts.push(`<span class="font-semibold text-teal-800/80">${esc(s.schoolClass)}</span>`);
                   if (absences.length > 0) subParts.push(`<span class="font-semibold text-rose-600">Vắng ${absences.length}b</span>`);
                   return `
-                    <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="gsp-avatar" style="--av-c:${avColor}">${esc(getInit(s.fullName))}</span>
-                        <div class="min-w-0">
-                          <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</div>
-                          <div class="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-slate-500 truncate">${subParts.join(' · ')}</div>
+                    <div class="ios27-swipe-item" data-swipe-sid="${esc(s.id)}">
+                      <div class="ios27-swipe-actions">
+                        <button type="button" data-action="quick-money" data-id="${esc(s.id)}" class="ios27-swipe-act bg-emerald-600 text-white">Thu tiền</button>
+                        <button type="button" data-action="zalo-student" data-id="${esc(s.id)}" class="ios27-swipe-act bg-sky-600 text-white">Zalo</button>
+                      </div>
+                      <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row ios27-swipe-fg">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="gsp-avatar" style="--av-c:${avColor}">${esc(getInit(s.fullName))}</span>
+                          <div class="min-w-0">
+                            <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</div>
+                            <div class="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-slate-500 truncate">${subParts.join(' · ')}</div>
+                          </div>
                         </div>
-                      </div>
-                      <div class="flex items-center gap-1 shrink-0 tabular-nums">
-                        ${remAmt > 0
-                          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                          : ''}
-                        <span class="ios-chevron">›</span>
-                      </div>
-                    </button>
+                        <div class="flex items-center gap-1 shrink-0 tabular-nums">
+                          ${remAmt > 0
+                            ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                            : ''}
+                          <span class="ios-chevron">›</span>
+                        </div>
+                      </button>
+                    </div>
                   `;
                 }).join('');
               })()}
@@ -1461,12 +1467,50 @@
           <div class="card-pro overflow-hidden bg-white">
             <div class="px-2.5 py-2 flex items-center justify-between gap-2 border-b border-slate-100">
               <button type="button" data-action="shift-home-month" data-step="-1" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tháng trước">‹</button>
-              <button type="button" data-action="shift-home-month" data-step="0" class="px-3 py-1 rounded-full hover:bg-slate-100 text-sm font-bold text-slate-900 inline-flex items-center gap-1.5 transition tabular-nums" title="Về tháng hiện tại">
-                <span>Tháng ${viewMonth + 1} / ${viewYear}</span>
-                ${monthOffset !== 0 ? `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold whitespace-nowrap">Về tháng hiện tại</span>` : ''}
-              </button>
+              <div class="flex items-center justify-center gap-1.5 min-w-0">
+                <button type="button" data-action="toggle-home-month-picker" class="px-3 py-1 rounded-full hover:bg-slate-100 text-sm font-bold text-slate-900 inline-flex items-center gap-1 transition tabular-nums" title="Chọn nhanh tháng">
+                  <span>Tháng ${viewMonth + 1} / ${viewYear}</span>
+                  <span class="text-xs opacity-60">${uiState.homeMonthPickerOpen ? '▴' : '▾'}</span>
+                </button>
+                ${monthOffset !== 0 ? `<button type="button" data-action="shift-home-month" data-step="0" class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold whitespace-nowrap">Hôm nay</button>` : ''}
+              </div>
               <button type="button" data-action="shift-home-month" data-step="1" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tháng sau">›</button>
             </div>
+            ${uiState.homeMonthPickerOpen ? (() => {
+              const sessMonths = new Set();
+              (global.Store.data.sessions || []).forEach((s) => {
+                const m = String(s.dateStr || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                if (m) sessMonths.add(`${Number(m[3])}-${Number(m[2]) - 1}`);
+              });
+              const nowY = now.getFullYear();
+              const nowM = now.getMonth();
+              const prevYearOff = (viewYear - 1 - nowY) * 12 + (viewMonth - nowM);
+              const nextYearOff = (viewYear + 1 - nowY) * 12 + (viewMonth - nowM);
+              return `
+                <div class="p-2.5 bg-slate-50/70 border-b border-slate-100 space-y-2">
+                  <div class="flex items-center justify-between px-1 text-xs font-bold text-slate-600">
+                    <button type="button" data-action="jump-home-month" data-offset="${prevYearOff}" class="px-2.5 py-1 rounded-full bg-white border border-slate-200/80 hover:bg-slate-100">‹ ${viewYear - 1}</button>
+                    <span class="text-slate-900 tabular-nums">Năm ${viewYear}</span>
+                    <button type="button" data-action="jump-home-month" data-offset="${nextYearOff}" class="px-2.5 py-1 rounded-full bg-white border border-slate-200/80 hover:bg-slate-100">${viewYear + 1} ›</button>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${Array.from({ length: 12 }, (_, mIdx) => {
+                      const offM = (viewYear - nowY) * 12 + (mIdx - nowM);
+                      const isCurView = mIdx === viewMonth;
+                      const isRealToday = viewYear === nowY && mIdx === nowM;
+                      const hasData = sessMonths.has(`${viewYear}-${mIdx}`);
+                      return `
+                        <button type="button" data-action="jump-home-month" data-offset="${offM}"
+                          class="h-9 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition tabular-nums ${isCurView ? 'theme-accent-btn shadow-xs' : (isRealToday ? 'bg-teal-50 text-teal-800 border border-teal-300' : 'bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-100')}">
+                          <span>Thg ${mIdx + 1}</span>
+                          ${hasData ? `<span class="w-1.5 h-1.5 rounded-full ${isCurView ? 'bg-white' : 'bg-emerald-500'}"></span>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            })() : ''}
 
             <!-- HÀNG THỨ T2 -> CN -->
             <div class="grid grid-cols-7 bg-slate-50/80 border-b border-slate-100 text-center py-1.5 text-[10px] font-bold text-slate-500">
@@ -3394,6 +3438,44 @@
     let lessonTopic = sess.lessonTopic || '';
     let materialLink = sess.materialLink || '';
     let nextLessonNote = sess.nextLessonNote || '';
+    const draftKey = `ql_att_draft_v1_${sess.id}`;
+    let restoredDraft = false;
+    try {
+      const rawDraft = localStorage.getItem(draftKey);
+      if (rawDraft) {
+        const d = JSON.parse(rawDraft);
+        if (d && d.sessionId === sess.id && Date.now() - (d.savedAt || 0) < 24 * 3600 * 1000) {
+          if (d.att && typeof d.att === 'object') Object.assign(att, d.att);
+          if (d.flags && typeof d.flags === 'object') {
+            Object.keys(d.flags).forEach((k) => { flags[k] = d.flags[k]; });
+          }
+          if (d.slotText) slotText = d.slotText;
+          if (d.currentDateStr) currentDateStr = d.currentDateStr;
+          if (typeof d.lessonTopic === 'string') lessonTopic = d.lessonTopic;
+          if (typeof d.materialLink === 'string') materialLink = d.materialLink;
+          if (typeof d.nextLessonNote === 'string') nextLessonNote = d.nextLessonNote;
+          restoredDraft = true;
+        }
+      }
+    } catch {}
+    const saveAttDraft = () => {
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({
+          sessionId: sess.id,
+          savedAt: Date.now(),
+          att,
+          flags,
+          slotText,
+          currentDateStr,
+          lessonTopic,
+          materialLink,
+          nextLessonNote
+        }));
+      } catch {}
+    };
+    const clearAttDraft = () => {
+      try { localStorage.removeItem(draftKey); } catch {}
+    };
     const allSlots = [...new Set([...(global.Store.data.timeSlots || []), slotText])];
 
     function buildSessionNoticeMessage() {
@@ -3882,6 +3964,12 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-3">
+          ${restoredDraft ? `
+            <div id="att-draft-banner" class="px-3 py-2 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center justify-between gap-2">
+              <span class="font-semibold">↺ Đã khôi phục bản nháp chưa lưu</span>
+              <button type="button" id="att-discard-draft" class="px-2.5 py-0.5 rounded-full bg-white border border-sky-300 text-sky-700 text-[11px] font-bold shrink-0 whitespace-nowrap">Bỏ nháp</button>
+            </div>
+          ` : ''}
           <!-- Giờ, ngày, nội dung bài dạy & link tài liệu — mặc định thu gọn, chạm để mở chi tiết -->
           <details id="att-info-details" class="ios-inset-list ios27-row-details text-xs">
             <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none">
@@ -4084,11 +4172,17 @@
           if (sumEl) sumEl.textContent = `${sl} · ${dtShow}${tp ? ` · ${tp}` : ''}`;
           if (badgeEl) badgeEl.classList.toggle('hidden', !(tp || nt));
         };
-        root.querySelector('#att-slot-sel')?.addEventListener('change', syncInfoSummary);
-        root.querySelector('#att-date-inp')?.addEventListener('change', syncInfoSummary);
-        root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; syncInfoSummary(); });
-        root.querySelector('#att-link')?.addEventListener('input', (e) => { materialLink = e.target.value; });
-        root.querySelector('#att-next-note')?.addEventListener('input', (e) => { nextLessonNote = e.target.value; syncInfoSummary(); });
+        root.querySelector('#att-discard-draft')?.addEventListener('click', () => {
+          clearAttDraft();
+          keepForSubModal = true;
+          close();
+          openAttendanceModal(sess.id, { isNewDraft: !isSaved });
+        });
+        root.querySelector('#att-slot-sel')?.addEventListener('change', (e) => { slotText = e.target.value; syncInfoSummary(); saveAttDraft(); });
+        root.querySelector('#att-date-inp')?.addEventListener('change', (e) => { currentDateStr = isoToVN(e.target.value); syncInfoSummary(); saveAttDraft(); });
+        root.querySelector('#att-topic')?.addEventListener('input', (e) => { lessonTopic = e.target.value; syncInfoSummary(); saveAttDraft(); });
+        root.querySelector('#att-link')?.addEventListener('input', (e) => { materialLink = e.target.value; saveAttDraft(); });
+        root.querySelector('#att-next-note')?.addEventListener('input', (e) => { nextLessonNote = e.target.value; syncInfoSummary(); saveAttDraft(); });
         const syncRowUI = (row, sid) => {
           const val = att[sid];
           const fl = flags[sid] || {};
@@ -4140,6 +4234,7 @@
           }
           syncRowUI(row, sid);
           renderAbsentPanel(root);
+          saveAttDraft();
         });
         root.querySelector('#att-list')?.addEventListener('click', (e) => {
           const moreBtn = e.target.closest('.att-more-btn');
@@ -4161,6 +4256,7 @@
             }
             syncRowUI(row, sid);
             renderAbsentPanel(root);
+            saveAttDraft();
             return;
           }
           const btn = e.target.closest('.ab');
@@ -4180,6 +4276,7 @@
           }
           syncRowUI(row, sid);
           renderAbsentPanel(root);
+          saveAttDraft();
         });
         root.querySelector('#att-del')?.addEventListener('click', () => {
           confirmModal({
@@ -4188,14 +4285,13 @@
             confirmText: 'Xóa buổi',
             danger: true,
             onConfirm: () => {
+              clearAttDraft();
               global.Store.deleteSession(sess.id);
               close();
               showToast('Đã xóa buổi học.', 'info');
             }
           });
         });
-        root.querySelector('#att-slot-sel')?.addEventListener('change', (e) => { slotText = e.target.value; });
-        root.querySelector('#att-date-inp')?.addEventListener('change', (e) => { currentDateStr = isoToVN(e.target.value); });
         root.querySelector('#att-edit-slots')?.addEventListener('click', () => {
           keepForSubModal = true;
           openManageTimeSlotsModal(() => openAttendanceModal(sess.id, { isNewDraft: !isSaved }));
@@ -4208,6 +4304,7 @@
             confirmText: 'Lưu điểm danh',
             onConfirm: () => {
               isSaved = true;
+              clearAttDraft();
               global.Store.updateSessionInfo(sess.id, slotText, currentDateStr, lessonTopic, materialLink, nextLessonNote);
               global.Store.updateAttendance(sess.id, att, notified, flags);
               const cancelBtn = root.querySelector('#att-cancel');
@@ -6172,25 +6269,31 @@
           ? `${(remPer / 1000000).toFixed(remPer % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '').replace('.', ',')}tr`
           : `${Math.round(remPer / 1000)}k`;
         return `
-          <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ${dropped ? 'opacity-65' : ''}">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="gsp-avatar" style="--av-c:${gColor}">${esc(getInitials(s.fullName))}</span>
-              <div class="min-w-0">
-                <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
-                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
-                  <span class="font-bold theme-accent-text">${esc(s.groupCode)}</span>
-                  ${s.schoolClass ? `<span>· ${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
-                  ${dropped ? '<span class="text-slate-400">· Đã nghỉ</span>' : ''}
+          <div class="ios27-swipe-item" data-swipe-sid="${esc(s.id)}">
+            <div class="ios27-swipe-actions">
+              <button type="button" data-action="quick-money" data-id="${esc(s.id)}" class="ios27-swipe-act bg-emerald-600 text-white">Thu tiền</button>
+              <button type="button" data-action="zalo-student" data-id="${esc(s.id)}" class="ios27-swipe-act bg-sky-600 text-white">Zalo</button>
+            </div>
+            <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ios27-swipe-fg ${dropped ? 'opacity-65' : ''}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="gsp-avatar" style="--av-c:${gColor}">${esc(getInitials(s.fullName))}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
+                  <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                    <span class="font-bold theme-accent-text">${esc(s.groupCode)}</span>
+                    ${s.schoolClass ? `<span>· ${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                    ${dropped ? '<span class="text-slate-400">· Đã nghỉ</span>' : ''}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0 tabular-nums">
-              ${!dropped && remPer > 0
-                ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                : ''}
-              <span class="ios-chevron">›</span>
-            </div>
-          </button>
+              <div class="flex items-center gap-1 shrink-0 tabular-nums">
+                ${!dropped && remPer > 0
+                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                  : ''}
+                <span class="ios-chevron">›</span>
+              </div>
+            </button>
+          </div>
         `;
       };
 

@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v378';
+  const APP_VERSION = 'v379';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -14,6 +14,7 @@
     homeWeekOffset: 0,
     homeDayOffset: 0,
     homeMonthOffset: 0,
+    homeMonthPickerOpen: false,
     homeMonthSelectedIso: '',
     homeMonthShowCodes: false,
     homeSubMode: 'day',
@@ -710,6 +711,7 @@
       render();
     } else if (act === 'shift-home-month') {
       const step = Number(btn.dataset.step) || 0;
+      uiState.homeMonthPickerOpen = false;
       if (step === 0) {
         uiState.homeMonthOffset = 0;
         uiState.homeMonthSelectedIso = global.Views.isoToday(0);
@@ -717,6 +719,17 @@
         uiState.homeMonthOffset = (Number(uiState.homeMonthOffset) || 0) + step;
         uiState.homeMonthSelectedIso = '';
       }
+      render();
+    } else if (act === 'toggle-home-month-picker') {
+      uiState.homeMonthPickerOpen = !uiState.homeMonthPickerOpen;
+      render();
+    } else if (act === 'jump-home-month') {
+      const targetOff = Number(btn.dataset.offset);
+      if (Number.isFinite(targetOff)) {
+        uiState.homeMonthOffset = targetOff;
+        uiState.homeMonthSelectedIso = targetOff === 0 ? global.Views.isoToday(0) : '';
+      }
+      uiState.homeMonthPickerOpen = false;
       render();
     } else if (act === 'select-home-month-day') {
       uiState.homeMonthSelectedIso = btn.dataset.iso || '';
@@ -1414,6 +1427,121 @@
       animateMain(animCls);
     }, { passive: true });
     document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+  })();
+
+  // Vuốt trái trên dòng học sinh (iOS Swipe-to-Act) để lộ nhanh nút Thu tiền & Zalo
+  (function initStudentRowSwipe() {
+    let openItem = null;
+    let activeItem = null;
+    let activeFg = null;
+    let startX = 0;
+    let startY = 0;
+    let baseOffset = 0;
+    let curOffset = 0;
+    let lockedDir = null; // 'h' | 'v' | null
+    let suppressClickUntil = 0;
+    const MAX_REVEAL = 136;
+
+    const closeOpen = (except) => {
+      if (openItem && openItem !== except) {
+        const fg = openItem.querySelector('.ios27-swipe-fg');
+        if (fg) fg.style.transform = '';
+        openItem.classList.remove('is-open', 'is-swiping');
+        openItem = null;
+      }
+    };
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const item = e.target.closest('.ios27-swipe-item');
+      if (!item) {
+        closeOpen(null);
+        return;
+      }
+      if (e.target.closest('.ios27-swipe-actions')) return;
+      closeOpen(item);
+      activeItem = item;
+      activeFg = item.querySelector('.ios27-swipe-fg');
+      if (!activeFg) { activeItem = null; return; }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      baseOffset = item.classList.contains('is-open') ? -MAX_REVEAL : 0;
+      curOffset = baseOffset;
+      lockedDir = null;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!activeItem || !activeFg || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      if (!lockedDir) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+          lockedDir = 'v';
+          activeItem = null;
+          return;
+        }
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          // Chỉ kích hoạt khi vuốt trái (mở) hoặc vuốt phải khi đang mở (đóng)
+          if (dx < 0 || baseOffset < 0) {
+            lockedDir = 'h';
+            activeItem.classList.add('is-swiping');
+          } else {
+            lockedDir = 'v';
+            activeItem = null;
+            return;
+          }
+        } else {
+          return;
+        }
+      }
+      if (lockedDir === 'h') {
+        const next = Math.max(-MAX_REVEAL - 14, Math.min(0, baseOffset + dx));
+        curOffset = next;
+        activeFg.style.transform = `translate3d(${Math.round(next)}px, 0, 0)`;
+      }
+    }, { passive: true });
+
+    const finishSwipe = () => {
+      if (!activeItem || !activeFg) return;
+      const item = activeItem;
+      const fg = activeFg;
+      const wasHorizontal = lockedDir === 'h';
+      activeItem = null;
+      activeFg = null;
+      lockedDir = null;
+      item.classList.remove('is-swiping');
+      if (!wasHorizontal) return;
+      suppressClickUntil = Date.now() + 320;
+      if (curOffset <= -48) {
+        fg.style.transform = `translate3d(-${MAX_REVEAL}px, 0, 0)`;
+        item.classList.add('is-open');
+        openItem = item;
+      } else {
+        fg.style.transform = '';
+        item.classList.remove('is-open');
+        if (openItem === item) openItem = null;
+      }
+    };
+    document.addEventListener('touchend', finishSwipe, { passive: true });
+    document.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+    // Chặn click nhầm ngay sau khi vừa vuốt hoặc chạm vào dòng đang mở để đóng lại
+    document.addEventListener('click', (e) => {
+      if (Date.now() < suppressClickUntil && e.target.closest('.ios27-swipe-fg')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (openItem && e.target.closest('.ios27-swipe-actions')) {
+        closeOpen(null);
+        return;
+      }
+      if (openItem && e.target.closest('.ios27-swipe-fg') && e.target.closest('.ios27-swipe-item') === openItem) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeOpen(null);
+      }
+    }, true);
   })();
 
   // Kéo xuống từ đầu trang để đồng bộ Cloud / làm mới — CHỈ bật ở tab Trang chủ (home)
