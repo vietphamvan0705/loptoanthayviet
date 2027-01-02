@@ -370,7 +370,7 @@
   function confirmModal({ title, message, confirmText = 'Xác nhận', cancelText = 'Hủy', danger = false, onConfirm, onCancel }) {
     return new Promise((resolve) => {
       const subRoot = document.createElement('div');
-      subRoot.className = 'modal-backdrop';
+      subRoot.className = 'modal-backdrop ios27-alert-backdrop';
       subRoot.dataset.topOverlay = 'true';
       subRoot.style.zIndex = '85';
 
@@ -392,29 +392,21 @@
       };
 
       subRoot.innerHTML = `
-        <div class="modal-box modal-sm" role="dialog" aria-modal="true">
-          <div class="modal-header">
-            <h3 class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 ${danger ? 'bg-rose-500 text-white' : 'bg-white/20 text-white'}">
-                ${danger ? '!' : '?'}
-              </span>
-              <span>${esc(title || 'Xác nhận thao tác')}</span>
-            </h3>
-            <button type="button" id="cm-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">✕</button>
+        <div class="ios27-alert-box p-5 space-y-4" role="dialog" aria-modal="true">
+          <div class="text-center space-y-1.5">
+            ${danger ? `<div class="w-10 h-10 mx-auto rounded-full bg-rose-100 text-rose-600 inline-flex items-center justify-center text-base font-bold">!</div>` : ''}
+            <h3 class="text-[16px] font-bold text-slate-900 leading-snug">${esc(title || 'Xác nhận thao tác')}</h3>
+            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed whitespace-pre-line">${esc(message || 'Bạn có chắc chắn muốn thực hiện thao tác này?')}</p>
           </div>
-          <div class="modal-body">
-            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${esc(message || 'Bạn có chắc chắn muốn thực hiện thao tác này?')}</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" id="cm-cancel" class="btn-secondary">${esc(cancelText)}</button>
-            <button type="button" id="cm-ok" class="${danger ? 'px-4 h-9 rounded-[10px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition' : 'btn-primary'}">${esc(confirmText)}</button>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="cm-cancel" class="h-10 px-3 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">${esc(cancelText)}</button>
+            <button type="button" id="cm-ok" class="h-10 px-3 rounded-full text-white text-xs font-bold shadow-xs transition ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'theme-accent-btn'}">${esc(confirmText)}</button>
           </div>
         </div>
       `;
 
       document.body.appendChild(subRoot);
       document.addEventListener('keydown', onKey);
-      subRoot.querySelector('#cm-x')?.addEventListener('click', () => closeConfirm(true));
       subRoot.querySelector('#cm-cancel')?.addEventListener('click', () => closeConfirm(true));
       subRoot.querySelector('#cm-ok')?.addEventListener('click', () => {
         document.removeEventListener('keydown', onKey);
@@ -428,7 +420,7 @@
 
   function promptModal({ title, message = '', label = 'Nội dung', placeholder = '', defaultValue = '', confirmText = 'Xác nhận', cancelText = 'Hủy', required = false, onConfirm }) {
     const subRoot = document.createElement('div');
-    subRoot.className = 'modal-backdrop';
+    subRoot.className = 'modal-backdrop ios27-alert-backdrop';
     subRoot.dataset.topOverlay = 'true';
     subRoot.style.zIndex = '85';
 
@@ -441,21 +433,20 @@
     };
 
     subRoot.innerHTML = `
-      <div class="modal-box modal-sm" role="dialog" aria-modal="true">
-        <div class="modal-header">
-          <h3>${esc(title || 'Nhập thông tin')}</h3>
-          <button type="button" id="pm-x" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">✕</button>
-        </div>
-        <form id="pm-form" class="modal-body space-y-3">
-          ${message ? `<p class="text-xs text-slate-600 leading-relaxed">${esc(message)}</p>` : ''}
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">${esc(label)}</label>
-            <input id="pm-input" type="text" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" ${required ? 'required' : ''}
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none" />
+      <div class="ios27-alert-box p-5" role="dialog" aria-modal="true">
+        <form id="pm-form" class="space-y-3.5">
+          <div class="text-center space-y-1">
+            <h3 class="text-[16px] font-bold text-slate-900 leading-snug">${esc(title || 'Nhập thông tin')}</h3>
+            ${message ? `<p class="text-xs text-slate-500 leading-relaxed">${esc(message)}</p>` : ''}
           </div>
-          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-            <button type="button" id="pm-cancel" class="btn-secondary">${esc(cancelText)}</button>
-            <button type="submit" class="btn-primary">${esc(confirmText)}</button>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5 pl-1">${esc(label)}</label>
+            <input id="pm-input" type="text" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" ${required ? 'required' : ''}
+              class="w-full h-10 px-4 rounded-full border border-slate-200 bg-white/95 text-base sm:text-sm focus:border-teal-500 outline-none transition" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="pm-cancel" class="h-10 px-3 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">${esc(cancelText)}</button>
+            <button type="submit" class="h-10 px-3 rounded-full theme-accent-btn text-white text-xs font-bold shadow-xs transition">${esc(confirmText)}</button>
           </div>
         </form>
       </div>
@@ -463,7 +454,6 @@
 
     document.body.appendChild(subRoot);
     document.addEventListener('keydown', onKey);
-    subRoot.querySelector('#pm-x')?.addEventListener('click', closePrompt);
     subRoot.querySelector('#pm-cancel')?.addEventListener('click', closePrompt);
     subRoot.querySelector('#pm-form')?.addEventListener('submit', (e) => {
       e.preventDefault();

@@ -1881,26 +1881,63 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           ${(global.Store.data.periods || []).map((p) => {
             const actual = stats.revenueByPeriod[p.id] || 0;
-            const expectedTotal = global.Store.data.groups.reduce((sum, g) => {
+            const grpRows = (global.Store.data.groups || []).map((g) => {
               const pp = global.Store.getGroupPeriodProgress(g.code).find((x) => x.id === p.id);
-              return sum + (pp ? (pp.expectedGroupRev || 0) : 0);
-            }, 0);
+              return pp ? { group: g, pp } : null;
+            }).filter(Boolean);
+            const expectedTotal = grpRows.reduce((sum, r) => sum + (r.pp.expectedGroupRev || 0), 0);
             const pct = expectedTotal > 0 ? Math.min(100, Math.round((actual / expectedTotal) * 100)) : 0;
+            const sessCounts = grpRows.map((r) => Number(r.pp.plannedSessions) || 0).filter((n) => n > 0);
+            const minS = sessCounts.length ? Math.min(...sessCounts) : 0;
+            const maxS = sessCounts.length ? Math.max(...sessCounts) : 0;
+            const sessBadge = grpRows.length === 0
+              ? 'Chưa bật'
+              : minS === maxS
+                ? `${grpRows.length} nhóm · ${maxS}b`
+                : `${grpRows.length} nhóm · ${minS}–${maxS}b`;
             return `
-              <div style="--card-tint: #059669;" class="glass-tint-card p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-bold text-slate-900 truncate">${esc(p.name)}</span>
-                  <span class="text-[11px] font-semibold text-emerald-800 shrink-0">${p.plannedSessions || 0} buổi</span>
-                </div>
-                <div class="text-base font-bold text-emerald-700">${global.Store.formatMoney(actual)}</div>
-                <div class="flex items-center justify-between text-[11px] text-slate-600">
-                  <span>Dự thu: <b>${global.Store.formatMoney(expectedTotal)}</b></span>
-                  <span class="font-bold text-emerald-700">${pct}%</span>
-                </div>
-                <div class="h-1 rounded-full bg-slate-200/80 overflow-hidden">
-                  <div class="h-full rounded-full theme-accent-bar" style="width:${pct}%"></div>
-                </div>
-              </div>
+              <details style="--card-tint: #059669;" class="glass-tint-card ios27-row-details overflow-hidden">
+                <summary class="p-3 space-y-1.5 cursor-pointer select-none">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-900 truncate">${esc(p.name)}</span>
+                    <span class="flex items-center gap-1 text-[11px] font-semibold text-emerald-800 shrink-0 tabular-nums">
+                      <span>${esc(sessBadge)}</span>
+                      <span class="ios-chevron !text-sm">›</span>
+                    </span>
+                  </div>
+                  <div class="text-base font-bold text-emerald-700">${global.Store.formatMoney(actual)}</div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-600">
+                    <span>Dự thu (theo nhóm): <b>${global.Store.formatMoney(expectedTotal)}</b></span>
+                    <span class="font-bold text-emerald-700">${pct}%</span>
+                  </div>
+                  <div class="h-1 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div class="h-full rounded-full theme-accent-bar" style="width:${pct}%"></div>
+                  </div>
+                </summary>
+                ${grpRows.length > 0 ? `
+                  <div class="px-3 pb-2.5 pt-2 border-t border-emerald-900/10 bg-white/65 divide-y divide-slate-100 text-[11.5px]">
+                    ${grpRows.map(({ group: g, pp }) => {
+                      const gAct = Number(pp.actualCollected) || 0;
+                      const gExp = Number(pp.expectedGroupRev) || 0;
+                      const gPct = gExp > 0 ? Math.min(100, Math.round((gAct / gExp) * 100)) : 0;
+                      return `
+                        <button type="button" data-action="select-group" data-group="${esc(g.code)}" class="w-full py-1.5 flex items-center justify-between gap-2 text-left hover:bg-emerald-50/50 transition">
+                          <span class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${g.color}"></span>
+                            <span class="font-bold text-slate-800 truncate">${esc(g.code)}</span>
+                            <span class="text-slate-500 shrink-0">(${pp.plannedSessions}b${pp.billingOpen === false ? ' · chưa thu' : ''})</span>
+                          </span>
+                          <span class="shrink-0 tabular-nums text-right">
+                            <b class="text-emerald-700">${global.Store.formatMoney(gAct)}</b>
+                            <span class="text-slate-400"> / ${global.Store.formatMoney(gExp)}</span>
+                            <span class="ml-1 font-bold text-teal-700">${gPct}%</span>
+                          </span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </details>
             `;
           }).join('')}
         </div>
