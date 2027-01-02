@@ -1668,52 +1668,56 @@
 
     return `
       <div class="space-y-2.5">
-        <!-- KHỐI ĐẦU TRANG CHỦ: BANNER NGỌC LỤC BẢO THÔNG MINH + VÒNG TIẾN ĐỘ NGÀY + 3 TAB CON -->
-        <div class="card-pro overflow-hidden">
-          <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-2xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                <i data-lucide="${curHour < 12 ? 'sunrise' : curHour < 18 ? 'sun' : 'moon'}" class="w-4 h-4"></i>
-              </span>
-              <div class="min-w-0">
-                <h1 class="text-[16px] sm:text-[18px] font-bold text-white tracking-[-0.01em] leading-tight truncate">${esc(homeHeroTitle)}</h1>
-                <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">${esc(homeHeroSub)}</p>
-              </div>
-            </div>
-            ${todayActiveCnt > 0 ? `
-              <div class="flex items-center gap-2 shrink-0 pl-1" title="Tiến độ ca dạy hôm nay: ${todayDoneCnt}/${todayActiveCnt} ca">
-                <div class="relative w-10 h-10 flex items-center justify-center">
-                  <svg class="w-10 h-10 -rotate-90" viewBox="0 0 38 38" aria-hidden="true">
-                    <circle cx="19" cy="19" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.2" />
-                    <circle cx="19" cy="19" r="15" fill="none" stroke="${todayDoneCnt >= todayActiveCnt ? '#a7f3d0' : '#fde68a'}" stroke-width="3.2" stroke-linecap="round"
-                      stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
-                  </svg>
-                  <span class="absolute text-[10px] font-bold text-white tabular-nums">${todayDoneCnt}/${todayActiveCnt}</span>
+        <!-- KHỐI ĐẦU TRANG CHỦ CỐ ĐỊNH: BANNER THÔNG MINH + VÒNG TIẾN ĐỘ NGÀY + 3 TAB CON -->
+        <div class="grp-fixed-head">
+          <div class="card-pro overflow-hidden">
+            <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-2xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="${curHour < 12 ? 'sunrise' : curHour < 18 ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h1 class="text-[16px] sm:text-[18px] font-bold text-white tracking-[-0.01em] leading-tight truncate">${esc(homeHeroTitle)}</h1>
+                  <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">${esc(homeHeroSub)}</p>
                 </div>
               </div>
-            ` : `
-              <span class="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 text-white text-[11px] font-bold shrink-0 whitespace-nowrap">${todayOffCnt > 0 ? 'Nghỉ hết' : 'Trống lịch'}</span>
-            `}
-          </div>
-          <div class="p-1.5 bg-white/90">
-            <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10">
-              <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Theo ngày</button>
-              <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lịch tháng</button>
-              <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full ${homeSub === 'alerts' ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'} text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
+              ${todayActiveCnt > 0 ? `
+                <div class="flex items-center gap-2 shrink-0 pl-1" title="Tiến độ ca dạy hôm nay: ${todayDoneCnt}/${todayActiveCnt} ca">
+                  <div class="relative w-10 h-10 flex items-center justify-center">
+                    <svg class="w-10 h-10 -rotate-90" viewBox="0 0 38 38" aria-hidden="true">
+                      <circle cx="19" cy="19" r="15" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.2" />
+                      <circle cx="19" cy="19" r="15" fill="none" stroke="${todayDoneCnt >= todayActiveCnt ? '#a7f3d0' : '#fde68a'}" stroke-width="3.2" stroke-linecap="round"
+                        stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
+                    </svg>
+                    <span class="absolute text-[10px] font-bold text-white tabular-nums">${todayDoneCnt}/${todayActiveCnt}</span>
+                  </div>
+                </div>
+              ` : `
+                <span class="px-2.5 py-1 rounded-full bg-white/18 border border-white/25 text-white text-[11px] font-bold shrink-0 whitespace-nowrap">${todayOffCnt > 0 ? 'Nghỉ hết' : 'Trống lịch'}</span>
+              `}
+            </div>
+            <div class="p-1.5 bg-white/90">
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10">
+                <button type="button" data-action="home-sub" data-sub="day" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'day' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Theo ngày</button>
+                <button type="button" data-action="home-sub" data-sub="week" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${homeSub === 'week' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lịch tháng</button>
+                <button type="button" data-action="home-sub" data-sub="alerts" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap inline-flex items-center justify-center gap-1 ${homeSub === 'alerts' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Lưu ý${totalAlertCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full ${homeSub === 'alerts' ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'} text-[10px] leading-tight tabular-nums">${totalAlertCount}</span>` : ''}</button>
+              </div>
             </div>
           </div>
         </div>
 
-        ${homeSub === 'week' ? weekTabHtml : homeSub === 'alerts' ? alertsTabHtml : dayTabHtml}
+        <div class="grp-scroll-body space-y-2.5">
+          ${homeSub === 'week' ? weekTabHtml : homeSub === 'alerts' ? alertsTabHtml : dayTabHtml}
 
-        ${(() => {
-          const cs = global.CloudSync && global.CloudSync.state;
-          if (!cs || !cs.configured) return '';
-          const syncLabel = cs.status === 'syncing'
-            ? 'Đang đồng bộ Cloud...'
-            : (cs.lastSyncAt ? `Đồng bộ gần nhất: ${esc(cs.lastSyncAt)}` : 'Đã kết nối Cloud');
-          return `<div class="text-center text-[11px] font-medium text-slate-400 pt-0.5 tabular-nums">${syncLabel}</div>`;
-        })()}
+          ${(() => {
+            const cs = global.CloudSync && global.CloudSync.state;
+            if (!cs || !cs.configured) return '';
+            const syncLabel = cs.status === 'syncing'
+              ? 'Đang đồng bộ Cloud...'
+              : (cs.lastSyncAt ? `Đồng bộ gần nhất: ${esc(cs.lastSyncAt)}` : 'Đã kết nối Cloud');
+            return `<div class="text-center text-[11px] font-medium text-slate-400 pt-0.5 tabular-nums">${syncLabel}</div>`;
+          })()}
+        </div>
       </div>
     `;
   }
@@ -2039,30 +2043,34 @@
 
     return `
       <div class="space-y-2.5">
-        <!-- BANNER TỔNG HỢP GỘP LIỀN THANH TAB CON iOS 27 -->
-        <div class="card-pro overflow-hidden">
-          <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                <i data-lucide="layout-grid" class="w-4 h-4"></i>
-              </span>
-              <div class="min-w-0">
-                <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Tổng hợp</h1>
-                <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">Năm học ${esc(global.Store.data.termName)} · ${stats.activeStudents} HS</p>
+        <!-- BANNER TỔNG HỢP CỐ ĐỊNH GỘP LIỀN THANH TAB CON iOS 27 -->
+        <div class="grp-fixed-head">
+          <div class="card-pro overflow-hidden">
+            <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Tổng hợp</h1>
+                  <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">Năm học ${esc(global.Store.data.termName)} · ${stats.activeStudents} HS</p>
+                </div>
               </div>
+              <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
             </div>
-            <span class="px-2.5 py-1 rounded-lg ${canRevenue ? 'bg-[#fef3c7] text-[#92400e] border border-amber-200/90' : 'bg-white/20 text-white border border-white/30'} text-[11px] font-bold shrink-0 whitespace-nowrap">${canRevenue ? 'Giáo viên' : 'Trợ giảng'}</span>
-          </div>
-          <div class="p-1.5 bg-white/90">
-            <div class="grid ${canRevenue ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-full bg-teal-900/10">
-              <button type="button" data-action="overview-sub" data-sub="stats" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'stats' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Số liệu</button>
-              ${canRevenue ? `<button type="button" data-action="overview-sub" data-sub="revenue" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'revenue' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Doanh thu</button>` : ''}
-              <button type="button" data-action="overview-sub" data-sub="tools" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'tools' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Công cụ</button>
+            <div class="p-1.5 bg-white/90">
+              <div class="grid ${canRevenue ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-full bg-teal-900/10">
+                <button type="button" data-action="overview-sub" data-sub="stats" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'stats' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Số liệu</button>
+                ${canRevenue ? `<button type="button" data-action="overview-sub" data-sub="revenue" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'revenue' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Doanh thu</button>` : ''}
+                <button type="button" data-action="overview-sub" data-sub="tools" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${ovSub === 'tools' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Công cụ</button>
+              </div>
             </div>
           </div>
         </div>
 
-        ${ovSub === 'revenue' ? revenueTabHtml : ovSub === 'tools' ? toolsTabHtml : statsTabHtml}
+        <div class="grp-scroll-body space-y-2.5">
+          ${ovSub === 'revenue' ? revenueTabHtml : ovSub === 'tools' ? toolsTabHtml : statsTabHtml}
+        </div>
       </div>
     `;
   }
