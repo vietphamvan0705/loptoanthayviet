@@ -650,7 +650,7 @@
                     <div class="flex items-center gap-1 shrink-0 tabular-nums">
                       ${remAmt > 0
                         ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                        : `<span class="text-emerald-700 text-xs font-bold">✓</span>`}
+                        : ''}
                       <span class="ios-chevron">›</span>
                     </div>
                   </button>
@@ -5744,11 +5744,9 @@
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0 tabular-nums">
-              ${dropped
-                ? ''
-                : (remPer > 0
-                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                  : `<span class="text-emerald-700 text-xs font-bold">✓</span>`)}
+              ${!dropped && remPer > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                : ''}
               <span class="ios-chevron">›</span>
             </div>
           </button>
@@ -5778,12 +5776,22 @@
       }
       if (global.lucide) global.lucide.createIcons();
     };
+    const jumpToLetter = (lt) => {
+      if (!lt) return;
+      const sec = document.getElementById(`gsp-sec-${lt}`);
+      if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+    };
     azRail?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-az]');
-      if (!b) return;
-      const sec = document.getElementById(`gsp-sec-${b.dataset.az}`);
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (b) jumpToLetter(b.dataset.az);
     });
+    azRail?.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const b = el && el.closest ? el.closest('[data-az]') : null;
+      if (b) jumpToLetter(b.dataset.az);
+    }, { passive: true });
 
     resBox.addEventListener('click', (e) => {
       const jBtn = e.target.closest('[data-gs-jump]');
