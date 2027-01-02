@@ -1895,13 +1895,13 @@
 
     const revenueTabHtml = !canRevenue ? '' : `
       <div class="space-y-3 tabular-nums">
-        <div class="card-pro p-3.5 bg-white space-y-3">
+        <div style="--card-tint: #059669;" class="glass-tint-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] font-semibold text-slate-500">Tổng thực thu ${esc(global.Store.data.termName)}</div>
+              <div class="text-xs font-semibold text-slate-500">Tổng thực thu ${esc(global.Store.data.termName)}</div>
               <div class="text-xl font-bold text-emerald-700 mt-0.5">${global.Store.formatMoney(stats.grandTotal)}</div>
             </div>
-            <button data-action="manage-periods" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-100 shrink-0 whitespace-nowrap">Quản lý đợt</button>
+            <button data-action="manage-periods" class="h-9 px-3.5 rounded-full ios27-spring bg-white/90 border border-emerald-200 text-xs font-bold text-emerald-800 hover:bg-emerald-50 shrink-0 whitespace-nowrap shadow-xs transition">Quản lý đợt</button>
           </div>
 
           ${(() => {
@@ -1910,7 +1910,7 @@
             const totRem = Math.max(0, totExp - totAct);
             const totPct = totExp > 0 ? Math.min(100, Math.round((totAct / totExp) * 100)) : 0;
             return `
-              <div class="pt-2.5 border-t border-slate-100 space-y-1.5">
+              <div class="pt-2.5 border-t border-emerald-900/10 space-y-1.5">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="text-slate-600">Dự thu (HS thật): <b class="text-slate-900">${global.Store.formatMoney(totExp)}</b></span>
                   <span class="font-bold text-emerald-700">${totPct}%</span>
@@ -5831,17 +5831,17 @@
     const getGroupActiveCount = (gc) => (global.Store.data.students || []).filter((s) => s.groupCode === gc && s.status === 'active').length;
     return `
       <div class="space-y-3">
-        <!-- BANNER LỊCH DẠY TUẦN CỐ ĐỊNH KHI CUỘN -->
+        <!-- BANNER LỊCH DẠY TUẦN CỐ ĐỊNH KHI CUỘN (CHUẨN iOS 27) -->
         <div class="wkp-fixed-banner">
           <div class="card-pro overflow-hidden shadow-sm">
-            <div class="card-head-soft px-3 py-2 flex items-center justify-between gap-2.5">
+            <div class="theme-hero-head px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-white">
               <div class="flex items-center gap-2.5 min-w-0">
-                <button type="button" data-action="open-home" class="h-9 px-3 rounded-full ios27-spring bg-white text-teal-900 hover:bg-teal-50 text-xs font-bold inline-flex items-center gap-1 shadow-sm shrink-0 whitespace-nowrap" title="Quay lại Trang chủ">
+                <button type="button" data-action="open-home" class="h-9 px-3 rounded-full ios27-spring bg-white/95 text-slate-900 hover:bg-white text-xs font-bold inline-flex items-center gap-1 shadow-xs shrink-0 whitespace-nowrap" title="Quay lại Trang chủ">
                   <i data-lucide="chevron-left" class="w-4 h-4 -ml-0.5"></i><span>Quay lại</span>
                 </button>
                 <div class="min-w-0">
                   <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">Lịch dạy tuần</h1>
-                  <p class="text-[11px] text-white/85 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
+                  <p class="text-xs text-white/85 mt-0.5 truncate">Tuần ${esc(wkRange)}</p>
                 </div>
               </div>
             </div>
@@ -5849,71 +5849,84 @@
         </div>
 
         <div class="wkp-scroll-body space-y-3">
-        <div class="card-pro overflow-hidden">
-          <div class="p-2.5 sm:p-4 space-y-2.5 bg-white">
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" id="wkp-prev" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">← Tuần trước</button>
-              <button type="button" id="wkp-now" class="h-9 px-2 rounded-xl bg-indigo-50 theme-accent-text border border-indigo-200 text-xs font-bold inline-flex items-center justify-center w-full truncate">Tuần này</button>
-              <button type="button" id="wkp-next" class="h-9 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center w-full truncate">Tuần sau →</button>
-            </div>
-            <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
-              <button type="button" id="wkp-pdf" class="h-9 px-3 rounded-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full truncate">PDF / In A4</button>
-              <button type="button" id="wkp-open-modal" class="h-9 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full truncate">Ảnh PNG</button>
-              ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full truncate">✎ Sửa TKB</button>` : ''}
-            </div>
+        <!-- THANH ĐIỀU HƯỚNG TUẦN & CÔNG CỤ VIÊN THUỐC iOS 27 -->
+        <div class="ios-inset-list p-3 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10">
+            <button type="button" id="wkp-prev" class="h-8 px-2 rounded-full ios27-spring text-xs font-bold text-slate-700 hover:bg-white/80 inline-flex items-center justify-center w-full whitespace-nowrap transition">← Trước</button>
+            <button type="button" id="wkp-now" class="h-8 px-2 rounded-full ios27-spring theme-accent-btn shadow-xs text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition">Tuần này</button>
+            <button type="button" id="wkp-next" class="h-8 px-2 rounded-full ios27-spring text-xs font-bold text-slate-700 hover:bg-white/80 inline-flex items-center justify-center w-full whitespace-nowrap transition">Sau →</button>
+          </div>
+          <div class="grid ${isAdmin ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+            <button type="button" id="wkp-pdf" class="h-9 px-3 rounded-full ios27-spring bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition">PDF / In A4</button>
+            <button type="button" id="wkp-open-modal" class="h-9 px-3 rounded-full ios27-spring bg-emerald-50 text-emerald-800 border border-emerald-200/90 hover:bg-emerald-100 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap transition">Ảnh PNG</button>
+            ${isAdmin ? `<button type="button" id="wkp-edit-all" class="h-9 px-3 rounded-full ios27-spring bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs inline-flex items-center justify-center w-full whitespace-nowrap transition">✎ Sửa TKB</button>` : ''}
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
           ${days.map((d, dIdx) => `
-            <div class="${dIdx < 4 ? 'lg:col-span-3' : 'lg:col-span-4'} rounded-xl border overflow-hidden ${d.isToday ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-300' : 'border-slate-200 bg-white'}">
-              <div class="px-3 py-2 flex items-center justify-between border-b ${d.isToday ? 'bg-indigo-100/90 border-indigo-200' : 'bg-slate-100/90 border-slate-200'} text-xs">
-                <span class="font-bold ${d.isToday ? 'text-indigo-900' : 'text-slate-800'}">${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
-                <span class="${d.isToday ? 'theme-accent-text font-bold' : 'text-slate-500 font-semibold'}">${d.dateText}</span>
+            <div ${d.isToday ? 'style="--card-tint: #0284c7;"' : ''} class="${dIdx < 4 ? 'lg:col-span-3' : 'lg:col-span-4'} ${d.isToday ? 'glass-tint-card' : 'ios-inset-list'} overflow-hidden">
+              <div class="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-200/70 text-xs">
+                <span class="font-bold ${d.isToday ? 'theme-accent-text' : 'text-slate-900'} inline-flex items-center gap-1.5">
+                  ${d.isToday ? '<span class="w-2 h-2 rounded-full theme-accent-bar"></span>' : ''}
+                  <span>${d.label}${d.isToday ? ' · Hôm nay' : ''}</span>
+                </span>
+                <span class="tabular-nums ${d.isToday ? 'theme-accent-text font-bold' : 'text-slate-500 font-semibold'}">${d.dateText}</span>
               </div>
               <div class="p-2.5">
-                ${d.list.length === 0 ? '<div class="text-[11px] text-slate-400">Trống lịch</div>' : `
-                  <div class="space-y-1.5">
+                ${d.list.length === 0 ? '<div class="px-1 py-2 text-xs text-slate-400">Trống lịch</div>' : `
+                  <div class="space-y-2">
                     ${d.list.map((item) => {
                       const th = getSlotTheme(item.slotTxt);
+                      const grpObj = item.group || global.Store.getGroup(item.groupCode || (item.session && item.session.groupCode) || (item.off && item.off.groupCode));
+                      const barColor = (grpObj && grpObj.color) || '#0d9488';
                       if (item.kind === 'actual') {
                         const s = item.session;
                         const hsCnt = getGroupActiveCount(s.groupCode);
                         return `
-                          <button type="button" data-wkp-att="${esc(s.id)}" class="w-full text-left p-2 rounded-lg border transition text-xs ${th.cardCls}">
-                            <div class="flex items-center justify-between gap-1">
-                              <span class="font-bold ${th.titleCls}">✓ Nhóm ${esc(s.groupCode)} · B${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}</span>
-                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                          <button type="button" data-wkp-att="${esc(s.id)}" class="w-full text-left p-2.5 rounded-2xl border transition text-xs flex items-stretch gap-2.5 ios27-spring ${th.cardCls}">
+                            <span class="w-1 rounded-full shrink-0" style="background:${barColor}"></span>
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold truncate ${th.titleCls}">✓ Nhóm ${esc(s.groupCode)} · B${s.sessionNumber}${s.isMakeup ? ' (Bù)' : ''}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                              </div>
+                              <div class="text-[11.5px] text-slate-600 mt-0.5 font-medium tabular-nums">${esc(item.slotTxt)} · <b>${hsCnt} HS</b></div>
                             </div>
-                            <div class="text-[11px] text-slate-600 mt-0.5 font-medium">${esc(item.slotTxt)} · <b>${hsCnt} HS</b></div>
                           </button>
                         `;
                       }
                       if (item.kind === 'cancelled') {
                         const c = item.off;
                         return `
-                          <button type="button" data-wkp-off="${esc(c.id)}" class="w-full text-left p-2 rounded-lg border border-rose-200 bg-rose-50/70 hover:border-rose-400 transition text-xs">
-                            <div class="flex items-center justify-between gap-1">
-                              <span class="font-bold text-rose-800 line-through">Nhóm ${esc(c.groupCode)}</span>
-                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0">Nghỉ nhóm</span>
+                          <button type="button" data-wkp-off="${esc(c.id)}" class="w-full text-left p-2.5 rounded-2xl border border-rose-200 bg-rose-50/70 hover:border-rose-400 transition text-xs flex items-stretch gap-2.5 ios27-spring">
+                            <span class="w-1 rounded-full bg-rose-500 shrink-0"></span>
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold text-rose-800 line-through truncate">Nhóm ${esc(c.groupCode)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0">Nghỉ nhóm</span>
+                              </div>
+                              <div class="text-[11.5px] text-rose-700/80 mt-0.5 truncate">${esc(c.reason || item.slotTxt)}</div>
                             </div>
-                            <div class="text-[11px] text-rose-700/80 mt-0.5 truncate">${esc(c.reason || item.slotTxt)}</div>
                           </button>
                         `;
                       }
                       const hsCntP = getGroupActiveCount(item.groupCode);
                       return `
-                        <div class="p-2 rounded-lg border border-dashed transition text-xs ${th.cardCls}">
-                          <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="w-full text-left">
-                            <div class="flex items-center justify-between gap-1">
-                              <span class="font-bold ${th.titleCls}">${esc(item.group.name)}</span>
-                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                        <div class="p-2.5 rounded-2xl border border-dashed transition text-xs flex items-stretch gap-2.5 ${th.cardCls}">
+                          <span class="w-1 rounded-full opacity-75 shrink-0" style="background:${barColor}"></span>
+                          <div class="min-w-0 flex-1">
+                            <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="w-full text-left">
+                              <div class="flex items-center justify-between gap-1.5">
+                                <span class="font-bold truncate ${th.titleCls}">${esc(item.group.name)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${th.badgeCls}">${th.label}</span>
+                              </div>
+                              <div class="text-[11.5px] text-slate-600 font-medium mt-0.5 tabular-nums">${esc(item.slotTxt)} · <b>${hsCntP} HS</b></div>
+                            </button>
+                            <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-200/60">
+                              <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="text-[11px] font-bold theme-accent-text hover:underline">+ Điểm danh</button>
+                              <button type="button" data-wkp-cancel-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="px-2.5 py-0.5 rounded-full bg-white/85 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10.5px] font-bold">Báo nghỉ</button>
                             </div>
-                            <div class="text-[11px] text-slate-600 font-medium mt-0.5">${esc(item.slotTxt)} · <b>${hsCntP} HS</b></div>
-                          </button>
-                          <div class="flex items-center justify-between gap-1 mt-1.5 pt-1 border-t border-slate-200/60">
-                            <button type="button" data-wkp-new-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="text-[10px] font-bold theme-accent-text hover:underline">+ Điểm danh</button>
-                            <button type="button" data-wkp-cancel-grp="${esc(item.groupCode)}" data-wkp-date="${esc(d.dateIso)}" data-wkp-slot="${esc(item.slotTxt)}" class="px-1.5 py-0.5 rounded bg-white/80 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold">Báo nghỉ</button>
                           </div>
                         </div>
                       `;
@@ -5926,7 +5939,7 @@
         </div>
         ${isAdmin ? `
           <div class="flex justify-end pt-1">
-            <button type="button" id="wkp-reinfer" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 theme-accent-text hover:bg-indigo-100 text-[11px] font-bold shrink-0">↻ Tự suy TKB từ buổi gần nhất</button>
+            <button type="button" id="wkp-reinfer" class="h-9 px-3.5 rounded-full ios27-spring border border-indigo-200 bg-indigo-50/70 theme-accent-text hover:bg-indigo-100 text-xs font-bold shrink-0 transition">↻ Tự suy TKB từ buổi gần nhất</button>
           </div>
         ` : ''}
         </div>

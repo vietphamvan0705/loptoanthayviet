@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v381';
+  const APP_VERSION = 'v382';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -74,7 +74,10 @@
   function renderLogin() {
     const role = uiState.loginRole;
     return `
-      <div class="app-shell-root flex items-center justify-center p-5 login-bg">
+      <div class="app-shell-root flex items-center justify-center p-5 login-bg relative">
+        <button type="button" data-action="cycle-theme" class="fixed top-4 right-4 z-20 h-9 px-3 rounded-full ios27-spring bg-white/80 backdrop-blur-xl border border-white/60 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm" title="Đổi giao diện">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i><span>Giao diện</span>
+        </button>
         <div class="w-full max-w-[380px] login-card rounded-[32px] overflow-hidden backdrop-blur-2xl bg-white/84 border border-white/75 shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
           <div class="p-7 space-y-6">
           <div class="text-center space-y-3">
