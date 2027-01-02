@@ -9066,35 +9066,37 @@
       size: 'sm',
       bodyHtml: `
         <form id="sc-form" class="space-y-3">
-          ${!existing && groupStudents.length > 0 ? `
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Chọn nhanh học sinh trong nhóm ${esc(rec.groupCode)}</label>
-              <select id="sc-pick-student" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs font-bold text-slate-800">
-                <option value="">-- Chọn học sinh từ danh sách --</option>
-                ${groupStudents.map((s) => `<option value="${esc(s.fullName)}" data-cls="${esc(s.schoolClass || '')}">${esc(s.fullName)}${s.schoolClass ? ` (${esc(s.schoolClass)})` : ''}</option>`).join('')}
-              </select>
+          <div class="ios-inset-list p-3.5 space-y-2.5">
+            ${!existing && groupStudents.length > 0 ? `
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Chọn nhanh HS nhóm ${esc(rec.groupCode)}</label>
+                <select id="sc-pick-student" class="w-full h-10 px-3.5 rounded-full border border-teal-200 bg-teal-50/40 text-xs font-bold text-slate-800">
+                  <option value="">-- Chọn học sinh từ danh sách --</option>
+                  ${groupStudents.map((s) => `<option value="${esc(s.fullName)}" data-cls="${esc(s.schoolClass || '')}">${esc(s.fullName)}${s.schoolClass ? ` (${esc(s.schoolClass)})` : ''}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Họ tên *</label>
+                <input id="sc-name-inp" name="studentName" required value="${esc(rec.studentName)}" placeholder="Hoặc gõ tên HS..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Lớp</label>
+                <input id="sc-cls-inp" name="schoolClass" value="${esc(rec.schoolClass || '')}" placeholder="12A1" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" />
+              </div>
             </div>
-          ` : ''}
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label class="block text-xs font-bold mb-1">Họ tên *</label>
-              <input id="sc-name-inp" name="studentName" required value="${esc(rec.studentName)}" placeholder="Hoặc gõ tên HS..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Điểm lần 1</label><input name="score1" type="number" step="0.05" min="0" max="10" value="${rec.score1 ?? ''}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold tabular-nums" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Điểm lần 2</label><input name="score2" type="number" step="0.05" min="0" max="10" value="${rec.score2 ?? ''}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-bold tabular-nums" /></div>
             </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Lớp</label>
-              <input id="sc-cls-inp" name="schoolClass" value="${esc(rec.schoolClass || '')}" placeholder="12A1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block text-xs font-bold mb-1">Điểm lần 1</label><input name="score1" type="number" step="0.05" min="0" max="10" value="${rec.score1 ?? ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" /></div>
-            <div><label class="block text-xs font-bold mb-1">Điểm lần 2</label><input name="score2" type="number" step="0.05" min="0" max="10" value="${rec.score2 ?? ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" /></div>
           </div>
         </form>
       `,
       footerHtml: `
-        ${existing ? '<button type="button" id="sc-del" class="mr-auto px-3 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Xóa điểm</button>' : ''}
-        <button type="button" id="sc-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="sc-save" class="btn-primary">Lưu điểm</button>
+        ${existing ? '<button type="button" id="sc-del" class="mr-auto px-3.5 py-2 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">Xóa điểm</button>' : ''}
+        <button type="button" id="sc-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="sc-save" class="btn-primary !rounded-full">Lưu điểm</button>
       `,
       onMount: (root, close) => {
         root.querySelector('#sc-pick-student')?.addEventListener('change', (e) => {
@@ -11634,9 +11636,9 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-bcf-flt="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">Tất cả (ít buổi lên đầu)</button>
-                <button type="button" data-bcf-flt="fewer" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Ít buổi hơn nhóm (${fewerCount})</button>
-                <button type="button" data-bcf-flt="custom" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Đang có phí riêng (${customCount})</button>
+                <button type="button" data-bcf-flt="all" class="px-3 py-1 rounded-full text-[11px] font-bold bg-violet-600 text-white">Tất cả (ít buổi lên đầu)</button>
+                <button type="button" data-bcf-flt="fewer" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Ít buổi hơn nhóm (${fewerCount})</button>
+                <button type="button" data-bcf-flt="custom" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Đang có phí riêng (${customCount})</button>
               </div>
               <div class="flex items-center gap-2 text-xs">
                 <button type="button" id="bcf-sel-all" class="text-violet-700 font-bold hover:underline">Chọn tất cả</button>
@@ -11644,18 +11646,18 @@
                 <button type="button" id="bcf-clear" class="text-slate-500 font-semibold hover:underline">Bỏ chọn</button>
               </div>
             </div>
-            <input id="bcf-search" placeholder="Tìm tên hoặc mã HS..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="bcf-search" placeholder="Tìm tên hoặc mã HS..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs" />
 
             <div id="bcf-list" class="max-h-64 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
 
           <!-- Bảng tổng hợp xem trước cho các HS đã tích -->
-          <div id="bcf-preview" class="p-3 rounded-xl bg-slate-900 text-white text-xs space-y-1 tabular-nums"></div>
+          <div id="bcf-preview" style="--card-tint: #0d9488;" class="glass-tint-card p-3 text-slate-800 text-xs space-y-1 tabular-nums"></div>
         </div>
       `,
       footerHtml: `
-        <button type="button" id="bcf-cancel" class="btn-secondary">Đóng</button>
-        <button type="button" id="bcf-save" class="btn-primary">Áp dụng mức phí riêng</button>
+        <button type="button" id="bcf-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="bcf-save" class="btn-primary !rounded-full">Áp dụng mức phí riêng</button>
       `,
       onMount: (root, close) => {
         const getFiltered = () => {
@@ -11706,8 +11708,8 @@
           root.querySelectorAll('[data-bcf-flt]').forEach((b) => {
             const on = b.dataset.bcfFlt === listFilter;
             b.className = on
-              ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white'
-              : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+              ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-violet-600 text-white'
+              : 'px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
           });
 
           const list = getFiltered();
@@ -11759,13 +11761,13 @@
             totNewRem += Math.max(0, ns.remaining);
           });
           root.querySelector('#bcf-preview').innerHTML = selectedStudents.length === 0
-            ? `<div class="text-slate-300">Tích chọn ít nhất 1 học sinh ở danh sách trên để xem trước học phí tính riêng.</div>`
+            ? `<div class="text-slate-500">Tích chọn ít nhất 1 học sinh ở danh sách trên để xem trước học phí tính riêng.</div>`
             : `
-              <div class="font-bold text-violet-200">Xem trước cho ${selectedStudents.length} học sinh đã chọn (${totSessions} buổi tính phí):</div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span>HP phải đóng mới: <b class="text-amber-300">${global.Store.formatMoney(totNewExp)}</b></span>
-                <span>HP đã nộp: <b class="text-emerald-300">${global.Store.formatMoney(totPaid)}</b></span>
-                <span>Còn thiếu mới: <b class="text-rose-300">${global.Store.formatMoney(totNewRem)}</b></span>
+              <div class="font-bold text-teal-950">Xem trước cho ${selectedStudents.length} học sinh đã chọn (${totSessions} buổi tính phí):</div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
+                <span>HP phải đóng mới: <b class="text-teal-800">${global.Store.formatMoney(totNewExp)}</b></span>
+                <span>HP đã nộp: <b class="text-emerald-700">${global.Store.formatMoney(totPaid)}</b></span>
+                <span>Còn thiếu mới: <b class="text-rose-600">${global.Store.formatMoney(totNewRem)}</b></span>
               </div>
             `;
           root.querySelector('#bcf-save').textContent = selectedStudents.length > 0
@@ -13574,15 +13576,15 @@
       const setupSql = global.CloudSync ? global.CloudSync.buildSepaySetupSql(wsId, secret) : '';
 
       const tabsHtml = `
-        <div class="grid grid-cols-3 rounded-xl bg-slate-100 p-1 text-xs font-bold gap-1 w-full">
-          <button type="button" data-aqr-tab="live" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'live' ? 'theme-accent-btn shadow-xs' : 'text-slate-600'}">
+        <div class="grid grid-cols-3 rounded-full bg-teal-900/10 p-1 text-xs font-bold gap-1 w-full">
+          <button type="button" data-aqr-tab="live" class="px-2.5 py-1.5 rounded-full text-center truncate transition ${activeTab === 'live' ? 'theme-accent-btn shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">
             ⚡ Tự động ${pending.length > 0 ? `(${pending.length})` : ''}
           </button>
-          <button type="button" data-aqr-tab="sms" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'sms' ? 'theme-accent-btn shadow-xs' : 'text-slate-600'}">
+          <button type="button" data-aqr-tab="sms" class="px-2.5 py-1.5 rounded-full text-center truncate transition ${activeTab === 'sms' ? 'theme-accent-btn shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">
             📋 Dán tin nhắn
           </button>
-          <button type="button" data-aqr-tab="setup" class="px-2 py-1.5 rounded-lg text-center truncate ${activeTab === 'setup' ? 'theme-accent-btn shadow-xs' : 'text-slate-600'}">
-            ⚙ Cài đặt SePay
+          <button type="button" data-aqr-tab="setup" class="px-2.5 py-1.5 rounded-full text-center truncate transition ${activeTab === 'setup' ? 'theme-accent-btn shadow-xs' : 'text-teal-950/75 hover:text-teal-950'}">
+            ⚙ SePay
           </button>
         </div>
       `;
