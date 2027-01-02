@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v312';
+  const APP_VERSION = 'v313';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -11,6 +11,8 @@
     scheduleWeekOffset: 0,
     homeWeekOffset: 0,
     homeDayOffset: 0,
+    homeMonthOffset: 0,
+    homeMonthSelectedIso: '',
     homeSubMode: 'day',
     showHomeOffSessions: localStorage.getItem('ql_home_show_off_v1') === '1',
     overviewSubMode: 'stats',
@@ -675,6 +677,19 @@
       render();
     } else if (act === 'overview-sub') {
       uiState.overviewSubMode = btn.dataset.sub || 'stats';
+      render();
+    } else if (act === 'shift-home-month') {
+      const step = Number(btn.dataset.step) || 0;
+      if (step === 0) {
+        uiState.homeMonthOffset = 0;
+        uiState.homeMonthSelectedIso = global.Views.isoToday(0);
+      } else {
+        uiState.homeMonthOffset = (Number(uiState.homeMonthOffset) || 0) + step;
+        uiState.homeMonthSelectedIso = '';
+      }
+      render();
+    } else if (act === 'select-home-month-day') {
+      uiState.homeMonthSelectedIso = btn.dataset.iso || '';
       render();
     } else if (act === 'select-home-day') {
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
