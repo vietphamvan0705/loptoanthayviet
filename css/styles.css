@@ -1090,9 +1090,9 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 13px;
+  border-radius: 999px !important;
 }
-:root:not([data-theme="twilight"]) .modal-footer button:not(.btn-primary):not(.theme-accent-btn):not([class*="bg-emerald-6"]):not([class*="bg-rose-6"]):not([class*="bg-violet-6"]):not([class*="bg-blue-6"]):not([class*="bg-amber-6"]):not([class*="bg-teal-6"]) {
+:root:not([data-theme="twilight"]) .modal-footer button:not(.btn-primary):not(.theme-accent-btn):not(.text-white):not([class*="bg-emerald-6"]):not([class*="bg-rose-6"]):not([class*="bg-violet-6"]):not([class*="bg-blue-6"]):not([class*="bg-amber-6"]):not([class*="bg-teal-6"]) {
   background-color: #ffffff;
   border: 1px solid rgba(15, 58, 70, 0.18);
   box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08);
