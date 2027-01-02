@@ -5658,20 +5658,45 @@
         }
       }
       const normStr = normChars.join('');
+      const tokens = qNorm.split(/\s+/).filter(Boolean);
       const ranges = [];
-      let from = 0;
-      while (from <= normStr.length - qNorm.length) {
-        const pos = normStr.indexOf(qNorm, from);
-        if (pos === -1) break;
-        const startOrig = origIdx[pos];
-        const endOrig = origIdx[pos + qNorm.length - 1] + 1;
-        ranges.push([startOrig, endOrig]);
-        from = pos + qNorm.length;
+      if (tokens.length >= 2) {
+        // Tô sáng từng từ khớp ở đầu từ (vd "Nguyễn An" tô sáng cả "Nguyễn" và "An")
+        const wordRe = /\S+/g;
+        let m;
+        while ((m = wordRe.exec(normStr)) !== null) {
+          const w = m[0];
+          const matchedTk = tokens.find((tk) => w.startsWith(tk));
+          if (matchedTk) {
+            const startOrig = origIdx[m.index];
+            const endOrig = origIdx[m.index + matchedTk.length - 1] + 1;
+            ranges.push([startOrig, endOrig]);
+          }
+        }
+      } else {
+        let from = 0;
+        while (from <= normStr.length - qNorm.length) {
+          const pos = normStr.indexOf(qNorm, from);
+          if (pos === -1) break;
+          const startOrig = origIdx[pos];
+          const endOrig = origIdx[pos + qNorm.length - 1] + 1;
+          ranges.push([startOrig, endOrig]);
+          from = pos + qNorm.length;
+        }
       }
       if (!ranges.length) return esc(s);
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      for (const [st, en] of ranges) {
+        if (merged.length && st <= merged[merged.length - 1][1]) {
+          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], en);
+        } else {
+          merged.push([st, en]);
+        }
+      }
       let out = '';
       let cursor = 0;
-      for (const [st, en] of ranges) {
+      for (const [st, en] of merged) {
         if (st > cursor) out += esc(s.slice(cursor, st));
         out += `<mark class="search-hl">${esc(s.slice(st, en))}</mark>`;
         cursor = en;
