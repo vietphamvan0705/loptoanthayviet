@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v366';
+  const APP_VERSION = 'v367';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -1466,14 +1466,39 @@
     document.addEventListener('touchcancel', () => { ptrActive = false; ptrReady = false; if (pill) pill.classList.remove('show'); }, { passive: true });
   })();
 
-  // Hiệu ứng kính mờ nổi khối theo cuộn (iOS 27 Scroll-Aware Glass Elevation)
+  // Hiệu ứng kính mờ nổi khối + thu gọn nhẹ thanh tab đáy khi vuốt lên (chuẩn iOS 27)
   (function initScrollGlassState() {
     let wasScrolled = false;
+    let isCompact = false;
+    let lastY = 0;
+    let accumDelta = 0;
     const syncScrollState = () => {
-      const scrolled = (window.scrollY || document.documentElement.scrollTop || 0) > 10;
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      const scrolled = y > 10;
       if (scrolled !== wasScrolled) {
         wasScrolled = scrolled;
         document.documentElement.classList.toggle('is-scrolled', scrolled);
+      }
+      const dy = y - lastY;
+      lastY = y;
+      if (y <= 32) {
+        accumDelta = 0;
+        if (isCompact) {
+          isCompact = false;
+          document.documentElement.classList.remove('tabbar-compact');
+        }
+        return;
+      }
+      if ((dy > 0 && accumDelta < 0) || (dy < 0 && accumDelta > 0)) accumDelta = 0;
+      accumDelta += dy;
+      if (!isCompact && accumDelta > 18 && y > 56) {
+        isCompact = true;
+        accumDelta = 0;
+        document.documentElement.classList.add('tabbar-compact');
+      } else if (isCompact && accumDelta < -14) {
+        isCompact = false;
+        accumDelta = 0;
+        document.documentElement.classList.remove('tabbar-compact');
       }
     };
     window.addEventListener('scroll', syncScrollState, { passive: true });

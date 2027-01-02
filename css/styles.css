@@ -5009,6 +5009,18 @@ button.ios-list-row:active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 3px 12px -3px rgba(10, 132, 255, 0.48) !important;
 }
 
+/* Hiệu ứng thu gọn nhẹ thanh tab đáy khi vuốt lên (chuẩn iOS 27 — 60fps GPU transform) */
+.ios-tab-bar {
+  transform-origin: center bottom;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: transform;
+}
+html.tabbar-compact .ios-tab-bar {
+  transform: translate3d(0, 4px, 0) scale(0.89);
+  opacity: 0.92;
+}
+
+
 
 
 
