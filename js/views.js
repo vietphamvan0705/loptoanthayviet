@@ -645,27 +645,21 @@
                   if (s.schoolClass) subParts.push(`<span class="font-semibold text-teal-800/80">${esc(s.schoolClass)}</span>`);
                   if (absences.length > 0) subParts.push(`<span class="font-semibold text-rose-600">Vắng ${absences.length}b</span>`);
                   return `
-                    <div class="ios27-swipe-item" data-swipe-sid="${esc(s.id)}">
-                      <div class="ios27-swipe-actions">
-                        <button type="button" data-action="quick-money" data-id="${esc(s.id)}" class="ios27-swipe-act bg-emerald-600 text-white">Thu tiền</button>
-                        <button type="button" data-action="zalo-student" data-id="${esc(s.id)}" class="ios27-swipe-act bg-sky-600 text-white">Zalo</button>
+                    <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="gsp-avatar" style="--av-c:${avColor}">${esc(getInit(s.fullName))}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</div>
+                          <div class="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-slate-500 truncate">${subParts.join(' · ')}</div>
+                        </div>
                       </div>
-                      <button type="button" data-action="view-student" data-id="${esc(s.id)}" class="ios-list-row ios27-swipe-fg">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="gsp-avatar" style="--av-c:${avColor}">${esc(getInit(s.fullName))}</span>
-                          <div class="min-w-0">
-                            <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${esc(s.fullName)}</div>
-                            <div class="flex items-center gap-1.5 mt-0.5 text-[11.5px] text-slate-500 truncate">${subParts.join(' · ')}</div>
-                          </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0 tabular-nums">
-                          ${remAmt > 0
-                            ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                            : ''}
-                          <span class="ios-chevron">›</span>
-                        </div>
-                      </button>
-                    </div>
+                      <div class="flex items-center gap-1 shrink-0 tabular-nums">
+                        ${remAmt > 0
+                          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                          : ''}
+                        <span class="ios-chevron">›</span>
+                      </div>
+                    </button>
                   `;
                 }).join('');
               })()}
@@ -6269,31 +6263,25 @@
           ? `${(remPer / 1000000).toFixed(remPer % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '').replace('.', ',')}tr`
           : `${Math.round(remPer / 1000)}k`;
         return `
-          <div class="ios27-swipe-item" data-swipe-sid="${esc(s.id)}">
-            <div class="ios27-swipe-actions">
-              <button type="button" data-action="quick-money" data-id="${esc(s.id)}" class="ios27-swipe-act bg-emerald-600 text-white">Thu tiền</button>
-              <button type="button" data-action="zalo-student" data-id="${esc(s.id)}" class="ios27-swipe-act bg-sky-600 text-white">Zalo</button>
-            </div>
-            <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ios27-swipe-fg ${dropped ? 'opacity-65' : ''}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="gsp-avatar" style="--av-c:${gColor}">${esc(getInitials(s.fullName))}</span>
-                <div class="min-w-0">
-                  <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
-                  <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
-                    <span class="font-bold theme-accent-text">${esc(s.groupCode)}</span>
-                    ${s.schoolClass ? `<span>· ${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
-                    ${dropped ? '<span class="text-slate-400">· Đã nghỉ</span>' : ''}
-                  </div>
+          <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ${dropped ? 'opacity-65' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="gsp-avatar" style="--av-c:${gColor}">${esc(getInitials(s.fullName))}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                  <span class="font-bold theme-accent-text">${esc(s.groupCode)}</span>
+                  ${s.schoolClass ? `<span>· ${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                  ${dropped ? '<span class="text-slate-400">· Đã nghỉ</span>' : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-1 shrink-0 tabular-nums">
-                ${!dropped && remPer > 0
-                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
-                  : ''}
-                <span class="ios-chevron">›</span>
-              </div>
-            </button>
-          </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 tabular-nums">
+              ${!dropped && remPer > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                : ''}
+              <span class="ios-chevron">›</span>
+            </div>
+          </button>
         `;
       };
 

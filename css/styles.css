@@ -365,56 +365,6 @@ html.is-standalone .app-shell-root {
   flex-shrink: 0;
   position: relative;
 }
-/* ===== iOS 27 SWIPE-LEFT ACTION REVEAL TRÊN DÒNG HỌC SINH ===== */
-.ios27-swipe-item {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-}
-.ios-inset-list > .ios27-swipe-item + .ios27-swipe-item {
-  border-top: 0.5px solid rgba(15, 23, 42, 0.08);
-}
-[data-theme="twilight"] .ios-inset-list > .ios27-swipe-item + .ios27-swipe-item {
-  border-top-color: rgba(255, 255, 255, 0.08);
-}
-.ios27-swipe-actions {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 136px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  z-index: 1;
-}
-.ios27-swipe-act {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 11.5px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-  padding: 0 4px;
-}
-.ios27-swipe-fg {
-  position: relative;
-  z-index: 2;
-  background: var(--surface, #ffffff);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-  touch-action: pan-y;
-}
-.ios27-swipe-item.is-swiping .ios27-swipe-fg {
-  transition: none !important;
-}
-[data-theme="twilight"] .ios27-swipe-fg {
-  background: #141925;
-}
-
 .ios27-squircle {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 3px rgba(15, 23, 42, 0.14);
 }
