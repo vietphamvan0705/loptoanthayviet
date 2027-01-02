@@ -1531,66 +1531,51 @@
             </div>
           </div>
 
-          <!-- CHI TIẾT CÁC CA CỦA NGÀY ĐANG CHỌN NGAY DƯỚI LỊCH THÁNG -->
+          <!-- CHI TIẾT CÁC CA CỦA NGÀY ĐANG CHỌN NGAY DƯỚI LỊCH THÁNG (SIÊU GỌN CHUẨN APPLE CALENDAR iOS 27) -->
           ${selCell ? `
-            <div class="space-y-2">
-              <div class="px-1 flex items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-slate-900">${esc(selCell.bundle.dayLabel)}, ${esc(selCell.bundle.dateVN)}${selCell.isToday ? ' <span class="text-teal-700">(Hôm nay)</span>' : ''}</span>
-                <span class="text-[11px] font-semibold text-slate-500 tabular-nums">${selCell.bundle.items.length > 0 ? `${selCell.bundle.items.length} ca` : 'Trống lịch'}</span>
+            <div>
+              <div class="ios27-section-label">
+                <span>${esc(selCell.bundle.dayLabel)}, ${esc(selCell.bundle.dateVN)}${selCell.isToday ? ' · Hôm nay' : ''}</span>
+                <span class="font-semibold opacity-75 normal-case tracking-normal tabular-nums">${selCell.bundle.items.length > 0 ? `${selCell.bundle.items.length} ca` : 'Trống lịch'}</span>
               </div>
               ${selCell.bundle.items.length > 0 ? `
-                <div class="grid ${gridByCount(selCell.bundle.items.length)} gap-2">
+                <div class="ios-inset-list">
                   ${selCell.bundle.items.map((it) => {
-                    const [stM] = parseRangeMin(it.defaultSlot);
-                    const prep = getPrepInfo(it.group.code);
-                    const shiftTag = stM < 12 * 60
-                      ? { lbl: 'Sáng', cls: 'bg-amber-50 text-amber-700' }
-                      : stM < 17 * 60
-                        ? { lbl: 'Chiều', cls: 'bg-emerald-50 text-emerald-700' }
-                        : stM < 19 * 60 + 15
-                          ? { lbl: 'Tối', cls: 'bg-sky-50 text-sky-700' }
-                          : { lbl: 'Ca muộn', cls: 'bg-violet-50 text-violet-700' };
-                    const tint = it.todaySession ? '#10b981' : (it.offRecord ? '#f43f5e' : (selCell.off < 0 ? '#64748b' : '#0d9488'));
-                    const statusTxt = it.todaySession
-                      ? '<span class="text-[11px] font-bold text-emerald-700">✓ Đã dạy</span>'
+                    const slotRaw = String(it.defaultSlot || it.group.scheduleLabel || '');
+                    const startHour = (slotRaw.match(/\d{1,2}:\d{2}/) || [''])[0] || '—';
+                    const barColor = it.todaySession ? '#10b981' : (it.offRecord ? '#f43f5e' : (selCell.off < 0 ? '#94a3b8' : (it.group.color || '#0d9488')));
+                    const statusSub = it.todaySession
+                      ? `<span class="text-emerald-700 font-bold">Đã dạy B${it.todaySession.sessionNumber}</span>`
                       : it.offRecord
-                        ? '<span class="text-[11px] font-bold text-rose-600">Đã nghỉ</span>'
+                        ? `<span class="text-rose-600 font-bold">Đã nghỉ${it.offRecord.reason ? ` · ${esc(it.offRecord.reason)}` : ''}</span>`
                         : selCell.off < 0
-                          ? '<span class="text-[11px] font-semibold text-slate-500">Chưa điểm danh</span>'
-                          : '<span class="text-[11px] font-bold text-teal-700">Dự kiến</span>';
+                          ? `<span class="text-slate-500 font-semibold">Chưa điểm danh</span>`
+                          : `<span class="text-teal-700 font-semibold">Dự kiến · ${it.activeCount} HS</span>`;
                     return `
-                      <div style="--card-tint: ${tint};" class="glass-tint-card px-3.5 py-2.5 text-slate-900 space-y-1.5 text-xs w-full">
-                        <div class="flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.group.color}"></span>
-                            <button data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-sm truncate ${it.offRecord ? 'text-rose-800 line-through' : 'text-slate-900 theme-hover-accent'}">${esc(it.group.name)}</button>
-                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${shiftTag.cls}">${shiftTag.lbl}</span>
-                          </div>
-                          <div class="shrink-0">${statusTxt}</div>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                          <div class="min-w-0">
-                            <div class="tabular-nums font-semibold text-slate-700 whitespace-nowrap">${esc(it.defaultSlot || it.group.scheduleLabel)} · <b>${it.activeCount} HS</b></div>
-                            ${it.offRecord && it.offRecord.reason ? `<div class="text-[11px] text-rose-600 truncate mt-0.5">${esc(it.offRecord.reason)}</div>` : ''}
-                          </div>
-                          <div class="flex items-center gap-1.5 shrink-0">
-                            ${it.todaySession
-                              ? `<button data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="h-8 px-3 rounded-full ios27-spring bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">✓ Buổi ${it.todaySession.sessionNumber}</button>`
-                              : it.offRecord
-                                ? `<button data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-3 rounded-full ios27-spring bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Chi tiết nghỉ</button>`
-                                : `
-                                  ${selCell.off > 0 ? `<button data-action="remind-schedule" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring border theme-accent-soft-btn bg-white font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Nhắc</button>` : ''}
-                                  <button data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring bg-slate-100/90 hover:bg-rose-50 hover:text-rose-700 border border-slate-300/80 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Nghỉ</button>
-                                  <button data-action="${selCell.off === 0 ? 'quick-attend-today' : 'open-new-session-date'}" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring theme-accent-btn font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">${selCell.off <= 0 ? 'Điểm danh' : 'Mở'}</button>
-                                `}
+                      <div class="ios-list-row !min-h-[56px] !py-2.5 !px-3 !cursor-default">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                          <span class="w-1 h-8 rounded-full shrink-0" style="background:${barColor}"></span>
+                          <span class="w-10 text-[12px] font-bold text-slate-600 tabular-nums shrink-0">${esc(startHour)}</span>
+                          <div class="min-w-0 flex-1">
+                            <button type="button" data-action="select-group" data-group="${esc(it.group.code)}" class="font-bold text-[15px] leading-snug text-left truncate block max-w-full ${it.offRecord ? 'text-rose-700 line-through' : 'text-slate-900 theme-hover-accent'}">${esc(it.group.name)}</button>
+                            <div class="text-[11.5px] text-slate-500 truncate mt-0.5 tabular-nums">${esc(slotRaw)} · ${statusSub}</div>
                           </div>
                         </div>
-                        ${renderPeriodProgress(prep, '100%')}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${it.todaySession
+                            ? `<button type="button" data-action="open-attendance" data-id="${esc(it.todaySession.id)}" class="h-8 px-3 rounded-full ios27-spring bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11.5px] inline-flex items-center justify-center whitespace-nowrap">✓ B${it.todaySession.sessionNumber}</button>`
+                            : it.offRecord
+                              ? `<button type="button" data-action="view-cancelled-session" data-off-id="${esc(it.offRecord.id)}" class="h-8 px-2.5 rounded-full ios27-spring bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Chi tiết</button>`
+                              : `
+                                <button type="button" data-action="cancel-session-date" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-2.5 rounded-full ios27-spring bg-slate-100/90 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-slate-700 font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">Nghỉ</button>
+                                <button type="button" data-action="${selCell.off === 0 ? 'quick-attend-today' : 'open-new-session-date'}" data-group="${esc(it.group.code)}" data-date="${esc(selCell.iso)}" data-slot="${esc(it.defaultSlot || '')}" class="h-8 px-3 rounded-full ios27-spring theme-accent-btn font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap">${selCell.off <= 0 ? 'Điểm danh' : 'Mở'}</button>
+                              `}
+                        </div>
                       </div>
                     `;
                   }).join('')}
                 </div>
-              ` : `<div class="card-pro p-4 text-center text-xs text-slate-500 bg-white">Ngày ${esc(selCell.bundle.dateVN)} không có ca dạy nào.</div>`}
+              ` : `<div class="ios-inset-list p-4 text-center text-xs text-slate-500">Ngày ${esc(selCell.bundle.dateVN)} không có ca dạy nào.</div>`}
             </div>
           ` : ''}
         </div>
@@ -1598,9 +1583,9 @@
     })();
 
     const alertsTabHtml = `
-      <div class="space-y-3">
+      <div class="space-y-3.5">
         ${totalAlertCount === 0 ? `
-          <div class="card-pro p-6 text-center space-y-1 bg-white">
+          <div class="ios-inset-list p-6 text-center space-y-1">
             <div class="text-sm font-bold text-emerald-700">✓ Mọi thứ đều ổn định</div>
             <div class="text-xs text-slate-500">Không có sinh nhật, nhóm hết đợt hay HS vắng nhiều cần xử lý.</div>
           </div>
@@ -1608,15 +1593,18 @@
 
         ${upcomingBdays.length > 0 ? `
           <div>
-            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Sinh nhật (${upcomingBdays.length})</div>
-            <div class="card-pro bg-white divide-y divide-slate-100 overflow-hidden">
+            <div class="ios27-section-label"><span>Sinh nhật (${upcomingBdays.length})</span></div>
+            <div class="ios-inset-list">
               ${upcomingBdays.map((b) => `
-                <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs">
-                  <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate">🎂 ${esc(b.student.fullName)} <span class="font-semibold text-slate-500">(${esc(b.student.groupCode)})</span></div>
-                    <div class="text-[11px] ${b.diffDays === 0 ? 'text-pink-700 font-bold' : 'text-slate-500'}">${b.diffDays === 0 ? 'Hôm nay' : `Còn ${b.diffDays} ngày`} · ${esc(b.dateLabel || '')}</div>
+                <div class="ios-list-row !cursor-default">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-pink-500 text-white text-sm">🎂</span>
+                    <div class="min-w-0">
+                      <div class="font-bold text-[15px] text-slate-900 truncate">${esc(b.student.fullName)} <span class="text-xs font-semibold text-teal-700">· ${esc(b.student.groupCode)}</span></div>
+                      <div class="text-xs ${b.diffDays === 0 ? 'text-pink-700 font-bold' : 'text-slate-500'}">${b.diffDays === 0 ? 'Hôm nay' : `Còn ${b.diffDays} ngày`} · ${esc(b.dateLabel || '')}</div>
+                    </div>
                   </div>
-                  <button type="button" data-action="wish-birthday" data-id="${esc(b.student.id)}" class="h-8 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-bold shrink-0 whitespace-nowrap transition">Chúc Zalo</button>
+                  <button type="button" data-action="wish-birthday" data-id="${esc(b.student.id)}" class="h-8 px-3 rounded-full bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-bold shrink-0 whitespace-nowrap transition">Chúc Zalo</button>
                 </div>
               `).join('')}
             </div>
@@ -1625,18 +1613,30 @@
 
         ${(overflowGroups.length > 0 || endingGroups.length > 0) ? `
           <div>
-            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Tiến độ đợt cần chú ý</div>
-            <div class="card-pro bg-white divide-y divide-slate-100 overflow-hidden">
+            <div class="ios27-section-label"><span>Tiến độ đợt cần chú ý</span></div>
+            <div class="ios-inset-list">
               ${overflowGroups.map((og) => `
-                <button type="button" data-action="select-group" data-group="${esc(og.groupCode)}" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs hover:bg-rose-50/50 transition">
-                  <span class="font-bold text-rose-700 truncate">⚠ ${esc(og.groupName)}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold shrink-0 whitespace-nowrap">Vượt +${og.overflowSessions}b</span>
+                <button type="button" data-action="select-group" data-group="${esc(og.groupCode)}" class="ios-list-row">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-rose-500 text-white"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-rose-700 truncate">${esc(og.groupName)}</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold whitespace-nowrap">Vượt +${og.overflowSessions}b</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
                 </button>
               `).join('')}
               ${endingGroups.map((eg) => `
-                <button type="button" data-action="select-group" data-group="${esc(eg.groupCode)}" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs hover:bg-amber-50/50 transition">
-                  <span class="font-bold text-slate-800 truncate">⏳ Nhóm ${esc(eg.groupCode)}</span>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold shrink-0 whitespace-nowrap">Còn ${eg.remaining}b</span>
+                <button type="button" data-action="select-group" data-group="${esc(eg.groupCode)}" class="ios-list-row">
+                  <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="ios-list-ico ios27-squircle bg-amber-500 text-white"><i data-lucide="hourglass" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-[15px] text-slate-900 truncate">Nhóm ${esc(eg.groupCode)}</span>
+                  </span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold whitespace-nowrap">Còn ${eg.remaining}b</span>
+                    <span class="ios-chevron">›</span>
+                  </span>
                 </button>
               `).join('')}
             </div>
@@ -1645,15 +1645,15 @@
 
         ${highAbsenceStudents.length > 0 ? `
           <div>
-            <div class="px-1 mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">HS vắng nhiều (${highAbsenceStudents.length})</div>
-            <div class="card-pro bg-white divide-y divide-slate-100 overflow-hidden">
+            <div class="ios27-section-label"><span>HS vắng nhiều (${highAbsenceStudents.length})</span></div>
+            <div class="ios-inset-list">
               ${highAbsenceStudents.map((it) => `
-                <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs">
+                <div class="ios-list-row !cursor-default">
                   <button type="button" data-action="view-student" data-id="${esc(it.student.id)}" class="min-w-0 flex-1 text-left">
-                    <span class="font-bold text-slate-900 theme-hover-accent truncate block">${esc(it.student.fullName)} <span class="font-semibold text-slate-500">(${esc(it.student.groupCode)})</span></span>
+                    <div class="font-bold text-[15px] text-slate-900 theme-hover-accent truncate">${esc(it.student.fullName)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5"><span class="font-semibold text-teal-700">${esc(it.student.groupCode)}</span> · <span class="text-rose-600 font-bold">Vắng ${it.count}b</span></div>
                   </button>
-                  <span class="text-rose-600 font-bold whitespace-nowrap shrink-0">Vắng ${it.count}b</span>
-                  <button type="button" data-action="ask-absence-zalo" data-id="${esc(it.student.id)}" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-blue-700 border border-slate-200 text-[11px] font-bold shrink-0 whitespace-nowrap">Hỏi thăm</button>
+                  <button type="button" data-action="ask-absence-zalo" data-id="${esc(it.student.id)}" class="h-8 px-3 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold shrink-0 whitespace-nowrap transition">Hỏi thăm</button>
                 </div>
               `).join('')}
             </div>
@@ -10870,34 +10870,34 @@
       title: 'Danh sách HS còn thiếu học phí — Theo đợt / Theo buổi',
       size: 'lg',
       bodyHtml: `
-        <div class="space-y-2.5">
-          <div class="sticky -top-4 sm:-top-5 z-10 bg-white/95 backdrop-blur-xs -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2 border-b border-slate-200/90 space-y-1.5">
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1" id="ad-grp-pills">
-              <button type="button" data-ad-grp="all" class="h-7 px-1.5 rounded-lg text-[11px] font-bold theme-accent-btn w-full truncate">Tất cả</button>
-              ${groups.map((g) => `<button type="button" data-ad-grp="${esc(g.code)}" class="h-7 px-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate">${esc(g.code)}</button>`).join('')}
+        <div class="space-y-3">
+          <div class="sticky -top-4 sm:-top-5 z-10 bg-white/90 backdrop-blur-md -mx-4 sm:-mx-5 px-4 sm:px-5 pt-2.5 pb-2.5 border-b border-slate-200/80 space-y-2">
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="ad-grp-pills">
+              <button type="button" data-ad-grp="all" class="h-7 px-2 rounded-full text-[11px] font-bold theme-accent-btn w-full truncate transition">Tất cả</button>
+              ${groups.map((g) => `<button type="button" data-ad-grp="${esc(g.code)}" class="h-7 px-2 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate transition">${esc(g.code)}</button>`).join('')}
             </div>
-            <div class="grid grid-cols-2 rounded-xl border border-slate-300 p-0.5 bg-slate-100 text-[11px] gap-1">
-              <button type="button" data-ad-mode="periods" class="h-7 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate">Thiếu theo từng đợt</button>
-              <button type="button" data-ad-mode="sessions" class="h-7 px-2 rounded-lg font-bold text-slate-600 w-full truncate">Thiếu theo buổi thực học</button>
+            <div class="grid grid-cols-2 rounded-full p-1 bg-teal-900/10 text-[11.5px] gap-1">
+              <button type="button" data-ad-mode="periods" class="h-7 px-2.5 rounded-full font-bold theme-accent-btn shadow-xs w-full truncate transition">Thiếu theo từng đợt</button>
+              <button type="button" data-ad-mode="sessions" class="h-7 px-2.5 rounded-full font-bold text-teal-950/75 w-full truncate transition">Thiếu theo buổi</button>
             </div>
-            <div id="ad-period-bar" class="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] font-bold text-slate-500 mr-0.5">Đợt:</span>
-              <button type="button" data-ad-period="all" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition">Tất cả</button>
-              ${allPeriods.map((p) => `<button type="button" data-ad-period="${esc(p.id)}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition">${esc(p.name)}</button>`).join('')}
+            <div id="ad-period-bar" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Đợt:</span>
+              <button type="button" data-ad-period="all" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition">Tất cả</button>
+              ${allPeriods.map((p) => `<button type="button" data-ad-period="${esc(p.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition">${esc(p.name)}</button>`).join('')}
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="ad-search" placeholder="Tìm theo tên, mã HS..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="ad-search" placeholder="Tìm theo tên, mã HS..." class="flex-1 min-w-[180px] h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/80 focus:bg-white text-xs outline-none" />
             <div id="ad-summary" class="text-xs font-bold text-rose-700 tabular-nums"></div>
           </div>
-          <div id="ad-list" class="p-2 list-zone space-y-2"></div>
+          <div id="ad-list"></div>
         </div>
       `,
       footerHtml: `
-        <button type="button" id="ad-export-qr" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold whitespace-nowrap">📷 Xuất phiếu QR</button>
-        <button type="button" id="ad-copy-list" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">📋 Copy DS</button>
-        <button type="button" id="ad-export-xlsx" class="mr-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">📊 Xuất Excel</button>
-        <button type="button" id="ad-close" class="btn-secondary whitespace-nowrap">Đóng</button>
+        <button type="button" id="ad-export-qr" class="px-3 py-2 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold whitespace-nowrap">Phiếu QR</button>
+        <button type="button" id="ad-copy-list" class="px-3 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap">Copy DS</button>
+        <button type="button" id="ad-export-xlsx" class="mr-auto px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">Xuất Excel</button>
+        <button type="button" id="ad-close" class="btn-secondary !rounded-full whitespace-nowrap">Đóng</button>
       `,
       onMount: (root, close) => {
         let currentRows = [];
@@ -10906,22 +10906,22 @@
           root.querySelectorAll('[data-ad-grp]').forEach((b) => {
             const on = b.dataset.adGrp === filterGroup;
             b.className = on
-              ? 'h-7 px-1.5 rounded-lg text-[11px] font-bold theme-accent-btn w-full truncate'
-              : 'h-7 px-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate';
+              ? 'h-7 px-2 rounded-full text-[11px] font-bold theme-accent-btn w-full truncate transition'
+              : 'h-7 px-2 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 w-full truncate transition';
           });
           root.querySelectorAll('[data-ad-mode]').forEach((b) => {
             const on = b.dataset.adMode === mode;
             b.className = on
-              ? 'h-7 px-2 rounded-lg font-bold bg-white theme-accent-text shadow-xs w-full truncate'
-              : 'h-7 px-2 rounded-lg font-bold text-slate-600 w-full truncate';
+              ? 'h-7 px-2.5 rounded-full font-bold theme-accent-btn shadow-xs w-full truncate transition'
+              : 'h-7 px-2.5 rounded-full font-bold text-teal-950/75 hover:text-teal-950 w-full truncate transition';
           });
           const pBar = root.querySelector('#ad-period-bar');
           if (pBar) pBar.classList.toggle('hidden', mode !== 'periods');
           root.querySelectorAll('[data-ad-period]').forEach((b) => {
             const on = b.dataset.adPeriod === filterPeriod;
             b.className = on
-              ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition'
-              : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+              ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-xs transition'
+              : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
           });
 
           const qLow = q.trim().toLowerCase();
@@ -10984,6 +10984,13 @@
             listEl.innerHTML = `<div class="p-8 text-center text-xs font-bold text-emerald-700 bg-emerald-50/50 rounded-xl border border-emerald-200">Không có học sinh nào còn thiếu học phí ở bộ lọc này!</div>`;
             return;
           }
+          const avPal = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
+          const getInit = (full) => {
+            const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return '?';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+          };
           listEl.innerHTML = `<div class="ios-inset-list">` + rows.map(({ s, sum, rem, periodLabel, shownAttended, shownPaid, shownCredit }, idx) => {
             const gPeriods = global.Store.getGroupPeriods(s.groupCode);
             const defaultPid = pickDefaultCollectPeriodId(s);
@@ -10995,23 +11002,27 @@
             const targetCreditAmt = targetPb ? (Number(targetPb.creditFromPrior) || 0) : 0;
             const canSettlePeriod = global.Store.isAdmin() && mode === 'periods' && targetP && targetPayAmt > 0;
             return `
-              <div class="ios-debt-row space-y-1.5 text-xs">
+              <div class="ios-debt-row space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-[11px] font-mono text-slate-400 shrink-0">${idx + 1}.</span>
-                    <button type="button" data-ad-view="${esc(s.id)}" class="font-bold text-sm text-slate-900 hover:underline text-left truncate">${esc(s.fullName)}</button>
-                    <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn font-bold text-[10px] shrink-0">${esc(s.groupCode)}</span>
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="gsp-avatar !w-9 !h-9 !text-xs" style="--av-c:${avPal[idx % avPal.length]}">${esc(getInit(s.fullName))}</span>
+                    <div class="min-w-0">
+                      <button type="button" data-ad-view="${esc(s.id)}" class="font-bold text-[15px] leading-snug text-slate-900 hover:underline text-left truncate block max-w-full">${esc(s.fullName)}</button>
+                      <div class="text-[11px] text-slate-500 truncate mt-0.5 tabular-nums">
+                        <span class="font-bold text-teal-700">${esc(s.groupCode)}</span>${periodLabel ? ` · <b class="text-indigo-700">${esc(periodLabel)}</b>` : ''} · ${shownAttended}b
+                      </div>
+                    </div>
                   </div>
-                  <span class="text-xs font-bold text-rose-700 shrink-0 tabular-nums whitespace-nowrap">Thiếu ${global.Store.formatMoney(rem)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold shrink-0 tabular-nums whitespace-nowrap">Thiếu ${global.Store.formatMoney(rem)}</span>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 pl-11">
                   <div class="text-[11px] text-slate-500 min-w-0 tabular-nums">
-                    ${periodLabel ? `<b class="text-indigo-700">${esc(periodLabel)}</b> · ` : ''}${shownAttended}b · Đã nộp <b class="text-emerald-700">${global.Store.formatMoney(shownPaid)}</b>${shownCredit > 0 ? ` <span class="text-teal-700 font-semibold">(+${global.Store.formatMoney(shownCredit)})</span>` : ''}
+                    Đã nộp <b class="text-emerald-700">${global.Store.formatMoney(shownPaid)}</b>${shownCredit > 0 ? ` <span class="text-teal-700 font-semibold">(+${global.Store.formatMoney(shownCredit)})</span>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" data-ad-credit="${targetCreditAmt}" class="h-7 px-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] whitespace-nowrap" title="Chốt đủ đợt bằng đúng số tiền đã nộp">✓ Chốt đủ</button>` : ''}
-                    ${targetP ? `<button type="button" data-ad-pay="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" class="h-7 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] whitespace-nowrap">Thu tiền</button>` : ''}
-                    <button type="button" data-ad-qr="${esc(s.id)}" data-ad-pid="${esc(targetP ? targetP.id : '')}" class="h-7 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] whitespace-nowrap">QR</button>
+                    ${canSettlePeriod ? `<button type="button" data-ad-settle="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" data-ad-paid="${targetPayAmt}" data-ad-credit="${targetCreditAmt}" class="h-7 px-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-[11px] whitespace-nowrap" title="Chốt đủ đợt bằng đúng số tiền đã nộp">✓ Chốt đủ</button>` : ''}
+                    ${targetP ? `<button type="button" data-ad-pay="${esc(s.id)}" data-ad-pid="${esc(targetP.id)}" class="h-7 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] whitespace-nowrap">Thu tiền</button>` : ''}
+                    <button type="button" data-ad-qr="${esc(s.id)}" data-ad-pid="${esc(targetP ? targetP.id : '')}" class="h-7 px-2.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] whitespace-nowrap">QR</button>
                   </div>
                 </div>
               </div>
