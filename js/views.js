@@ -533,10 +533,9 @@
         })()}
       </div>
 
-      <!-- BẢNG HỌC SINH SANG TRỌNG, THOÁNG MẮT -->
-      <div class="card-pro overflow-hidden">
-        <!-- Máy tính -->
-        <div class="hidden md:block table-scroll">
+      <!-- BẢNG HỌC SINH MÁY TÍNH -->
+      <div class="hidden md:block card-pro overflow-hidden">
+        <div class="table-scroll">
           <table class="w-full data-table text-sm">
             <thead>
               <tr class="border-b border-zinc-100 text-left">
@@ -625,10 +624,11 @@
             </tbody>
           </table>
         </div>
+      </div>
 
-        <!-- Điện thoại: Chế độ gọn = 1 hàng kiểu Danh bạ iOS 27 đồng bộ với Tất cả HS (bấm ra popup HS); Chế độ đầy đủ = thẻ từng đợt -->
-        <div class="md:hidden p-2 list-zone">
-          ${filtered.length === 0 ? `<div class="p-8 text-center text-sm text-slate-500 bg-white rounded-2xl">Không có học sinh nào.</div>` : (uiState.compactStudents ? `
+      <!-- DANH SÁCH HỌC SINH ĐIỆN THOẠI (1 LỚP KHUNG SẠCH CHUẨN iOS 27, KHÔNG LỒNG KHUNG) -->
+      <div class="md:hidden">
+        ${filtered.length === 0 ? `<div class="ios-inset-list p-8 text-center text-sm text-slate-500">Không có học sinh nào.</div>` : (uiState.compactStudents ? `
             <div class="ios-inset-list">
               ${(() => {
                 const avPalette = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#d97706', '#059669', '#8b5cf6'];
@@ -747,7 +747,6 @@
               }).join('')}
             </div>
           `)}
-        </div>
       </div>
 
       <!-- HỌC SINH ĐÃ NGHỈ (THU GỌN CHUẨN iOS 27) -->
