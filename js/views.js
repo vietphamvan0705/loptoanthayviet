@@ -7556,9 +7556,9 @@
               ['custom_rate', 'Đơn giá riêng/b', 'Tùy chỉnh'],
               ['fixed', 'Trọn gói cố định', '1 mức chung']
             ].map(([val, title, sub]) => `
-              <label class="p-2 rounded-xl border border-slate-200 flex items-center gap-2 cursor-pointer hover:bg-slate-50">
-                <input type="radio" name="feeMode" value="${val}" ${(st.feeMode || 'group') === val ? 'checked' : ''} />
-                <div class="text-xs"><div class="font-bold leading-tight">${title}</div><div class="text-slate-400 text-[10px]">${sub}</div></div>
+              <label class="p-2.5 rounded-2xl border border-slate-200 bg-white/90 flex items-center gap-2 cursor-pointer hover:border-teal-300 transition">
+                <input type="radio" name="feeMode" value="${val}" class="accent-teal-600" ${(st.feeMode || 'group') === val ? 'checked' : ''} />
+                <div class="text-xs"><div class="font-bold text-slate-900 leading-tight">${title}</div><div class="text-slate-400 text-[10px]">${sub}</div></div>
               </label>
             `).join('')}
           </div>
@@ -7567,38 +7567,38 @@
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-600">Đơn giá riêng (VNĐ / buổi)</label>
               <div class="flex gap-1">
-                ${[30000, 40000, 45000, 50000].map((r) => `<button type="button" data-rate-preset="${r}" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-indigo-100 text-[10px] font-bold text-slate-700">${r / 1000}k</button>`).join('')}
+                ${[30000, 40000, 45000, 50000].map((r) => `<button type="button" data-rate-preset="${r}" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-teal-100 text-[10px] font-bold text-slate-700">${r / 1000}k</button>`).join('')}
               </div>
             </div>
-            <input id="sfc-custom-rate" name="customRate" type="number" step="5000" min="0" value="${st.customRate || groupPrice}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            <input id="sfc-custom-rate" name="customRate" type="number" step="5000" min="0" value="${st.customRate || groupPrice}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-white text-sm font-bold" />
           </div>
           <div id="sfc-fixed-wrap" class="${st.feeMode === 'fixed' ? '' : 'hidden'}">
             <label class="block text-xs font-bold text-slate-600 mb-1">Số tiền trọn gói cố định (VNĐ)</label>
-            <input name="fixedFee" type="number" step="50000" min="0" value="${st.fixedFee || 1200000}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+            <input name="fixedFee" type="number" step="50000" min="0" value="${st.fixedFee || 1200000}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-white text-sm font-bold" />
           </div>
 
           <div class="${st.feeMode === 'exempt' ? 'hidden' : ''}" id="sfc-discount-toggle-box">
-            <button type="button" id="sfc-toggle-disc" class="text-[11px] font-bold text-amber-800 hover:underline">
-              ${hasDiscount ? '▾ Ẩn ưu đãi / giảm học phí' : '+ Thêm ưu đãi / giảm học phí (tùy chọn)'}
+            <button type="button" id="sfc-toggle-disc" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition">
+              ${hasDiscount ? '▾ Ẩn ưu đãi / giảm học phí' : '+ Thêm ưu đãi / giảm học phí'}
             </button>
           </div>
-          <div id="sfc-discount-wrap" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2 ${(st.feeMode === 'exempt' || !hasDiscount) ? 'hidden' : ''}">
+          <div id="sfc-discount-wrap" style="--card-tint: #d97706;" class="glass-tint-card p-3 space-y-2 ${(st.feeMode === 'exempt' || !hasDiscount) ? 'hidden' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-1">
               <span class="text-xs font-bold text-amber-950">Ưu đãi / Giảm học phí</span>
               <div class="flex flex-wrap gap-1">
-                ${['Anh em ruột', 'Học bổng', 'Hoàn cảnh', 'HS giỏi'].map((rs) => `<button type="button" data-disc-preset="${rs}" class="px-1.5 py-0.5 rounded bg-white border border-amber-200 text-[10px] font-bold text-amber-800 hover:bg-amber-100">${rs}</button>`).join('')}
+                ${['Anh em ruột', 'Học bổng', 'Hoàn cảnh', 'HS giỏi'].map((rs) => `<button type="button" data-disc-preset="${rs}" class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[10px] font-bold text-amber-800 hover:bg-amber-100">${rs}</button>`).join('')}
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Giảm theo %</label><input name="discountPercent" type="number" min="0" max="100" step="5" value="${Number(st.discountPercent) || 0}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" /></div>
-              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Hoặc trừ cố định (VNĐ)</label><input name="discountAmount" type="number" min="0" step="50000" value="${Number(st.discountAmount) || 0}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" /></div>
-              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Lý do ưu đãi</label><input id="sfc-disc-reason" name="discountReason" value="${esc(st.discountReason || '')}" placeholder="VD: Anh em ruột..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Giảm theo %</label><input name="discountPercent" type="number" min="0" max="100" step="5" value="${Number(st.discountPercent) || 0}" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Hoặc trừ cố định</label><input name="discountAmount" type="number" min="0" step="50000" value="${Number(st.discountAmount) || 0}" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-0.5">Lý do ưu đãi</label><input id="sfc-disc-reason" name="discountReason" value="${esc(st.discountReason || '')}" placeholder="VD: Anh em ruột..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
             </div>
           </div>
-          <div id="sfc-preview" class="p-2.5 rounded-xl bg-slate-900 text-white text-xs space-y-1"></div>
+          <div id="sfc-preview" style="--card-tint: #0d9488;" class="glass-tint-card p-3 text-slate-800 text-xs space-y-1.5 tabular-nums"></div>
         </form>
       `,
-      footerHtml: `<button type="button" id="sfc-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="sfc-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu mức phí</button>`,
+      footerHtml: `<button type="button" id="sfc-cancel" class="btn-secondary !rounded-full">Đóng</button><button type="button" id="sfc-save" class="btn-primary !rounded-full">Lưu mức phí</button>`,
       onMount: (root, close) => {
         const readCustomPeriodFees = () => {
           const map = {};
@@ -7631,13 +7631,13 @@
           const sum = global.Store.getStudentTuitionSummary(simStudent);
           const pBreak = global.Store.getStudentPeriodBreakdown(simStudent);
           root.querySelector('#sfc-preview').innerHTML = `
-            <div>Từ <b>${esc(sum.startDate)}</b>: Đã học <b class="text-sky-300">${sum.attendedSessions}b</b> · Đã nộp <b class="text-emerald-300">${global.Store.formatMoney(sum.paidTotal)}</b></div>
+            <div class="font-semibold text-teal-950">Từ <b>${esc(sum.startDate)}</b>: Đã học <b class="text-teal-700">${sum.attendedSessions}b</b> · Đã nộp <b class="text-emerald-700">${global.Store.formatMoney(sum.paidTotal)}</b></div>
             ${pBreak.length > 0 ? `
-              <div class="pt-1 border-t border-white/15 space-y-0.5 text-[11px] text-slate-200">
+              <div class="pt-1.5 border-t border-teal-900/10 space-y-1 text-[11px] text-slate-700">
                 ${pBreak.map((pb) => `
                   <div class="flex items-center justify-between gap-2">
-                    <span>${esc(pb.name)}${pb.customPeriodFee ? ' <span class="text-violet-300 font-bold">(Mức riêng)</span>' : ''}:</span>
-                    <span>Cần thu <b class="${pb.expectedPerStudent > 0 ? 'text-amber-300' : 'text-slate-400'}">${global.Store.formatMoney(pb.expectedPerStudent)}</b> · ${pb.remainingInPeriod > 0 ? `<b class="text-rose-300">Thiếu ${global.Store.formatMoney(pb.remainingInPeriod)}</b>` : '<b class="text-emerald-300">✓ Đủ</b>'}</span>
+                    <span>${esc(pb.name)}${pb.customPeriodFee ? ' <span class="text-violet-700 font-bold">(Mức riêng)</span>' : ''}:</span>
+                    <span>Cần thu <b class="${pb.expectedPerStudent > 0 ? 'text-slate-900' : 'text-slate-400'}">${global.Store.formatMoney(pb.expectedPerStudent)}</b> · ${pb.remainingInPeriod > 0 ? `<b class="text-rose-600">Thiếu ${global.Store.formatMoney(pb.remainingInPeriod)}</b>` : '<b class="text-emerald-700">✓ Đủ</b>'}</span>
                   </div>
                 `).join('')}
               </div>
@@ -8657,32 +8657,32 @@
       bodyHtml: `
         <form id="st-edit-form" class="space-y-4">
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wide text-blue-800 mb-2">Thông tin học sinh</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div><label class="block text-xs font-bold mb-1">Họ tên học sinh *</label><input name="fullName" required value="${esc(existing.fullName)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" /></div>
-              <div><label class="block text-xs font-bold mb-1">Mã HS (dùng khi nhập/xuất Excel)</label><input name="studentCode" value="${esc(existing.studentCode || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold text-slate-700" /></div>
-              <div><label class="block text-xs font-bold mb-1 theme-accent-text">Ngày nhập học</label><input name="startDateIso" type="date" value="${esc(vnToIso(existing.startDate) || isoToday(0))}" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/30 text-sm font-bold tabular-nums" /></div>
-              <div><label class="block text-xs font-bold mb-1">Ngày sinh <span class="font-normal text-slate-400">(dd/mm/yyyy — nhắc sinh nhật)</span></label><input name="birthday" value="${esc(existing.birthday || existing.dob || '')}" placeholder="VD: 15/08/2009" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Số Zalo Học sinh</label><input name="studentPhone" value="${esc(existing.studentPhone || '')}" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Lớp</label><input name="schoolClass" value="${esc(existing.schoolClass)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Trường</label><input name="school" value="${esc(existing.school)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Địa chỉ</label><input name="address" value="${esc(existing.address || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div class="ios27-section-label"><span>Thông tin học sinh</span></div>
+            <div class="ios-inset-list p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Họ tên học sinh *</label><input name="fullName" required value="${esc(existing.fullName)}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-semibold" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Mã HS</label><input name="studentCode" value="${esc(existing.studentCode || '')}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm font-mono font-bold text-slate-700" /></div>
+              <div><label class="block text-xs font-bold mb-1 theme-accent-text">Ngày nhập học</label><input name="startDateIso" type="date" value="${esc(vnToIso(existing.startDate) || isoToday(0))}" class="w-full h-10 px-3.5 rounded-full border border-teal-200 bg-teal-50/40 text-sm font-bold tabular-nums" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Ngày sinh <span class="font-normal text-slate-400">(dd/mm/yyyy)</span></label><input name="birthday" value="${esc(existing.birthday || existing.dob || '')}" placeholder="VD: 15/08/2009" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Số Zalo Học sinh</label><input name="studentPhone" value="${esc(existing.studentPhone || '')}" placeholder="09xx..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Lớp</label><input name="schoolClass" value="${esc(existing.schoolClass)}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Trường</label><input name="school" value="${esc(existing.school)}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Địa chỉ</label><input name="address" value="${esc(existing.address || '')}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-sm" /></div>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-100">
-            <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-2">Gia đình & Người bảo hộ (dùng khi chọn gửi Zalo)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Bố</label><input name="fatherName" value="${esc(existing.fatherName || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Bố</label><input name="fatherJob" value="${esc(existing.fatherJob || '')}" placeholder="VD: Công nhân, Làm ruộng, Đã mất..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Bố</label><input name="fatherPhone" value="${esc(existing.fatherPhone || existing.phone1 || '')}" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Mẹ</label><input name="motherName" value="${esc(existing.motherName || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Mẹ</label><input name="motherJob" value="${esc(existing.motherJob || '')}" placeholder="VD: Công nhân, Làm ruộng, Đã mất..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Mẹ</label><input name="motherPhone" value="${esc(existing.motherPhone || existing.phone2 || '')}" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Người bảo hộ</label><input name="guardianName" value="${esc(existing.guardianName || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Người bảo hộ</label><input name="guardianPhone" value="${esc(existing.guardianPhone || '')}" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+          <div>
+            <div class="ios27-section-label"><span>Gia đình &amp; Người bảo hộ (Zalo)</span></div>
+            <div class="ios-inset-list p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Bố</label><input name="fatherName" value="${esc(existing.fatherName || '')}" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Bố</label><input name="fatherJob" value="${esc(existing.fatherJob || '')}" placeholder="VD: Công nhân, Làm ruộng..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Bố</label><input name="fatherPhone" value="${esc(existing.fatherPhone || existing.phone1 || '')}" placeholder="09xx..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Mẹ</label><input name="motherName" value="${esc(existing.motherName || '')}" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Mẹ</label><input name="motherJob" value="${esc(existing.motherJob || '')}" placeholder="VD: Công nhân, Làm ruộng..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Mẹ</label><input name="motherPhone" value="${esc(existing.motherPhone || existing.phone2 || '')}" placeholder="09xx..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Người bảo hộ</label><input name="guardianName" value="${esc(existing.guardianName || '')}" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Người bảo hộ</label><input name="guardianPhone" value="${esc(existing.guardianPhone || '')}" placeholder="09xx..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nhãn ưu tiên / Theo dõi</label>
-                <select name="priorityTag" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                <select name="priorityTag" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs font-bold">
                   <option value="" ${!existing.priorityTag ? 'selected' : ''}>Không gắn nhãn</option>
                   <option value="need_help" ${existing.priorityTag === 'need_help' ? 'selected' : ''}>⭐ Cần kèm sát</option>
                   <option value="no_hw" ${existing.priorityTag === 'no_hw' ? 'selected' : ''}>⚠ Hay thiếu BTVN</option>
@@ -8690,16 +8690,16 @@
                   <option value="long_leave" ${existing.priorityTag === 'long_leave' ? 'selected' : ''}>💬 Xin phép dài hạn</option>
                 </select>
               </div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú học tập</label><input name="note" value="${esc(existing.note || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Thông tin cá nhân thêm</label><textarea name="extraInfo" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${esc(existing.extraInfo || '')}</textarea></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú học tập</label><input name="note" value="${esc(existing.note || '')}" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-white text-xs" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Thông tin cá nhân thêm</label><textarea name="extraInfo" rows="2" class="w-full px-3.5 py-2 rounded-2xl border border-slate-200 bg-white text-xs">${esc(existing.extraInfo || '')}</textarea></div>
             </div>
           </div>
         </form>
       `,
       footerHtml: `
-        ${global.Store.isAdmin() ? '<button type="button" id="st-del" class="mr-auto px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Xóa HS</button>' : ''}
-        <button type="button" id="st-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button>
-        <button type="button" id="st-save" class="px-4 py-2 rounded-xl theme-accent-btn text-xs font-bold">Lưu hồ sơ</button>
+        ${global.Store.isAdmin() ? '<button type="button" id="st-del" class="mr-auto px-3.5 py-2 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">Xóa HS</button>' : ''}
+        <button type="button" id="st-cancel" class="btn-secondary !rounded-full">Đóng</button>
+        <button type="button" id="st-save" class="btn-primary !rounded-full">Lưu hồ sơ</button>
       `,
       onMount: (root, close) => {
         root.querySelector('#st-cancel')?.addEventListener('click', close);
