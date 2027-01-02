@@ -5573,20 +5573,18 @@
             </div>
           </div>
 
+          <!-- THANH TÌM KIẾM VIÊN THUỐC KÍNH LỎNG (ỔN ĐỊNH 100% VỚI BÀN PHÍM iOS) -->
+          <div class="gsp-search-pill">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm kiếm tên, SĐT, nhóm..." autocomplete="off" />
+            <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0" title="Xóa nhanh">✕</button>
+          </div>
+
           <!-- LỌC NHANH VIÊN THUỐC GỌN -->
           <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10" id="gsp-filters">
             <button type="button" data-gsp-filter="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Tất cả</button>
             <button type="button" data-gsp-filter="active" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Đang học</button>
             <button type="button" data-gsp-filter="owing" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Thiếu HP</button>
-          </div>
-        </div>
-
-        <!-- THANH TÌM KIẾM VIÊN THUỐC KÍNH LỎNG NỔI ĐÁY MÀN HÌNH (iOS 27 CONTACTS) -->
-        <div class="gsp-bottom-dock">
-          <div class="gsp-search-pill">
-            <i data-lucide="search" class="w-4 h-4 text-slate-500 shrink-0"></i>
-            <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm kiếm tên, SĐT, nhóm..." autocomplete="off" />
-            <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0" title="Xóa nhanh">✕</button>
           </div>
         </div>
 
