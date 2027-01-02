@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v314';
+  const APP_VERSION = 'v315';
   const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
@@ -13,6 +13,7 @@
     homeDayOffset: 0,
     homeMonthOffset: 0,
     homeMonthSelectedIso: '',
+    homeMonthShowCodes: false,
     homeSubMode: 'day',
     showHomeOffSessions: localStorage.getItem('ql_home_show_off_v1') === '1',
     overviewSubMode: 'stats',
@@ -690,6 +691,9 @@
       render();
     } else if (act === 'select-home-month-day') {
       uiState.homeMonthSelectedIso = btn.dataset.iso || '';
+      render();
+    } else if (act === 'toggle-home-month-codes') {
+      uiState.homeMonthShowCodes = !uiState.homeMonthShowCodes;
       render();
     } else if (act === 'select-home-day') {
       uiState.homeDayOffset = Number(btn.dataset.offset) || 0;

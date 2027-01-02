@@ -1459,42 +1459,65 @@
               <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-600">CN</div>
             </div>
 
-            <!-- LƯỚI NGÀY TRONG THÁNG -->
+            <!-- LƯỚI NGÀY TRONG THÁNG (MẶC ĐỊNH CHẤM MÀU APPLE CALENDAR DỊU MẮT) -->
             <div class="grid grid-cols-7 tabular-nums">
               ${cells.map((c, idx) => {
                 const isSel = selCell && c.iso === selCell.iso;
-                const chips = c.bundle.items.slice(0, 3);
-                const extra = c.bundle.items.length - chips.length;
+                const showCodes = !!uiState.homeMonthShowCodes;
                 const colIdx = idx % 7;
+                if (showCodes) {
+                  const chips = c.bundle.items.slice(0, 3);
+                  const extra = c.bundle.items.length - chips.length;
+                  return `
+                    <button type="button" data-action="select-home-month-day" data-iso="${esc(c.iso)}"
+                      class="min-h-[62px] sm:min-h-[76px] p-0.5 sm:p-1 flex flex-col items-center gap-0.5 border-b border-slate-100 ${colIdx < 6 ? 'border-r border-slate-100' : ''} transition text-left ${isSel ? 'bg-teal-50/90 ring-2 ring-inset ring-teal-600 z-10' : 'hover:bg-slate-50'} ${c.inMonth ? '' : 'opacity-35'}">
+                      <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none ${c.isToday ? 'theme-accent-btn text-white shadow-xs' : (colIdx === 6 ? 'text-rose-600' : 'text-slate-700')}">${c.dayNum}</span>
+                      <div class="w-full flex flex-col gap-[2px] px-[1px]">
+                        ${chips.map((it) => {
+                          const cls = it.todaySession
+                            ? 'bg-emerald-600 text-white'
+                            : it.offRecord
+                              ? 'bg-rose-100 text-rose-700 line-through'
+                              : c.off < 0
+                                ? 'bg-slate-100 text-slate-500 border border-slate-200/80'
+                                : 'bg-teal-50 text-teal-800 border border-teal-200/80';
+                          return `<span class="block w-full text-center rounded-[4px] px-0.5 text-[9px] sm:text-[10px] leading-[13px] font-bold truncate ${cls}">${esc(it.group.code)}</span>`;
+                        }).join('')}
+                        ${extra > 0 ? `<span class="block text-center text-[8.5px] leading-none font-bold text-slate-400">+${extra}</span>` : ''}
+                      </div>
+                    </button>
+                  `;
+                }
+                const dots = c.bundle.items.slice(0, 4);
                 return `
                   <button type="button" data-action="select-home-month-day" data-iso="${esc(c.iso)}"
-                    class="min-h-[62px] sm:min-h-[76px] p-0.5 sm:p-1 flex flex-col items-center gap-0.5 border-b border-slate-100 ${colIdx < 6 ? 'border-r border-slate-100' : ''} transition text-left ${isSel ? 'bg-teal-50/90 ring-2 ring-inset ring-teal-600 z-10' : 'hover:bg-slate-50'} ${c.inMonth ? '' : 'opacity-35'}">
-                    <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-bold leading-none ${c.isToday ? 'theme-accent-btn text-white shadow-xs' : (colIdx === 6 ? 'text-rose-600' : 'text-slate-700')}">${c.dayNum}</span>
-                    <div class="w-full flex flex-col gap-[2px] px-[1px]">
-                      ${chips.map((it) => {
-                        const cls = it.todaySession
-                          ? 'bg-emerald-600 text-white'
+                    class="h-[46px] sm:h-[52px] flex flex-col items-center justify-center gap-1 rounded-xl transition ${isSel ? 'bg-teal-50/95 ring-2 ring-inset ring-teal-600 z-10' : 'hover:bg-slate-50'} ${c.inMonth ? '' : 'opacity-30'}">
+                    <span class="w-6 h-6 rounded-full inline-flex items-center justify-center text-[13px] font-bold leading-none ${c.isToday ? 'theme-accent-btn text-white shadow-xs' : (colIdx === 6 ? 'text-rose-600' : 'text-slate-800')}">${c.dayNum}</span>
+                    <div class="h-1.5 flex items-center justify-center gap-[3px]">
+                      ${dots.map((it) => {
+                        const dCls = it.todaySession
+                          ? 'bg-emerald-500'
                           : it.offRecord
-                            ? 'bg-rose-100 text-rose-700 line-through'
+                            ? 'bg-rose-500'
                             : c.off < 0
-                              ? 'bg-slate-100 text-slate-500 border border-slate-200/80'
-                              : 'bg-teal-50 text-teal-800 border border-teal-200/80';
-                        return `<span class="block w-full text-center rounded-[4px] px-0.5 text-[9px] sm:text-[10px] leading-[13px] font-bold truncate ${cls}">${esc(it.group.code)}</span>`;
+                              ? 'bg-slate-300'
+                              : 'bg-teal-500';
+                        return `<span class="w-1.5 h-1.5 rounded-full ${dCls}"></span>`;
                       }).join('')}
-                      ${extra > 0 ? `<span class="block text-center text-[8.5px] leading-none font-bold text-slate-400">+${extra}</span>` : ''}
                     </div>
                   </button>
                 `;
               }).join('')}
             </div>
 
-            <!-- TỔNG KẾT THÁNG & CHÚ THÍCH 3 MÀU -->
-            <div class="px-3 py-2 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
+            <!-- TỔNG KẾT THÁNG, CHÚ THÍCH 3 MÀU & NÚT CHUYỂN CHẤM / MÃ -->
+            <div class="px-3 py-2 bg-slate-50/90 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
               <div class="flex items-center gap-2.5 font-semibold text-slate-600">
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Đã dạy <b class="text-emerald-700">${monthTaught}</b></span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Đã dạy <b class="text-emerald-700">${monthTaught}</b></span>
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Nghỉ <b class="text-rose-600">${monthOff}</b></span>
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500"></span>Dự kiến <b class="text-teal-800">${monthPlanned}</b></span>
               </div>
+              <button type="button" data-action="toggle-home-month-codes" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-[10.5px] font-bold text-slate-700 shrink-0 whitespace-nowrap transition">${uiState.homeMonthShowCodes ? 'Chấm gọn' : 'Hiện mã'}</button>
             </div>
           </div>
 
