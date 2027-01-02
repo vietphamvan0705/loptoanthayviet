@@ -612,12 +612,16 @@
     const renderList = (query = '') => {
       const q = String(query || '').trim().toLowerCase();
       const qNorm = removeDiacritics(q).toLowerCase();
+      const tokens = qNorm.split(/\s+/).filter(Boolean);
       const chunks = [];
       groups.forEach((g) => {
         const matched = g.opts.filter((o) => {
           if (!q) return true;
           const lbl = o.label.toLowerCase();
-          return lbl.includes(q) || removeDiacritics(lbl).toLowerCase().includes(qNorm);
+          if (lbl.includes(q)) return true;
+          const lblNorm = removeDiacritics(lbl).toLowerCase();
+          if (qNorm && lblNorm.includes(qNorm)) return true;
+          return tokens.length > 0 && tokens.every((tk) => lblNorm.includes(tk));
         });
         if (!matched.length) return;
         if (g.label) {
@@ -635,6 +639,7 @@
       listEl.innerHTML = chunks.length
         ? chunks.join('')
         : '<div class="custom-select-empty">Không có mục nào phù hợp.</div>';
+      listEl.scrollTop = 0;
     };
 
     renderList('');
