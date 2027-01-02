@@ -4764,6 +4764,35 @@ main > div {
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
 }
+/* Đồng bộ đầu thẻ phụ (emerald/rose/amber), hàng chọn giao diện & màn hình đăng nhập */
+[data-theme="apple"] .card-head-emerald,
+[data-theme="apple"] .card-head-rose,
+[data-theme="apple"] .card-head-amber {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f9fb 100%) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+[data-theme="apple"] .card-head-emerald h2,
+[data-theme="apple"] .card-head-emerald .text-white:not(button):not([class*="bg-"]) { color: #047857 !important; }
+[data-theme="apple"] .card-head-rose h2,
+[data-theme="apple"] .card-head-rose .text-white:not(button):not([class*="bg-"]) { color: #be123c !important; }
+[data-theme="apple"] .card-head-amber h2,
+[data-theme="apple"] .card-head-amber .text-white:not(button):not([class*="bg-"]) { color: #b45309 !important; }
+[data-theme="apple"] [data-pick-theme].\!bg-teal-50\/70 {
+  background-color: rgba(0, 122, 255, 0.08) !important;
+}
+[data-theme="apple"] [data-pick-theme] .bg-teal-600 {
+  background-color: #007aff !important;
+}
+[data-theme="twilight"] [data-pick-theme].\!bg-teal-50\/70 {
+  background-color: rgba(10, 132, 255, 0.18) !important;
+}
+[data-theme="twilight"] [data-pick-theme] .bg-teal-600 {
+  background-color: #0a84ff !important;
+}
+[data-theme="apple"] .login-card .text-slate-400 {
+  color: #6e6e73 !important;
+}
+
 
 
 
