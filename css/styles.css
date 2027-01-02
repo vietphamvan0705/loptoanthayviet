@@ -4597,8 +4597,10 @@ main > div {
 }
 [data-theme="apple"] .theme-hero-head p,
 [data-theme="apple"] .theme-hero-head .text-white\/85,
+[data-theme="apple"] .theme-hero-head .text-white\/80,
+[data-theme="apple"] .theme-hero-head .text-white\/90,
 [data-theme="apple"] .theme-hero-head .text-sky-100 {
-  color: #6e6e73 !important;
+  color: #52525b !important;
 }
 [data-theme="apple"] .theme-hero-head span[class*="bg-white/"],
 [data-theme="apple"] .theme-hero-head button[class*="bg-white/"],
@@ -4718,6 +4720,43 @@ main > div {
   border: 1px solid rgba(0, 0, 0, 0.09) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
 }
+/* Chuẩn tương phản WCAG tuyệt đối trên mọi tab & modal của Trắng sáng Apple */
+[data-theme="apple"] .text-amber-600 {
+  color: #b45309 !important;
+}
+[data-theme="apple"] .bg-amber-500.text-white {
+  background-color: #b45309 !important;
+  color: #ffffff !important;
+}
+[data-theme="apple"] .bg-emerald-600.text-white {
+  background-color: #047857 !important;
+  color: #ffffff !important;
+}
+[data-theme="apple"] .modal-box {
+  background: #f5f5f7 !important;
+}
+[data-theme="apple"] .modal-box .text-slate-400,
+[data-theme="apple"] .modal-box .text-zinc-400 {
+  color: #52525b !important;
+}
+[data-theme="apple"] .modal-body .sticky {
+  background: rgba(245, 245, 247, 0.92) !important;
+  border-color: rgba(0, 0, 0, 0.07) !important;
+}
+[data-theme="apple"] .ring-teal-600 {
+  --tw-ring-color: #007aff !important;
+}
+[data-theme="apple"] .bg-teal-50\/95,
+[data-theme="apple"] .bg-teal-50\/90 {
+  background-color: rgba(0, 122, 255, 0.08) !important;
+}
+[data-theme="apple"] button[data-action="print-weekly-schedule"] {
+  background: #ffffff !important;
+  color: #1d1d1f !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
 
 
 
