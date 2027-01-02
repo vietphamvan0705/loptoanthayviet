@@ -1180,29 +1180,29 @@
 
     const dayTabHtml = `
       <div class="space-y-2.5">
-        <!-- DẢI LỊCH TUẦN MINI T2 -> CN (LIỀN MẠCH 1 KHỐI KÍNH TRẮNG KIỂU APPLE CALENDAR) -->
-        <div class="card-pro overflow-hidden bg-white">
-          <div class="px-2.5 pt-2 pb-1 flex items-center justify-between gap-1.5">
-            <button type="button" data-action="shift-home-week" data-step="-1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần trước">‹</button>
-            <button type="button" data-action="shift-home-week" data-step="0" class="px-2 py-0.5 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
+        <!-- DẢI LỊCH TUẦN MINI T2 -> CN (ĐỒNG BỘ 100% VỚI LỊCH THÁNG APPLE CALENDAR iOS 27) -->
+        <div class="ios-inset-list overflow-hidden">
+          <div class="px-2.5 py-2 flex items-center justify-between gap-1.5 border-b border-slate-100">
+            <button type="button" data-action="shift-home-week" data-step="-1" class="w-8 h-8 rounded-full ios27-spring bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tuần trước">‹</button>
+            <button type="button" data-action="shift-home-week" data-step="0" class="px-3 py-1 rounded-full hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center justify-center gap-1.5 min-w-0 transition" title="Quay về tuần này / Hôm nay">
               <span class="tabular-nums truncate">Tuần ${esc(weekRangeLabel)}</span>
-              ${weekOffset !== 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0">Về tuần hiện tại</span>` : ''}
+              ${weekOffset !== 0 ? `<span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0 whitespace-nowrap">Tuần này</span>` : ''}
             </button>
-            <button type="button" data-action="shift-home-week" data-step="1" class="w-7 h-7 rounded-lg bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-sm shrink-0 transition" title="Tuần sau">›</button>
+            <button type="button" data-action="shift-home-week" data-step="1" class="w-8 h-8 rounded-full ios27-spring bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tuần sau">›</button>
           </div>
-          <div class="px-2 py-1.5 grid grid-cols-7 gap-1 tabular-nums">
+          <div class="px-2 py-2 grid grid-cols-7 gap-1 tabular-nums">
             ${weekStrip.map((d) => {
               const activeDots = d.bundle.items.filter((it) => !it.offRecord);
               const btnCls = d.isSelected
-                ? 'theme-accent-btn shadow-xs'
+                ? 'theme-accent-btn ios27-pill-glow'
                 : d.isToday
                   ? 'border theme-accent-soft-btn'
                   : 'border border-transparent hover:bg-slate-100 text-slate-700';
               return `
                 <button type="button" data-action="select-home-day" data-offset="${d.off}"
-                  class="py-1 px-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${btnCls}">
-                  <span class="text-[10px] font-bold leading-none ${d.isSelected ? 'text-white/90' : (d.isToday ? 'theme-accent-text' : 'text-slate-500')}">${d.lbl}</span>
-                  <span class="text-[13px] font-bold leading-tight ${d.isSelected ? 'text-white' : 'text-slate-900'}">${d.dayNum}</span>
+                  class="py-1.5 px-0.5 rounded-2xl ios27-spring flex flex-col items-center justify-center gap-0.5 transition ${btnCls}">
+                  <span class="text-[10.5px] font-bold leading-none ${d.isSelected ? 'text-white/90' : (d.isToday ? 'theme-accent-text' : 'text-slate-500')}">${d.lbl}</span>
+                  <span class="text-[14px] font-bold leading-tight ${d.isSelected ? 'text-white' : 'text-slate-900'}">${d.dayNum}</span>
                   <div class="h-2 flex items-center justify-center gap-0.5">
                     ${activeDots.slice(0, 3).map((it) => `
                       <span class="w-1.5 h-1.5 rounded-full ${d.isSelected ? 'bg-white/90' : ''}" ${d.isSelected ? '' : `style="background:${it.group.color}"`}></span>

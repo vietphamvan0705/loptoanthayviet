@@ -382,6 +382,17 @@ html.is-standalone .app-shell-root {
 .ios27-cal-prev { animation: ios27CalPrev 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ios27-cal-fade { animation: ios27CalFade 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* Ánh kính nổi chuẩn iOS 27 cho viên thuốc tab con đang chọn & thanh tiến độ */
+.ios27-pill-glow,
+.grp-fixed-head .rounded-full button.theme-accent-btn,
+.gsp-fixed-head .rounded-full button.theme-accent-btn {
+  box-shadow: 0 4px 12px -3px color-mix(in srgb, var(--accent, #007aff) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, box-shadow 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.theme-accent-bar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
 [data-theme="twilight"] #pwa-update-banner {
   background: rgba(24, 31, 46, 0.92) !important;
   color: #f8fafc !important;
