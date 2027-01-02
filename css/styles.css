@@ -1583,11 +1583,11 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes ios27ViewIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.01; }
+  to { opacity: 1; }
 }
 main > div {
-  animation: ios27ViewIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ios27ViewIn 0.16s ease-out;
 }
 .ios-tab-icon-wrap {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
