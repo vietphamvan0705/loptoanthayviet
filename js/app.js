@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v390';
+  const APP_VERSION = 'v391';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -288,15 +288,13 @@
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (CHỈ HIỆN Ở TAB HS ĐỂ KHÔNG CHE NÚT Ở CÁC TAB KHÁC) -->
-        ${uiState.mode === 'group' ? `
-          <div id="mobile-att-fab" class="${(uiState.groupSubMode || 'students') === 'students' ? '' : 'hidden '}lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
-            <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
-              class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-bold inline-flex items-center gap-2 transition">
-              <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
-              <span>Điểm danh ${esc(uiState.activeGroup)}</span>
-            </button>
-          </div>
-        ` : ''}
+        <div id="mobile-att-fab" class="${(uiState.mode === 'group' && (uiState.groupSubMode || 'students') === 'students') ? '' : 'hidden '}lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
+          <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
+            class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-bold inline-flex items-center gap-2 transition">
+            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+            <span id="mobile-att-fab-lbl">Điểm danh ${esc(uiState.activeGroup)}</span>
+          </button>
+        </div>
 
         <!-- NÚT LÊN ĐẦU TRANG KÍNH MỜ iOS 27 (TỰ HIỆN KHI CUỘN SÂU) -->
         <button type="button" id="btn-scroll-top" data-action="scroll-top" aria-label="Lên đầu trang"
@@ -332,26 +330,63 @@
     `;
   }
 
-  // Cập nhật cục bộ nội dung bên trong <main> khi đổi tab con / bộ lọc (giữ nguyên header & thanh tab đáy => 0 chớp nháy)
+  // Cập nhật cục bộ nội dung bên trong <main> cho cả 5 tab chính & tab con (giữ nguyên header & thanh tab kính mờ đáy => 0 chớp nháy)
   function patchMainView(animCls, resetScroll = false) {
     const mainEl = document.querySelector('main');
     if (!mainEl) { render(); return; }
     let html = '';
     if (uiState.mode === 'home') html = global.Views.renderHome(uiState);
     else if (uiState.mode === 'overview') html = global.Views.renderOverview(uiState);
+    else if (uiState.mode === 'schedule') html = global.Views.renderWeeklySchedulePage(uiState.scheduleWeekOffset);
+    else if (uiState.mode === 'search') html = global.Views.renderGlobalSearchPage(uiState.globalSearchQuery);
     else if (uiState.mode === 'groups') html = global.Views.renderGroupDirectory(uiState);
+    else if (uiState.mode === 'settings') html = global.Views.renderSettings(APP_VERSION);
     else if (uiState.mode === 'group') html = global.Views.renderGroupWorkspace(uiState);
     else { render(); return; }
-    if (resetScroll) window.scrollTo(0, 0);
-    mainEl.innerHTML = html;
-    const fab = document.getElementById('mobile-att-fab');
-    if (fab && uiState.mode === 'group') {
-      fab.classList.toggle('hidden', (uiState.groupSubMode || 'students') !== 'students');
+
+    if (resetScroll) {
+      window.scrollTo(0, 0);
+      document.querySelector('.ios-tab-bar')?.classList.remove('is-compact');
+      const topBtn = document.getElementById('btn-scroll-top');
+      if (topBtn) { topBtn.classList.add('hidden'); topBtn.classList.remove('inline-flex'); }
     }
+    mainEl.innerHTML = html;
+
+    // Đồng bộ nút active trên thanh tab đáy & sidebar PC
+    const m = uiState.mode;
+    document.querySelectorAll('.ios-tab-btn').forEach((b) => {
+      const a = b.dataset.action;
+      const on = (a === 'open-home' && (m === 'home' || m === 'schedule'))
+        || (a === 'open-overview' && m === 'overview')
+        || (a === 'open-groups-picker' && (m === 'groups' || m === 'group'))
+        || (a === 'open-global-search' && m === 'search')
+        || (a === 'open-settings' && m === 'settings');
+      b.classList.toggle('active', on);
+    });
+    document.querySelectorAll('aside .nav-item').forEach((b) => {
+      const a = b.dataset.action;
+      const on = (a === 'open-home' && (m === 'home' || m === 'schedule'))
+        || (a === 'open-overview' && m === 'overview')
+        || (a === 'open-settings' && m === 'settings')
+        || (a === 'select-group' && m === 'group' && b.dataset.group === uiState.activeGroup);
+      b.classList.toggle('active', on);
+    });
+
+    // Đồng bộ nút Điểm danh nổi trên mobile
+    const fab = document.getElementById('mobile-att-fab');
+    if (fab) {
+      const showFab = m === 'group' && (uiState.groupSubMode || 'students') === 'students';
+      fab.classList.toggle('hidden', !showFab);
+      const fabBtn = fab.querySelector('button[data-action="quick-attend-today"]');
+      const fabLbl = fab.querySelector('#mobile-att-fab-lbl');
+      if (fabBtn) fabBtn.dataset.group = uiState.activeGroup || '';
+      if (fabLbl) fabLbl.textContent = `Điểm danh ${uiState.activeGroup || ''}`;
+    }
+
     if (global.lucide) global.lucide.createIcons();
     bindForms();
     if (animCls) {
-      const body = mainEl.querySelector('.grp-scroll-body');
+      const body = mainEl.querySelector('.grp-scroll-body, .gsp-scroll-body, .wkp-scroll-body');
       if (body) {
         body.classList.remove('ios27-cal-next', 'ios27-cal-prev', 'ios27-cal-fade');
         void body.offsetWidth;
@@ -727,8 +762,7 @@
       uiState.groupSearch = '';
       uiState.groupPayFilter = 'all';
       uiState.showDropped = false;
-      window.scrollTo(0, 0);
-      render();
+      patchMainView('ios27-cal-next', true);
     } else if (act === 'header-brand-tap') {
       if (window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -738,19 +772,18 @@
         uiState.mode = 'home';
         uiState.homeWeekOffset = 0;
         uiState.homeDayOffset = 0;
-        window.scrollTo(0, 0);
-        render();
+        patchMainView('ios27-cal-fade', true);
       }
     } else if (act === 'open-home') {
       if (uiState.mode === 'home' && window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+      const fromSched = uiState.mode === 'schedule';
       uiState.mode = 'home';
       uiState.homeWeekOffset = 0;
       uiState.homeDayOffset = 0;
-      window.scrollTo(0, 0);
-      render();
+      patchMainView(fromSched ? 'ios27-cal-prev' : 'ios27-cal-fade', true);
     } else if (act === 'home-sub') {
       const subs = ['day', 'week', 'alerts'];
       const prevI = subs.indexOf(uiState.homeSubMode || 'day');
@@ -838,8 +871,7 @@
         return;
       }
       uiState.mode = 'overview';
-      window.scrollTo(0, 0);
-      render();
+      patchMainView('ios27-cal-fade', true);
     } else if (act === 'toggle-all-ov-sections') {
       const targetOpen = btn.dataset.open === '1';
       try {
@@ -853,9 +885,9 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+      const fromGrp = uiState.mode === 'group';
       uiState.mode = 'groups';
-      window.scrollTo(0, 0);
-      render();
+      patchMainView(fromGrp ? 'ios27-cal-prev' : 'ios27-cal-fade', true);
     } else if (act === 'groups-grade-filter') {
       const grades = ['all', '10', '11', '12'];
       const prevI = grades.indexOf(String(uiState.groupsGradeFilter || 'all'));
@@ -870,8 +902,7 @@
         return;
       }
       uiState.mode = 'settings';
-      window.scrollTo(0, 0);
-      render();
+      patchMainView('ios27-cal-fade', true);
     } else if (act === 'set-receipt-brand') {
       const brand = btn.dataset.brand || 'TOÁN THẦY VIỆT';
       if (global.Store.setReceiptBrandName && global.Store.setReceiptBrandName(brand)) {
@@ -1044,8 +1075,7 @@
         return;
       }
       uiState.mode = 'search';
-      render();
-      window.scrollTo(0, 0);
+      patchMainView('ios27-cal-fade', true);
     } else if (act === 'quick-attend-today') {
       global.Views.quickAttendToday(btn.dataset.group, btn.dataset.slot || '');
     } else if (act === 'cancel-session-today') {
@@ -1094,8 +1124,7 @@
       global.Views.openPaymentLogModal();
     } else if (act === 'open-weekly-schedule') {
       uiState.mode = 'schedule';
-      render();
-      window.scrollTo(0, 0);
+      patchMainView('ios27-cal-next', true);
     } else if (act === 'edit-all-weekly-schedules') {
       global.Views.openEditAllWeeklySchedulesModal();
     } else if (act === 'open-all-debt-modal') {
