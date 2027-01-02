@@ -3133,36 +3133,36 @@
       size: 'md',
       bodyHtml: `
         <form id="as-form" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Họ tên học sinh *</label><input name="fullName" required autofocus class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm font-semibold" /></div>
-            <div><label class="block text-xs font-bold text-slate-700 mb-1">Lớp trường</label><input name="schoolClass" placeholder="10A5..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-700 mb-1">Ngày bắt đầu học</label><input name="startDateIso" type="date" value="${esc(isoToday(0))}" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-base sm:text-xs font-bold" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">SĐT / Zalo phụ huynh</label><input name="phone1" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base sm:text-sm" /></div>
+          <div class="ios-inset-list p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Họ tên học sinh *</label><input name="fullName" required autofocus class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-base sm:text-sm font-semibold outline-none focus:border-teal-500" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Lớp trường</label><input name="schoolClass" placeholder="10A5..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-base sm:text-sm outline-none focus:border-teal-500" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Ngày bắt đầu học</label><input name="startDateIso" type="date" value="${esc(isoToday(0))}" class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-base sm:text-xs font-bold outline-none focus:border-teal-500" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">SĐT / Zalo phụ huynh</label><input name="phone1" placeholder="09xx..." class="w-full h-10 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-base sm:text-sm outline-none focus:border-teal-500" /></div>
           </div>
 
           <div id="as-dup-box" class="hidden space-y-2"></div>
 
-          <button type="button" id="as-toggle-more" class="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1">
+          <button type="button" id="as-toggle-more" class="px-3.5 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/80 text-xs font-bold inline-flex items-center gap-1 hover:bg-teal-100 transition">
             + Nhập thêm thông tin cá nhân (tùy chọn)
           </button>
 
-          <div id="as-more" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Trường</label><input name="school" placeholder="THPT Sáng Sơn" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Học sinh</label><input name="studentPhone" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Địa chỉ</label><input name="address" placeholder="Thôn / Xã / Huyện..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Bố</label><input name="fatherName" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Bố</label><input name="fatherJob" placeholder="VD: Công nhân, Làm ruộng, Đã mất..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Bố</label><input name="fatherPhone" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Mẹ</label><input name="motherName" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Mẹ</label><input name="motherJob" placeholder="VD: Công nhân, Làm ruộng, Đã mất..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Mẹ</label><input name="motherPhone" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Người bảo hộ</label><input name="guardianName" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Người bảo hộ</label><input name="guardianPhone" placeholder="09xx..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú thêm</label><input name="extraInfo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+          <div id="as-more" class="hidden ios-inset-list p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Trường</label><input name="school" placeholder="THPT Sáng Sơn" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Học sinh</label><input name="studentPhone" placeholder="09xx..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Địa chỉ</label><input name="address" placeholder="Thôn / Xã / Huyện..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Bố</label><input name="fatherName" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Bố</label><input name="fatherJob" placeholder="VD: Công nhân, Làm ruộng..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Bố</label><input name="fatherPhone" placeholder="09xx..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Mẹ</label><input name="motherName" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nghề nghiệp Mẹ</label><input name="motherJob" placeholder="VD: Công nhân, Làm ruộng..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Mẹ</label><input name="motherPhone" placeholder="09xx..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Người bảo hộ</label><input name="guardianName" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Số Zalo Người bảo hộ</label><input name="guardianPhone" placeholder="09xx..." class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú thêm</label><input name="extraInfo" class="w-full h-9 px-3 rounded-full border border-slate-200 bg-white text-xs" /></div>
           </div>
         </form>
       `,
-      footerHtml: `<button type="button" id="as-cancel" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">Đóng</button><button type="button" id="as-save" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Thêm học sinh</button>`,
+      footerHtml: `<button type="button" id="as-cancel" class="btn-secondary !rounded-full">Đóng</button><button type="button" id="as-save" class="btn-primary !rounded-full">Thêm học sinh</button>`,
       onMount: (root, close) => {
         const form = root.querySelector('#as-form');
         const dupBox = root.querySelector('#as-dup-box');
@@ -10348,36 +10348,34 @@
             return;
           }
 
-          resBox.innerHTML = matched.slice(0, 30).map((s) => {
+          resBox.innerHTML = `<div class="ios-inset-list">` + matched.slice(0, 30).map((s) => {
             const sum = global.Store.getStudentTuitionSummary(s);
             const dropped = s.status === 'dropped';
             const zaloCnt = global.Store.getStudentZaloContacts(s).length;
             return `
-              <div class="list-card overflow-hidden ${dropped ? 'opacity-80' : ''} text-xs">
-                <div class="stu-card-head px-3 py-2 flex flex-wrap items-center justify-between gap-1.5">
-                  <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                    <span class="font-bold text-white">${highlightMatch(s.fullName, rawQ)}</span>
-                    ${s.schoolClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-bold text-[10px]">${esc(s.schoolClass)}</span>` : ''}
-                    <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-indigo-900 font-bold text-[10px]">Nhóm ${esc(s.groupCode)}</span>
-                    ${dropped ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold text-[10px]">Đã nghỉ</span>` : ''}
+              <div class="ios-debt-row ${dropped ? 'opacity-70' : ''} space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-[15px] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                      <span class="font-bold text-teal-700">${esc(s.groupCode)}</span>
+                      ${s.schoolClass ? `<span>· ${esc(s.schoolClass)}</span>` : ''}
+                      ${dropped ? '<span class="text-rose-600 font-bold">· Đã nghỉ</span>' : ''}
+                      <span>· ${sum.attendedSessions}b</span>
+                      <span>· ${sum.remaining > 0 ? `<b class="text-rose-600">Thiếu ${global.Store.formatMoney(sum.remaining)}</b>` : '<b class="text-emerald-700">Đủ HP</b>'}</span>
+                    </div>
                   </div>
-                  <span class="text-[10px] font-mono text-blue-100 shrink-0">${esc(s.studentCode || '')}</span>
                 </div>
-                <div class="p-2.5 space-y-2 bg-white">
-                  <div class="text-[11px] text-slate-600 tabular-nums">
-                    Nhập học: <b>${esc(sum.startDate || '—')}</b> · Đã học <b>${sum.attendedSessions}b</b> · ${sum.remaining > 0 ? `<span class="text-rose-600 font-bold">Thiếu ${global.Store.formatMoney(sum.remaining)}</span>` : `<span class="text-emerald-700 font-bold">Đủ HP buổi</span>`}
-                  </div>
-                  <div class="grid ${zaloCnt > 0 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5">
-                    <button type="button" data-gs-pay="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thu HP</button>
-                    <button type="button" data-gs-qr="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 theme-accent-text text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
-                    ${zaloCnt > 0 ? `<button type="button" data-gs-zalo="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Zalo</button>` : ''}
-                    <button type="button" data-gs-edit="${esc(s.id)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Sửa</button>
-                    <button type="button" data-gs-jump="${esc(s.groupCode)}" data-gs-name="${esc(s.fullName)}" class="h-8 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Về nhóm</button>
-                  </div>
+                <div class="grid ${zaloCnt > 0 ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5">
+                  <button type="button" data-gs-pay="${esc(s.id)}" class="h-8 px-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Thu HP</button>
+                  <button type="button" data-gs-qr="${esc(s.id)}" class="h-8 px-1 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">QR</button>
+                  ${zaloCnt > 0 ? `<button type="button" data-gs-zalo="${esc(s.id)}" class="h-8 px-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Zalo</button>` : ''}
+                  <button type="button" data-gs-edit="${esc(s.id)}" class="h-8 px-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Sửa</button>
+                  <button type="button" data-gs-jump="${esc(s.groupCode)}" data-gs-name="${esc(s.fullName)}" class="h-8 px-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center justify-center w-full whitespace-nowrap">Nhóm</button>
                 </div>
               </div>
             `;
-          }).join('');
+          }).join('') + `</div>`;
         };
 
         resBox.addEventListener('click', (e) => {
@@ -10693,70 +10691,70 @@
       size: 'lg',
       bodyHtml: `
         <div class="space-y-4">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="ios-inset-list p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               ${statusBadge}
               ${st.lastError ? `<span class="text-xs text-rose-600 font-semibold">${esc(st.lastError)}</span>` : ''}
             </div>
-            <button type="button" id="cs-copy-sql" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 theme-accent-text border border-indigo-200 text-xs font-bold">Copy đoạn SQL tạo bảng Supabase</button>
+            <button type="button" id="cs-copy-sql" class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold">Copy SQL Supabase</button>
           </div>
 
-          <form id="cs-form" class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
-            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">1. Thông tin kết nối Supabase (nhập 1 lần trên máy tính)</div>
+          <form id="cs-form" class="ios-inset-list p-3.5 space-y-3">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wide">1. Thông tin kết nối Supabase</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Project URL *</label>
-                <input name="url" required value="${esc(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                <input name="url" required value="${esc(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-mono" />
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Publishable / Anon Key *</label>
-                <input name="anonKey" required value="${esc(cfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                <input name="anonKey" required value="${esc(cfg.anonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-mono" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Mã lớp bí mật (Workspace ID) *</label>
-                <input name="workspaceId" required value="${esc(cfg.workspaceId)}" placeholder="VD: toan-viet-2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold font-mono" />
+                <input name="workspaceId" required value="${esc(cfg.workspaceId)}" placeholder="VD: toan-viet-2026" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-bold font-mono" />
               </div>
               <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 h-9 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Lưu &amp; Kết nối Cloud</button>
-                ${st.configured ? `<button type="button" id="cs-disconnect" class="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-bold shrink-0 whitespace-nowrap">Ngắt</button>` : ''}
+                <button type="submit" class="flex-1 h-9 rounded-full theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Lưu &amp; Kết nối</button>
+                ${st.configured ? `<button type="button" id="cs-disconnect" class="h-9 px-3.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-bold shrink-0 whitespace-nowrap">Ngắt</button>` : ''}
               </div>
             </div>
           </form>
 
           ${st.configured ? `
-            <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2.5">
+            <div style="--card-tint: #059669;" class="glass-tint-card p-3.5 space-y-2.5">
               <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide">2. Thao tác đồng bộ thủ công</div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <button type="button" id="cs-sync-now" class="col-span-2 sm:col-span-1 h-9 px-3 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↻ Đồng bộ ngay</button>
-                <button type="button" id="cs-push" class="h-9 px-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↑ Đẩy lên Cloud</button>
-                <button type="button" id="cs-pull" class="h-9 px-2.5 rounded-xl bg-white border border-amber-300 text-amber-800 hover:bg-amber-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↓ Kéo về máy</button>
+                <button type="button" id="cs-sync-now" class="col-span-2 sm:col-span-1 h-9 px-3 rounded-full theme-accent-btn text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↻ Đồng bộ ngay</button>
+                <button type="button" id="cs-push" class="h-9 px-2.5 rounded-full bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↑ Đẩy lên Cloud</button>
+                <button type="button" id="cs-pull" class="h-9 px-2.5 rounded-full bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 text-xs font-bold inline-flex items-center justify-center w-full whitespace-nowrap">↓ Kéo về máy</button>
               </div>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3">
-              <div class="text-xs font-bold text-slate-900 uppercase tracking-wide">3. Kết nối nhanh trên iPhone (quét mã QR — không cần gõ lại key)</div>
+            <div class="ios-inset-list p-3.5 space-y-3">
+              <div class="text-xs font-bold text-slate-900 uppercase tracking-wide">3. Kết nối nhanh trên iPhone (quét QR)</div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 <div class="sm:col-span-8 space-y-2">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Link web HTTPS của bạn (Cloudflare Pages / Netlify / GitHub Pages)</label>
-                    <input id="cs-web-url" value="${esc(defaultWebBase)}" placeholder="https://lop-hoc-them.pages.dev" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono" />
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Link web HTTPS của bạn</label>
+                    <input id="cs-web-url" value="${esc(defaultWebBase)}" placeholder="https://lop-hoc-them.pages.dev" class="w-full h-9 px-3.5 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-mono" />
                   </div>
                   <div class="flex flex-wrap gap-2">
-                    <button type="button" id="cs-copy-pair" class="w-full sm:w-auto h-9 px-3.5 rounded-xl theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Copy link mở trên iPhone</button>
+                    <button type="button" id="cs-copy-pair" class="w-full sm:w-auto h-9 px-4 rounded-full theme-accent-btn text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">Copy link mở trên iPhone</button>
                   </div>
                   <p class="text-[11px] text-slate-600 leading-relaxed">
-                    Dùng <b>Camera iPhone</b> quét mã QR bên cạnh (hoặc gửi link qua Zalo rồi mở bằng <b>Safari trước</b>) → App sẽ <b>tự động kết nối Cloud &amp; tải đủ dữ liệu</b>. Sau đó mới bấm <b>Chia sẻ → Thêm vào MH chính</b> để khỏi bị trắng mã đồng bộ khi thay icon mới.
+                    Dùng <b>Camera iPhone</b> quét mã QR bên cạnh (hoặc gửi link qua Zalo rồi mở bằng <b>Safari trước</b>) → App sẽ <b>tự động kết nối Cloud &amp; tải đủ dữ liệu</b>. Sau đó mới bấm <b>Chia sẻ → Thêm vào MH chính</b>.
                   </p>
                 </div>
-                <div class="sm:col-span-4 flex flex-col items-center justify-center p-2.5 rounded-xl bg-white border border-indigo-200 min-h-[170px]">
+                <div class="sm:col-span-4 flex flex-col items-center justify-center p-2.5 rounded-2xl bg-slate-50 border border-slate-200 min-h-[170px]">
                   <img id="cs-qr-img" src="" alt="QR kết nối iPhone" class="hidden w-36 h-36 object-contain" />
                   <div id="cs-qr-empty" class="text-[11px] text-center text-slate-400 px-2">Nhập link web HTTPS ở bên trái để hiện mã QR quét bằng iPhone.</div>
                 </div>
               </div>
             </div>
           ` : `
-            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-              <b>Cách cài nhanh trong 3 phút:</b> Tạo 1 project miễn phí tại <b>supabase.com</b> → vào <b>SQL Editor</b> dán đoạn SQL ở nút phía trên rồi bấm <b>Run</b> → vào <b>Project Settings → API</b> lấy <b>Project URL</b> và <b>Anon Key</b> dán vào form trên rồi bấm <b>Lưu & Kết nối Cloud</b>.
+            <div style="--card-tint: #d97706;" class="glass-tint-card p-3 text-xs text-amber-950 leading-relaxed">
+              <b>Cách cài nhanh trong 3 phút:</b> Tạo 1 project miễn phí tại <b>supabase.com</b> → vào <b>SQL Editor</b> dán đoạn SQL ở nút phía trên rồi bấm <b>Run</b> → vào <b>Project Settings → API</b> lấy <b>Project URL</b> và <b>Anon Key</b> dán vào form trên rồi bấm <b>Lưu &amp; Kết nối</b>.
             </div>
           `}
         </div>
