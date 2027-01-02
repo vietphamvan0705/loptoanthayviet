@@ -2707,6 +2707,11 @@
   function openStudentDetailModal(studentId, initialView = 'overview') {
     const st = global.Store.data.students.find((s) => s.id === studentId);
     if (!st) return;
+    try {
+      const prev = JSON.parse(localStorage.getItem('ql_recent_stu_v1') || '[]');
+      const next = [st.id, ...(Array.isArray(prev) ? prev.filter((id) => id !== st.id) : [])].slice(0, 5);
+      localStorage.setItem('ql_recent_stu_v1', JSON.stringify(next));
+    } catch {}
     const sum = global.Store.getStudentTuitionSummary(st);
     const absences = global.Store.getStudentAbsences(st.id);
     const unmadeAbsences = absences.filter((a) => a.type !== 'makeup');
@@ -6089,6 +6094,27 @@
         `;
       };
 
+      const recentHtml = (() => {
+        if (q) return '';
+        try {
+          const ids = JSON.parse(localStorage.getItem('ql_recent_stu_v1') || '[]');
+          if (!Array.isArray(ids) || ids.length === 0) return '';
+          const recents = ids.map((id) => allStudents.find((s) => s.id === id)).filter(Boolean);
+          if (recents.length === 0) return '';
+          return `
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6">
+              <span class="text-[11px] font-bold text-slate-500 shrink-0 pl-1">Gần đây:</span>
+              ${recents.map((s) => `
+                <button type="button" data-gs-view="${esc(s.id)}" class="h-7 px-2.5 rounded-full ios27-spring bg-white/90 border border-slate-200/90 text-[11.5px] font-bold text-slate-800 inline-flex items-center gap-1 shrink-0 whitespace-nowrap shadow-xs">
+                  <span class="truncate max-w-[130px]">${esc(s.fullName)}</span>
+                  <span class="text-[10px] theme-accent-text">${esc(s.groupCode)}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } catch { return ''; }
+      })();
+
       const useAZ = sortMode === 'name' && !q && matched.length >= 12;
       if (useAZ) {
         const groupsAZ = new Map();
@@ -6098,7 +6124,7 @@
           groupsAZ.get(lt).push(s);
         });
         const letters = [...groupsAZ.keys()];
-        resBox.innerHTML = `<div class="ios-inset-list">` + letters.map((lt) => `
+        resBox.innerHTML = recentHtml + `<div class="ios-inset-list">` + letters.map((lt) => `
           <div id="gsp-sec-${esc(lt)}" class="gsp-sec-head">${esc(lt)}</div>
           ${groupsAZ.get(lt).map(renderRow).join('')}
         `).join('') + `</div>`;
@@ -6108,7 +6134,7 @@
         }
       } else {
         if (azRail) azRail.classList.add('hidden');
-        resBox.innerHTML = `<div class="ios-inset-list">` + matched.map(renderRow).join('') + `</div>`;
+        resBox.innerHTML = recentHtml + `<div class="ios-inset-list">` + matched.map(renderRow).join('') + `</div>`;
       }
       if (global.lucide) global.lucide.createIcons();
     };

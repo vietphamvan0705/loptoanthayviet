@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v369';
+  const APP_VERSION = 'v370';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -247,7 +247,7 @@
         <!-- HEADER KÍNH MỜ GỌN CHO iPHONE / TABLET (TỐI ƯU iOS) -->
         <header class="lg:hidden sticky top-0 z-30 ios-header safe-top">
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <button type="button" data-action="open-home" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Về Trang chủ">
+            <button type="button" data-action="header-brand-tap" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Chạm để lên đầu trang hoặc về Trang chủ">
               <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
               <div class="min-w-0">
                 <div class="font-bold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
@@ -370,6 +370,9 @@
       }
     }
     window.scrollTo(0, y);
+    if (y <= 32) {
+      document.documentElement.classList.remove('tabbar-compact', 'is-scrolled');
+    }
   }
 
   function bindForms() {
@@ -676,6 +679,18 @@
       uiState.showDropped = false;
       window.scrollTo(0, 0);
       render();
+    } else if (act === 'header-brand-tap') {
+      if (window.scrollY > 24) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (uiState.mode !== 'home') {
+        uiState.mode = 'home';
+        uiState.homeWeekOffset = 0;
+        uiState.homeDayOffset = 0;
+        window.scrollTo(0, 0);
+        render();
+      }
     } else if (act === 'open-home') {
       if (uiState.mode === 'home' && window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1370,7 +1385,7 @@
         }
       }
 
-      // 3. Ưu tiên chuyển tab con trong Nhóm lớp (HS -> Thông tin -> Buổi -> Điểm [-> Trường])
+      // 3. Ưu tiên chuyển tab con trong Nhóm lớp (HS -> Thông tin -> Buổi -> Điểm [-> Trường]); vuốt phải ở tab HS -> về Danh sách Nhóm lớp
       if (uiState.mode === 'group') {
         const subs = getGroupSubs();
         const curSub = subs.includes(uiState.groupSubMode) ? uiState.groupSubMode : 'students';
@@ -1378,6 +1393,13 @@
         const nextSubIdx = subIdx + dir;
         if (nextSubIdx >= 0 && nextSubIdx < subs.length) {
           uiState.groupSubMode = subs[nextSubIdx];
+          window.scrollTo(0, 0);
+          render();
+          animateMain(animCls);
+          return;
+        }
+        if (subIdx === 0 && dir === -1) {
+          uiState.mode = 'groups';
           window.scrollTo(0, 0);
           render();
           animateMain(animCls);
