@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v356';
+  const APP_VERSION = 'v357';
   const VALID_THEMES = ['auto', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'moc89') : t);
@@ -53,7 +53,7 @@
           burgundy: '#ffffff',
           royal: '#ffffff',
           graphite: '#ffffff',
-          twilight: '#030712'
+          twilight: '#000000'
         };
         meta.setAttribute('content', colors[eff] || '#ffffff');
       }
