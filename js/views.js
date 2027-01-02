@@ -2150,7 +2150,7 @@
         <div class="grp-fixed-head">
           <div class="card-pro px-3.5 py-2.5 flex items-center justify-between gap-3 theme-hero-head text-white shadow-md">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-10 h-10 rounded-[12px] border border-white/30 shadow-sm object-cover shrink-0" />
+              <img src="./icon-192.png?v=20261229a" decoding="sync" alt="Toán Thầy Việt" class="w-10 h-10 rounded-[12px] bg-[#14535c] border border-white/30 shadow-sm object-cover shrink-0" />
               <div class="min-w-0">
                 <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Cài đặt</h1>
                 <p class="text-[11.5px] text-white/85 font-medium mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)} · ${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</p>

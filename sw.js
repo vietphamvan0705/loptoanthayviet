@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ql-lop-hoc-them-v395';
+const CACHE_NAME = 'ql-lop-hoc-them-v396';
 const ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,23 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url || '';
   if (url.includes('supabase.co') || url.includes('127.0.0.1') || url.includes('localhost')) return;
+
+  // Ảnh / icon tĩnh: trả tức thì từ Cache (Cache-First) để icon không bao giờ nháy trắng chờ mạng
+  if (/\.(png|svg|ico|webp)(\?|$)/i.test(url) && url.startsWith(self.location.origin)) {
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)

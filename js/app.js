@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v395';
+  const APP_VERSION = 'v396';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -164,7 +164,7 @@
         <!-- SIDEBAR DESKTOP XANH NAVY SANG TRỌNG -->
         <aside class="hidden lg:flex lg:flex-col lg:w-64 app-sidebar sticky top-0 h-dvh shrink-0">
           <button type="button" data-action="open-home" class="w-full px-4 h-16 flex items-center gap-3 sidebar-brand text-left transition cursor-pointer" title="Bấm để về Trang chủ">
-            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] shadow-md border border-white/15 object-cover shrink-0" />
+            <img src="./icon-192.png?v=20261229a" decoding="sync" alt="Toán Thầy Việt" class="w-9 h-9 rounded-[11px] bg-[#14535c] shadow-md border border-white/15 object-cover shrink-0" />
             <div class="min-w-0">
               <div class="font-bold text-sm sidebar-brand-title tracking-tight truncate">Toán Thầy Việt</div>
               <div class="text-[11px] font-semibold sidebar-brand-sub">Năm học ${esc(global.Store.data.termName)}</div>
@@ -252,7 +252,7 @@
         <header class="lg:hidden sticky top-0 z-30 ios-header safe-top">
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
             <button type="button" data-action="header-brand-tap" class="flex items-center gap-2 min-w-0 text-left active:opacity-75 transition" title="Chạm để lên đầu trang hoặc về Trang chủ">
-              <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] shadow-xs border border-black/5 object-cover shrink-0" />
+              <img src="./icon-192.png?v=20261229a" decoding="sync" alt="Toán Thầy Việt" class="w-8 h-8 rounded-[9px] bg-[#14535c] shadow-xs border border-black/5 object-cover shrink-0" />
               <div class="min-w-0">
                 <div class="font-bold text-[14px] text-slate-900 tracking-tight leading-tight truncate">Toán Thầy Việt</div>
                 <div class="text-[10px] font-semibold text-slate-500 leading-tight">${esc(global.Store.data.termName)}</div>
@@ -1644,8 +1644,36 @@
     } catch {}
   };
 
+  // Cập nhật dữ liệu thông minh: nếu đã có khung app trên màn hình thì chỉ cập nhật <main> (không xóa/vẽ lại header chứa icon Toán Thầy Việt)
+  function renderOnDataChange() {
+    if (global.Store.user && document.querySelector('.app-shell-root') && document.querySelector('main')) {
+      patchMainView('', false);
+      // Cập nhật lại badge số ca chưa dạy trên tab Trang chủ
+      try {
+        const sc = global.Store.getScheduledGroupsForOffset(0);
+        const cnt = (sc && Array.isArray(sc.items)) ? sc.items.filter((it) => !it.todaySession && !it.offRecord).length : 0;
+        const homeBtn = document.querySelector('.ios-tab-btn[data-action="open-home"] .ios-tab-icon-wrap');
+        if (homeBtn) {
+          let b = homeBtn.querySelector('.bg-rose-500');
+          if (cnt > 0) {
+            if (!b) {
+              b = document.createElement('span');
+              b.className = 'absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold inline-flex items-center justify-center leading-none tabular-nums shadow-xs ring-2 ring-white';
+              homeBtn.appendChild(b);
+            }
+            b.textContent = String(cnt);
+          } else if (b) {
+            b.remove();
+          }
+        }
+      } catch {}
+      return;
+    }
+    render();
+  }
+
   global.Store.init();
-  global.Store.subscribe(render);
+  global.Store.subscribe(renderOnDataChange);
   if (global.CloudSync) {
     global.CloudSync.subscribe(updateCloudBadgeOnly);
     global.CloudSync.init();
