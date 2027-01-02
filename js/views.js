@@ -5560,43 +5560,40 @@
     const total = (global.Store.data.students || []).length;
     return `
       <div class="gsp-mobile-shell">
-        <div class="gsp-fixed-head">
-          <div class="card-pro bg-white shadow-sm overflow-hidden">
-            <div class="card-head-soft px-3 py-2 flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-7 h-7 rounded-lg bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                </span>
-                <div class="min-w-0 flex items-baseline gap-2">
-                  <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">Tất cả học sinh</h1>
-                  <span class="text-[11px] text-sky-100 shrink-0">(${total} HS)</span>
-                </div>
-              </div>
-              <button type="button" data-action="open-home" class="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white shrink-0">← Trang chủ</button>
+        <div class="gsp-fixed-head space-y-2">
+          <!-- ĐẦU TRANG TỐI GIẢN KIỂU DANH BẠ iOS 27 -->
+          <div class="px-1 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-2 min-w-0">
+              <h1 class="text-[20px] font-bold text-slate-900 tracking-[-0.02em] leading-tight truncate">Tất cả HS</h1>
+              <span id="gsp-meta" class="text-xs font-semibold text-slate-500 truncate">${total} HS</span>
             </div>
-            <div class="p-2.5 space-y-2 bg-white">
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm tên, mã HS, lớp hoặc SĐT..."
-                  class="w-full pl-9 pr-9 py-2 rounded-xl border border-indigo-300 bg-white text-base sm:text-sm font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none" />
-                <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 inline-flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 text-sm font-bold" title="Xóa nhanh">✕</button>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5" id="gsp-filters">
-                <button type="button" data-gsp-filter="all" class="h-8 px-2 rounded-lg text-xs font-bold border border-transparent theme-accent-btn w-full whitespace-nowrap">Tất cả</button>
-                <button type="button" data-gsp-filter="active" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Đang học</button>
-                <button type="button" data-gsp-filter="owing" class="h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap">Thiếu HP</button>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <div id="gsp-meta" class="text-[11px] font-semibold text-slate-500 truncate"></div>
-                <button type="button" id="gsp-sort" class="px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[10px] font-bold text-slate-700 shrink-0 whitespace-nowrap">Sắp: A–Z</button>
-              </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="gsp-sort" class="h-7 px-2.5 rounded-full bg-white/90 border border-slate-200/90 hover:bg-slate-50 text-[11px] font-bold text-slate-700 whitespace-nowrap shadow-xs">Sắp: A–Z</button>
+              <button type="button" data-action="open-home" class="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/90 border border-slate-200/90 text-xs font-bold text-slate-700 shrink-0">← Trang chủ</button>
             </div>
+          </div>
+
+          <!-- LỌC NHANH VIÊN THUỐC GỌN -->
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10" id="gsp-filters">
+            <button type="button" data-gsp-filter="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Tất cả</button>
+            <button type="button" data-gsp-filter="active" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Đang học</button>
+            <button type="button" data-gsp-filter="owing" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Thiếu HP</button>
+          </div>
+        </div>
+
+        <!-- THANH TÌM KIẾM VIÊN THUỐC KÍNH LỎNG NỔI ĐÁY MÀN HÌNH (iOS 27 CONTACTS) -->
+        <div class="gsp-bottom-dock">
+          <div class="gsp-search-pill">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            <input id="gsp-input" type="text" value="${esc(initialQuery)}" placeholder="Tìm kiếm tên, SĐT, nhóm..." autocomplete="off" />
+            <button type="button" id="gsp-clear" class="${initialQuery ? '' : 'hidden'} w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-300/80 text-slate-600 inline-flex items-center justify-center text-xs font-bold shrink-0" title="Xóa nhanh">✕</button>
           </div>
         </div>
 
         <div class="gsp-scroll-body">
-          <div id="gsp-results" class="list-zone p-2 space-y-2"></div>
+          <div id="gsp-results" class="space-y-2"></div>
         </div>
+        <div id="gsp-az-rail" class="gsp-az-rail hidden"></div>
       </div>
     `;
   }
@@ -5608,6 +5605,7 @@
     const metaEl = root?.querySelector('#gsp-meta');
     const filterWrap = root?.querySelector('#gsp-filters');
     const sortBtn = root?.querySelector('#gsp-sort');
+    const azRail = root?.querySelector('#gsp-az-rail');
     if (!inp || !resBox || !metaEl) return;
     const allStudents = global.Store.data.students || [];
     let filterMode = (uiState && uiState.globalSearchFilter) || 'all';
@@ -5621,14 +5619,28 @@
       const parts = String(full || '').trim().split(/\s+/);
       return parts.length ? parts[parts.length - 1] : '';
     };
+    const getInitials = (full) => {
+      const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '?';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+    };
+    const getSectionLetter = (full) => {
+      const gn = getGivenName(full);
+      if (!gn) return '#';
+      const first = gn[0].toUpperCase();
+      if (first === 'Đ') return 'Đ';
+      const base = removeDiacritics(first).toUpperCase();
+      return /^[A-Z]$/.test(base) ? base : '#';
+    };
 
     const syncFilterBtns = () => {
       if (!filterWrap) return;
       filterWrap.querySelectorAll('[data-gsp-filter]').forEach((b) => {
         const on = b.dataset.gspFilter === filterMode;
         b.className = on
-          ? 'h-8 px-2 rounded-lg text-xs font-bold border border-transparent theme-accent-btn w-full whitespace-nowrap'
-          : 'h-8 px-2 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 w-full whitespace-nowrap';
+          ? 'py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap'
+          : 'py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap';
       });
     };
 
@@ -5638,7 +5650,6 @@
       if (!q) return esc(s);
       const qNorm = removeDiacritics(q).toLowerCase();
       if (!qNorm) return esc(s);
-      // Ánh xạ từng ký tự đã bỏ dấu về vị trí gốc trong chuỗi tiếng Việt
       const normChars = [];
       const origIdx = [];
       for (let i = 0; i < s.length; i++) {
@@ -5706,45 +5717,75 @@
       });
       if (uiState) uiState.globalSearchSort = sortMode;
       syncSortBtn();
-      const modeLbl = filterMode === 'active' ? 'đang học' : filterMode === 'owing' ? 'thiếu HP' : '';
-      metaEl.textContent = q
-        ? `Tìm thấy ${matched.length} HS${modeLbl ? ` (${modeLbl})` : ''} khớp "${rawQ}"`
-        : filterMode === 'all'
-          ? `Hiển thị đầy đủ ${matched.length} HS`
-          : `Đang lọc: ${matched.length} HS (${modeLbl})`;
+      metaEl.textContent = q ? `${matched.length} kết quả` : `${matched.length} HS`;
       if (matched.length === 0) {
-        resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
+        if (azRail) azRail.classList.add('hidden');
+        resBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-2xl border border-slate-200">Không tìm thấy học sinh nào phù hợp.</div>`;
         return;
       }
-      const grpColorMap = new Map((global.Store.data.groups || []).map((g) => [g.code, g.color || '#1d7382']));
-      resBox.innerHTML = `<div class="ios-inset-list">` + matched.map((s) => {
+      const grpColorMap = new Map((global.Store.data.groups || []).map((g) => [g.code, g.color || '#0d9488']));
+      const renderRow = (s) => {
         const sum = global.Store.getStudentTuitionSummary(s);
         const dropped = s.status === 'dropped';
         const remPer = Math.max(0, Number(sum.remainingByPeriods) || 0);
-        const gColor = dropped ? '#94a3b8' : (grpColorMap.get(s.groupCode) || '#1d7382');
+        const gColor = dropped ? '#94a3b8' : (grpColorMap.get(s.groupCode) || '#0d9488');
         const shortRem = remPer >= 1000000
           ? `${(remPer / 1000000).toFixed(remPer % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '').replace('.', ',')}tr`
           : `${Math.round(remPer / 1000)}k`;
         return `
           <button type="button" data-gs-view="${esc(s.id)}" class="ios-list-row ${dropped ? 'opacity-65' : ''}">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${gColor}"></span>
-              <span class="font-bold text-[16px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</span>
-              <span class="px-1.5 py-0.5 rounded-md border theme-accent-soft-btn font-bold text-[10px] shrink-0">${esc(s.groupCode)}</span>
-              ${s.schoolClass ? `<span class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px] shrink-0">${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="gsp-avatar" style="--av-c:${gColor}">${esc(getInitials(s.fullName))}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-[16.5px] leading-snug tracking-[-0.01em] text-slate-900 truncate">${highlightMatch(s.fullName, rawQ)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                  <span class="font-bold theme-accent-text">${esc(s.groupCode)}</span>
+                  ${s.schoolClass ? `<span>· ${highlightMatch(s.schoolClass, rawQ)}</span>` : ''}
+                  ${dropped ? '<span class="text-slate-400">· Đã nghỉ</span>' : ''}
+                </div>
+              </div>
             </div>
             <div class="flex items-center gap-1 shrink-0 tabular-nums">
               ${dropped
-                ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold">Đã nghỉ</span>`
+                ? ''
                 : (remPer > 0
-                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10.5px] font-bold whitespace-nowrap">Thiếu ${shortRem}</span>`
                   : `<span class="text-emerald-700 text-xs font-bold">✓</span>`)}
               <span class="ios-chevron">›</span>
             </div>
           </button>
         `;
-      }).join('') + `</div>`;
+      };
+
+      const useAZ = sortMode === 'name' && !q && matched.length >= 12;
+      if (useAZ) {
+        const groupsAZ = new Map();
+        matched.forEach((s) => {
+          const lt = getSectionLetter(s.fullName);
+          if (!groupsAZ.has(lt)) groupsAZ.set(lt, []);
+          groupsAZ.get(lt).push(s);
+        });
+        const letters = [...groupsAZ.keys()];
+        resBox.innerHTML = `<div class="ios-inset-list">` + letters.map((lt) => `
+          <div id="gsp-sec-${esc(lt)}" class="gsp-sec-head">${esc(lt)}</div>
+          ${groupsAZ.get(lt).map(renderRow).join('')}
+        `).join('') + `</div>`;
+        if (azRail) {
+          azRail.innerHTML = letters.map((lt) => `<button type="button" data-az="${esc(lt)}" class="gsp-az-btn">${esc(lt)}</button>`).join('');
+          azRail.classList.remove('hidden');
+        }
+      } else {
+        if (azRail) azRail.classList.add('hidden');
+        resBox.innerHTML = `<div class="ios-inset-list">` + matched.map(renderRow).join('') + `</div>`;
+      }
+      if (global.lucide) global.lucide.createIcons();
     };
+    azRail?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-az]');
+      if (!b) return;
+      const sec = document.getElementById(`gsp-sec-${b.dataset.az}`);
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     resBox.addEventListener('click', (e) => {
       const jBtn = e.target.closest('[data-gs-jump]');
@@ -5814,19 +5855,8 @@
       sortMode = SORT_CYCLE[nextIdx];
       renderResults();
     });
-    const syncFixedOffset = () => {
-      if (window.innerWidth >= 1024) return;
-      const head = root.querySelector('.gsp-fixed-head');
-      const body = root.querySelector('.gsp-scroll-body');
-      if (head && body) {
-        const h = head.offsetHeight;
-        if (h > 40) body.style.paddingTop = `${h - 8}px`;
-      }
-    };
     syncFilterBtns();
     renderResults();
-    requestAnimationFrame(syncFixedOffset);
-    setTimeout(syncFixedOffset, 120);
   }
 
   // ===== 4. THỜI KHÓA BIỂU TUẦN (THỨ 2 -> CN, PHÂN 4 MÀU SÁNG / CHIỀU / TỐI / CA MUỘN) =====

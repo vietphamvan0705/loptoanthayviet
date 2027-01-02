@@ -1327,6 +1327,109 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   font-weight: 700;
   box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.7), 0 0 8px rgba(253, 224, 71, 0.55);
 }
+.gsp-avatar {
+  --av-c: #0d9488;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--av-c) 16%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--av-c) 30%, #ffffff);
+  color: color-mix(in srgb, var(--av-c) 88%, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+[data-theme="twilight"] .gsp-avatar {
+  background: color-mix(in srgb, var(--av-c) 26%, #0f172a);
+  border-color: color-mix(in srgb, var(--av-c) 45%, #1e293b);
+  color: #f8fafc;
+}
+.gsp-sec-head {
+  padding: 0.3rem 0.9rem;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(248, 250, 252, 0.85);
+}
+[data-theme="twilight"] .gsp-sec-head {
+  color: #94a3b8;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.85);
+}
+.gsp-az-rail {
+  position: fixed;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.gsp-az-btn {
+  width: 18px;
+  height: 15px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #0f766e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.gsp-az-btn:active {
+  background: rgba(15, 118, 110, 0.16);
+}
+[data-theme="twilight"] .gsp-az-rail {
+  background: rgba(15, 23, 42, 0.7);
+}
+[data-theme="twilight"] .gsp-az-btn {
+  color: #5eead4;
+}
+.gsp-search-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 46px;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(15, 58, 70, 0.14);
+  box-shadow: 0 8px 26px -6px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+[data-theme="twilight"] .gsp-search-pill {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.gsp-search-pill input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 16px;
+  font-weight: 500;
+  color: #0f172a;
+}
+[data-theme="twilight"] .gsp-search-pill input {
+  color: #f8fafc;
+}
 @media (max-width: 1023px) {
   .ios-header {
     position: fixed !important;
@@ -1341,19 +1444,25 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
     padding-top: calc(env(safe-area-inset-top, 0px) + 66px) !important;
   }
   .gsp-fixed-head {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 52px);
-    left: 0;
-    right: 0;
-    z-index: 25;
-    padding: 8px 14px 6px;
-    background: var(--bg);
-    transform: translate3d(0, 0, 0);
-    -webkit-transform: translate3d(0, 0, 0);
+    position: static;
+    padding: 0;
+    background: transparent;
   }
   .gsp-scroll-body {
-    padding-top: 184px;
-    padding-bottom: 12px;
+    padding-top: 0;
+    padding-bottom: 138px;
+  }
+  .gsp-scroll-body .ios-list-row {
+    padding-right: 1.65rem;
+  }
+  .gsp-bottom-dock {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+    z-index: 34;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
   }
 }
 @media (min-width: 1024px) {
@@ -1364,6 +1473,12 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
     background: transparent;
     padding-top: 0;
     padding-bottom: 0;
+  }
+  .gsp-az-rail {
+    display: none;
+  }
+  .gsp-bottom-dock {
+    margin-bottom: 0.25rem;
   }
 }
 
