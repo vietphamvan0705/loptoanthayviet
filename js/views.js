@@ -1992,38 +1992,46 @@
           const series = global.Store.getMonthlyRevenueSeries ? global.Store.getMonthlyRevenueSeries(6) : null;
           if (!series) return '';
           const maxVal = Math.max(1, ...series.map((m) => m.total));
+          const sum6m = series.reduce((a, m) => a + (Number(m.total) || 0), 0);
           const fmtShort = (v) => v >= 1000000 ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}Tr` : v >= 1000 ? `${Math.round(v / 1000)}k` : '0';
+          const lastM = series[series.length - 1];
+          const initDetail = lastM ? `${lastM.fullLabel}: ${global.Store.formatMoney(lastM.total)} (TM: ${global.Store.formatMoney(lastM.cash)} · CK: ${global.Store.formatMoney(lastM.transfer)})` : '';
           return `
-            <div class="ios-inset-list p-3.5 space-y-3">
+            <div class="ios-inset-list p-3.5 space-y-3" data-rev6m-wrap="1">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-sm text-slate-900">Thực thu 6 tháng</span>
+                <div>
+                  <div class="font-bold text-sm text-slate-900">Thực thu 6 tháng</div>
+                  <div class="text-[11px] font-semibold text-emerald-700 mt-0.5 tabular-nums">Tổng 6T: ${global.Store.formatMoney(sum6m)}</div>
+                </div>
                 <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-600">
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Tiền mặt</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span> Chuyển khoản</span>
                 </div>
               </div>
               <div class="grid grid-cols-6 gap-2 items-end h-32 pt-1">
-                ${series.map((m) => {
+                ${series.map((m, idx) => {
                   const val = m.total;
-                  const pctTot = val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 0;
+                  const isCur = idx === series.length - 1;
+                  const pctTot = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 0;
                   const cashPct = m.total > 0 ? Math.round((m.cash / m.total) * 100) : 0;
                   const trPct = 100 - cashPct;
-                  const tip = `${m.fullLabel}: Thực thu ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})`;
+                  const tip = `${m.fullLabel}: ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})`;
                   return `
-                    <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(tip)}">
-                      <span class="text-[10px] font-bold ${val > 0 ? 'text-slate-700' : 'text-slate-500'}">${fmtShort(val)}</span>
-                      <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-lg overflow-hidden bg-slate-100">
+                    <button type="button" onclick="const w=this.closest('[data-rev6m-wrap]');const d=w&&w.querySelector('[data-rev6m-detail]');if(d)d.textContent=this.dataset.tip||'';w&&w.querySelectorAll('[data-rev6m-col]').forEach(c=>c.classList.remove('ring-2','ring-teal-500'));this.querySelector('[data-rev6m-col]')?.classList.add('ring-2','ring-teal-500');" data-tip="${esc(tip)}" class="flex flex-col items-center justify-end h-full gap-1 cursor-pointer group" title="${esc(tip)}">
+                      <span class="text-[10.5px] font-bold tabular-nums ${val > 0 ? 'text-slate-700' : 'text-slate-400'}">${fmtShort(val)}</span>
+                      <div data-rev6m-col="1" class="w-full max-w-[36px] h-16 flex flex-col justify-end rounded-xl overflow-hidden bg-slate-100 transition ${isCur ? 'ring-2 ring-teal-500' : ''}">
                         ${val > 0 ? `
                           <div class="w-full flex flex-col justify-end" style="height:${pctTot}%">
                             ${trPct > 0 ? `<div class="w-full bg-indigo-500" style="height:${trPct}%"></div>` : ''}${cashPct > 0 ? `<div class="w-full bg-emerald-500" style="height:${cashPct}%"></div>` : ''}
                           </div>
                         ` : ''}
                       </div>
-                      <span class="text-[10px] font-bold text-slate-500">${esc(m.label)}</span>
-                    </div>
+                      <span class="text-[10.5px] font-bold tabular-nums ${isCur ? 'theme-accent-text' : 'text-slate-500'}">${esc(m.label)}</span>
+                    </button>
                   `;
                 }).join('')}
               </div>
+              <div data-rev6m-detail="1" class="px-3 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/70 text-[11px] font-semibold text-slate-600 text-center tabular-nums truncate">${esc(initDetail)}</div>
             </div>
           `;
         })()}
@@ -12731,12 +12739,15 @@
                         ${activeP ? `<div class="text-[11px] text-slate-500 tabular-nums">${esc(activeP.name)}: <b class="text-slate-800">${activeP.taughtSessions}/${activeP.plannedSessions} buổi</b></div>` : ''}
                         <div class="space-y-1.5 pt-1.5 border-t border-slate-200/70">
                           ${recent3.length === 0 ? '<div class="text-slate-400 italic">Chưa có buổi dạy nào.</div>' : recent3.map((s) => `
-                            <div class="p-2 rounded-xl bg-white/85 border border-slate-200/70">
+                            <div data-cur-open-sess="${esc(s.id)}" class="p-2.5 rounded-2xl bg-white/85 border border-slate-200/70 hover:border-teal-300 cursor-pointer transition ios27-spring">
                               <div class="flex items-center justify-between gap-1 text-[10.5px] text-slate-500 font-bold tabular-nums">
                                 <span>Buổi ${s.sessionNumber} · ${esc(s.dateStr)}</span>
-                                ${s.materialLink ? `<a href="${esc(s.materialLink)}" target="_blank" rel="noopener" class="text-teal-700 hover:underline">Tài liệu ↗</a>` : ''}
+                                <span class="inline-flex items-center gap-1.5 shrink-0">
+                                  ${s.materialLink ? `<a href="${esc(s.materialLink)}" target="_blank" rel="noopener" class="text-teal-700 hover:underline">Tài liệu ↗</a>` : ''}
+                                  <span class="ios-chevron !text-xs">›</span>
+                                </span>
                               </div>
-                              <div class="text-[11.5px] font-semibold ${s.lessonTopic ? 'text-slate-800' : 'text-slate-400 italic'} mt-0.5">${esc(s.lessonTopic || 'Chưa ghi tên bài')}</div>
+                              <div class="text-[12px] font-semibold ${s.lessonTopic ? 'text-slate-800' : 'text-slate-400 italic'} mt-0.5">${esc(s.lessonTopic || 'Chạm để ghi tên bài...')}</div>
                             </div>
                           `).join('')}
                         </div>
@@ -12752,6 +12763,15 @@
       footerHtml: `<button type="button" id="cur-close" class="btn-primary !rounded-full">Đóng</button>`,
       onMount: (root, close) => {
         root.querySelector('#cur-close')?.addEventListener('click', close);
+        root.querySelectorAll('[data-cur-open-sess]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('a')) return;
+            const sid = el.dataset.curOpenSess;
+            if (!sid) return;
+            close();
+            openAttendanceModal(sid);
+          });
+        });
       }
     });
   }
