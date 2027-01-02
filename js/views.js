@@ -1349,7 +1349,7 @@
           };
 
           return `
-            <div class="space-y-2.5">
+            <div data-home-day-list="1" class="space-y-2.5">
               ${activeDayItems.length > 0 ? `
                 <div class="grid ${gridByCount(activeDayItems.length)} gap-2.5">
                   ${activeDayItems.map(renderDaySlotCard).join('')}
@@ -1458,7 +1458,7 @@
           </div>
 
           <!-- BẢNG LỊCH THÁNG KIỂU APPLE CALENDAR -->
-          <div class="card-pro overflow-hidden bg-white">
+          <div data-home-month-grid="1" class="card-pro overflow-hidden bg-white">
             <div class="px-2.5 py-2 flex items-center justify-between gap-2 border-b border-slate-100">
               <button type="button" data-action="shift-home-month" data-step="-1" class="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 inline-flex items-center justify-center font-bold text-base shrink-0 transition" title="Tháng trước">‹</button>
               <div class="flex items-center justify-center gap-1.5 min-w-0">
@@ -1575,7 +1575,7 @@
 
           <!-- CHI TIẾT CÁC CA CỦA NGÀY ĐANG CHỌN NGAY DƯỚI LỊCH THÁNG (SIÊU GỌN CHUẨN APPLE CALENDAR iOS 27) -->
           ${selCell ? `
-            <div>
+            <div data-home-month-list="1">
               <div class="ios27-section-label">
                 <span>${esc(selCell.bundle.dayLabel)}, ${esc(selCell.bundle.dateVN)}${selCell.isToday ? ' · Hôm nay' : ''}</span>
                 <span class="font-semibold opacity-75 normal-case tracking-normal tabular-nums">${selCell.bundle.items.length > 0 ? `${selCell.bundle.items.length} ca` : 'Trống lịch'}</span>

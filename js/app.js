@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v388';
+  const APP_VERSION = 'v389';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -330,6 +330,27 @@
         </nav>
       </div>
     `;
+  }
+
+  // Cập nhật cục bộ vùng nội dung Trang chủ (không vẽ lại header/banner/tab đáy => hết hoàn toàn chớp nháy)
+  function patchHomeBody(animTargetSelector, animCls) {
+    if (uiState.mode !== 'home') { render(); return; }
+    const liveBody = document.querySelector('main .grp-scroll-body');
+    if (!liveBody) { render(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = global.Views.renderHome(uiState);
+    const nextBody = tmp.querySelector('.grp-scroll-body');
+    if (!nextBody) { render(); return; }
+    liveBody.innerHTML = nextBody.innerHTML;
+    if (global.lucide) global.lucide.createIcons();
+    if (animCls) {
+      const targets = animTargetSelector ? liveBody.querySelectorAll(animTargetSelector) : [liveBody];
+      targets.forEach((el) => {
+        el.classList.remove('ios27-cal-next', 'ios27-cal-prev', 'ios27-cal-fade');
+        void el.offsetWidth;
+        el.classList.add(animCls);
+      });
+    }
   }
 
   function render() {
@@ -708,52 +729,60 @@
     } else if (act === 'toggle-home-off') {
       uiState.showHomeOffSessions = !uiState.showHomeOffSessions;
       localStorage.setItem('ql_home_show_off_v1', uiState.showHomeOffSessions ? '1' : '0');
-      render();
+      patchHomeBody('[data-home-day-list]', 'ios27-cal-fade');
     } else if (act === 'overview-sub') {
       uiState.overviewSubMode = btn.dataset.sub || 'stats';
       render();
     } else if (act === 'shift-home-month') {
       const step = Number(btn.dataset.step) || 0;
+      const prevOff = Number(uiState.homeMonthOffset) || 0;
       uiState.homeMonthPickerOpen = false;
       if (step === 0) {
         uiState.homeMonthOffset = 0;
         uiState.homeMonthSelectedIso = global.Views.isoToday(0);
       } else {
-        uiState.homeMonthOffset = (Number(uiState.homeMonthOffset) || 0) + step;
+        uiState.homeMonthOffset = prevOff + step;
         uiState.homeMonthSelectedIso = '';
       }
-      render();
+      const dirCls = uiState.homeMonthOffset > prevOff ? 'ios27-cal-next' : (uiState.homeMonthOffset < prevOff ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchHomeBody('[data-home-month-grid], [data-home-month-list]', dirCls);
     } else if (act === 'toggle-home-month-picker') {
       uiState.homeMonthPickerOpen = !uiState.homeMonthPickerOpen;
-      render();
+      patchHomeBody(null, '');
     } else if (act === 'jump-home-month') {
+      const prevOff = Number(uiState.homeMonthOffset) || 0;
       const targetOff = Number(btn.dataset.offset);
       if (Number.isFinite(targetOff)) {
         uiState.homeMonthOffset = targetOff;
         uiState.homeMonthSelectedIso = targetOff === 0 ? global.Views.isoToday(0) : '';
       }
       uiState.homeMonthPickerOpen = false;
-      render();
+      const dirCls = uiState.homeMonthOffset > prevOff ? 'ios27-cal-next' : (uiState.homeMonthOffset < prevOff ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchHomeBody('[data-home-month-grid], [data-home-month-list]', dirCls);
     } else if (act === 'select-home-month-day') {
       uiState.homeMonthSelectedIso = btn.dataset.iso || '';
-      render();
+      patchHomeBody('[data-home-month-list]', 'ios27-cal-fade');
     } else if (act === 'toggle-home-month-codes') {
       uiState.homeMonthShowCodes = !uiState.homeMonthShowCodes;
-      render();
+      patchHomeBody('[data-home-month-grid]', 'ios27-cal-fade');
     } else if (act === 'select-home-day') {
-      uiState.homeDayOffset = Number(btn.dataset.offset) || 0;
+      const prevOff = Number(uiState.homeDayOffset) || 0;
+      const nextOff = Number(btn.dataset.offset) || 0;
+      uiState.homeDayOffset = nextOff;
       if (uiState.homeDayOffset === 0) uiState.homeWeekOffset = 0;
-      render();
+      const dirCls = nextOff > prevOff ? 'ios27-cal-next' : (nextOff < prevOff ? 'ios27-cal-prev' : '');
+      patchHomeBody('[data-home-day-list]', dirCls);
     } else if (act === 'filter-home-upcoming-grade') {
       uiState.homeUpcomingGrade = btn.dataset.grade || 'all';
-      render();
+      patchHomeBody('[data-home-month-grid], [data-home-month-list]', 'ios27-cal-fade');
     } else if (act === 'shift-home-week') {
       const step = Number(btn.dataset.step) || 0;
+      const prevW = Number(uiState.homeWeekOffset) || 0;
       if (step === 0) {
         uiState.homeWeekOffset = 0;
         uiState.homeDayOffset = 0;
       } else {
-        uiState.homeWeekOffset = (Number(uiState.homeWeekOffset) || 0) + step;
+        uiState.homeWeekOffset = prevW + step;
         if (uiState.homeWeekOffset === 0) {
           uiState.homeDayOffset = 0;
         } else {
@@ -761,7 +790,8 @@
           uiState.homeDayOffset = (dow === 0 ? -6 : 1 - dow) + uiState.homeWeekOffset * 7;
         }
       }
-      render();
+      const dirCls = uiState.homeWeekOffset > prevW ? 'ios27-cal-next' : (uiState.homeWeekOffset < prevW ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchHomeBody(null, dirCls);
     } else if (act === 'open-new-session-date') {
       global.Views.openNewSessionModal(btn.dataset.group, btn.dataset.date || '', btn.dataset.slot || '');
     } else if (act === 'open-overview') {
