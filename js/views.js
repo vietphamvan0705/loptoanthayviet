@@ -265,81 +265,85 @@
       </div>
     `;
 
+    const overflowBannerHtml = (() => {
+      const ov = global.Store.getGroupOverflowStatus(grp.code);
+      if (!ov.hasOverflow) return '';
+      return `
+        <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-amber-950">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px] shrink-0">Vượt +${ov.overflowSessions}b</span>
+            <span>Đã dạy <b>${ov.totalTaught}/${ov.totalPlanned}b</b> (hết <b>${esc(ov.lastPeriodName)}</b>).</span>
+          </div>
+          ${isAdmin ? `
+            <button data-action="advance-group-period" data-group="${esc(grp.code)}" class="px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0">
+              ${ov.nextExistingPeriod ? `+ Bật ${esc(ov.suggestedName)}` : `+ Sang ${esc(ov.suggestedName)}`}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    })();
+
     return `
       <div class="space-y-3">
-        <!-- HEADER NHÓM 1 DÒNG SIÊU GỌN + THANH TAB CON iOS 27 -->
-        <div class="card-pro overflow-hidden">
-          <div class="theme-hero-head px-3.5 py-2.5 flex items-center justify-between gap-2 text-white">
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" data-action="open-groups-picker" class="lg:hidden w-8 h-8 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0 transition" title="Chọn nhóm lớp khác" aria-label="Về danh sách nhóm">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-              </button>
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/50" style="background:${grp.color}"></span>
-              <h1 class="text-[17px] sm:text-xl font-bold text-white tracking-[-0.01em] truncate">${esc(grp.name)}</h1>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-action="open-add-student" class="h-8 px-2.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap transition" title="Thêm học sinh mới">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span>HS</span>
-              </button>
-              <button type="button" data-action="open-new-session" class="h-8 px-3 rounded-full bg-white text-teal-900 hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shadow-xs transition" title="Tạo buổi dạy mới">
-                <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i><span>Buổi</span>
-              </button>
-              ${isAdmin ? `
-                <button type="button" data-action="edit-group" data-group="${esc(grp.code)}" class="w-8 h-8 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0 transition" title="Cài đặt nhóm" aria-label="Cài đặt nhóm">
-                  <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+        <!-- HEADER NHÓM CỐ ĐỊNH 1 DÒNG SIÊU GỌN + THANH TAB CON iOS 27 -->
+        <div class="grp-fixed-head">
+          <div class="card-pro overflow-hidden">
+            <div class="theme-hero-head px-3.5 py-2.5 flex items-center justify-between gap-2 text-white">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-action="open-groups-picker" class="lg:hidden w-8 h-8 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0 transition" title="Chọn nhóm lớp khác" aria-label="Về danh sách nhóm">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
-              ` : ''}
-            </div>
-          </div>
-
-          <!-- CẢNH BÁO VƯỢT BUỔI ĐỢT CUỐI -->
-          ${(() => {
-            const ov = global.Store.getGroupOverflowStatus(grp.code);
-            if (!ov.hasOverflow) return '';
-            return `
-              <div class="mx-3 mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2 text-amber-950">
-                  <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-bold text-[10px] shrink-0">Vượt +${ov.overflowSessions}b</span>
-                  <span>Đã dạy <b>${ov.totalTaught}/${ov.totalPlanned}b</b> (hết <b>${esc(ov.lastPeriodName)}</b>).</span>
-                </div>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-white/50" style="background:${grp.color}"></span>
+                <h1 class="text-[17px] sm:text-xl font-bold text-white tracking-[-0.01em] truncate">${esc(grp.name)}</h1>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-action="open-add-student" class="h-8 px-2.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap transition" title="Thêm học sinh mới">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span>HS</span>
+                </button>
+                <button type="button" data-action="open-new-session" class="h-8 px-3 rounded-full bg-white text-teal-900 hover:bg-white/90 text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap shadow-xs transition" title="Tạo buổi dạy mới">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i><span>Buổi</span>
+                </button>
                 ${isAdmin ? `
-                  <button data-action="advance-group-period" data-group="${esc(grp.code)}" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shrink-0">
-                    ${ov.nextExistingPeriod ? `+ Bật ${esc(ov.suggestedName)}` : `+ Sang ${esc(ov.suggestedName)}`}
+                  <button type="button" data-action="edit-group" data-group="${esc(grp.code)}" class="w-8 h-8 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white inline-flex items-center justify-center shrink-0 transition" title="Cài đặt nhóm" aria-label="Cài đặt nhóm">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
                   </button>
                 ` : ''}
               </div>
-            `;
-          })()}
+            </div>
 
-          <!-- TAB CON KIỂU iOS 27 PILL SEGMENTED CONTROL -->
-          <div class="px-2.5 py-2 bg-white/90 border-t border-slate-200/80">
-            <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-full bg-teal-900/10 text-[11px] sm:text-xs">
-              ${[
-                ['students', `HS (${activeAll.length})`],
-                ['info', `Thông tin`],
-                ['sessions', `Buổi (${sessions.length})`],
-                ['scores', `Điểm`],
-                ...(grp.grade === 10 ? [['school-scores', 'Trường']] : [])
-              ].map(([id, lbl]) => `
-                <button data-action="group-sub" data-sub="${id}"
-                  class="py-1.5 px-1 rounded-full font-bold whitespace-nowrap truncate transition ${subMode === id ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
-                  ${lbl}
-                </button>
-              `).join('')}
+            <!-- TAB CON KIỂU iOS 27 PILL SEGMENTED CONTROL -->
+            <div class="px-2.5 py-1.5 bg-white/90 border-t border-slate-200/80">
+              <div class="grid ${grp.grade === 10 ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-full bg-teal-900/10 text-[11px] sm:text-xs">
+                ${[
+                  ['students', `HS (${activeAll.length})`],
+                  ['info', `Thông tin`],
+                  ['sessions', `Buổi (${sessions.length})`],
+                  ['scores', `Điểm`],
+                  ...(grp.grade === 10 ? [['school-scores', 'Trường']] : [])
+                ].map(([id, lbl]) => `
+                  <button data-action="group-sub" data-sub="${id}"
+                    class="py-1.5 px-1 rounded-full font-bold whitespace-nowrap truncate transition ${subMode === id ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">
+                    ${lbl}
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         </div>
 
         <!-- NỘI DUNG THEO TAB CON -->
-        ${subMode === 'info'
-          ? infoTabHtml
-          : subMode === 'sessions'
-            ? renderGroupSessionsTab(grp, sessions)
-            : subMode === 'scores'
-              ? renderGroupScores(grp)
-              : subMode === 'school-scores'
-                ? renderSchoolScoresCompare(uiState)
-                : renderGroupStudentsTab(uiState, grp, periods, activeAll, droppedAll, canRevenue, isAdmin)}
+        <div class="grp-scroll-body space-y-3">
+          ${overflowBannerHtml}
+          ${subMode === 'info'
+            ? infoTabHtml
+            : subMode === 'sessions'
+              ? renderGroupSessionsTab(grp, sessions)
+              : subMode === 'scores'
+                ? renderGroupScores(grp)
+                : subMode === 'school-scores'
+                  ? renderSchoolScoresCompare(uiState)
+                  : renderGroupStudentsTab(uiState, grp, periods, activeAll, droppedAll, canRevenue, isAdmin)}
+        </div>
       </div>
     `;
   }
@@ -14220,37 +14224,39 @@
 
     return `
       <div class="space-y-3">
-        <!-- BANNER NHÓM LỚP + BỘ LỌC KHỐI VIÊN THUỐC iOS 27 -->
-        <div class="card-pro overflow-hidden">
-          <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
-                <i data-lucide="users" class="w-4 h-4"></i>
-              </span>
-              <div class="min-w-0">
-                <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Nhóm lớp</h1>
-                <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">${byGroup.length} nhóm · ${stats.activeStudents} HS đang học</p>
+        <!-- BANNER NHÓM LỚP CỐ ĐỊNH + BỘ LỌC KHỐI VIÊN THUỐC iOS 27 -->
+        <div class="grp-fixed-head">
+          <div class="card-pro overflow-hidden">
+            <div class="px-3.5 py-2.5 theme-hero-head text-white flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-white/18 border border-white/25 text-white inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0">
+                  <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Nhóm lớp</h1>
+                  <p class="text-[11px] text-white/85 font-medium leading-tight mt-0.5 truncate tabular-nums">${byGroup.length} nhóm · ${stats.activeStudents} HS đang học</p>
+                </div>
               </div>
+              ${isAdmin ? `
+                <button data-action="add-group" class="hero-action-btn h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span>Thêm nhóm</span>
+                </button>
+              ` : ''}
             </div>
-            ${isAdmin ? `
-              <button data-action="add-group" class="hero-action-btn h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-white text-xs font-bold inline-flex items-center justify-center gap-1 shrink-0 whitespace-nowrap transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i> <span>Thêm nhóm</span>
-              </button>
+            ${availableGrades.length > 1 ? `
+              <div class="p-1.5 bg-white/90">
+                <div class="grid gap-1 p-1 rounded-full bg-teal-900/10" style="grid-template-columns: repeat(${availableGrades.length + 1}, minmax(0, 1fr));">
+                  <button type="button" data-action="groups-grade-filter" data-grade="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === 'all' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Tất cả</button>
+                  ${availableGrades.map((g) => `
+                    <button type="button" data-action="groups-grade-filter" data-grade="${g}" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === g ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Khối ${g}</button>
+                  `).join('')}
+                </div>
+              </div>
             ` : ''}
           </div>
-          ${availableGrades.length > 1 ? `
-            <div class="p-1.5 bg-white/90">
-              <div class="grid gap-1 p-1 rounded-full bg-teal-900/10" style="grid-template-columns: repeat(${availableGrades.length + 1}, minmax(0, 1fr));">
-                <button type="button" data-action="groups-grade-filter" data-grade="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === 'all' ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Tất cả</button>
-                ${availableGrades.map((g) => `
-                  <button type="button" data-action="groups-grade-filter" data-grade="${g}" class="py-1.5 px-2 rounded-full text-xs font-bold transition whitespace-nowrap ${gradeFilter === g ? 'theme-accent-btn shadow-sm' : 'text-teal-950/75 hover:text-teal-950'}">Khối ${g}</button>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
         </div>
 
-        <div class="space-y-3.5 tabular-nums">
+        <div class="grp-scroll-body ${availableGrades.length <= 1 ? 'no-filter' : ''} space-y-3.5 tabular-nums">
           ${sectionsHtml}
         </div>
       </div>

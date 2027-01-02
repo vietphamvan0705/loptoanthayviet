@@ -1262,7 +1262,8 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   background-color: rgba(20, 31, 51, 0.88) !important;
 }
 [data-theme="twilight"] .gsp-fixed-head,
-[data-theme="twilight"] .wkp-fixed-banner {
+[data-theme="twilight"] .wkp-fixed-banner,
+[data-theme="twilight"] .grp-fixed-head {
   background: rgba(11, 18, 32, 0.86) !important;
   border-bottom-color: rgba(255, 255, 255, 0.1) !important;
 }
@@ -1564,26 +1565,34 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
   .gsp-scroll-body .ios-list-row {
     padding-right: 1.85rem;
   }
-  .wkp-fixed-banner {
+  .wkp-fixed-banner,
+  .grp-fixed-head {
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 52px);
     left: 0;
     right: 0;
     z-index: 26;
-    padding: 6px 14px;
-    background: color-mix(in srgb, var(--bg, #f2f6f6) 96%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
-    backdrop-filter: blur(18px) saturate(165%);
+    padding: 6px 14px 8px;
+    background: color-mix(in srgb, var(--bg, #f2f6f6) 94%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    backdrop-filter: blur(20px) saturate(175%);
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
   }
   .wkp-scroll-body {
     padding-top: 66px;
   }
+  .grp-scroll-body {
+    padding-top: 112px;
+  }
+  .grp-scroll-body.no-filter {
+    padding-top: 66px;
+  }
 }
 @media (min-width: 1024px) {
   .gsp-fixed-head,
-  .wkp-fixed-banner {
+  .wkp-fixed-banner,
+  .grp-fixed-head {
     position: sticky;
     top: 12px;
     z-index: 20;
