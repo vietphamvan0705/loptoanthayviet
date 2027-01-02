@@ -4150,9 +4150,13 @@
         });
         const applyAttFilter = () => {
           const t = (root.querySelector('#att-search')?.value || '').trim().toLowerCase();
+          const tNorm = removeDiacritics(t).toLowerCase();
+          const tokens = tNorm.split(/\s+/).filter(Boolean);
           root.querySelectorAll('.att-row').forEach((r) => {
             const sid = r.dataset.sid;
-            const matchName = !t || r.dataset.name.includes(t);
+            const rawName = r.dataset.name || '';
+            const normName = removeDiacritics(rawName).toLowerCase();
+            const matchName = !t || rawName.includes(t) || (tNorm && normName.includes(tNorm)) || (tokens.length > 0 && tokens.every((tk) => normName.includes(tk)));
             const fl = flags[sid] || {};
             const hasIssue = att[sid] === 'absent' || att[sid] === 'excused' || !!(fl.late || fl.noHw);
             let matchStat = true;
@@ -7867,16 +7871,16 @@
                     const settleVal = paidAmt + creditAmt;
                     const val = curCpf[p.id] !== undefined && curCpf[p.id] !== null && curCpf[p.id] !== '' ? curCpf[p.id] : '';
                     return `
-                      <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-violet-200/80">
+                      <div class="flex flex-wrap items-center gap-1.5 bg-white/90 px-3 py-2 rounded-2xl border border-violet-200/80">
                         <div class="min-w-0 flex-1">
                           <div class="text-xs font-bold text-slate-800 truncate">${esc(gCfg.name)}</div>
-                          <div class="text-[10px] text-slate-400">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)} · ${paidAmt > 0 ? `<b class="text-emerald-700">Đã nộp: ${global.Store.formatMoney(paidAmt)}</b>` : 'Chưa nộp'}${creditAmt > 0 ? ` <b class="text-teal-700">(+ bù ${global.Store.formatMoney(creditAmt)})</b>` : ''}</div>
+                          <div class="text-[10.5px] text-slate-500">Mặc định: ${global.Store.formatMoney(gCfg.expectedPerStudent)} · ${paidAmt > 0 ? `<b class="text-emerald-700">Đã nộp: ${global.Store.formatMoney(paidAmt)}</b>` : 'Chưa nộp'}${creditAmt > 0 ? ` <b class="text-teal-700">(+ bù ${global.Store.formatMoney(creditAmt)})</b>` : ''}</div>
                         </div>
                         <input type="number" step="10000" min="0" data-cpf-pid="${esc(p.id)}" value="${esc(val)}" placeholder="Theo nhóm"
-                          class="sfc-cpf-inp w-[112px] px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-violet-800 text-right tabular-nums" />
-                        ${paidAmt > 0 && settleVal !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${settleVal}" class="px-1.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100 shrink-0" title="Đặt mức cần thu đúng bằng số đã nộp${creditAmt > 0 ? ' + tiền bù đợt trước' : ''}">=Đã nộp</button>` : ''}
-                        <button type="button" data-cpf-zero="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-100 shrink-0" title="Miễn đợt này (0 đ)">0đ</button>
-                        <button type="button" data-cpf-clear="${esc(p.id)}" class="px-1.5 py-1 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold hover:bg-slate-200 shrink-0" title="Về mặc định nhóm">×</button>
+                          class="sfc-cpf-inp w-[118px] h-9 px-3 rounded-full border border-slate-200 bg-white text-sm font-bold text-violet-800 text-right tabular-nums" />
+                        ${paidAmt > 0 && settleVal !== gCfg.expectedPerStudent ? `<button type="button" data-cpf-paid="${esc(p.id)}" data-paid-val="${settleVal}" class="h-7 px-2.5 rounded-full ios27-spring bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100 shrink-0 whitespace-nowrap" title="Đặt mức cần thu đúng bằng số đã nộp${creditAmt > 0 ? ' + tiền bù đợt trước' : ''}">=Đã nộp</button>` : ''}
+                        <button type="button" data-cpf-zero="${esc(p.id)}" class="h-7 px-2.5 rounded-full ios27-spring bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-700 text-[11px] font-bold hover:bg-fuchsia-100 shrink-0 whitespace-nowrap" title="Miễn đợt này (0 đ)">0đ</button>
+                        <button type="button" data-cpf-clear="${esc(p.id)}" class="w-7 h-7 rounded-full ios27-spring bg-slate-100 text-slate-500 text-xs font-bold hover:bg-slate-200 inline-flex items-center justify-center shrink-0" title="Về mặc định nhóm">×</button>
                       </div>
                     `;
                   }).join('');
@@ -10499,12 +10503,20 @@
         const getUnpaidList = () => {
           const p = getPeriod();
           const q = searchText.trim().toLowerCase();
+          const qNorm = removeDiacritics(q).toLowerCase();
+          const tokens = qNorm.split(/\s+/).filter(Boolean);
           return activeStudents.filter((s) => {
             const pay = global.Store.getStudentPayment(s, p.id);
             if (pay.exempt || pay.amount > 0) return false;
             const sCfg = global.Store.getStudentPeriodConfig(s, p);
             if (sCfg.missedWholePeriod || sCfg.expectedPerStudent <= 0) return false;
-            if (q && !s.fullName.toLowerCase().includes(q) && !String(s.studentCode || '').toLowerCase().includes(q)) return false;
+            if (q) {
+              const hay = `${s.fullName || ''} ${s.studentCode || ''} ${s.schoolClass || ''}`.toLowerCase();
+              if (!hay.includes(q)) {
+                const hayNorm = removeDiacritics(hay).toLowerCase();
+                if (!(qNorm && hayNorm.includes(qNorm)) && !(tokens.length > 0 && tokens.every((tk) => hayNorm.includes(tk)))) return false;
+              }
+            }
             return true;
           });
         };
