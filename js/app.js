@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v372';
+  const APP_VERSION = 'v373';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -370,9 +370,6 @@
       }
     }
     window.scrollTo(0, y);
-    if (y <= 32) {
-      document.documentElement.classList.remove('tabbar-compact', 'is-scrolled');
-    }
   }
 
   function bindForms() {
@@ -1149,13 +1146,7 @@
     }
   });
 
-  window.addEventListener('scroll', () => {
-    const b = document.getElementById('btn-scroll-top');
-    if (!b) return;
-    const show = uiState.mode !== 'search' && window.scrollY > 360;
-    b.classList.toggle('hidden', !show);
-    b.classList.toggle('inline-flex', show);
-  }, { passive: true });
+  // Đã gộp toàn bộ xử lý cuộn vào 1 vòng lặp rAF duy nhất phía dưới để đạt 60–120fps trên iOS Safari
 
   function showPwaUpdateBanner() {
     if (document.getElementById('pwa-update-banner')) return;
@@ -1280,7 +1271,6 @@
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => settleIosViewport(true));
-    window.visualViewport.addEventListener('scroll', () => settleIosViewport(false));
   }
 
   // Vuốt trái/phải trên mobile để chuyển mượt giữa các tab con trước, hết biên mới sang tab chính tiếp theo
@@ -1488,43 +1478,64 @@
     document.addEventListener('touchcancel', () => { ptrActive = false; ptrReady = false; if (pill) pill.classList.remove('show'); }, { passive: true });
   })();
 
-  // Hiệu ứng kính mờ nổi khối + thu gọn nhẹ thanh tab đáy khi vuốt lên (chuẩn iOS 27)
+  // 1 vòng lặp cuộn rAF duy nhất: chỉ cập nhật trực tiếp từng phần tử (không đụng <html> nên 0 reflow toàn trang)
   (function initScrollGlassState() {
-    let wasScrolled = false;
-    let isCompact = false;
+    let ticking = false;
     let lastY = 0;
     let accumDelta = 0;
-    const syncScrollState = () => {
+
+    const applyFrame = () => {
+      ticking = false;
       const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-      const scrolled = y > 10;
-      if (scrolled !== wasScrolled) {
-        wasScrolled = scrolled;
-        document.documentElement.classList.toggle('is-scrolled', scrolled);
+
+      // 1. Nút cuộn lên đầu trang
+      const b = document.getElementById('btn-scroll-top');
+      if (b) {
+        const showTop = uiState.mode !== 'search' && y > 360;
+        if (b.classList.contains('hidden') === showTop) {
+          b.classList.toggle('hidden', !showTop);
+          b.classList.toggle('inline-flex', showTop);
+        }
       }
+
+      // 2. Kính nổi khối phần đầu cố định
+      const fh = document.querySelector('.grp-fixed-head, .gsp-fixed-head, .wkp-fixed-banner');
+      if (fh) {
+        const scrolled = y > 10;
+        if (fh.classList.contains('is-elevated') !== scrolled) {
+          fh.classList.toggle('is-elevated', scrolled);
+        }
+      }
+
+      // 3. Thu gọn nhẹ khung chân trang khi vuốt lên
       const dy = y - lastY;
       lastY = y;
+      const bar = document.querySelector('.ios-tab-bar');
+      if (!bar) return;
       if (y <= 32) {
         accumDelta = 0;
-        if (isCompact) {
-          isCompact = false;
-          document.documentElement.classList.remove('tabbar-compact');
-        }
+        if (bar.classList.contains('is-compact')) bar.classList.remove('is-compact');
         return;
       }
       if ((dy > 0 && accumDelta < 0) || (dy < 0 && accumDelta > 0)) accumDelta = 0;
       accumDelta += dy;
-      if (!isCompact && accumDelta > 18 && y > 56) {
-        isCompact = true;
+      if (accumDelta > 18 && y > 56) {
         accumDelta = 0;
-        document.documentElement.classList.add('tabbar-compact');
-      } else if (isCompact && accumDelta < -14) {
-        isCompact = false;
+        if (!bar.classList.contains('is-compact')) bar.classList.add('is-compact');
+      } else if (accumDelta < -14) {
         accumDelta = 0;
-        document.documentElement.classList.remove('tabbar-compact');
+        if (bar.classList.contains('is-compact')) bar.classList.remove('is-compact');
       }
     };
-    window.addEventListener('scroll', syncScrollState, { passive: true });
-    syncScrollState();
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(applyFrame);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    applyFrame();
   })();
 
   applyTheme(uiState.theme);
