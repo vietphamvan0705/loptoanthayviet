@@ -2,8 +2,10 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v345';
-  const VALID_THEMES = ['moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
+  const APP_VERSION = 'v346';
+  const VALID_THEMES = ['auto', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
+  const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'moc89') : t);
   const savedTheme = localStorage.getItem('ql_theme_v4') || 'moc89';
   const uiState = {
     mode: 'home', // 'home' | 'overview' | 'groups' | 'group' | 'schedule' | 'search' | 'settings'
@@ -36,8 +38,9 @@
   function applyTheme(theme) {
     uiState.theme = VALID_THEMES.includes(theme) ? theme : 'moc89';
     localStorage.setItem('ql_theme_v4', uiState.theme);
-    if (uiState.theme === 'hybrid') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', uiState.theme);
+    const eff = resolveEffectiveTheme(uiState.theme);
+    if (eff === 'hybrid') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', eff);
     try {
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
@@ -52,9 +55,18 @@
           graphite: '#ffffff',
           twilight: '#030712'
         };
-        meta.setAttribute('content', colors[uiState.theme] || '#ffffff');
+        meta.setAttribute('content', colors[eff] || '#ffffff');
       }
     } catch {}
+  }
+
+  if (systemDarkMq && systemDarkMq.addEventListener) {
+    systemDarkMq.addEventListener('change', () => {
+      if (uiState.theme === 'auto') {
+        applyTheme('auto');
+        if (global.Store && global.Store.user) render();
+      }
+    });
   }
 
   function renderLogin() {
@@ -106,7 +118,8 @@
     const isAdmin = global.Store.isAdmin();
     const groups = global.Store.data.groups;
     const grades = [...new Set(groups.map((g) => g.grade))].sort((a, b) => b - a);
-    const themeLabel = uiState.theme === 'moc89' ? 'Đại Lâm Mộc 89'
+    const themeLabel = uiState.theme === 'auto' ? (resolveEffectiveTheme('auto') === 'twilight' ? 'Tự động (Tối)' : 'Tự động (Sáng)')
+      : uiState.theme === 'moc89' ? 'Đại Lâm Mộc 89'
       : uiState.theme === 'flat' ? 'Phẳng tối giản'
       : uiState.theme === 'bank' ? 'Ngân hàng số'
       : uiState.theme === 'minimal' ? 'Ngọc Lục Bảo · Glass'
@@ -114,7 +127,8 @@
       : uiState.theme === 'royal' ? 'Tím Hoàng Gia'
       : uiState.theme === 'graphite' ? 'Xám Than Chì'
       : uiState.theme === 'twilight' ? 'Nền tối OLED' : 'Sáng cao cấp';
-    const themeIcon = uiState.theme === 'moc89' ? 'trees'
+    const themeIcon = uiState.theme === 'auto' ? 'sun-moon'
+      : uiState.theme === 'moc89' ? 'trees'
       : uiState.theme === 'flat' ? 'layout-grid'
       : uiState.theme === 'bank' ? 'landmark'
       : uiState.theme === 'minimal' ? 'sparkles'
@@ -602,6 +616,7 @@
     } else if (act === 'choose-role') { uiState.loginRole = btn.dataset.role; render(); }
     else if (act === 'cycle-theme') {
       const themes = [
+        { id: 'auto', name: 'Tự động theo iPhone / máy', desc: 'Sáng dùng Đại Lâm Mộc · Tối tự chuyển OLED Dark', swatch: ['#26897c', '#37ab82', '#030712'] },
         { id: 'moc89', name: 'Đại Lâm Mộc (1989) · Glass', desc: 'Thủy sinh Mộc Liquid Glass iOS 27: lam biển chuyển xanh rừng (mặc định)', swatch: ['#1a5c78', '#26897c', '#37ab82'] },
         { id: 'minimal', name: 'Ngọc Lục Bảo · Glass', desc: 'Kính mờ Liquid Glass iOS 27 theo chủ đề Đại Lâm Mộc', swatch: ['#0d5c56', '#218c7d', '#c7efe6'] },
         { id: 'flat', name: 'Phẳng tối giản', desc: 'Không bóng đổ, nền sáng sạch, viền mảnh, nhấn xanh ngọc dịu', swatch: ['#f7f8fa', '#ffffff', '#0f766e'] },
