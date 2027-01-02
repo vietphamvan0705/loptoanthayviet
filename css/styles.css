@@ -4005,3 +4005,138 @@ main > div {
 .theme-hero-head a.bg-white {
   color: #0f172a !important;
 }
+
+/* =====================================================================
+   TỐI ƯU LIQUID GLASS iOS 27 & TƯƠNG PHẢN CHUẨN WCAG TOÀN BỘ 9 GIAO DIỆN
+   ===================================================================== */
+
+/* 1. Badge thông báo đỏ (bg-rose-500) & Nhãn nhóm squircle đạt chuẩn tương phản >= 4.5 */
+.bg-rose-500.text-white,
+.ios-tab-bar .bg-rose-500 {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+.ios27-group-badge {
+  background-color: color-mix(in srgb, var(--grp-color, #0d9488) 72%, #0f172a) !important;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--grp-color, #0d9488) 78%, #0f172a) 0%,
+    color-mix(in srgb, var(--grp-color, #0d9488) 58%, #0f172a) 100%
+  ) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 3px 8px color-mix(in srgb, var(--grp-color, #0d9488) 30%, transparent) !important;
+  text-shadow: 0 1px 1px rgba(15, 23, 42, 0.25);
+}
+
+/* 2. Đầu trang Hero (moc89 & minimal): kính đậm dịu hơn để chữ phụ & badge 0/3 sắc nét */
+[data-theme="moc89"] {
+  --th-hero1: linear-gradient(90deg, rgba(16, 72, 98, 0.94) 0%, rgba(21, 98, 94, 0.92) 55%, rgba(27, 118, 92, 0.90) 100%);
+  --th-hero2: linear-gradient(90deg, rgba(18, 74, 100, 0.93) 0%, rgba(22, 100, 96, 0.91) 55%, rgba(28, 120, 94, 0.89) 100%);
+}
+[data-theme="minimal"] {
+  --th-hero1: linear-gradient(90deg, rgba(11, 78, 72, 0.94) 0%, rgba(17, 104, 92, 0.92) 55%, rgba(24, 122, 98, 0.90) 100%);
+}
+:is([data-theme="moc89"], [data-theme="minimal"]) .theme-hero-head p,
+:is([data-theme="moc89"], [data-theme="minimal"]) .theme-hero-head .text-white\/85,
+:is([data-theme="moc89"], [data-theme="minimal"]) .theme-hero-head .text-sky-100 {
+  color: #f0fdfa !important;
+}
+
+/* 3. Nút hành động nổi & nút mềm (theme-accent-btn / theme-accent-soft-btn) tương phản cao */
+[data-theme="moc89"] .theme-accent-btn {
+  background: linear-gradient(135deg, #125c6d 0%, #1c7e64 100%) !important;
+  box-shadow: 0 4px 14px -3px rgba(18, 92, 109, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+[data-theme="minimal"] .theme-accent-btn {
+  background: linear-gradient(135deg, #0d5e54 0%, #177d69 100%) !important;
+  box-shadow: 0 4px 14px -3px rgba(13, 94, 84, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+:root:not([data-theme]) .theme-accent-btn {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+  box-shadow: 0 4px 14px -3px rgba(29, 78, 216, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+.theme-accent-btn .text-white\/90,
+.theme-accent-btn .text-white\/85 {
+  color: #ffffff !important;
+}
+:root:not([data-theme]) .theme-accent-soft-btn {
+  color: #1e40af !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-color: rgba(29, 78, 216, 0.22) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+/* 4. Liquid Glass nâng cao đồng bộ cho Header, Bottom Tab Bar, Segmented Control & Modal */
+:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.58) 100%) !important;
+  backdrop-filter: blur(30px) saturate(230%) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(230%) brightness(1.03) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(15, 23, 42, 0.05) !important;
+}
+:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-header button.rounded-full {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.68) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-tab-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(248, 252, 251, 0.52) 100%) !important;
+  backdrop-filter: blur(32px) saturate(245%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(245%) brightness(1.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 14px 36px -6px rgba(15, 23, 42, 0.2), 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.07) !important;
+}
+:root:not([data-theme="flat"]):not([data-theme="twilight"]) .ios-tab-btn.active {
+  color: var(--accent-hover) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.72)) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 8px -2px rgba(15, 23, 42, 0.12) !important;
+}
+[data-theme="moc89"] .ios-tab-btn.active {
+  color: #0d4a57 !important;
+}
+:root:not([data-theme]) .ios-tab-btn.active {
+  color: #1e40af !important;
+}
+[data-theme="twilight"] .ios-header {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(10, 16, 30, 0.66) 100%) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.48), inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+[data-theme="twilight"] .ios-header button.rounded-full {
+  background: rgba(30, 41, 59, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+[data-theme="twilight"] .ios-tab-btn.active {
+  color: #93c5fd !important;
+  background: linear-gradient(180deg, rgba(96, 165, 250, 0.24) 0%, rgba(59, 130, 246, 0.14) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Segmented Control rãnh kính mờ tinh tế trên mọi giao diện */
+.bg-teal-900\/10,
+.bg-teal-900\/8 {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.07), 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+[data-theme="twilight"] .bg-teal-900\/10,
+[data-theme="twilight"] .bg-teal-900\/8 {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Modal & Bottom Sheet kính mờ viền sáng gương trên các giao diện kính */
+:root:not([data-theme="flat"]):not([data-theme="twilight"]) .modal-box {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 26px 64px -14px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+[data-theme="twilight"] .modal-box {
+  background: rgba(15, 23, 42, 0.94) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+

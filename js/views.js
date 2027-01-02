@@ -1965,7 +1965,7 @@
                   const tip = `${m.fullLabel}: Thực thu ${global.Store.formatMoney(m.total)} (TM: ${global.Store.formatMoney(m.cash)} · CK: ${global.Store.formatMoney(m.transfer)})`;
                   return `
                     <div class="flex flex-col items-center justify-end h-full gap-1" title="${esc(tip)}">
-                      <span class="text-[10px] font-bold ${val > 0 ? 'text-slate-700' : 'text-slate-300'}">${fmtShort(val)}</span>
+                      <span class="text-[10px] font-bold ${val > 0 ? 'text-slate-700' : 'text-slate-500'}">${fmtShort(val)}</span>
                       <div class="w-full max-w-[34px] h-16 flex flex-col justify-end rounded-lg overflow-hidden bg-slate-100">
                         ${val > 0 ? `
                           <div class="w-full flex flex-col justify-end" style="height:${pctTot}%">
