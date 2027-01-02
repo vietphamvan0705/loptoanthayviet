@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v373';
+  const APP_VERSION = 'v374';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -283,8 +283,8 @@
             : global.Views.renderGroupWorkspace(uiState)}
         </main>
 
-        <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (NỔI TRÊN BOTTOM TAB BAR) -->
-        ${uiState.mode === 'group' ? `
+        <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (CHỈ HIỆN Ở TAB HS ĐỂ KHÔNG CHE NÚT Ở CÁC TAB KHÁC) -->
+        ${uiState.mode === 'group' && (uiState.groupSubMode || 'students') === 'students' ? `
           <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
             <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
               class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-bold inline-flex items-center gap-2 transition">

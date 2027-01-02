@@ -167,7 +167,7 @@
             <button type="button" data-action="open-add-student" class="h-9 px-3.5 rounded-full bg-white/90 hover:bg-slate-50 text-slate-700 border border-slate-200/90 text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition">
               <i data-lucide="user-plus" class="w-3.5 h-3.5 shrink-0"></i><span>Thêm học sinh</span>
             </button>
-            <button type="button" data-action="open-new-session" class="h-9 px-3.5 rounded-full theme-accent-btn text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition">
+            <button type="button" data-action="open-new-session" class="h-9 px-3.5 rounded-full theme-accent-btn text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition ${!grp.zaloGroupUrl && isAdmin ? 'col-span-2 sm:col-span-1' : ''}">
               <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i><span>Buổi dạy mới</span>
             </button>
           </div>
@@ -835,7 +835,7 @@
                 const abs = vals.filter((v) => v === 'absent').length;
                 const exc = vals.filter((v) => v === 'excused').length;
                 const slotTxt = shiftLabel(b.timeSlot || b.shift);
-                const badgeBg = abs > 0 ? '#e11d48' : vals.length ? '#059669' : '#64748b';
+                const badgeBg = abs > 0 ? '#e11d48' : vals.length ? '#059669' : (grp.color || '#007aff');
                 return `
                   <button type="button" data-action="open-attendance" data-id="${esc(b.id)}" class="ios-list-row">
                     <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -1994,48 +1994,60 @@
 
     const toolsTabHtml = `
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        <button data-action="open-curriculum" style="--card-tint: #7c3aed;" class="glass-tint-card p-3.5 text-left space-y-1.5 transition active:scale-[0.98]">
-          <div class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 inline-flex items-center justify-center">
-            <i data-lucide="notebook-pen" class="w-4 h-4"></i>
-          </div>
-          <div class="font-bold text-xs text-slate-900">Sổ đầu bài</div>
-          <div class="text-[11px] text-slate-500 leading-snug">So sánh bài dạy giữa các nhóm</div>
-        </button>
-
-        <button data-action="open-trial-students" style="--card-tint: #d97706;" class="glass-tint-card p-3.5 text-left space-y-1.5 transition active:scale-[0.98]">
+        <button data-action="open-curriculum" style="--card-tint: #7c3aed;" class="glass-tint-card ios27-spring p-3.5 text-left space-y-2">
           <div class="flex items-center justify-between gap-1">
-            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 inline-flex items-center justify-center">
-              <i data-lucide="user-round-plus" class="w-4 h-4"></i>
-            </div>
-            ${(global.Store.data.trialStudents || []).length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${global.Store.data.trialStudents.length} HS</span>` : ''}
+            <span class="ios-list-ico ios27-squircle bg-violet-600 text-white"><i data-lucide="notebook-pen" class="w-4 h-4"></i></span>
+            <span class="ios-chevron">›</span>
           </div>
-          <div class="font-bold text-xs text-slate-900">Học thử</div>
-          <div class="text-[11px] text-slate-500 leading-snug">HS học thử &amp; chờ xếp lớp</div>
+          <div>
+            <div class="font-bold text-[13.5px] text-slate-900 leading-snug">Sổ đầu bài</div>
+            <div class="text-[11px] text-slate-500 leading-snug mt-0.5">So sánh bài dạy giữa các nhóm</div>
+          </div>
         </button>
 
-        <button data-action="open-monthly-report" style="--card-tint: #0284c7;" class="glass-tint-card p-3.5 text-left space-y-1.5 transition active:scale-[0.98]">
-          <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 inline-flex items-center justify-center">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <button data-action="open-trial-students" style="--card-tint: #d97706;" class="glass-tint-card ios27-spring p-3.5 text-left space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="ios-list-ico ios27-squircle bg-amber-500 text-white"><i data-lucide="user-round-plus" class="w-4 h-4"></i></span>
+            ${(global.Store.data.trialStudents || []).length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${global.Store.data.trialStudents.length} HS</span>` : '<span class="ios-chevron">›</span>'}
           </div>
-          <div class="font-bold text-xs text-slate-900">Báo cáo tháng</div>
-          <div class="text-[11px] text-slate-500 leading-snug">Tổng kết chuyên cần &amp; thu chi</div>
+          <div>
+            <div class="font-bold text-[13.5px] text-slate-900 leading-snug">Học thử</div>
+            <div class="text-[11px] text-slate-500 leading-snug mt-0.5">HS học thử &amp; chờ xếp lớp</div>
+          </div>
+        </button>
+
+        <button data-action="open-monthly-report" style="--card-tint: #0284c7;" class="glass-tint-card ios27-spring p-3.5 text-left space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="ios-list-ico ios27-squircle bg-sky-600 text-white"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></span>
+            <span class="ios-chevron">›</span>
+          </div>
+          <div>
+            <div class="font-bold text-[13.5px] text-slate-900 leading-snug">Báo cáo tháng</div>
+            <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Tổng kết chuyên cần &amp; thu chi</div>
+          </div>
         </button>
 
         ${isAdmin ? `
-          <button data-action="open-payment-logs" style="--card-tint: #059669;" class="glass-tint-card p-3.5 text-left space-y-1.5 transition active:scale-[0.98]">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 inline-flex items-center justify-center">
-              <i data-lucide="book-open" class="w-4 h-4"></i>
+          <button data-action="open-payment-logs" style="--card-tint: #059669;" class="glass-tint-card ios27-spring p-3.5 text-left space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="ios-list-ico ios27-squircle bg-emerald-600 text-white"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+              <span class="ios-chevron">›</span>
             </div>
-            <div class="font-bold text-xs text-slate-900">Sổ Thu–Chi</div>
-            <div class="text-[11px] text-slate-500 leading-snug">Lịch sử nộp tiền &amp; chi phí</div>
+            <div>
+              <div class="font-bold text-[13.5px] text-slate-900 leading-snug">Sổ Thu–Chi</div>
+              <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Lịch sử nộp tiền &amp; chi phí</div>
+            </div>
           </button>
 
-          <button data-action="open-sms-reconcile" style="--card-tint: #4f46e5;" class="glass-tint-card p-3.5 text-left space-y-1.5 transition active:scale-[0.98] col-span-2 sm:col-span-1">
-            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 inline-flex items-center justify-center">
-              <i data-lucide="message-square-text" class="w-4 h-4"></i>
+          <button data-action="open-sms-reconcile" style="--card-tint: #4f46e5;" class="glass-tint-card ios27-spring p-3.5 text-left col-span-2 sm:col-span-1 flex sm:flex-col items-center sm:items-start justify-between gap-3 sm:gap-2">
+            <div class="flex items-center gap-3 sm:block min-w-0">
+              <span class="ios-list-ico ios27-squircle bg-indigo-600 text-white sm:mb-2"><i data-lucide="message-square-text" class="w-4 h-4"></i></span>
+              <div class="min-w-0">
+                <div class="font-bold text-[13.5px] text-slate-900 leading-snug">Dán SMS gạch nợ</div>
+                <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Tự khớp biến động số dư &amp; cập nhật HP</div>
+              </div>
             </div>
-            <div class="font-bold text-xs text-slate-900">Dán SMS gạch nợ</div>
-            <div class="text-[11px] text-slate-500 leading-snug">Tự khớp biến động số dư &amp; cập nhật HP</div>
+            <span class="ios-chevron sm:hidden">›</span>
           </button>
         ` : ''}
       </div>
