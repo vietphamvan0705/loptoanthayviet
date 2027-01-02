@@ -2087,26 +2087,29 @@
 
     return `
       <div class="space-y-4">
-        <!-- THẺ HỒ SƠ ĐẦU TRANG CHUẨN APPLE SETTINGS iOS 27 -->
-        <div class="card-pro px-3.5 py-3 flex items-center justify-between gap-3 theme-hero-head text-white shadow-md">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-11 h-11 rounded-[13px] border border-white/30 shadow-sm object-cover shrink-0" />
-            <div class="min-w-0">
-              <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Cài đặt</h1>
-              <p class="text-[11.5px] text-white/85 font-medium mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)} · ${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</p>
+        <!-- THẺ HỒ SƠ ĐẦU TRANG CỐ ĐỊNH CHUẨN APPLE SETTINGS iOS 27 -->
+        <div class="grp-fixed-head">
+          <div class="card-pro px-3.5 py-2.5 flex items-center justify-between gap-3 theme-hero-head text-white shadow-md">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="./icon-192.png?v=20261229a" alt="Toán Thầy Việt" class="w-10 h-10 rounded-[12px] border border-white/30 shadow-sm object-cover shrink-0" />
+              <div class="min-w-0">
+                <h1 class="text-[17px] sm:text-[19px] font-bold text-white tracking-[-0.01em] leading-tight truncate">Cài đặt</h1>
+                <p class="text-[11.5px] text-white/85 font-medium mt-0.5 truncate">Năm học ${esc(global.Store.data.termName)} · ${isAdmin ? 'Giáo viên' : 'Trợ giảng'}</p>
+              </div>
             </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-action="open-cloud-sync" class="h-8 px-2.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-[11px] font-bold text-white inline-flex items-center gap-1.5 whitespace-nowrap transition">
-              <span class="w-2 h-2 rounded-full ${cloudSynced ? 'bg-emerald-300' : 'bg-amber-300'}"></span>
-              <span>${cloudSynced ? 'Cloud OK' : 'Cloud'}</span>
-            </button>
-            <button data-action="open-home" class="hero-action-btn hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap transition">
-              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-action="open-cloud-sync" class="h-8 px-2.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-[11px] font-bold text-white inline-flex items-center gap-1.5 whitespace-nowrap transition">
+                <span class="w-2 h-2 rounded-full ${cloudSynced ? 'bg-emerald-300' : 'bg-amber-300'}"></span>
+                <span>${cloudSynced ? 'Cloud OK' : 'Cloud'}</span>
+              </button>
+              <button data-action="open-home" class="hero-action-btn hidden sm:inline-flex items-center gap-1 h-8 px-3 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-xs font-bold text-white shrink-0 whitespace-nowrap transition">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Trang chủ
+              </button>
+            </div>
           </div>
         </div>
 
+        <div class="grp-scroll-body no-filter space-y-4">
         <!-- 1. CẤU HÌNH LỚP HỌC -->
         <div>
           <div class="ios27-section-label"><span>Cấu hình lớp học</span></div>
@@ -2373,6 +2376,7 @@
             Toán Thầy Việt · Phiên bản ${esc(appVersion)}
           </div>
         ` : ''}
+        </div>
       </div>
     `;
   }

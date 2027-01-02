@@ -1573,9 +1573,10 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
     right: 0;
     z-index: 26;
     padding: 6px 14px 8px;
-    background: color-mix(in srgb, var(--bg, #f2f6f6) 94%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(175%);
-    backdrop-filter: blur(20px) saturate(175%);
+    background: color-mix(in srgb, var(--bg, #f2f6f6) 86%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(190%);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05);
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
   }
@@ -1586,7 +1587,7 @@ p, .card-head-soft div, .card-head-emerald div, .card-head-amber div, .card-head
     padding-top: 112px;
   }
   .grp-scroll-body.no-filter {
-    padding-top: 66px;
+    padding-top: 74px;
   }
 }
 @media (min-width: 1024px) {

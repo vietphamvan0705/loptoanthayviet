@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ql-lop-hoc-them-v355';
+const CACHE_NAME = 'ql-lop-hoc-them-v356';
 const ASSETS = [
   './',
   './index.html',

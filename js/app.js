@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v355';
+  const APP_VERSION = 'v356';
   const VALID_THEMES = ['auto', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'moc89') : t);
@@ -1285,7 +1285,7 @@
       return false;
     };
     const animateMain = (cls) => {
-      if (['home', 'overview', 'groups', 'group', 'search', 'schedule'].includes(uiState.mode)) return;
+      if (['home', 'overview', 'groups', 'group', 'search', 'schedule', 'settings'].includes(uiState.mode)) return;
       requestAnimationFrame(() => {
         const m = document.querySelector('main');
         if (!m) return;
