@@ -512,22 +512,19 @@
           </div>
         </div>
 
-        <!-- Dải nút tác vụ nhanh 1 hàng trượt ngang mượt chuẩn Apple iOS 27 -->
+        <!-- 3 nút tác vụ nhanh chia đều vừa khít chiều rộng màn hình -->
         ${(() => {
           const remindCnt = activeAll.filter((s) => (Number(global.Store.getStudentTuitionSummary(s).remainingByPeriods) || 0) > 0).length;
           return `
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 -mx-0.5 px-0.5">
-          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="ios27-glass-chip is-emerald px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
-            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i> <span>Thu nhanh đợt</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-action="open-batch-collect" data-group="${esc(grp.code)}" class="ios27-glass-chip is-emerald px-2 text-[11.5px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 w-full min-w-0" title="Tích chọn nhiều học sinh đã nộp để tự đẩy tiền đợt vào">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Thu nhanh đợt</span>
           </button>
-          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="ios27-glass-chip ${remindCnt > 0 ? 'is-amber' : ''} px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 tabular-nums">
-            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0"></i> <span>Nhắc HP (${remindCnt})</span>
+          <button data-action="batch-remind" data-group="${esc(grp.code)}" class="ios27-glass-chip ${remindCnt > 0 ? 'is-amber' : ''} px-2 text-[11.5px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 w-full min-w-0 tabular-nums">
+            <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Nhắc HP (${remindCnt})</span>
           </button>
-          <button type="button" data-action="toggle-compact-students" class="md:hidden ios27-glass-chip ${uiState.compactStudents ? 'is-active' : ''} px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Chuyển giữa thẻ đầy đủ và thẻ gọn">
-            <i data-lucide="${uiState.compactStudents ? 'maximize-2' : 'minimize-2'}" class="w-3.5 h-3.5 shrink-0"></i> <span>${uiState.compactStudents ? 'Xem đầy đủ' : 'Xem gọn'}</span>
-          </button>
-          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="ios27-glass-chip px-3.5 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
-            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0"></i> <span>Khác</span>
+          <button type="button" data-action="group-more-tools" data-group="${esc(grp.code)}" class="ios27-glass-chip px-2 text-[11.5px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 w-full min-w-0" title="Thống kê đợt, In DS, Excel, Tính tiền riêng, Đợt nộp...">
+            <i data-lucide="more-horizontal" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Khác</span>
           </button>
         </div>`;
         })()}
@@ -6431,26 +6428,7 @@
         `;
       };
 
-      const recentHtml = (() => {
-        if (q) return '';
-        try {
-          const ids = JSON.parse(localStorage.getItem('ql_recent_stu_v1') || '[]');
-          if (!Array.isArray(ids) || ids.length === 0) return '';
-          const recents = ids.map((id) => allStudents.find((s) => s.id === id)).filter(Boolean);
-          if (recents.length === 0) return '';
-          return `
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6">
-              <span class="text-[11px] font-bold text-slate-500 shrink-0 pl-1">Gần đây:</span>
-              ${recents.map((s) => `
-                <button type="button" data-gs-view="${esc(s.id)}" class="h-7 px-2.5 rounded-full ios27-spring bg-white/90 border border-slate-200/90 text-[11.5px] font-bold text-slate-800 inline-flex items-center gap-1 shrink-0 whitespace-nowrap shadow-xs">
-                  <span class="truncate max-w-[130px]">${esc(s.fullName)}</span>
-                  <span class="text-[10px] theme-accent-text">${esc(s.groupCode)}</span>
-                </button>
-              `).join('')}
-            </div>
-          `;
-        } catch { return ''; }
-      })();
+      const recentHtml = '';
 
       const useAZ = sortMode === 'name' && !q && matched.length >= 12;
       if (useAZ) {
