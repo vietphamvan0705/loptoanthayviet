@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v393';
+  const APP_VERSION = 'v394';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -353,15 +353,15 @@
       if (topBtn) { topBtn.classList.add('hidden'); topBtn.classList.remove('inline-flex'); }
     }
 
-    // Nếu đang ở cùng 1 tab chính (chỉ đổi tab con / lọc): giữ nguyên khung kính .grp-fixed-head, chỉ cập nhật nút active + thay đúng .grp-scroll-body
+    // Giữ nguyên tầng kính cố định .grp-fixed-head ngay cả khi đổi giữa Trang chủ ↔ Tổng hợp ↔ Nhóm lớp ↔ Chi tiết nhóm ↔ Cài đặt (không hủy GPU backdrop-filter => 0 chớp trên iPhone)
     const liveHead = mainEl.querySelector('.grp-fixed-head');
     const liveBody = mainEl.querySelector('.grp-scroll-body');
-    if (prevMode === m && liveHead && liveBody && (m === 'home' || m === 'overview' || m === 'groups' || m === 'group')) {
-      const tmp = document.createElement('div');
-      tmp.innerHTML = html;
-      const nextHead = tmp.querySelector('.grp-fixed-head');
-      const nextBody = tmp.querySelector('.grp-scroll-body');
-      if (nextHead && nextBody) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const nextHead = tmp.querySelector('.grp-fixed-head');
+    const nextBody = tmp.querySelector('.grp-scroll-body');
+    if (liveHead && liveBody && nextHead && nextBody) {
+      if (prevMode === m) {
         const curBtns = liveHead.querySelectorAll('button');
         const nextBtns = nextHead.querySelectorAll('button');
         if (curBtns.length === nextBtns.length) {
@@ -372,10 +372,12 @@
         } else {
           liveHead.innerHTML = nextHead.innerHTML;
         }
-        liveBody.innerHTML = nextBody.innerHTML;
       } else {
-        mainEl.innerHTML = html;
+        liveHead.className = nextHead.className;
+        liveHead.innerHTML = nextHead.innerHTML;
       }
+      liveBody.className = nextBody.className;
+      liveBody.innerHTML = nextBody.innerHTML;
     } else {
       mainEl.innerHTML = html;
     }
