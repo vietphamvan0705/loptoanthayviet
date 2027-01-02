@@ -2,7 +2,7 @@
 (function (global) {
   const { esc, showToast, openZaloWithMessage, openZaloRecipientPicker, confirmModal, promptModal } = global.UI;
 
-  const APP_VERSION = 'v389';
+  const APP_VERSION = 'v390';
   const VALID_THEMES = ['auto', 'apple', 'moc89', 'minimal', 'flat', 'hybrid', 'bank', 'burgundy', 'royal', 'graphite', 'twilight'];
   const systemDarkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const resolveEffectiveTheme = (t) => (t === 'auto' ? (systemDarkMq && systemDarkMq.matches ? 'twilight' : 'apple') : t);
@@ -288,8 +288,8 @@
         </main>
 
         <!-- NÚT ĐIỂM DANH 1 CHẠM TRÊN ĐIỆN THOẠI (CHỈ HIỆN Ở TAB HS ĐỂ KHÔNG CHE NÚT Ở CÁC TAB KHÁC) -->
-        ${uiState.mode === 'group' && (uiState.groupSubMode || 'students') === 'students' ? `
-          <div class="lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
+        ${uiState.mode === 'group' ? `
+          <div id="mobile-att-fab" class="${(uiState.groupSubMode || 'students') === 'students' ? '' : 'hidden '}lg:hidden fixed right-4 z-30" style="bottom: calc(env(safe-area-inset-bottom, 0px) + 4.85rem);">
             <button data-action="quick-attend-today" data-group="${esc(uiState.activeGroup)}"
               class="h-11 px-4 rounded-full theme-accent-btn active:scale-95 text-white shadow-lg text-xs font-bold inline-flex items-center gap-2 transition">
               <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
@@ -330,6 +330,34 @@
         </nav>
       </div>
     `;
+  }
+
+  // Cập nhật cục bộ nội dung bên trong <main> khi đổi tab con / bộ lọc (giữ nguyên header & thanh tab đáy => 0 chớp nháy)
+  function patchMainView(animCls, resetScroll = false) {
+    const mainEl = document.querySelector('main');
+    if (!mainEl) { render(); return; }
+    let html = '';
+    if (uiState.mode === 'home') html = global.Views.renderHome(uiState);
+    else if (uiState.mode === 'overview') html = global.Views.renderOverview(uiState);
+    else if (uiState.mode === 'groups') html = global.Views.renderGroupDirectory(uiState);
+    else if (uiState.mode === 'group') html = global.Views.renderGroupWorkspace(uiState);
+    else { render(); return; }
+    if (resetScroll) window.scrollTo(0, 0);
+    mainEl.innerHTML = html;
+    const fab = document.getElementById('mobile-att-fab');
+    if (fab && uiState.mode === 'group') {
+      fab.classList.toggle('hidden', (uiState.groupSubMode || 'students') !== 'students');
+    }
+    if (global.lucide) global.lucide.createIcons();
+    bindForms();
+    if (animCls) {
+      const body = mainEl.querySelector('.grp-scroll-body');
+      if (body) {
+        body.classList.remove('ios27-cal-next', 'ios27-cal-prev', 'ios27-cal-fade');
+        void body.offsetWidth;
+        body.classList.add(animCls);
+      }
+    }
   }
 
   // Cập nhật cục bộ vùng nội dung Trang chủ (không vẽ lại header/banner/tab đáy => hết hoàn toàn chớp nháy)
@@ -724,15 +752,25 @@
       window.scrollTo(0, 0);
       render();
     } else if (act === 'home-sub') {
-      uiState.homeSubMode = btn.dataset.sub || 'day';
-      render();
+      const subs = ['day', 'week', 'alerts'];
+      const prevI = subs.indexOf(uiState.homeSubMode || 'day');
+      const nextSub = btn.dataset.sub || 'day';
+      const nextI = subs.indexOf(nextSub);
+      uiState.homeSubMode = nextSub;
+      const dirCls = nextI > prevI ? 'ios27-cal-next' : (nextI < prevI ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchMainView(dirCls, true);
     } else if (act === 'toggle-home-off') {
       uiState.showHomeOffSessions = !uiState.showHomeOffSessions;
       localStorage.setItem('ql_home_show_off_v1', uiState.showHomeOffSessions ? '1' : '0');
       patchHomeBody('[data-home-day-list]', 'ios27-cal-fade');
     } else if (act === 'overview-sub') {
-      uiState.overviewSubMode = btn.dataset.sub || 'stats';
-      render();
+      const subs = global.Store.canViewRevenue() ? ['stats', 'revenue', 'tools'] : ['stats', 'tools'];
+      const prevI = subs.indexOf(uiState.overviewSubMode || 'stats');
+      const nextSub = btn.dataset.sub || 'stats';
+      const nextI = subs.indexOf(nextSub);
+      uiState.overviewSubMode = nextSub;
+      const dirCls = nextI > prevI ? 'ios27-cal-next' : (nextI < prevI ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchMainView(dirCls, true);
     } else if (act === 'shift-home-month') {
       const step = Number(btn.dataset.step) || 0;
       const prevOff = Number(uiState.homeMonthOffset) || 0;
@@ -819,8 +857,13 @@
       window.scrollTo(0, 0);
       render();
     } else if (act === 'groups-grade-filter') {
-      uiState.groupsGradeFilter = btn.dataset.grade || 'all';
-      render();
+      const grades = ['all', '10', '11', '12'];
+      const prevI = grades.indexOf(String(uiState.groupsGradeFilter || 'all'));
+      const nextG = btn.dataset.grade || 'all';
+      const nextI = grades.indexOf(String(nextG));
+      uiState.groupsGradeFilter = nextG;
+      const dirCls = nextI > prevI ? 'ios27-cal-next' : (nextI < prevI ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchMainView(dirCls, false);
     } else if (act === 'open-settings') {
       if (uiState.mode === 'settings' && window.scrollY > 24) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -949,11 +992,17 @@
       const msg = `Kính chào Quý phụ huynh em ${st.fullName},\n\nThầy nhận thấy thời gian gần đây em đã nghỉ ${cnt} buổi học Toán (Nhóm ${st.groupCode}). Thầy nhắn tin hỏi thăm tình hình sức khỏe/lịch học của em xem có gặp khó khăn gì không ạ?\n\nNếu cần thầy sắp xếp học bù hoặc hỗ trợ lại phần kiến thức đã lỡ, Quý phụ huynh cứ nhắn lại cho thầy nhé.\nTrân trọng cảm ơn Quý phụ huynh!`;
       openZaloRecipientPicker(st, msg, `Hỏi thăm PH — ${st.fullName}`);
     } else if (act === 'group-sub') {
-      uiState.groupSubMode = btn.dataset.sub;
-      render();
+      const grp = global.Store.getGroup(uiState.activeGroup);
+      const subs = (grp && grp.grade === 10) ? ['students', 'info', 'sessions', 'scores', 'school-scores'] : ['students', 'info', 'sessions', 'scores'];
+      const prevI = subs.indexOf(uiState.groupSubMode || 'students');
+      const nextSub = btn.dataset.sub || 'students';
+      const nextI = subs.indexOf(nextSub);
+      uiState.groupSubMode = nextSub;
+      const dirCls = nextI > prevI ? 'ios27-cal-next' : (nextI < prevI ? 'ios27-cal-prev' : 'ios27-cal-fade');
+      patchMainView(dirCls, true);
     } else if (act === 'group-pay-filter') {
       uiState.groupPayFilter = btn.dataset.val;
-      render();
+      patchMainView('ios27-cal-fade', false);
     } else if (act === 'toggle-dropped') {
       uiState.showDropped = !uiState.showDropped;
       render();
@@ -1399,9 +1448,7 @@
         const nextSubIdx = subIdx + dir;
         if (nextSubIdx >= 0 && nextSubIdx < HOME_SUBS.length) {
           uiState.homeSubMode = HOME_SUBS[nextSubIdx];
-          window.scrollTo(0, 0);
-          render();
-          animateMain(animCls);
+          patchMainView(dir > 0 ? 'ios27-cal-next' : 'ios27-cal-prev', true);
           return;
         }
       }
@@ -1414,9 +1461,7 @@
         const nextSubIdx = subIdx + dir;
         if (nextSubIdx >= 0 && nextSubIdx < ovSubs.length) {
           uiState.overviewSubMode = ovSubs[nextSubIdx];
-          window.scrollTo(0, 0);
-          render();
-          animateMain(animCls);
+          patchMainView(dir > 0 ? 'ios27-cal-next' : 'ios27-cal-prev', true);
           return;
         }
       }
@@ -1429,9 +1474,7 @@
         const nextSubIdx = subIdx + dir;
         if (nextSubIdx >= 0 && nextSubIdx < subs.length) {
           uiState.groupSubMode = subs[nextSubIdx];
-          window.scrollTo(0, 0);
-          render();
-          animateMain(animCls);
+          patchMainView(dir > 0 ? 'ios27-cal-next' : 'ios27-cal-prev', true);
           return;
         }
         if (subIdx === 0 && dir === -1) {
