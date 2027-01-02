@@ -6119,8 +6119,8 @@
 
           <!-- LỌC NHANH VIÊN THUỐC GỌN -->
           <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-teal-900/10" id="gsp-filters">
-            <button type="button" data-gsp-filter="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Tất cả</button>
-            <button type="button" data-gsp-filter="active" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Đang học</button>
+            <button type="button" data-gsp-filter="all" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Tất cả</button>
+            <button type="button" data-gsp-filter="active" class="py-1.5 px-2 rounded-full text-xs font-bold transition theme-accent-btn shadow-sm w-full whitespace-nowrap">Đang học</button>
             <button type="button" data-gsp-filter="owing" class="py-1.5 px-2 rounded-full text-xs font-bold transition text-teal-950/75 hover:text-teal-950 w-full whitespace-nowrap">Thiếu HP</button>
           </div>
         </div>
@@ -6143,7 +6143,7 @@
     const azRail = root?.querySelector('#gsp-az-rail');
     if (!inp || !resBox || !metaEl) return;
     const allStudents = global.Store.data.students || [];
-    let filterMode = (uiState && uiState.globalSearchFilter) || 'all';
+    let filterMode = (uiState && uiState.globalSearchFilter) || 'active';
     const SORT_CYCLE = ['name', 'group', 'debt'];
     const SORT_LABELS = { name: 'Sắp: A–Z', group: 'Sắp: Nhóm', debt: 'Sắp: Nợ nhiều' };
     let sortMode = (uiState && uiState.globalSearchSort) || 'name';
